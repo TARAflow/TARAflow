@@ -8,6 +8,9 @@
   pages, two root pages, a child page of something that is not a Multiprocess). An import
   replaces the page tree of the project; a single-page file no longer leaves old pages
   behind. Exports in format 1.0 import as before; the project schema is unchanged.
+- **DFD import errors in your language:** a refused DFD import said why in English with
+  internal codes. It now names the reasons in the language of the UI, with the page names —
+  the same texts as the DFD validation (e.g. "Several pages are root pages (…)").
 
 ## [0.20.1-beta] - 2026-11-27
 

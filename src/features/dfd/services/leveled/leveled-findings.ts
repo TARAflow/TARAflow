@@ -47,7 +47,9 @@ export interface LeveledFindingsInput {
   assets?: readonly { id: string; name?: string }[];
 }
 
-const KEY = (code: string) => `dfdValidation.leveled.${code}`;
+/** i18n key of a leveled finding code, e.g. PAGE_CYCLE. */
+export const leveledFindingKey = (code: string) => `dfdValidation.leveled.${code}`;
+const KEY = leveledFindingKey;
 
 export const LEVELED_SEVERITY: Record<string, LeveledSeverity> = {
   PAGE_UNASSIGNED: "warning",

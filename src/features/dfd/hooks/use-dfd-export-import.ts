@@ -2,10 +2,22 @@
 // Single Responsibility: Manage DFD export and import operations
 
 import type { A2AOp, NewA2ARelation } from "shared";
-import { inspectDrawioPages, describeUnsupportedPageLayout } from "shared";
+import { inspectDrawioPages } from "shared";
 import { useCallback } from "react";
-import type { DFDData, DFDExportData, DFDProjectData } from "../models/dfd-types";
+import { useTranslation } from "react-i18next";
+import type {
+  DFDData,
+  DFDExportData,
+  DFDPage,
+  DFDProjectData,
+  ValidationFinding,
+} from "../models/dfd-types";
 import { analyseLeveled } from "../services/leveled/leveled-analysis";
+import {
+  collectLeveledFindings,
+  leveledFindingKey,
+} from "../services/leveled/leveled-findings";
+import { validatePageLayout } from "../services/validators/page-layout-validator";
 import type { PageTreeIssue } from "../services/leveled/page-tree";
 import type { UseDrawioBridgeReturn } from "./use-drawio-bridge";
 import type { UseDFDPersistenceReturn } from "./use-dfd-persistence";
@@ -70,31 +82,60 @@ export function buildDFDExportData(
   };
 }
 
+/** i18n key of a file that is not a DFD export (xml or elements missing). */
+export const DFD_IMPORT_INVALID_FORMAT = "tabs.dfd.importErrors.invalidFormat";
+
 /**
- * Why an export file cannot be imported, or null if it can. A multi-page
- * XML is accepted when the file carries its page tree (version 1.1) — the
- * same rule as for an opened project (leveled-dfd design §11.2.1).
+ * Why an export file cannot be imported — as translatable findings (i18n key
+ * + params), empty if it can. A multi-page XML is accepted when the file
+ * carries its page tree (version 1.1) — the same rule as for an opened
+ * project (leveled-dfd design §11.2.1). Layout and page-tree findings use the
+ * keys and texts of the DFD validation.
  */
-export function dfdImportError(data: Partial<DFDExportData>): string | null {
-  if (!data.xml || !data.elements) {
-    return "Invalid DFD export format: missing required fields";
-  }
+export function dfdImportFindings(data: Partial<DFDExportData>): ValidationFinding[] {
+  if (!data.xml || !data.elements) return [{ key: DFD_IMPORT_INVALID_FORMAT }];
   const layout = inspectDrawioPages(
     data.xml,
     data.pages?.map((p) => p.pageId),
   );
-  if (!layout.supported) return describeUnsupportedPageLayout(layout);
+  if (!layout.supported) return validatePageLayout(layout);
   return data.pages
-    ? pageTreeError({ xml: data.xml, elements: data.elements, pages: data.pages, connections: data.connections })
-    : null;
+    ? pageTreeFindings({
+        xml: data.xml,
+        elements: data.elements,
+        pages: data.pages,
+        connections: data.connections ?? [],
+        assets: data.assets ?? [],
+      })
+    : [];
+}
+
+/** The import was refused; `findings` say why (translated by the caller). */
+export class DFDImportError extends Error {
+  constructor(readonly findings: ValidationFinding[]) {
+    super(`DFD import refused: ${findings.map((f) => f.key).join(", ")}`);
+    this.name = "DFDImportError";
+  }
+}
+
+type Translate = (key: string, params?: Record<string, unknown>) => string;
+
+/** The text shown when an import fails: why it was refused, or why the file could not be read. */
+export function dfdImportFailureMessage(error: unknown, t: Translate): string {
+  const reasons =
+    error instanceof DFDImportError
+      ? error.findings.map((f) => `• ${t(f.key, f.params)}`)
+      : [t("tabs.dfd.importErrors.unreadable", { message: (error as Error)?.message ?? String(error) })];
+  return [t("tabs.dfd.importErrors.failed"), "", ...reasons].join("\n");
 }
 
 /**
  * Page-tree issues an imported file must not bring in. The same check as for
- * an opened project (buildPageTree via analyseLeveled) — but an opened project
- * shows them for review, while a file with a broken tree is refused before it
- * replaces the model. Balance findings (BAL_*) are model content, shown by the
- * validation as usual, and do not block.
+ * an opened project (buildPageTree via analyseLeveled, texts via
+ * collectLeveledFindings) — but an opened project shows them for review,
+ * while a file with a broken tree is refused before it replaces the model.
+ * Balance findings (BAL_*) are model content, shown by the validation as
+ * usual, and do not block.
  */
 const BLOCKING_PAGE_ISSUES: ReadonlySet<PageTreeIssue["code"]> = new Set([
   "PAGE_UNASSIGNED",
@@ -108,23 +149,22 @@ const BLOCKING_PAGE_ISSUES: ReadonlySet<PageTreeIssue["code"]> = new Set([
   "PAGE_CYCLE",
 ]);
 
-function pageTreeError(
-  data: Pick<DFDExportData, "xml" | "elements" | "pages"> & Partial<Pick<DFDExportData, "connections">>,
-): string | null {
-  const { tree } = analyseLeveled({
-    xml: data.xml,
-    pages: data.pages,
-    elements: data.elements,
-    connections: data.connections ?? [],
+function pageTreeFindings(data: {
+  xml: string;
+  elements: DFDExportData["elements"];
+  pages: DFDPage[];
+  connections: DFDExportData["connections"];
+  assets: DFDExportData["assets"];
+}): ValidationFinding[] {
+  const analysis = analyseLeveled(data);
+  if (!analysis.tree.issues.some((i) => BLOCKING_PAGE_ISSUES.has(i.code))) return [];
+  const { errors, warnings, infos } = collectLeveledFindings({
+    ...analysis,
+    persistedPages: data.pages,
+    assets: data.assets,
   });
-  const blocking = tree.issues.filter((i) => BLOCKING_PAGE_ISSUES.has(i.code));
-  if (blocking.length === 0) return null;
-  const describe = (i: PageTreeIssue) => {
-    const { code, ...details } = i;
-    const values = Object.values(details).flat().join(", ");
-    return values ? `${code} (${values})` : code;
-  };
-  return `Inconsistent page tree in the DFD export: ${blocking.map(describe).join("; ")}.`;
+  const blockingKeys = new Set([...BLOCKING_PAGE_ISSUES].map(leveledFindingKey));
+  return [...errors, ...warnings, ...infos].filter((f) => blockingKeys.has(f.key));
 }
 
 /**
@@ -158,6 +198,8 @@ export function useDFDExportImport(
   bridge: UseDrawioBridgeReturn,
   persistence: UseDFDPersistenceReturn,
 ): UseDFDExportImportReturn {
+  const { t } = useTranslation();
+
   // ==================== EXPORT ====================
 
   /**
@@ -211,8 +253,8 @@ export function useDFDExportImport(
         // (leveled-DFD design §13): a multi-page file without its page tree
         // or a compressed layout cannot be parsed and must not replace the
         // current model.
-        const error = dfdImportError(data);
-        if (error) throw new Error(error);
+        const findings = dfdImportFindings(data);
+        if (findings.length > 0) throw new DFDImportError(findings);
 
         if (!KNOWN_EXPORT_VERSIONS.includes(data.version)) {
           console.warn(
@@ -286,17 +328,14 @@ export function useDFDExportImport(
           resolve();
         } catch (error) {
           console.error("[useDFDExportImport] File import failed:", error);
-          alert(
-            "Failed to import DFD. Please check the file format.\n\n" +
-              (error as Error).message,
-          );
+          alert(dfdImportFailureMessage(error, t));
           reject(error);
         }
       };
 
       input.click();
     });
-  }, [importDFD]);
+  }, [importDFD, t]);
 
   // ==================== RETURN ====================
 

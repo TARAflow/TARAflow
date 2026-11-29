@@ -2,10 +2,16 @@
 // the page tree (version 1.1), the import adopts it, and the re-imported
 // model is analysed exactly like the original. Before, the export dropped
 // dfd.pages and the import refused every multi-page XML as "not adopted".
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import i18next from "i18next";
 import { describe, it, expect } from "vitest";
 import {
   buildDFDExportData,
-  dfdImportError,
+  dfdImportFindings,
+  dfdImportFailureMessage,
+  DFDImportError,
+  DFD_IMPORT_INVALID_FORMAT,
   importedDfdData,
   DFD_EXPORT_VERSION,
 } from "features/dfd/hooks/use-dfd-export-import";
@@ -39,6 +45,10 @@ const roundTrip = (dfd: DFDData): DFDExportData =>
 
 const analyse = (dfd: DFDData) => buildAnalysisView(dfd as never);
 
+/** Keys of the findings a file is refused with; empty = accepted. */
+const refusal = (data: Partial<DFDExportData>) => dfdImportFindings(data).map((f) => f.key);
+const LEVELED = (code: string) => `dfdValidation.leveled.${code}`;
+
 describe("DFD export / import of a leveled DFD", () => {
   it("the export carries version 1.1 and the page tree", () => {
     const data = buildDFDExportData({ name: "SmokeDetector", dfd: leveledDfd() }, NOW)!;
@@ -48,7 +58,7 @@ describe("DFD export / import of a leveled DFD", () => {
   });
 
   it("its own export is accepted by the import", () => {
-    expect(dfdImportError(roundTrip(leveledDfd()))).toBeNull();
+    expect(refusal(roundTrip(leveledDfd()))).toEqual([]);
   });
 
   it("the re-imported model is analysed like the original", () => {
@@ -63,37 +73,80 @@ describe("DFD export / import of a leveled DFD", () => {
 
   it("a multi-page XML without its page tree is still refused", () => {
     const { pages: _pages, ...withoutPages } = roundTrip(leveledDfd());
-    expect(dfdImportError(withoutPages)).toMatch(/not adopted/);
+    expect(refusal(withoutPages)).toEqual([LEVELED("ID_ADOPTION_PENDING")]);
   });
 
   it("a single-page export has no pages and imports as before (1.0 files too)", () => {
     const data = roundTrip(singleDfd());
     expect(data.pages).toBeUndefined();
-    expect(dfdImportError(data)).toBeNull();
-    expect(dfdImportError({ ...data, version: "1.0" })).toBeNull();
+    expect(refusal(data)).toEqual([]);
+    expect(refusal({ ...data, version: "1.0" })).toEqual([]);
   });
 
   it("a page tree that does not match the diagram is refused", () => {
     const data = roundTrip(leveledDfd());
     const [root, ...children] = data.pages!;
-    const refused = (pages: DFDPage[]) => dfdImportError({ ...data, pages });
+    const refused = (pages: DFDPage[]) => refusal({ ...data, pages });
     // a page the XML does not have
     expect(refused([...data.pages!, { pageId: "ghost", name: "Ghost", decomposes: children[0].decomposes, order: 9 }]))
-      .toMatch(/PAGE_MISSING \(ghost\)/);
+      .toContain(LEVELED("PAGE_MISSING"));
     // two root pages
     expect(refused([root, { ...children[0], decomposes: undefined }, ...children.slice(1)]))
-      .toMatch(/PAGE_MULTIPLE_ROOTS/);
+      .toContain(LEVELED("PAGE_MULTIPLE_ROOTS"));
     // a child page of an element that is not a Multiprocess
     const process = data.elements.find((e) => e.type === "Process")!;
     expect(refused([root, { ...children[0], decomposes: process.id }, ...children.slice(1)]))
-      .toMatch(/PAGE_DECOMPOSES_NOT_MULTIPROCESS/);
+      .toContain(LEVELED("PAGE_DECOMPOSES_NOT_MULTIPROCESS"));
     // a Multiprocess with two child pages
     expect(refused([root, children[0], { ...children[1], decomposes: children[0].decomposes }]))
-      .toMatch(/PAGE_DECOMPOSED_TWICE/);
+      .toContain(LEVELED("PAGE_DECOMPOSED_TWICE"));
   });
 
   it("a missing xml or element list is reported", () => {
-    expect(dfdImportError({ version: "1.1", elements: [] } as never)).toMatch(/missing required fields/);
+    expect(refusal({ version: "1.1", elements: [] } as never)).toEqual([DFD_IMPORT_INVALID_FORMAT]);
+  });
+});
+
+const locale = (lang: string) =>
+  JSON.parse(readFileSync(join(__dirname, `../../../../../i18n/locales/${lang}/dfd.json`), "utf-8"));
+
+describe("message of a refused import", () => {
+  it("is translated — German UI, German reasons with the page names", async () => {
+    const i18n = i18next.createInstance();
+    await i18n.init({
+      lng: "de",
+      fallbackLng: "en",
+      interpolation: { escapeValue: false },
+      resources: { de: { translation: locale("de") }, en: { translation: locale("en") } },
+    });
+    const data = roundTrip(leveledDfd());
+    const [root, ...children] = data.pages!;
+    const findings = dfdImportFindings({ ...data, pages: [root, { ...children[0], decomposes: undefined }, ...children.slice(1)] });
+    const text = dfdImportFailureMessage(new DFDImportError(findings), i18n.t.bind(i18n) as never);
+    expect(text.split("\n")[0]).toBe("Das DFD konnte nicht importiert werden:");
+    expect(text).toMatch(/• Mehrere Seiten sind Wurzelseiten \(.+\)/);
+    expect(text).not.toMatch(/PAGE_|dfdValidation\./);
+  });
+
+  it("every key it can use exists in en and de", () => {
+    for (const lang of ["en", "de"]) {
+      const texts = locale(lang);
+      const at = (key: string) => key.split(".").reduce((o, k) => o?.[k], texts);
+      for (const key of [
+        DFD_IMPORT_INVALID_FORMAT,
+        "tabs.dfd.importErrors.failed",
+        "tabs.dfd.importErrors.unreadable",
+      ]) {
+        expect(typeof at(key), `${lang} ${key}`).toBe("string");
+      }
+    }
+  });
+
+  it("an unreadable file says why", () => {
+    const t = (key: string, params?: Record<string, unknown>) => `${key}${params ? JSON.stringify(params) : ""}`;
+    expect(dfdImportFailureMessage(new SyntaxError("Unexpected token"), t)).toContain(
+      'tabs.dfd.importErrors.unreadable{"message":"Unexpected token"}',
+    );
   });
 });
 
