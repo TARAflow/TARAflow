@@ -1,3 +1,22 @@
+## [0.20.2-beta] - 2026-11-29
+
+A leveled DFD survives its own export and import, and a refused DFD import says why in the
+language of the UI. No new project schema (still 14); results unchanged. The DFD export
+format is now 1.1 (with the page tree); 0.20.1-beta and older still import single-page
+exports and refuse a leveled one, as before.
+
+### Fixed
+- **Leveled DFD export and import:** a DFD with child pages could not be imported again after
+  its own export — the export left out the page tree, and the import refused every
+  multi-page diagram. The DFD export (format 1.1) now carries the pages; the import takes
+  them over and refuses a file whose page tree does not fit its diagram (missing or extra
+  pages, two root pages, a child page of something that is not a Multiprocess). An import
+  replaces the page tree of the project; a single-page file no longer leaves old pages
+  behind. Exports in format 1.0 import as before; the project schema is unchanged.
+- **DFD import errors in your language:** a refused DFD import said why in English with
+  internal codes. It now names the reasons in the language of the UI, with the page names —
+  the same texts as the DFD validation (e.g. "Several pages are root pages (…)").
+
 ## [0.20.1-beta] - 2026-11-27
 
 Small release after 0.20.0-beta: git over SSH no longer waits on a hidden prompt, the

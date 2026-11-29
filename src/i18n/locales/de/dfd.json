@@ -148,6 +148,12 @@
           "legend": "Raute: Gefährdung, eingefärbt nach der schlimmsten Schwere, mit der sie gefährdet · orange gestrichelt: Asset trägt zur Gefährdung bei (dicker: direkt) · orange durchgezogen: Gefährdung gefährdet, mit der Schwere"
         }
       },
+      "importErrors": {
+        "failed": "Das DFD konnte nicht importiert werden:",
+        "invalidFormat": "Die Datei ist kein DFD-Export von TARAflow (xml oder elements fehlt).",
+        "invalidPageTree": "Der Seitenbaum in der Datei passt nicht zu ihrem Diagramm.",
+        "unreadable": "Die Datei konnte nicht gelesen werden: {{message}}"
+      },
       "toolbar": {
         "zoomIn": "Vergrössern",
         "zoomOut": "Verkleinern",
