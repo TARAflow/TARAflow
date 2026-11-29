@@ -1,6 +1,6 @@
 // tests/unit/features/hazards/services/hazard-import-rating.test.ts
 //
-// Hazard import design HI-4 (doc/InProgress/Hazard/hazard-import-iso12100-
+// Hazard import design HI-4 (doc/design/InProgress/Hazard/hazard-import-iso12100-
 // extensions.md): the customer's rating survives the import — probability and
 // RPN in importMeta under fixed keys, plus the source values of severity and
 // probability before any value map; the hazard dialog lists them.

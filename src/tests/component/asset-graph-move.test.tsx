@@ -1,6 +1,6 @@
 // src/tests/component/asset-graph-move.test.tsx
 //
-// Asset graph design FR-V17 (doc/InProgress/DFD/asset-graph-hazards-and-node-
+// Asset graph design FR-V17 (doc/design/InProgress/DFD/asset-graph-hazards-and-node-
 // move.md): dragging a node moves it (Ctrl / ⌘ + drag pans, as in
 // draw.io) — a vertical-lane node along its
 // lane, a side-column node freely in x and onto a level row; the other nodes

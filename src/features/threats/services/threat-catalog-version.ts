@@ -1,6 +1,6 @@
 // ==================== THREAT CATALOGUE VERSION ====================
 //
-// Catalogue divergence design (doc/Open/Threat/TARAflow-threat-catalog-
+// Catalogue divergence design (doc/design/Open/Threat/TARAflow-threat-catalog-
 // divergence.md), phase A. Threats are stored in the project file, the rules
 // that generate them are code. When the rules change, the drift detection
 // (threat-generation-drift.ts) sees threats that appear or disappear — but a

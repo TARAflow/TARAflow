@@ -25,7 +25,7 @@ module.exports = {
       comment:
         "A feature must not import another feature — shared logic belongs in " +
         "src/shared/, cross-feature wiring in the app layer (src/app/). " +
-        "See doc/InProgress/Release/roadmap-to-1.0.md rule 3.4.",
+        "See doc/design/InProgress/Release/roadmap-to-1.0.md rule 3.4.",
       from: { path: "^src/features/([^/]+)/" },
       to: {
         path: "^src/features/([^/]+)/",

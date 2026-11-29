@@ -1,6 +1,6 @@
 // tests/unit/features/dfd/asset-graph/build-asset-graph.hazards.test.ts
 //
-// Asset graph design FR-V11, FR-V11a, FR-V11c, FR-V11e (doc/InProgress/DFD/
+// Asset graph design FR-V11, FR-V11a, FR-V11c, FR-V11e (doc/design/InProgress/DFD/
 // asset-graph-hazards-and-node-move.md): Hazard Items as read-only nodes in
 // their own side-column lane, `contributes_to` / `endangers` edges to shown
 // assets, stubs for edges into hidden layers, the "not linked" mark — and a

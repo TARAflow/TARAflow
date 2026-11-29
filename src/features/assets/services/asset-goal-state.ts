@@ -2,7 +2,7 @@
 //
 // The single domain truth about a security goal of an asset. Card, asset
 // table, validation and report all consume goalStates(); no surface builds
-// its own conditions. See doc/InProgress/Asset/security-goal-rework-design.md
+// its own conditions. See doc/design/InProgress/Asset/security-goal-rework-design.md
 // §4.1 (state model) and §4.5 (invariants).
 //
 // Principle: store decisions, derive states. The only stored addition is the

@@ -1,6 +1,6 @@
 // tests/unit/features/hazards/services/hazard-reimport.test.ts
 //
-// Hazard import design HI-10, part 2 (doc/InProgress/Hazard/hazard-import-
+// Hazard import design HI-10, part 2 (doc/design/InProgress/Hazard/hazard-import-
 // iso12100-extensions.md): a re-import reconciles the rows with the items of
 // the earlier import — new / changed / unchanged / removed — instead of
 // appending them again, and keeps what the analyst did.

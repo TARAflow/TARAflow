@@ -196,7 +196,7 @@ The safety workflow includes:
 * Hazard category suggested from the free-text hazard type (German and English keywords)
 * A person can be rated "none" (no injury, S0); under ISO/SAE 21434 person severities show their ISO 26262 class S0–S3
 
-Rationale, rules and code locations: [`doc/taraflow-safety-model.md`](doc/taraflow-safety-model.md).
+Rationale, rules and code locations: [`doc/reference/taraflow-safety-model.md`](doc/reference/taraflow-safety-model.md).
 
 Safety analysis can be enabled as part of a project's workflow.
 
@@ -259,7 +259,7 @@ At the project level, an analyst records a source reference — a repository URL
 
 Once a binding is pinned, TARAflow can **detect drift**: re-checking classifies the current state into six outcomes (in sync, branch advanced, expected release-branch advance, tag moved, ref no longer exists, or unreachable) and keeps a bounded, append-only record of every state *transition* — the evidence of whether, and when, the analysed source moved after the analysis was performed.
 
-> Current scope: project-level bindings. Element-level bindings (a source reference per Function/Process/System asset) and the validation/coverage reporting that builds on them are planned — see `doc/Open/`.
+> Current scope: project-level bindings. Element-level bindings (a source reference per Function/Process/System asset) and the validation/coverage reporting that builds on them are planned — see `doc/design/Open/`.
 
 ---
 
@@ -308,7 +308,7 @@ With the tag `EN 50742 A` the Compliance tab adds **EN 50742 Approach A** as a s
 
 With the tag `EN 50742 B` (the component role of prEN 50742) it adds **EN 50742 Approach B**: the IEC 62443-4-2:2019 requirements of Table 4 for the component's safety functions at a fixed SL-T, the EN 50742 clauses that apply to every component, and the system role as a statement. The tag brings `IEC 62443` along; both matrices share their statements.
 
-Which interfaces and data flows EN 50742 is about is derived from the DFD, in both approaches: a trust boundary marked as the **safety zone** sets the border, without one the path to a safety function does. The rules TARAflow applies in an EN 50742 A project — and which of them the standard asks for — are on one page in `doc/InProgress/RegulationCompliance/en-50742-approach-a-design.md` §0.
+Which interfaces and data flows EN 50742 is about is derived from the DFD, in both approaches: a trust boundary marked as the **safety zone** sets the border, without one the path to a safety function does. The rules TARAflow applies in an EN 50742 A project — and which of them the standard asks for — are on one page in `doc/design/InProgress/RegulationCompliance/en-50742-approach-a-design.md` §0.
 
 ---
 
@@ -418,9 +418,9 @@ The same reporting functionality can be used through the graphical application a
 Background on the analysis model behind TARAflow, for readers who want to understand how relationships, threats and ratings come about:
 
 * [TARAflow method](https://taraflow.github.io/method.html) — overview of the method
-* [Safety model](doc/taraflow-safety-model.md) — how harm to persons is modeled (safety annotations and Hazard Items), the 5-level harm scale, the Safety Override Rule and where safety acts in the analysis
-* [Asset relationships](doc/taraflow-asset-relations.md) ([Deutsch](doc/taraflow-asset-beziehungen.md)) — the active-impact model: which relationship a DFD element may have to which asset category, and what it means for threat generation
-* [Asset-to-asset relationships](doc/taraflow-asset-to-asset-relations.md) ([Deutsch](doc/taraflow-asset-zu-asset-beziehungen.md)) — direct relationships between assets, the core set and the domain catalogs
+* [Safety model](doc/reference/taraflow-safety-model.md) — how harm to persons is modeled (safety annotations and Hazard Items), the 5-level harm scale, the Safety Override Rule and where safety acts in the analysis
+* [Asset relationships](doc/reference/taraflow-asset-relations.md) ([Deutsch](doc/reference/taraflow-asset-beziehungen.md)) — the active-impact model: which relationship a DFD element may have to which asset category, and what it means for threat generation
+* [Asset-to-asset relationships](doc/reference/taraflow-asset-to-asset-relations.md) ([Deutsch](doc/reference/taraflow-asset-zu-asset-beziehungen.md)) — direct relationships between assets, the core set and the domain catalogs
 
 ---
 
@@ -691,7 +691,7 @@ Data Flow Diagram
         Audit Verification
 ```
 
-A detailed version of this workflow is available as a diagram in [`doc/TARAflow-Workflow.png`](doc/TARAflow-Workflow.png) (source: `doc/TARAflow-Workflow.drawio`).
+A detailed version of this workflow is available as a diagram in [`doc/images/TARAflow-Workflow.png`](doc/images/TARAflow-Workflow.png) (source: `doc/images/TARAflow-Workflow.drawio`).
 
 The purpose of this workflow is to keep the different analysis artifacts connected rather than treating the DFD, threat model, risk assessment, and documentation as independent documents.
 

@@ -1,6 +1,6 @@
 // tests/unit/features/hazards/utils/hazard-category-keywords.test.ts
 //
-// Hazard import design HI-8 (doc/InProgress/Hazard/hazard-import-iso12100-
+// Hazard import design HI-8 (doc/design/InProgress/Hazard/hazard-import-iso12100-
 // extensions.md): the hazard category of a free-text cell suggested from
 // keywords in the locale files — one category hit is a suggestion, several are
 // left to the analyst, none leaves the value as it is. Every language the app

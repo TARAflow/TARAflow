@@ -1,6 +1,6 @@
 // features/hazards/services/import-profile-tracking.ts
 //
-// Hazard import HI-10, part 1 (doc/InProgress/Hazard/hazard-import-
+// Hazard import HI-10, part 1 (doc/design/InProgress/Hazard/hazard-import-
 // iso12100-extensions.md): a re-import recognises the project's stored
 // profile and follows the sheet's changes. Pure.
 //

@@ -1,6 +1,6 @@
 // ==================== FIELD PURPOSE REGISTER ====================
 //
-// Model field purpose design (doc/Open/Risk/model-field-purpose-and-rating-
+// Model field purpose design (doc/design/Open/Risk/model-field-purpose-and-rating-
 // context-design.md), phase 1 — roadmap-to-1.0.md rule 3.3: every input field
 // of an asset and of every DFD element type has exactly one declared purpose
 // (P2), so no field is entered without an effect again.

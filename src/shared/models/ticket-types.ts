@@ -1,6 +1,6 @@
 // ==================== TICKET TYPES ====================
 // What the Risk tab and the issue-tracker adapters exchange (adapters design
-// doc/InProgress/Integration/issue-tracker-adapters.md §4.2). In shared so
+// doc/design/InProgress/Integration/issue-tracker-adapters.md §4.2). In shared so
 // that neither feature imports the other; the app wires an adapter into the
 // Risk tab.
 

@@ -1,5 +1,5 @@
 // ==================== ATTACK VECTOR ====================
-// Mitigation catalog design (doc/InProgress/Threat/mitigation-catalog-attack-
+// Mitigation catalog design (doc/design/InProgress/Threat/mitigation-catalog-attack-
 // vector.md, D1/D2): the four attack vectors of ISO/SAE 21434 Annex G.9 —
 // how an attack path reaches its target. Stated on attack-tree nodes
 // (`av=` in the DSL) and on catalog controls (`attackVectors`), used only to

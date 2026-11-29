@@ -1,6 +1,6 @@
 // tests/unit/app/services/hazard-data-passthrough.test.ts
 //
-// Hazard import design D4 (doc/InProgress/Hazard/hazard-import-iso12100-
+// Hazard import design D4 (doc/design/InProgress/Hazard/hazard-import-iso12100-
 // extensions.md): fields under `hazards` that a TARAflow version does not
 // know — today HazardData.importProfiles (HI-9) and the import flags in
 // HazardItem.importMeta (HI-10) — survive every write path. That is why they

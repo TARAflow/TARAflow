@@ -1,6 +1,6 @@
 // tests/unit/features/threats/services/catalog-attack-vectors.test.ts
 //
-// Mitigation catalog design, step 2 (doc/InProgress/Threat/mitigation-
+// Mitigation catalog design, step 2 (doc/design/InProgress/Threat/mitigation-
 // catalog-attack-vector.md, D2 / D5 / §3): every control states valid attack
 // vectors or none, has its verifications defined and en/de text for both;
 // the vector mapping of the existing controls and the new controls are

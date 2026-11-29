@@ -1,10 +1,10 @@
 // ==================== INSERT COMPONENT INSTANCE ====================
-// Multi-project TARA (doc/Done/multi-project-tara-design.md v3, §5, §6):
+// Multi-project TARA (doc/design/Done/multi-project-tara-design.md v3, §5, §6):
 // puts one instance of an imported component into the machine DFD. Pure —
 // XML in, XML out; the caller saves the result at once with its records
 // (persistence.commitXml) and loads it into draw.io.
 //
-// What it builds (leveled DFD, doc/Done/DFD/leveled-dfd-multi-diagram-design.md):
+// What it builds (leveled DFD, doc/design/Done/DFD/leveled-dfd-multi-diagram-design.md):
 //   - a multiprocess on the parent page, linked to its child page
 //   - the component's pages as child pages: its top page decomposes the new
 //     multiprocess, deeper pages keep their tree

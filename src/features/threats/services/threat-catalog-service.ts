@@ -453,7 +453,7 @@ export function getAllVerifications(): VerificationEntry[] {
 }
 
 // ==================== CATEGORY CONTROL SELECTION ====================
-// Mitigation catalog design D3 / D4 (doc/InProgress/Threat/mitigation-
+// Mitigation catalog design D3 / D4 (doc/design/InProgress/Threat/mitigation-
 // catalog-attack-vector.md): the controls a threat without template-specific
 // controls is topped up with — the attack-path threats and the generic
 // element fallback.

@@ -21,7 +21,7 @@ and the app-layer reference builder.
 
 ## Matrix — security-goal rework
 
-`doc/Done/Asset/security-goal-rework-design.md`
+`doc/design/Done/Asset/security-goal-rework-design.md`
 
 | Id | Requirement (design §) | Requirement test | Further coverage (unit / component) |
 |---|---|---|---|
@@ -39,7 +39,7 @@ and the app-layer reference builder.
 
 ## Matrix — risk impact aggregation
 
-`doc/Done/Risk/risk-impact-aggregation-design.md`
+`doc/design/Done/Risk/risk-impact-aggregation-design.md`
 
 | Id | Requirement (design §) | Requirement test | Further coverage (unit / component) |
 |---|---|---|---|

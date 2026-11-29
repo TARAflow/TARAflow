@@ -1,5 +1,5 @@
 // ==================== ISSUE TRACKERS ====================
-// One description per issue tracker (design doc/InProgress/Integration/
+// One description per issue tracker (design doc/design/InProgress/Integration/
 // issue-tracker-adapters.md §4.4): the Integration tab builds its one form
 // from it, and the main process picks the authorization scheme from it — the
 // renderer never sees a token (§3.1). A new tracker is a row here plus its

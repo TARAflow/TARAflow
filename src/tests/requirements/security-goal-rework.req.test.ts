@@ -1,6 +1,6 @@
 // src/tests/requirements/security-goal-rework.req.test.ts
 //
-// Requirement tests for doc/Done/Asset/security-goal-rework-design.md.
+// Requirement tests for doc/design/Done/Asset/security-goal-rework-design.md.
 // One describe per requirement id (SG-xx, see doc/Test/requirements-test-matrix.md).
 // Each test walks the chain the app runs — deriver → goal state → threat
 // generator → risk impact → findings → report — with real services, no mocks.

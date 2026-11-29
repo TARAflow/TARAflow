@@ -1,6 +1,6 @@
 // ==================== INTEGRATION FEATURE ====================
 // Issue-tracker connection and adapters (design
-// doc/InProgress/Integration/issue-tracker-adapters.md).
+// doc/design/InProgress/Integration/issue-tracker-adapters.md).
 
 export { IntegrationTab } from "./components/integration-tab";
 

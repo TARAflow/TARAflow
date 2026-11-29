@@ -1,6 +1,6 @@
 // tests/unit/features/dfd/asset-graph/layout-asset-graph.move.test.ts
 //
-// Asset graph design FR-V17 / FR-V17d (doc/InProgress/DFD/asset-graph-
+// Asset graph design FR-V17 / FR-V17d (doc/design/InProgress/DFD/asset-graph-
 // hazards-and-node-move.md): moveNode keeps a vertical-lane node in its lane
 // and snaps it onto one of the lane's three rows (user 2026-11-06); a
 // side-column node moves freely in x and snaps in y to the row grid (lanes

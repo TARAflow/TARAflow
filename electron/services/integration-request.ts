@@ -1,6 +1,6 @@
 // ==================== INTEGRATION REQUEST (MAIN PROCESS) ====================
 // The one way the app talks to an issue tracker (design
-// doc/InProgress/Integration/issue-tracker-adapters.md, decision §3.1, IT-1).
+// doc/design/InProgress/Integration/issue-tracker-adapters.md, decision §3.1, IT-1).
 // The renderer names tool, host, account and a relative path; this module
 // looks the token up in the OS keychain under exactly that tool + host +
 // account, sets the tracker's authorization header itself and sends the

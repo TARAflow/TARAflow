@@ -1,6 +1,6 @@
 // tests/unit/features/hazards/services/import-profile-tracking.test.ts
 //
-// Hazard import design HI-10, part 1 (doc/InProgress/Hazard/hazard-import-
+// Hazard import design HI-10, part 1 (doc/design/InProgress/Hazard/hazard-import-
 // iso12100-extensions.md): a re-import recognises the stored profile (file
 // name, else header) and follows the sheet's changes — header row moved,
 // columns moved, renamed, removed, added.

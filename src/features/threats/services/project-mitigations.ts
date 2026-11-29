@@ -1,5 +1,5 @@
 // ==================== PROJECT MITIGATION CATALOG ====================
-// Custom mitigation catalog design CM-2 (doc/InProgress/Threat/
+// Custom mitigation catalog design CM-2 (doc/design/InProgress/Threat/
 // custom-mitigation-catalog.md): the analyst's own mitigations M-C-nnn with
 // text, STRIDE category and DFD effects, stored in
 // `threats.configuration.customMitigations`. Pure operations on the

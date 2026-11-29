@@ -1,6 +1,6 @@
 // features/hazards/services/hazard-reimport.ts
 //
-// Hazard import HI-10, part 2 (doc/InProgress/Hazard/hazard-import-
+// Hazard import HI-10, part 2 (doc/design/InProgress/Hazard/hazard-import-
 // iso12100-extensions.md): a re-import reconciles the sheet with the items an
 // earlier import of the same profile created, instead of appending them
 // again. Pure.

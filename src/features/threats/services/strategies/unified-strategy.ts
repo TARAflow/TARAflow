@@ -223,7 +223,7 @@ export class UnifiedStrategy implements IGeneratorStrategy {
     // explicit analyst assumption (EL0 "internal, trusted" → no I; functional
     // block → no S/R), and let a property that REDUCES the attack surface
     // re-add a category no goal asked for. Analyst assumptions win over
-    // derivations — see doc/InProgress/Asset/security-goal-rework-design.md.
+    // derivations — see doc/design/InProgress/Asset/security-goal-rework-design.md.
     let finalCategories: StrideCategory[];
     if (cianaaaResult.applied) {
       const technical = propsResult.applied

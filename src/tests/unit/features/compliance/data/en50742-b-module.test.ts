@@ -17,7 +17,7 @@ import {
   TEXTS_BY_ID,
 } from "features/compliance";
 
-const COVERAGE = "doc/InProgress/RegulationCompliance/en-50742-rq-coverage.md";
+const COVERAGE = "doc/design/InProgress/RegulationCompliance/en-50742-rq-coverage.md";
 
 interface DocGroup {
   group: string;

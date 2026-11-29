@@ -1,6 +1,6 @@
 // tests/unit/features/hazards/services/import-profile-store.test.ts
 //
-// Hazard import design HI-9 (doc/InProgress/Hazard/hazard-import-iso12100-
+// Hazard import design HI-9 (doc/design/InProgress/Hazard/hazard-import-iso12100-
 // extensions.md): profiles are stored in the project with the file, sheet
 // and header row they last read; imported items name their profile.
 

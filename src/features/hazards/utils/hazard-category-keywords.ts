@@ -1,6 +1,6 @@
 // features/hazards/utils/hazard-category-keywords.ts
 //
-// Hazard import HI-8 (doc/InProgress/Hazard/hazard-import-iso12100-
+// Hazard import HI-8 (doc/design/InProgress/Hazard/hazard-import-iso12100-
 // extensions.md): suggest the ISO 12100 hazard category of a free-text cell
 // ("Quetschen, Stoss" → mechanical) from keywords. The keywords live in the
 // locale files (tabs.hazards.categoryKeywords.<category>), one list per

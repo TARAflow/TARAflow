@@ -1,6 +1,6 @@
 // tests/unit/features/hazards/services/hazard-import-persons.test.ts
 //
-// Hazard import design HI-2 / HI-3 (doc/InProgress/Hazard/hazard-import-
+// Hazard import design HI-2 / HI-3 (doc/design/InProgress/Hazard/hazard-import-
 // iso12100-extensions.md): a default affected person for rows (or sheets)
 // without one, a configurable list separator, and no hard-coded rationale on
 // the imported person edge.

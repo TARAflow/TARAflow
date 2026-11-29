@@ -1,6 +1,6 @@
 // features/hazards/utils/imported-data-rows.ts
 //
-// Hazard import design HI-4 / HI-5 (doc/InProgress/Hazard/hazard-import-
+// Hazard import design HI-4 / HI-5 (doc/design/InProgress/Hazard/hazard-import-
 // iso12100-extensions.md): what a Hazard Item carries from its source file —
 // the customer's rating (probability, RPN, raw severity / probability) and the
 // extra columns — as ordered rows for the hazard dialog. Known keys first, in

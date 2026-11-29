@@ -1,6 +1,6 @@
 // tests/unit/shared/models/hazard-severity-display.test.ts
 //
-// Asset graph design G8 (doc/InProgress/DFD/asset-graph-hazards-and-node-
+// Asset graph design G8 (doc/design/InProgress/DFD/asset-graph-hazards-and-node-
 // move.md): one source for the rank and colour of a hazard's worst endangers
 // severity — the hazard table's "max severity" column and the asset graph's
 // hazard nodes.

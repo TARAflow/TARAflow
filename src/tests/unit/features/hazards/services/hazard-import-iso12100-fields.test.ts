@@ -1,6 +1,6 @@
 // tests/unit/features/hazards/services/hazard-import-iso12100-fields.test.ts
 //
-// Hazard import design HI-5 / HI-7 (doc/InProgress/Hazard/hazard-import-
+// Hazard import design HI-5 / HI-7 (doc/design/InProgress/Hazard/hazard-import-
 // iso12100-extensions.md): the EN ISO 12100 / 13849-1 columns of a risk
 // assessment are profile fields stored in importMeta under fixed keys; a
 // severity that contradicts the risk-graph S gives a warning (only).

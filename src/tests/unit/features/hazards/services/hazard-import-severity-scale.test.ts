@@ -1,6 +1,6 @@
 // tests/unit/features/hazards/services/hazard-import-severity-scale.test.ts
 //
-// Hazard import design HI-1 / HI-1a (doc/InProgress/Hazard/hazard-import-
+// Hazard import design HI-1 / HI-1a (doc/design/InProgress/Hazard/hazard-import-
 // iso12100-extensions.md): the profile maps severity directly onto the
 // canonical person-harm scale; the legacy intermediate values stay valid input
 // and map exactly as before. HI-1b: "none" (no injury, S0) imports as a person

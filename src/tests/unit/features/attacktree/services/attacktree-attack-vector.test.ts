@@ -1,6 +1,6 @@
 // tests/unit/features/attacktree/services/attacktree-attack-vector.test.ts
 //
-// Mitigation catalog design D1 (doc/InProgress/Threat/mitigation-catalog-
+// Mitigation catalog design D1 (doc/design/InProgress/Threat/mitigation-catalog-
 // attack-vector.md): the DSL attribute av=network|adjacent|local|physical on
 // any node, inherited down the subtree into AttackPath.attackVector. It picks
 // controls only — attack potential, feasibility and path keys are unchanged.

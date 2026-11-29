@@ -1,6 +1,6 @@
 // features/hazards/services/import-profile-store.ts
 //
-// Hazard import HI-9 (doc/InProgress/Hazard/hazard-import-iso12100-
+// Hazard import HI-9 (doc/design/InProgress/Hazard/hazard-import-iso12100-
 // extensions.md): the project's import profiles. Pure — the hazard tab keeps
 // the list in HazardData.importProfiles.
 

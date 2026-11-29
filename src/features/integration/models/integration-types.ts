@@ -2,7 +2,7 @@
 // The issue-tracker connection as stored in the project (`project.integration`)
 // — never a secret: the token lives in the OS keychain of the main process,
 // bound to tool + host + account (adapters design
-// doc/InProgress/Integration/issue-tracker-adapters.md §3.1). Tracker
+// doc/design/InProgress/Integration/issue-tracker-adapters.md §3.1). Tracker
 // descriptions: shared/models/issue-trackers.ts.
 
 import type { IssueTrackerId } from "shared/models/issue-trackers";

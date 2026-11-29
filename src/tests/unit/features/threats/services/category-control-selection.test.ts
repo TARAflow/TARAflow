@@ -1,6 +1,6 @@
 // tests/unit/features/threats/services/category-control-selection.test.ts
 //
-// Mitigation catalog design, step 3 (doc/InProgress/Threat/mitigation-
+// Mitigation catalog design, step 3 (doc/design/InProgress/Threat/mitigation-
 // catalog-attack-vector.md, D3 / D4): controls for a threat without
 // template-specific controls — by STRIDE category, fitting the project
 // context, and for an attack path with a vector: that vector first, then

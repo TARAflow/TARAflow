@@ -1,6 +1,6 @@
 // src/features/threats/services/threat-text-repair.ts
 //
-// Unresolved i18n keys as stored threat text (doc/Open/persisted-threat-text-fix.md,
+// Unresolved i18n keys as stored threat text (doc/design/Open/persisted-threat-text-fix.md,
 // roadmap 3.1, 0.20 patch 30). A catalog threat's texts are resolved once and
 // stored. When a template's text did not exist yet, the resolver returned the
 // raw key ("general.D-009.threat") — or, for the "general" domain itself,

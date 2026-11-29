@@ -1,5 +1,5 @@
 // ==================== CATALOG ENTRIES ON A THREAT ====================
-// Custom mitigation catalog design CM-1 (doc/InProgress/Threat/
+// Custom mitigation catalog design CM-1 (doc/design/InProgress/Threat/
 // custom-mitigation-catalog.md): the closed loop keys on catalog ids, so a
 // catalog entry chosen for an analyst-authored threat must be stored as
 // `{ id }`, never as its text. Pure list operations for the threat dialogs.

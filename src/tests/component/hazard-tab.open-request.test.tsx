@@ -1,6 +1,6 @@
 // src/tests/component/hazard-tab.open-request.test.tsx
 //
-// Asset graph design G9 (doc/InProgress/DFD/asset-graph-hazards-and-node-
+// Asset graph design G9 (doc/design/InProgress/DFD/asset-graph-hazards-and-node-
 // move.md): "Open in Hazard tab" from the asset graph — the Hazard tab opens
 // the dialog of the requested Hazard Item; an unknown id opens nothing.
 

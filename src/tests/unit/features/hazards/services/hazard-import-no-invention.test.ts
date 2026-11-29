@@ -1,6 +1,6 @@
 // tests/unit/features/hazards/services/hazard-import-no-invention.test.ts
 //
-// Hazard import design HI-6 / HI-11 (doc/InProgress/Hazard/hazard-import-
+// Hazard import design HI-6 / HI-11 (doc/design/InProgress/Hazard/hazard-import-
 // iso12100-extensions.md): the import writes nothing it did not read —
 //   HI-6  no hard-coded "Restrisiken:" text in the rationale; the source's
 //         residual-risk note is import metadata (importMeta.residualRisk);

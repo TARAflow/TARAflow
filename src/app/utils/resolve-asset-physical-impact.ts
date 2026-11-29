@@ -17,7 +17,7 @@
 // warning. Worst-of guarantees that ignoring the warning never under-rates
 // safety. The stricter follow-up (annotations read-only once the asset is a
 // hazard cause, "convert to Hazard Item") is documented in
-// doc/taraflow-asset-beziehungen.md, "Zwei Modellierungspfade".
+// doc/reference/taraflow-asset-beziehungen.md, "Zwei Modellierungspfade".
 //
 // This resolves the LEVEL only. Whether the level triggers the Safety Override
 // Rule (→ CRITICAL) additionally requires relevance === "direct" — see
