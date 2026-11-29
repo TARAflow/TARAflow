@@ -4,7 +4,7 @@
 import type { A2AOp, NewA2ARelation } from "shared";
 import { inspectDrawioPages, describeUnsupportedPageLayout } from "shared";
 import { useCallback } from "react";
-import type { DFDProjectData, DFDExportData } from "../models/dfd-types";
+import type { DFDData, DFDExportData, DFDPage, DFDProjectData } from "../models/dfd-types";
 import type { UseDrawioBridgeReturn } from "./use-drawio-bridge";
 import type { UseDFDPersistenceReturn } from "./use-dfd-persistence";
 
@@ -44,6 +44,102 @@ export function a2aOpsFromExport(assets: readonly unknown[]): A2AOp[] {
   return ops;
 }
 
+/** Version written by the export. 1.1 = 1.0 + `pages` (leveled DFD). */
+export const DFD_EXPORT_VERSION = "1.1";
+const KNOWN_EXPORT_VERSIONS = ["1.0", "1.1"];
+
+/** The export of a project's DFD, including its page tree. */
+export function buildDFDExportData(
+  project: Pick<DFDProjectData, "name" | "dfd">,
+  now: Date = new Date(),
+): DFDExportData | null {
+  if (!project.dfd) return null;
+  return {
+    version: DFD_EXPORT_VERSION,
+    projectName: project.name,
+    exportDate: now.toISOString(),
+    xml: project.dfd.xml || "",
+    elements: project.dfd.elements,
+    assets: project.dfd.assets,
+    connections: project.dfd.connections,
+    ...(project.dfd.pages && project.dfd.pages.length > 0
+      ? { pages: project.dfd.pages }
+      : {}),
+  };
+}
+
+/**
+ * Why an export file cannot be imported, or null if it can. A multi-page
+ * XML is accepted when the file carries its page tree (version 1.1) — the
+ * same rule as for an opened project (leveled-dfd design §11.2.1).
+ */
+export function dfdImportError(data: Partial<DFDExportData>): string | null {
+  if (!data.xml || !data.elements) {
+    return "Invalid DFD export format: missing required fields";
+  }
+  const layout = inspectDrawioPages(
+    data.xml,
+    data.pages?.map((p) => p.pageId),
+  );
+  if (!layout.supported) return describeUnsupportedPageLayout(layout);
+  return data.pages ? pageTreeError(data.pages, layout.pageIds, data.elements) : null;
+}
+
+/**
+ * The page tree must match the file it came with — an edited file (e.g. by
+ * hand or by an assistant) must not bring in pages the XML does not have, a
+ * page twice, or a child page of an element that is not a Multiprocess.
+ */
+function pageTreeError(
+  pages: readonly DFDPage[],
+  xmlPageIds: readonly string[],
+  elements: readonly { id: string; type?: string }[],
+): string | null {
+  const problems: string[] = [];
+  const seen = new Set<string>();
+  const multiprocesses = new Set(
+    elements.filter((e) => e.type === "Multiprocess").map((e) => e.id),
+  );
+  for (const page of pages) {
+    if (seen.has(page.pageId)) problems.push(`page "${page.pageId}" is listed twice`);
+    seen.add(page.pageId);
+    if (!xmlPageIds.includes(page.pageId)) {
+      problems.push(`page "${page.pageId}" is not in the diagram`);
+    }
+    if (page.decomposes && !multiprocesses.has(page.decomposes)) {
+      problems.push(
+        `page "${page.pageId}" details "${page.decomposes}", which is not a Multiprocess of the model`,
+      );
+    }
+  }
+  return problems.length > 0
+    ? `Inconsistent page tree in the DFD export: ${problems.join("; ")}.`
+    : null;
+}
+
+/**
+ * The project's dfd after an import: the file replaces the model, its page
+ * tree included. A file without pages (1.0) leaves no stale page tree of the
+ * previous model behind. lastModified is set so the import is the freshest
+ * state for the following save.
+ */
+export function importedDfdData(
+  current: DFDData | null | undefined,
+  data: DFDExportData,
+  now: Date = new Date(),
+): DFDData {
+  const { pages: _previousPages, ...rest } = current ?? ({} as DFDData);
+  return {
+    ...rest,
+    xml: data.xml,
+    elements: data.elements,
+    connections: data.connections,
+    assets: data.assets ?? [],
+    ...(data.pages && data.pages.length > 0 ? { pages: data.pages } : {}),
+    lastModified: now.toISOString(),
+  };
+}
+
 export function useDFDExportImport(
   project: DFDProjectData,
   bridge: UseDrawioBridgeReturn,
@@ -55,23 +151,10 @@ export function useDFDExportImport(
    * Create export data from current project
    */
   const exportDFD = useCallback((): DFDExportData | null => {
-    if (!project.dfd) {
+    const exportData = buildDFDExportData(project);
+    if (!exportData) {
       console.warn("[useDFDExportImport] No DFD data to export");
-      return null;
     }
-
-    console.log("[useDFDExportImport] Creating export data...");
-
-    const exportData: DFDExportData = {
-      version: "1.0",
-      projectName: project.name,
-      exportDate: new Date().toISOString(),
-      xml: project.dfd.xml || "",
-      elements: project.dfd.elements,
-      assets: project.dfd.assets,
-      connections: project.dfd.connections,
-    };
-
     return exportData;
   }, [project]);
 
@@ -111,37 +194,24 @@ export function useDFDExportImport(
       console.log("[useDFDExportImport] Importing DFD...");
 
       try {
-        // Validate format
-        if (!data.xml || !data.elements) {
-          throw new Error("Invalid DFD export format: missing required fields");
-        }
+        // Validate format and page layout BEFORE project.dfd is touched
+        // (leveled-DFD design §13): a multi-page file without its page tree
+        // or a compressed layout cannot be parsed and must not replace the
+        // current model.
+        const error = dfdImportError(data);
+        if (error) throw new Error(error);
 
-        // Phase 0 guard (leveled-DFD design §13): refuse BEFORE project.dfd
-        // is touched below — a multi-page or compressed layout cannot be
-        // parsed correctly and must not replace the current model.
-        const pageLayout = inspectDrawioPages(data.xml);
-        if (!pageLayout.supported) {
-          throw new Error(describeUnsupportedPageLayout(pageLayout));
-        }
-
-        if (data.version !== "1.0") {
+        if (!KNOWN_EXPORT_VERSIONS.includes(data.version)) {
           console.warn(
             `[useDFDExportImport] Unknown export version: ${data.version}`,
           );
         }
 
-        // Pre-populate project.dfd with imported properties BEFORE save().
-        // persistence.save() uses projectRef.current and calls
-        // dfdService.saveDFD(project), which merges parsed elements with
-        // project.dfd.elements. Without this step, existingElements is []
-        // and all imported properties are silently discarded.
-        project.dfd = {
-          ...(project.dfd ?? {}),
-          xml: data.xml,
-          elements: data.elements,
-          connections: data.connections,
-          assets: data.assets ?? [],
-        };
+        // Pre-populate project.dfd with imported properties and pages BEFORE
+        // save(). persistence.save() derives the model from the draw.io XML
+        // and merges it with project.dfd.elements; without this step the
+        // imported properties and the page tree are silently discarded.
+        project.dfd = importedDfdData(project.dfd, data);
 
         // Asset-to-asset relations in the export (mirror lists on the
         // assets) go through the single write path: they ride on the save

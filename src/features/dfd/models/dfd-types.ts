@@ -397,6 +397,7 @@ export interface DFDCellLink {
 // ==================== DFD EXPORT/IMPORT ====================
 
 export interface DFDExportData {
+  /** "1.0" single-page; "1.1" adds `pages` for leveled DFDs. */
   version: string;
   projectName: string;
   exportDate: string;
@@ -404,6 +405,11 @@ export interface DFDExportData {
   elements: DFDElement[];
   assets: DFDAsset[];
   connections: DFDConnection[];
+  /**
+   * Page tree of a leveled DFD (dfd.pages, version 1.1). Without it a
+   * multi-page XML cannot be imported: its pages would not be adopted.
+   */
+  pages?: DFDPage[];
 }
 
 // ==================== DFD PROJECT INTERFACE ====================
