@@ -34,6 +34,7 @@
     "depcruise:features:baseline": "depcruise-baseline --config utils/depcruise-features.cjs --output-to utils/depcruise-features-baseline.json src",
     "dump:results": "tsx --tsconfig tsconfig.cli.json scripts/results-dump/main.ts",
     "verify:fixtures": "tsx scripts/verify-fixtures.ts",
+    "gen:property-reference": "tsx scripts/property-reference/main.ts",
     "verify:cli": "tsx --tsconfig tsconfig.cli.json taraflow-verifier/taraflow-verify.ts",
     "build:cli:verify": "esbuild taraflow-verifier/taraflow-verify.ts --bundle --platform=node --format=esm --alias:app=./src/app --alias:features=./src/features --alias:shared=./src/shared --outfile=dist-cli/taraflow-verify.js && chmod +x dist-cli/taraflow-verify.js",
     "package:cli:verify:deb": "npm run build:cli:verify && nfpm package --config taraflow-verifier/packaging/nfpm.yaml --packager deb --target ./release/"
