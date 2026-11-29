@@ -4,7 +4,9 @@
 import type { A2AOp, NewA2ARelation } from "shared";
 import { inspectDrawioPages, describeUnsupportedPageLayout } from "shared";
 import { useCallback } from "react";
-import type { DFDData, DFDExportData, DFDPage, DFDProjectData } from "../models/dfd-types";
+import type { DFDData, DFDExportData, DFDProjectData } from "../models/dfd-types";
+import { analyseLeveled } from "../services/leveled/leveled-analysis";
+import type { PageTreeIssue } from "../services/leveled/page-tree";
 import type { UseDrawioBridgeReturn } from "./use-drawio-bridge";
 import type { UseDFDPersistenceReturn } from "./use-dfd-persistence";
 
@@ -82,55 +84,66 @@ export function dfdImportError(data: Partial<DFDExportData>): string | null {
     data.pages?.map((p) => p.pageId),
   );
   if (!layout.supported) return describeUnsupportedPageLayout(layout);
-  return data.pages ? pageTreeError(data.pages, layout.pageIds, data.elements) : null;
-}
-
-/**
- * The page tree must match the file it came with — an edited file (e.g. by
- * hand or by an assistant) must not bring in pages the XML does not have, a
- * page twice, or a child page of an element that is not a Multiprocess.
- */
-function pageTreeError(
-  pages: readonly DFDPage[],
-  xmlPageIds: readonly string[],
-  elements: readonly { id: string; type?: string }[],
-): string | null {
-  const problems: string[] = [];
-  const seen = new Set<string>();
-  const multiprocesses = new Set(
-    elements.filter((e) => e.type === "Multiprocess").map((e) => e.id),
-  );
-  for (const page of pages) {
-    if (seen.has(page.pageId)) problems.push(`page "${page.pageId}" is listed twice`);
-    seen.add(page.pageId);
-    if (!xmlPageIds.includes(page.pageId)) {
-      problems.push(`page "${page.pageId}" is not in the diagram`);
-    }
-    if (page.decomposes && !multiprocesses.has(page.decomposes)) {
-      problems.push(
-        `page "${page.pageId}" details "${page.decomposes}", which is not a Multiprocess of the model`,
-      );
-    }
-  }
-  return problems.length > 0
-    ? `Inconsistent page tree in the DFD export: ${problems.join("; ")}.`
+  return data.pages
+    ? pageTreeError({ xml: data.xml, elements: data.elements, pages: data.pages, connections: data.connections })
     : null;
 }
 
 /**
+ * Page-tree issues an imported file must not bring in. The same check as for
+ * an opened project (buildPageTree via analyseLeveled) — but an opened project
+ * shows them for review, while a file with a broken tree is refused before it
+ * replaces the model. Balance findings (BAL_*) are model content, shown by the
+ * validation as usual, and do not block.
+ */
+const BLOCKING_PAGE_ISSUES: ReadonlySet<PageTreeIssue["code"]> = new Set([
+  "PAGE_UNASSIGNED",
+  "PAGE_MISSING",
+  "PAGE_NO_ROOT",
+  "PAGE_MULTIPLE_ROOTS",
+  "PAGE_DECOMPOSES_UNKNOWN",
+  "PAGE_DECOMPOSES_NOT_MULTIPROCESS",
+  "PAGE_DECOMPOSED_TWICE",
+  "PAGE_PARENT_UNRESOLVED",
+  "PAGE_CYCLE",
+]);
+
+function pageTreeError(
+  data: Pick<DFDExportData, "xml" | "elements" | "pages"> & Partial<Pick<DFDExportData, "connections">>,
+): string | null {
+  const { tree } = analyseLeveled({
+    xml: data.xml,
+    pages: data.pages,
+    elements: data.elements,
+    connections: data.connections ?? [],
+  });
+  const blocking = tree.issues.filter((i) => BLOCKING_PAGE_ISSUES.has(i.code));
+  if (blocking.length === 0) return null;
+  const describe = (i: PageTreeIssue) => {
+    const { code, ...details } = i;
+    const values = Object.values(details).flat().join(", ");
+    return values ? `${code} (${values})` : code;
+  };
+  return `Inconsistent page tree in the DFD export: ${blocking.map(describe).join("; ")}.`;
+}
+
+/**
  * The project's dfd after an import: the file replaces the model, its page
- * tree included. A file without pages (1.0) leaves no stale page tree of the
- * previous model behind. lastModified is set so the import is the freshest
- * state for the following save.
+ * tree included. Of the current model only its settings stay (auto-numbering);
+ * page tree, thumbnail, graph, validation and stats belong to the old model —
+ * the following save derives graph, validation and stats again, the editor
+ * renders new thumbnails. lastModified is set so the import is the freshest
+ * state for that save.
  */
 export function importedDfdData(
   current: DFDData | null | undefined,
   data: DFDExportData,
   now: Date = new Date(),
 ): DFDData {
-  const { pages: _previousPages, ...rest } = current ?? ({} as DFDData);
   return {
-    ...rest,
+    ...(current?.autoNumberingConfig
+      ? { autoNumberingConfig: current.autoNumberingConfig }
+      : {}),
     xml: data.xml,
     elements: data.elements,
     connections: data.connections,

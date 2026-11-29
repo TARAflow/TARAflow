@@ -1,3 +1,14 @@
+## [Unreleased]
+
+### Fixed
+- **Leveled DFD export and import:** a DFD with child pages could not be imported again after
+  its own export — the export left out the page tree, and the import refused every
+  multi-page diagram. The DFD export (format 1.1) now carries the pages; the import takes
+  them over and refuses a file whose page tree does not fit its diagram (missing or extra
+  pages, two root pages, a child page of something that is not a Multiprocess). An import
+  replaces the page tree of the project; a single-page file no longer leaves old pages
+  behind. Exports in format 1.0 import as before; the project schema is unchanged.
+
 ## [0.20.1-beta] - 2026-11-27
 
 Small release after 0.20.0-beta: git over SSH no longer waits on a hidden prompt, the

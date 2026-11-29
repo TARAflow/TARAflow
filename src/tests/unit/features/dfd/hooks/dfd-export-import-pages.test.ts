@@ -76,17 +76,20 @@ describe("DFD export / import of a leveled DFD", () => {
   it("a page tree that does not match the diagram is refused", () => {
     const data = roundTrip(leveledDfd());
     const [root, ...children] = data.pages!;
+    const refused = (pages: DFDPage[]) => dfdImportError({ ...data, pages });
     // a page the XML does not have
-    expect(
-      dfdImportError({ ...data, pages: [...data.pages!, { pageId: "ghost", name: "Ghost", order: 9 }] }),
-    ).toMatch(/"ghost" is not in the diagram/);
-    // a page listed twice
-    expect(dfdImportError({ ...data, pages: [root, ...children, children[0]] })).toMatch(/listed twice/);
+    expect(refused([...data.pages!, { pageId: "ghost", name: "Ghost", decomposes: children[0].decomposes, order: 9 }]))
+      .toMatch(/PAGE_MISSING \(ghost\)/);
+    // two root pages
+    expect(refused([root, { ...children[0], decomposes: undefined }, ...children.slice(1)]))
+      .toMatch(/PAGE_MULTIPLE_ROOTS/);
     // a child page of an element that is not a Multiprocess
     const process = data.elements.find((e) => e.type === "Process")!;
-    expect(
-      dfdImportError({ ...data, pages: [root, { ...children[0], decomposes: process.id }, ...children.slice(1)] }),
-    ).toMatch(/not a Multiprocess/);
+    expect(refused([root, { ...children[0], decomposes: process.id }, ...children.slice(1)]))
+      .toMatch(/PAGE_DECOMPOSES_NOT_MULTIPROCESS/);
+    // a Multiprocess with two child pages
+    expect(refused([root, children[0], { ...children[1], decomposes: children[0].decomposes }]))
+      .toMatch(/PAGE_DECOMPOSED_TWICE/);
   });
 
   it("a missing xml or element list is reported", () => {
@@ -107,9 +110,16 @@ describe("importedDfdData", () => {
     expect(dfd.xml).toBe(fixture.singlePageXml);
   });
 
-  it("keeps the settings of the current model", () => {
-    const current = { ...singleDfd(), autoNumberingConfig: { enabled: true } } as unknown as DFDData;
+  it("keeps the settings of the current model, not its derived data", () => {
+    const current = {
+      ...leveledDfd(),
+      autoNumberingConfig: { enabled: true },
+      thumbnail: "data:old",
+      stats: { elements: 99 },
+    } as unknown as DFDData;
     const dfd = importedDfdData(current, roundTrip(singleDfd()), NOW);
     expect(dfd.autoNumberingConfig).toEqual({ enabled: true });
+    expect(dfd.thumbnail).toBeUndefined();
+    expect(dfd.stats).toBeUndefined();
   });
 });
