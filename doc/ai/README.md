@@ -7,7 +7,7 @@ This folder contains instructions for an AI assistant (Claude, ChatGPT, Copilot 
 ## How to start
 
 1. Open a new conversation with your assistant.
-2. Give it this folder: attach [`agent-guide.md`](agent-guide.md) and the files in `phases/`, or — if the assistant can read this repository — point it to `doc/ai/`.
+2. Give it this folder: attach [`agent-guide.md`](agent-guide.md) and the files in [`phases/`](phases/), or — if the assistant can read this repository — point it to `doc/ai/`.
 3. Paste the start prompt:
 
    > Read `doc/ai/agent-guide.md` and follow it. Guide me through a TARA of my product in TARAflow. Start with the capability check and Phase 0.
@@ -66,6 +66,6 @@ The assistant tells you at the start which mode it can use.
 | File | Content |
 |---|---|
 | [`agent-guide.md`](agent-guide.md) | Instructions for the assistant: role, rules, interaction loop, review gates |
-| `phases/` | One file per phase: what to ask, what to draft, how to review *(in preparation)* |
+| [`phases/`](phases/) | One file per phase: what to ask, what to draft, how to review: [0 Project](phases/0-project.md) · [1 DFD](phases/1-dfd.md) · [2 Assets](phases/2-assets.md) · [3 Threats](phases/3-threats.md) · [4 Attack trees](phases/4-attack-trees.md) · [5 Risks](phases/5-risks.md) · [6 Governance](phases/6-governance.md) |
 | `reference/` | Formats and conventions the assistant needs *(in preparation)* |
 | `templates/` | Questionnaire you can fill in beforehand *(in preparation)* |

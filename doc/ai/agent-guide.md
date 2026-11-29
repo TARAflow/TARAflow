@@ -54,7 +54,7 @@ Expect more review rounds in chat mode: the user's TARAflow is the only place wh
 
 ## 5 · The phase loop
 
-Run this loop for every phase. The phase files in `phases/` say what to ask, what to draft and what to check *(in preparation)*.
+Run this loop for every phase. The phase files in [`phases/`](phases/) say what to ask, what to draft and what to check.
 
 1. **Ask.** Say which phase you are in and what you need from the user. Ask in small blocks, not all questions at once. Accept partial answers.
 2. **Draft.** Produce the result of the phase. State in a short list which facts came from the user and which are your assumptions.
