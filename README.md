@@ -6,7 +6,7 @@ TARAflow is a desktop-based Threat Analysis and Risk Assessment (TARA) tool for 
 
 It combines **Data Flow Diagrams (DFDs)**, asset analysis, threat generation, risk assessment, attack trees, safety analysis, documentation, and an auditable Git-based workflow in a single application.
 
-> **Current version:** `v0.20.1-beta`
+> **Current version:** `v0.20.2-beta`
 
 TARAflow is currently under active development. The `0.x` version series is a beta: the features are complete enough for real projects, but interfaces and the project format may still change between releases; older project files are migrated when they are opened.
 
@@ -44,7 +44,7 @@ Supported modeling concepts include:
 * Security and contextual properties — e.g. update mechanism and session control on processes and multiprocesses, several traffic policies per trust boundary (default deny, island mode, fail close)
 * Validation and consistency checks
 * Asset relationships, restricted to the relation types the element rules allow
-* **Leveled DFDs:** one project can hold several draw.io pages — a top-level diagram plus child pages that decompose individual multiprocesses. Elements keep one identity across pages (definitions and context copies), are numbered hierarchically (`P-2.1` under `MP-2`), and flows drawn on a parent level are resolved to the parts that actually handle them. One element namespace, one asset register, one threat and risk register for the whole project.
+* **Leveled DFDs:** one project can hold several draw.io pages — a top-level diagram plus child pages that decompose individual multiprocesses. Elements keep one identity across pages (definitions and context copies), are numbered hierarchically (`P-2.1` under `MP-2`), and flows drawn on a parent level are resolved to the parts that actually handle them. One element namespace, one asset register, one threat and risk register for the whole project. The DFD export (JSON) carries the page tree, so a leveled DFD can be exported and imported again.
 
 Three views of the same model: the **diagram**, a **description** view with one accordion per element, and the **asset graph**.
 
@@ -726,11 +726,12 @@ Recent development versions include:
 * `v0.19.0-beta` — component TARAs imported into a machine TARA (pinned to a commit, per-instance decisions, component measures credited only while their assumptions hold, drift check and update, Overview tab *Components* with the deviations, report chapter, AVE v2 check `component-import`); tracker link dialog; asset protection need and criticality removed (schema 14)
 * `v0.20.0-beta` — EN 50742 Approach B; EN 50742 relevance by safety zone or path for A and B, SRSL 0 only for an isolated safety function, exposure levels and the safety zone shown in the diagram (never stored); threat catalogue version stamp; audit commits name every change of the file; prefixed boundaries of imported components; git channel hardening; DFD info of an element while rating threats and risks; *Change prefix…* for imported instances; tracker settings kept on disconnect (schema 14, no conversion)
 * `v0.20.1-beta` — git over SSH never waits on a hidden prompt (batch mode, hints for host key and ssh-agent); audit SSH key path checked (a `.pub` is caught, the private key offered); *Resolve* says it uses your SSH setup; risks filter by implementation status; risk table column widths
+* `v0.20.2-beta` — leveled DFDs survive their own export and import (DFD export format 1.1 with the page tree, checked on import); a refused DFD import names its reasons in the language of the UI
 
 The current development state is represented by:
 
 ```text
-v0.20.1-beta
+v0.20.2-beta
 ```
 
 Versions in the beta: releases without a new project schema count the patch number (`0.15.1-beta`, `0.15.2-beta`, …), a release with a new project schema raises the minor version — no extra pre-release counter.
@@ -791,7 +792,7 @@ https://github.com/TARAflow/TARAflow
 
 ## Status
 
-**TARAflow 0.20.1-beta**
+**TARAflow 0.20.2-beta**
 
 TARAflow is an actively developed threat analysis and risk assessment platform combining:
 

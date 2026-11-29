@@ -1,4 +1,9 @@
-## [Unreleased]
+## [0.20.2-beta] - 2026-11-29
+
+A leveled DFD survives its own export and import, and a refused DFD import says why in the
+language of the UI. No new project schema (still 14); results unchanged. The DFD export
+format is now 1.1 (with the page tree); 0.20.1-beta and older still import single-page
+exports and refuse a leveled one, as before.
 
 ### Fixed
 - **Leveled DFD export and import:** a DFD with child pages could not be imported again after
