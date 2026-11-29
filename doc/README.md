@@ -6,6 +6,7 @@ This folder contains everything about TARAflow that is not code.
 |---|---|---|
 | [`reference/`](reference/) | How TARAflow works and how to model with it. These documents are kept current. | Users, analysts |
 | [`reference-cases/`](reference-cases/) | Complete worked examples (smoke detector, CNC manufacturing system, infusion pump system) | Users, trainers |
+| [`ai/`](ai/) | Instructions for an AI assistant that guides a user to a reviewed TARAflow project | Users, AI assistants |
 | [`design/`](design/) | Design and implementation documents, sorted by status | Developers |
 | [`images/`](images/) | Workflow and overview diagrams (`.drawio` sources with rendered `.png` / `.svg`) | All |
 | [`Testing/`](Testing/) | Manual test checklists and recorded results | Developers, release |
