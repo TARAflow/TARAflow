@@ -20,8 +20,8 @@ This folder contains everything about TARAflow that is not code.
 | [taraflow-asset-to-asset-relations.md](reference/taraflow-asset-to-asset-relations.md) / [taraflow-asset-zu-asset-beziehungen.md](reference/taraflow-asset-zu-asset-beziehungen.md) | EN / DE | Direct relationships between assets. Keep both versions in sync. |
 | [taraflow-beziehungen-cheatsheet.md](reference/taraflow-beziehungen-cheatsheet.md) | DE | One-page cheat sheet for all relationships |
 | [dataflow-labeling-convention_v3.md](reference/dataflow-labeling-convention_v3.md) | EN | How data flows are labeled (verbs, `[req_resp]`, DF ids) |
-| [dfd-element-properties.md](reference/dfd-element-properties.md) | EN | Structure and rationale of the DFD element property forms |
-| [TARAflow_Property_Reference.md](reference/TARAflow_Property_Reference.md) | DE | All properties per DFD element type with allowed values |
+| [dfd-element-properties-guide.md](reference/dfd-element-properties-guide.md) | EN | Ideas behind the element properties: effect, unset values, EL/PEL, boundaries, rationales |
+| [dfd-element-properties.en.md](reference/dfd-element-properties.en.md) / [dfd-element-properties.de.md](reference/dfd-element-properties.de.md) | EN / DE | All fields per element type with values and effect — **generated** (`npm run gen:property-reference`) |
 | [TARA_Formaler_Prozess.md](reference/TARA_Formaler_Prozess.md) | DE | The formal TARA process |
 | [Assetbasierte_Steuerung_Bedrohungsanalyse.md](reference/Assetbasierte_Steuerung_Bedrohungsanalyse.md) | DE | Asset-driven control of the threat analysis |
 | [taraflow_prozess_sicherheit.md](reference/taraflow_prozess_sicherheit.md) | DE | How TARAflow keeps the model consistent and current |
