@@ -85,6 +85,9 @@ export function buildDFDExportData(
 /** i18n key of a file that is not a DFD export (xml or elements missing). */
 export const DFD_IMPORT_INVALID_FORMAT = "tabs.dfd.importErrors.invalidFormat";
 
+/** i18n key of a page tree that does not fit its diagram, when no finding names why. */
+export const DFD_IMPORT_INVALID_PAGE_TREE = "tabs.dfd.importErrors.invalidPageTree";
+
 /**
  * Why an export file cannot be imported — as translatable findings (i18n key
  * + params), empty if it can. A multi-page XML is accepted when the file
@@ -164,7 +167,10 @@ function pageTreeFindings(data: {
     assets: data.assets,
   });
   const blockingKeys = new Set([...BLOCKING_PAGE_ISSUES].map(leveledFindingKey));
-  return [...errors, ...warnings, ...infos].filter((f) => blockingKeys.has(f.key));
+  const found = [...errors, ...warnings, ...infos].filter((f) => blockingKeys.has(f.key));
+  // A blocking issue the findings do not name (should one ever be left out
+  // there) still refuses the file — never an import of a broken tree.
+  return found.length > 0 ? found : [{ key: DFD_IMPORT_INVALID_PAGE_TREE }];
 }
 
 /**

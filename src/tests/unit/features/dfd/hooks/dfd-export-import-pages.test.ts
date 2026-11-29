@@ -14,6 +14,7 @@ import {
   DFD_IMPORT_INVALID_FORMAT,
   importedDfdData,
   DFD_EXPORT_VERSION,
+  DFD_IMPORT_INVALID_PAGE_TREE,
 } from "features/dfd/hooks/use-dfd-export-import";
 import { buildAnalysisView } from "features/dfd/services/build-dfd-graph";
 import type { DFDData, DFDExportData, DFDPage } from "features/dfd/models/dfd-types";
@@ -134,6 +135,7 @@ describe("message of a refused import", () => {
       const at = (key: string) => key.split(".").reduce((o, k) => o?.[k], texts);
       for (const key of [
         DFD_IMPORT_INVALID_FORMAT,
+        DFD_IMPORT_INVALID_PAGE_TREE,
         "tabs.dfd.importErrors.failed",
         "tabs.dfd.importErrors.unreadable",
       ]) {

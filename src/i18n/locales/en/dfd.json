@@ -151,6 +151,7 @@
       "importErrors": {
         "failed": "The DFD could not be imported:",
         "invalidFormat": "The file is not a DFD export of TARAflow (xml or elements missing).",
+        "invalidPageTree": "The page tree in the file does not fit its diagram.",
         "unreadable": "The file could not be read: {{message}}"
       },
       "toolbar": {
