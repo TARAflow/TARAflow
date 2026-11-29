@@ -1,18 +1,18 @@
 # TARAflow Referenzbeispiel
-## Sigrist Rauchmelder — Industrieller Brandmelder v5
+## Rauchmelder — Industrieller Brandmelder v5
 
 *Vollständige TARAflow-Projektdokumentation*
 
 > Dieses Dokument enthält alle Elemente, Assets, Beziehungen und Bewertungen
 > zur direkten Eingabe in TARAflow.
 > **v3 — ergänzt um fehlende technische Kommunikationspfade, Prozessumbenennungen
-> und optionale Prozesse gemäss Threat-Model Review (sigrist_rauchmelder_threat_model_review_final)**
+> und optionale Prozesse gemäss Threat-Model Review (rauchmelder_threat_model_review_final)**
 
 ---
 
 ## 1  Systembeschreibung
 
-Der Sigrist Rauchmelder ist ein industrieller Brandmelder auf Basis optischer
+Der Rauchmelder ist ein industrieller Brandmelder auf Basis optischer
 Streulichtmessung. Er erkennt Rauchpartikel durch Vorwärts- und Seitenstreuung
 eines LED-Lichtstrahls, verarbeitet die Messung lokal und übermittelt
 Alarmsignale an eine Brandmeldezentrale via RS485. Konfiguration und
@@ -129,7 +129,7 @@ Rauchentwicklung gefährdet Menschenleben.
 | entityType | service | Automatisiertes System im Gebäude-Brandmeldenetz |
 | trustLevel | medium | Im OT-Netz als vertrauenswürdig angenommen |
 | authenticationMethod | none | ⚠ RS485/Standard-Brandmeldeprotokoll ohne Auth |
-| ownership | external | Gebäudebetreiber — nicht Sigrist-kontrolliert |
+| ownership | external | Gebäudebetreiber — nicht vom Hersteller kontrolliert |
 | threatProfile.category | adjacent_wireless | Lokales Brandmeldenetz — physische Nähe erforderlich |
 | threatProfile.baseFeasibility | low | Zugang zum Brandmeldenetz erfordert physischen Zutritt |
 
@@ -137,21 +137,21 @@ Rauchentwicklung gefährdet Menschenleben.
 
 | Property | Wert | Hinweis |
 |----------|------|---------|
-| entityType | contractor | Sigrist-Techniker oder autorisierter Servicepartner |
+| entityType | contractor | Hersteller-Techniker oder autorisierter Servicepartner |
 | trustLevel | medium | Auth erforderlich. Shared Credentials riskant |
 | authenticationMethod | password | Passwortschutz via WLAN/App. MFA nicht erwähnt |
 | ownership | external | Wartungsdienstleister |
 | threatProfile.category | adjacent_wireless | WLAN-Zugang erfordert physische Nähe (<50m) |
 | threatProfile.baseFeasibility | low | Physische Nähe + Auth erforderlich |
 
-**EE-3 — Sigrist Update Server**
+**EE-3 — Hersteller-Update-Server**
 
 | Property | Wert | Hinweis |
 |----------|------|---------|
-| entityType | service | Sigrist-Backend für Firmware-Updates |
+| entityType | service | Hersteller-Backend für Firmware-Updates |
 | trustLevel | high | Vertrauenswürdiger Hersteller. Supply-Chain-Angriff möglich |
 | authenticationMethod | certificate (angenommen) | TLS + Code-Signing (sollte so sein) |
-| ownership | external | Sigrist AG — technisch extern |
+| ownership | external | Hersteller — technisch extern |
 | threatProfile.category | supply_chain | Hoher Aufwand, aber hohe Wirkung (alle Geräte betroffen) |
 | threatProfile.baseFeasibility | very_low | Sehr hoher Aufwand für Angreifer |
 
@@ -608,7 +608,7 @@ Rauchentwicklung gefährdet Menschenleben.
 
 | Property | Wert | Hinweis |
 |----------|------|---------|
-| protocol | https | Download vom Sigrist Update Server |
+| protocol | https | Download vom Update-Server des Herstellers |
 | direction | unidirectional | Pull (Gerät initiiert) oder Push? |
 | frequency | ondemand | |
 | encryptionInTransit | tls (angenommen) | ⚠ Zertifikat-Pinning? |
@@ -982,7 +982,7 @@ Firmware des Sensor MCU.
 
 ---
 
-**A-11 — Sigrist Update Server** *(Service)* 🔴 High Value Asset
+**A-11 — Hersteller-Update-Server** *(Service)* 🔴 High Value Asset
 
 | CIANAAA | C | I | A | N | AuthN | AuthZ | Acc |
 |---------|---|---|---|---|-------|-------|-----|
@@ -1038,7 +1038,7 @@ Personen im Gebäude die durch ausbleibenden Alarm bei Brandereignis gefährdet 
 | DS-5 | is_an | A-7 | Device Config | Device Config Flash *ist* der Speicher der Netzwerkeinstellungen |
 | P-5 | implements | A-10 | Firmware-Update-Prozess | Firmware Update Manager realisiert den Update-Prozess statisch |
 | P-5 | modifies | A-4 | Controller Firmware | Update Manager überschreibt das Firmware-Image (A-4, nicht DS-4) |
-| EE-3 | is_an | A-11 | Sigrist Update Server | EE-3 *ist* der Update Server — Identitätsbeziehung |
+| EE-3 | is_an | A-11 | Hersteller-Update-Server | EE-3 *ist* der Update Server — Identitätsbeziehung |
 | DF-1 | transports | A-1 | Rauchsensormessung | SPI-Bus überträgt Messwert von CB-1 zu CB-2 |
 | DF-2a | transports | A-2 | Kalibrierparameter | SPI-Bus: Kalibrierkommandos CB-2 → CB-1 (schreibend) |
 | DF-2b | transports | A-2 | Kalibrierparameter | SPI-Bus: Bestätigung CB-1 → CB-2 (Rückrichtung) |
@@ -1279,5 +1279,5 @@ aber Fernkonfiguration unmöglich.
 
 ---
 
-*TARAflow Referenzbeispiel — Sigrist Rauchmelder v5*
+*TARAflow Referenzbeispiel — Rauchmelder v5*
 *Vertraulich — nur für Workshop-Nutzung*

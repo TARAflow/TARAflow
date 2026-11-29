@@ -1,5 +1,5 @@
 // Loading repairs threat and risk text stored as an unresolved i18n key
-// (0.20 patch 30) — the DataTrack case of persisted-threat-text-fix.md:
+// (0.20 patch 30) — the BLE sensor app case of persisted-threat-text-fix.md:
 // threat IF1-D-1 and its risk R-IF1-D-1 showed "general.D-009.threat".
 import { beforeAll, describe, expect, it } from "vitest";
 import { initI18nNode } from "../../../../../taraflow-reporter/cli/i18n-node";
@@ -15,7 +15,7 @@ beforeAll(async () => {
 const project = (threatText: string, riskText: string) => ({
   id: "P",
   schemaVersion: CURRENT_SCHEMA_VERSION,
-  info: { name: "DataTrack", description: "", tags: { domain: [], platform: [], custom: [], regulation: [] }, team: [] },
+  info: { name: "BleSensorApp", description: "", tags: { domain: [], platform: [], custom: [], regulation: [] }, team: [] },
   currentPhase: 0,
   phaseStatus: {},
   settings: {},

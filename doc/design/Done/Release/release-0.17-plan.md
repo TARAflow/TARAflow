@@ -169,7 +169,7 @@ e.g. component tests that already cover the tabs.)*
 10. **Licensed material:** the standards PDFs in the repo root (ISO/SAE 21434,
     IEC 62443-4-2:2019, EN IEC 62443-4-2/prAA, prEN 50742) are never committed, pushed
     or quoted at length — paraphrase and cite clause / line. Text extraction only with a
-    script outside the repo. `Vareo_Risikobeurteilung_Vorschlag.xlsx` and the example
+    script outside the repo. the customer risk-assessment spreadsheet and the example
     `.tara.json` files in the root are the user's — never commit, patch or use as
     fixtures.
 11. **Language:** chat with the user in German; code, comments, commits and docs in

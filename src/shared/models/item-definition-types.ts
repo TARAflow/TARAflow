@@ -44,7 +44,7 @@ export const LIFECYCLE_PHASES: readonly LifecyclePhase[] = [
 
 /** Where a section's content comes from (stage A: by hand; B: import; C: repository). */
 export interface SourceRef {
-  /** e.g. "arc42 AiO 2.0" */
+  /** e.g. "arc42 Product X 2.0" */
   document: string;
   /** e.g. "§3 Context and scope" */
   section?: string;

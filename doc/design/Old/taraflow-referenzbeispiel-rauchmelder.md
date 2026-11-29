@@ -1,5 +1,5 @@
 # TARAflow Referenzbeispiel
-## Sigrist Rauchmelder — Industrieller Brandmelder
+## Rauchmelder — Industrieller Brandmelder
 
 *Vollständige TARAflow-Projektdokumentation*
 
@@ -10,7 +10,7 @@
 
 ## 1  Systembeschreibung
 
-Der Sigrist Rauchmelder ist ein industrieller Brandmelder auf Basis optischer
+Der Rauchmelder ist ein industrieller Brandmelder auf Basis optischer
 Streulichtmessung. Er erkennt Rauchpartikel durch Vorwärts- und Seitenstreuung
 eines LED-Lichtstrahls, verarbeitet die Messung lokal und übermittelt
 Alarmsignale an eine Brandmeldezentrale via RS485. Konfiguration und
@@ -112,7 +112,7 @@ Rauchentwicklung gefährdet Menschenleben.
 | entityType | service | Automatisiertes System im Gebäude-Brandmeldenetz |
 | trustLevel | medium | Im OT-Netz als vertrauenswürdig angenommen |
 | authenticationMethod | none | ⚠ RS485/Standard-Brandmeldeprotokoll ohne Auth |
-| ownership | external | Gebäudebetreiber — nicht Sigrist-kontrolliert |
+| ownership | external | Gebäudebetreiber — nicht vom Hersteller kontrolliert |
 | threatProfile.category | adjacent_wireless | Lokales Brandmeldenetz — physische Nähe erforderlich |
 | threatProfile.baseFeasibility | low | Zugang zum Brandmeldenetz erfordert physischen Zutritt |
 
@@ -120,21 +120,21 @@ Rauchentwicklung gefährdet Menschenleben.
 
 | Property | Wert | Hinweis |
 |----------|------|---------|
-| entityType | contractor | Sigrist-Techniker oder autorisierter Servicepartner |
+| entityType | contractor | Hersteller-Techniker oder autorisierter Servicepartner |
 | trustLevel | medium | Auth erforderlich. Shared Credentials riskant |
 | authenticationMethod | password | Passwortschutz via WLAN/App. MFA nicht erwähnt |
 | ownership | external | Wartungsdienstleister |
 | threatProfile.category | adjacent_wireless | WLAN-Zugang erfordert physische Nähe (<50m) |
 | threatProfile.baseFeasibility | low | Physische Nähe + Auth erforderlich |
 
-**EE-3 — Sigrist Update Server**
+**EE-3 — Hersteller-Update-Server**
 
 | Property | Wert | Hinweis |
 |----------|------|---------|
-| entityType | service | Sigrist-Backend für Firmware-Updates |
+| entityType | service | Hersteller-Backend für Firmware-Updates |
 | trustLevel | high | Vertrauenswürdiger Hersteller. Supply-Chain-Angriff möglich |
 | authenticationMethod | certificate (angenommen) | TLS + Code-Signing (sollte so sein) |
-| ownership | external | Sigrist AG — technisch extern |
+| ownership | external | Hersteller — technisch extern |
 | threatProfile.category | supply_chain | Hoher Aufwand, aber hohe Wirkung (alle Geräte betroffen) |
 | threatProfile.baseFeasibility | very_low | Sehr hoher Aufwand für Angreifer |
 
@@ -417,7 +417,7 @@ Rauchentwicklung gefährdet Menschenleben.
 
 | Property | Wert | Hinweis |
 |----------|------|---------|
-| protocol | https / custom | Download vom Sigrist Update Server |
+| protocol | https / custom | Download vom Update-Server des Herstellers |
 | direction | unidirectional | Pull (Gerät initiiert) oder Push? |
 | frequency | ondemand | |
 | encryptionInTransit | tls (angenommen) | ⚠ Zertifikat-Pinning? |
@@ -587,7 +587,7 @@ Ablauf des Firmware-Downloads, der Signaturprüfung und des Flash-Vorgangs. Komp
 
 ---
 
-**A-11 — Sigrist Update Server** *(Service)* 🔴 High Value Asset
+**A-11 — Hersteller-Update-Server** *(Service)* 🔴 High Value Asset
 
 Externer Dienst der authentische Firmware bereitstellt. Kompromittierung betrifft alle im Feld befindlichen Geräte (Supply-Chain-Angriff).
 
@@ -623,7 +623,7 @@ Externer Dienst der authentische Firmware bereitstellt. Kompromittierung betriff
 | DS-5 | stores | A-7 | Device Config | Netzwerkeinstellungen und Gerätekonfiguration |
 | P-5 | executes | A-10 | Firmware-Update-Prozess | Firmware Update Manager führt Update-Prozess aus |
 | P-5 | modifies | DS-4 | Controller Firmware | Update Manager überschreibt Firmware-Flash |
-| EE-3 | exposes | A-11 | Sigrist Update Server | Update Server exponiert Firmware-Artefakte |
+| EE-3 | exposes | A-11 | Hersteller-Update-Server | Update Server exponiert Firmware-Artefakte |
 
 ### 9.2  Asset → Asset
 
@@ -672,5 +672,5 @@ aber Fernkonfiguration unmöglich.
 
 ---
 
-*TARAflow Referenzbeispiel — Sigrist Rauchmelder*
+*TARAflow Referenzbeispiel — Rauchmelder*
 *Vertraulich — nur für Workshop-Nutzung*

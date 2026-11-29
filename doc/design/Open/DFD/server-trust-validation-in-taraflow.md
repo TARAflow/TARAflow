@@ -248,7 +248,7 @@ where nobody has looked yet. That distinction is exactly what the field exists t
 and losing it here would be a step backward relative to how `exposureLevelSource` and
 `accessModelSource` already work.
 
-## 7. Worked Example — Nussbaum DataTrack (Flutter App)
+## 7. Worked Example — BLE Sensor App (Flutter)
 
 Applying this to the reviewed DFD:
 

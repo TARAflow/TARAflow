@@ -2,7 +2,7 @@
 
 **Version:** 0.1 (draft) · Companion to `ELEMENT-sensor-actuator_v0.4.md` §8.2 · **Purpose:** make per-interaction concrete on one real active sensor before building Phase 6.
 
-The same pattern applies, at lower severity, to the RINCO ultrasonic rangefinder and to a Sigrist optical path — radar is used here because the consequence is unambiguous (automatic emergency braking).
+The same pattern applies, at lower severity, to an ultrasonic rangefinder and to an optical measurement path — radar is used here because the consequence is unambiguous (automatic emergency braking).
 
 ---
 

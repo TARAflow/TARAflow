@@ -19,7 +19,7 @@ import {
 } from "features/hazards/services/importer/xlsx-ods-importer";
 
 // Real safety templates keep the data on a later sheet with a gap row.
-const COVER: (string | number | null)[][] = [["Hazard list — Rotomat"]];
+const COVER: (string | number | null)[][] = [["Hazard list — Machine X"]];
 const HAZARDS: (string | number | null)[][] = [
   ["ID", "Gefährdung", "Severity"],
   ["H-01", "Überdruck im Behälter", 3],

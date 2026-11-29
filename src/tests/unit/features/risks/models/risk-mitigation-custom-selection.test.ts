@@ -3,8 +3,8 @@
 // Custom (non-catalog) mitigations are selected WITHOUT an id — only catalog
 // entries carry one. The Risk dialog used to store the custom free text as
 // `id`, so consumers treated the sentence as a catalog/i18n key (i18next
-// "missingKey mitigations <sentence>.mitigation"). Seen in the Nussbaum
-// DataTrack project (R-DS6-I-1).
+// "missingKey mitigations <sentence>.mitigation"). Seen in a BLE sensor app
+// project (R-DS6-I-1).
 
 import { describe, it, expect } from "vitest";
 import {

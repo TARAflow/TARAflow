@@ -442,7 +442,7 @@ export function suggestTargetField(header: string): {
 }
 ```
 
-**Praxisbeispiel – EM2 Safety-Analyse Excel:**
+**Praxisbeispiel – Safety-Analyse-Excel einer Schweissmaschine:**
 
 | Originalspalte | Vorgeschlagenes Zielfeld | Confidence |
 |---|---|---|

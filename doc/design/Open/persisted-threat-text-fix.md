@@ -31,7 +31,7 @@ in their `threatDescription` / `attackDescription` / `causeDescription` fields
 instead of the localized text. The UI then renders that literal string, because
 these fields are treated as final display text and are never re-translated.
 
-Concrete instance (project `DataTrack`):
+Concrete instance (a BLE sensor app project):
 
 ```
 threats.perElementTables[1].threats[2]   (IF1-D-1)  threatDescription = "general.D-009.threat"
@@ -229,7 +229,7 @@ detectable placeholder so the missing-translation report (3.6) still flags it.
   `sync-threats-with-graph.text-refresh.test.ts` reproducing the `D-009` case.
 - **Deliverable:** opening a project and syncing heals stale text.
 - **Risk:** low–medium; runs inside existing sync, so cover with a regression
-  fixture built from the `DataTrack` case.
+  fixture built from the BLE sensor app case.
 
 ### Phase 3 — Repair migration (defect B, at-rest projects)
 - Add `migrate-6-to-7.ts` + register in `versions/index.ts`; bump
@@ -302,7 +302,7 @@ detectable placeholder so the missing-translation report (3.6) still flags it.
 
 1. Generating a threat whose translation is missing yields a **detectable
    placeholder**, never a dotted i18n key. *(Phase 1)*
-2. Opening the `DataTrack` project and syncing replaces
+2. Opening the BLE sensor app project and syncing replaces
    `general.D-009.threat` with the real `D-009` text. *(Phase 2)*
 3. Loading any pre-schema-7 project repairs all unresolved threat/risk text and
    bumps to schema 7; running the migration twice changes nothing. *(Phase 3)*

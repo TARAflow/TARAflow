@@ -17,7 +17,7 @@ Three things to weigh before building it, from the review discussion:
   product behind one repo, the shipped project-level binding already expresses
   the traceability; element-level adds little. It pays off when one DFD has
   several Function/Process/System assets from *different* repos/versions
-  (e.g. DataTrack: BLE sensor + Flutter app + cloud; IMIR in an SMGW context).
+  (e.g. BLE sensor + Flutter app + cloud; a HAN module in an SMGW context).
   Trigger (a): a real analysis object with 2+ code elements from distinct
   sources where project-level demonstrably no longer expresses the traceability.
 

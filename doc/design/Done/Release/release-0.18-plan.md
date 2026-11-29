@@ -153,7 +153,7 @@ As in the 0.17 plan §6, in short:
 6. **i18n JSON:** insert keys textually next to an existing key; `git diff --stat` shows
    insertions only.
 7. **Licensed texts** in `Standards/` are never committed or quoted at length; root
-   `.tara.json` files and `Vareo_Risikobeurteilung_Vorschlag.xlsx` are the user's.
+   `.tara.json` files and the customer risk-assessment spreadsheet are the user's.
 8. **Language:** chat German; code, commits, docs English; every UI string DE + EN.
 
 ## 5. Design note MT-1 / MT-2 (B)

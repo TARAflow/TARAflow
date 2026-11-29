@@ -397,7 +397,7 @@ describe("DiffService — the editor's view is no change", () => {
 
 
 describe("DiffService — key order is no change (canonical comparison)", () => {
-  // DataTrack, toggling a regulation tag: the threat sync re-created the
+  // BLE sensor app project, toggling a regulation tag: the threat sync re-created the
   // mitigation hint as {id, alreadyImplemented, …}; the file holds it with
   // sorted keys. Same content → no Threats change in the commit message.
   const threats = (mitigation: Record<string, unknown>) => ({

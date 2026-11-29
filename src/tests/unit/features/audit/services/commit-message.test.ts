@@ -87,14 +87,14 @@ describe("generateCommitMessage", () => {
 
   it("includes a Project trailer with id when a project is given", () => {
     const msg = generateCommitMessage(
-      baseData({ projectName: "Statron CRA", projectId: "proj_1730" }),
+      baseData({ projectName: "Example CRA", projectId: "proj_1730" }),
     );
-    expect(/^Project: Statron CRA \[proj_1730\]$/m.test(msg)).toBe(true);
+    expect(/^Project: Example CRA \[proj_1730\]$/m.test(msg)).toBe(true);
   });
 
   it("omits the id bracket when only a name is given", () => {
-    const msg = generateCommitMessage(baseData({ projectName: "Statron CRA" }));
-    expect(/^Project: Statron CRA$/m.test(msg)).toBe(true);
+    const msg = generateCommitMessage(baseData({ projectName: "Example CRA" }));
+    expect(/^Project: Example CRA$/m.test(msg)).toBe(true);
   });
 
   it("omits the Project trailer entirely when no project is given", () => {

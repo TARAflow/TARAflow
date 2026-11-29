@@ -279,7 +279,7 @@ SRM-3 (security context).
   type ItemSectionId = "boundary" | "functions" | "architecture"
                      | "environment" | "constraints";
   interface SourceRef {
-    document: string;                    // e.g. "arc42 AiO 2.0"
+    document: string;                    // e.g. "arc42 Product X 2.0"
     section: string;                     // e.g. "§3 Kontextabgrenzung"
     bindingId?: string;                  // existing SourceBinding (repo + pinned commit)
     path?: string;                       // file in that repo, e.g. docs/arc42/03_context.adoc
@@ -917,7 +917,7 @@ discard them or set them back to `schemaVersion: 9` before the release.
 | 9 | Phases 5 + 7 — concept traceability, report by work product, readiness check | x-beta | no | fence |
 | later | Phases 6, 8 (stage C of arc42 with 8) | x-beta | no | fence if new fields are stored |
 
-**Why 3a first:** an ISO project (APS) is running in TARAflow under
+**Why 3a first:** an ISO project (a customer project) is running in TARAflow under
 `iso-21434`; RQ-15-15/16 are the normative gaps an assessor stops at
 immediately. 3a: value 1–5 via the formula mapping and risk per threat
 scenario (MAX over paths), using today's impact per asset × security goal; no
@@ -1017,7 +1017,7 @@ Added in rev. 2 (2026-10-24):
     aggregation and does not set `isHazardTarget` (Phase 1H point 3).
 14. **[D] Order and releases (§5):** 0 → 3a → 1 → 1 stage B → 1H → 2 → 3b → 4 →
     5+7 → 6, 8, on the branch `feature/iso21434-conformance`. 3a is pulled
-    forward because the APS project runs under `iso-21434`. Migrations (3a,
+    forward because a customer project runs under `iso-21434`. Migrations (3a,
     2, 3b) and value changes get their own minor beta; additive releases stay
     a beta patch even though they bump the schema (decision 15). The superseded support design moved to `doc/Done`, the old
     `taraflow-iso21434-todo.md` checklist to `doc/Old`.

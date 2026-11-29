@@ -17,7 +17,7 @@
 //
 // CAPABILITY (Option B): explicit `tlsTermination` on Process/Multiprocess,
 // decoupled from authenticationRequired. Encryption capability and auth
-// mechanism are independent facts (Sigrist: an HTTPS server with password login
+// mechanism are independent facts (seen in a real project: an HTTPS server with password login
 // has tlsTermination="server" AND authenticationRequired="password").
 
 import type {

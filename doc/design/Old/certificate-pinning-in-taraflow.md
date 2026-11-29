@@ -102,7 +102,7 @@ For any DataFlow where `encryptionInTransit ∈ {tls, mtls}`:
 
 This mirrors exactly how `integrityProtection: "none" | "crc"` vs. `"hmac" | "signature"` toggles the Tampering threat today.
 
-## 6. Worked Example — Nussbaum DataTrack (Flutter App)
+## 6. Worked Example — BLE Sensor App (Flutter)
 
 Applying this to the reviewed DFD:
 

@@ -1,6 +1,6 @@
 # TARAflow — Element Properties Referenz
 
-**Sigrist Photometer AG | TurBiScat PM 40 / SiDis AD 40**  
+**Beispielsystem: optisches Messgerät mit Sensoreinheit und Anzeige-/Steuereinheit**  
 Vollständige Beschreibung aller Properties pro DFD-Elementtyp, inkl. zulässiger Werte und Beispiele.
 
 ---
@@ -202,7 +202,7 @@ Gilt für: alle funktionalen Blöcke innerhalb einer Chip Boundary (P-1 bis P-14
 ### 1.11 `owner`
 **Typ:** Freitext  
 **Zweck:** Verantwortlicher Entwickler / Team für diesen Prozess.  
-**Beispiel:** `"Embedded Team — Sigrist Photometer AG"`
+**Beispiel:** `"Embedded Team — Muster AG"`
 
 ---
 
@@ -236,7 +236,7 @@ Gilt für: TB-1 bis TB-4.
 | `physical` | Physische Zugangskontrollgrenze | — |
 | `legal` | Rechtliche / vertragliche Grenze | — |
 | `device` | Gerätegrenze (Embedded Device ↔ Host) | — |
-| `peripheral` | MCU ↔ externer Chip (SPI, I2C, UART Sensor/EEPROM) | **TB-1** (SiDis ↔ TurBiScat via UART) |
+| `peripheral` | MCU ↔ externer Chip (SPI, I2C, UART Sensor/EEPROM) | **TB-1** (Steuereinheit ↔ Sensoreinheit via UART) |
 | `boot` | Bootloader ↔ Application-Grenze | — |
 | `debug` | Debug-/Programmier-Interface (SWD, JTAG, UART Console) | **TB-4** (Debug-Schnittstellen) |
 
@@ -291,7 +291,7 @@ Gilt für: TB-1 bis TB-4.
 
 ## 3. Chip Boundary Properties
 
-Gilt für: CB-1 (EG_Core MCU, SiDis), CB-2 (Sensor MCU, TurBiScat).
+Gilt für: CB-1 (Haupt-MCU, Steuereinheit), CB-2 (Sensor-MCU, Sensoreinheit).
 
 ### 3.1 `chipType`
 **Typ:** Auswahl  
@@ -856,7 +856,7 @@ Gilt für: DF-1 bis DF-10.
 | `on_chip` | Interner Chip-Bus (Register, interne Peripherie) | EL0 | Nur via Debug-Interface | — |
 | `on_board` | PCB-Leiterbahn, gleiche Platine | EL0/EL1 | Physische PCB-Beschädigung | DF-10 (ADC intern) |
 | `in_enclosure` | Kabel/Leiterbahn in versiegeltem Gehäuse | EL1 | Gehäuse öffnen erforderlich | DF-7 (SPI → SD-Card) |
-| `field_cable` | Externes Feldkabel (M12, DIN-Schiene, Kabelkanal) | EL1/EL2 | **Stecker abziehen, Kabel durchtrennen** | DF-1, DF-2 (SiDis ↔ TurBiScat) |
+| `field_cable` | Externes Feldkabel (M12, DIN-Schiene, Kabelkanal) | EL1/EL2 | **Stecker abziehen, Kabel durchtrennen** | DF-1, DF-2 (Steuereinheit ↔ Sensoreinheit) |
 | `local_network` | Kabelgebundenes lokales OT/IT-Netzwerksegment | EL2 | Port-Flooding, Kabelzug am Switch | DF-3, DF-4 (Feldbus via Ethernet) |
 | `enterprise_network` | OT-IT-Übergangszone, Unternehmensnetzwerk | EL3 | Broadcast-Storm, ARP-Poisoning | — |
 | `wireless_local` | Lokale Funkverbindung (WLAN, Bluetooth) innerhalb Gebäude | EL3 | **Störsender (Jammer), 802.11 Deauth-Attack** | DF-5, DF-6 (via WLAN) |
@@ -1141,5 +1141,5 @@ Erforderlich für EN 50742 / MVO 2027 Dokumentation.
 
 ---
 
-*TARAflow Property Reference — Sigrist Photometer AG — TurBiScat PM 40 / SiDis AD 40*  
+*TARAflow Property Reference*  
 *Vertraulich — nur für interne Workshop-Nutzung*

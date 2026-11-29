@@ -4,7 +4,7 @@
 // as untitled accordions sharing the React key "none-undefined" and survived
 // every regeneration. normalizeThreatTables dissolves them into the table of
 // the threat's own trust boundary, aligns manual threats with their table and
-// makes manual labels unique. Shapes mirror the Nussbaum DataTrack project.
+// makes manual labels unique. Shapes mirror a real BLE sensor app project.
 
 import { describe, it, expect } from "vitest";
 import type { Threat, ThreatTable } from "features/threats/models/threat-types";

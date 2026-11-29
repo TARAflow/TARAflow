@@ -2,7 +2,7 @@
 //
 // Risk identity (schema 6 → 7): Risk.id "R-<threat display id>" → "R-<threat
 // UUID>", references repointed in one pass. The fixture reproduces the two
-// failure modes seen in a real project (Nussbaum DataTrack):
+// failure modes seen in a real project (BLE sensor app):
 //   - a renumber left R-DF31-I-1 pointing at the threat now labelled DF32-I-1
 //   - two risks shared the id R-DS4-T-1 (manual + generated threat, same label)
 

@@ -5,7 +5,7 @@
 //     stem (every table, generated and manual), and persists that number;
 //   - after a regeneration re-attaches manual threats, a manual threat whose
 //     label the generator just issued is moved to the next free number.
-// Both failure modes were seen in a real project (Nussbaum DataTrack):
+// Both failure modes were seen in a real project (BLE sensor app):
 // DS4-I-1 existed twice (manual + generated) and a manual "-2" collapsed
 // onto "-1" at the next relabel because sequenceNumber was left at 1.
 
