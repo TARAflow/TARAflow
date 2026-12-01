@@ -25,6 +25,8 @@ Per risk:
 
 For EN 50742 A, check that every relevant risk has an SRSL and that the measures match the requirements of that level.
 
+**Chat mode:** ask for a fresh risk export before every batch and return the whole file. The import replaces the complete risk register — a file made from an older export would undo the user's changes since then. Remind the user of this each time.
+
 ### How to rate likelihood
 
 - Rate as the attacker the preset describes; use exposure level, physical access and existing controls from the model.

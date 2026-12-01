@@ -40,7 +40,7 @@ Block 4 — protection already in place
 6. **Numbering:** P-1, DS-1, EE-1, DF-1, IF-1, TB-1, …; on child pages P-1.1, DS-1.1, DF-1.1.
 
 **Repository mode:** build the diagram pages and elements with the services used in `src/tests/examples/` (see `pump-station-diagram.ts`); open the result and check the validation messages.
-**Chat mode:** produce the DFD import file (draw.io XML plus element properties; format: `reference/` *(in preparation)*).
+**Chat mode:** ask the user for a DFD export first and produce the import file in the same shape: draw.io XML plus element properties, and for child pages the page tree (format 1.1, TARAflow 0.20.2-beta or later). Keep the page ids of the export. See [`agent-guide.md` § 4](../agent-guide.md#chat-mode).
 
 ## Review
 
@@ -50,12 +50,12 @@ Block 4 — protection already in place
 | Facts | Protocols, directions and the state of debug ports are correct. |
 | Assumptions | Every property set from an assumption is acceptable. |
 | Proposals | Boundaries are where the user sees them (trust, chip, physical). |
-| TARAflow | The DFD tab shows **no errors and no warnings**. Ask the user to send the list of messages if there are any. |
+| TARAflow | The DFD tab shows **no errors**. Every warning left is either fixed or explained in one sentence the user agrees with. Ask the user to send the list of messages. |
 | TARAflow | Every Multiprocess either has a balanced child page or is a black box. |
 
 ## Gate
 
-The user approves the DFD with an empty validation list. Remind the user: this is the version the threats will be generated from.
+The user approves the DFD: no errors, every remaining warning explained. Remind the user: this is the version the threats will be generated from.
 
 ## Common mistakes
 

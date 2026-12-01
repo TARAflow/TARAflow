@@ -30,7 +30,7 @@ Block 3 — safety (only if safety-relevant)
 3. **Hazard list** (safety-relevant products only): per hazard a short label, description, ISO 12100 hazard type (mechanical, electrical, thermal, noise, vibration, radiation, material/substance, ergonomic, environment, combined, other), physical hazard potential (low / medium / high), reference to the source document, and whether it is in scope of this system. Take the hazards from the user's safety analysis; do not invent new ones. If you see a hazard that seems missing, list it as a question.
 
 **Repository mode:** set `info` and `info.tags` in the project, add the hazards.
-**Chat mode:** give the profile and tags as text for the General tab; give the hazards as CSV for the Hazard tab import (format: `reference/` *(in preparation)*).
+**Chat mode:** give the profile and tags as text for the General tab; give the hazards as a CSV with a header row for the Hazard tab import — the import lets the user map your columns to the hazard fields in a dialog (see [`agent-guide.md` § 4](../agent-guide.md#chat-mode)).
 
 ## Review
 

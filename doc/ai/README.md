@@ -4,6 +4,10 @@ This folder contains instructions for an AI assistant (Claude, ChatGPT, Copilot 
 
 **The assistant drafts; you decide.** Every rating the assistant makes is a proposal with a rationale. Nothing counts as done until you have reviewed it in TARAflow.
 
+> **Confidential material.** A TARA describes the weak points of a product: interfaces, debug ports, keys, protection measures. Give it only to an assistant your organisation has approved for such data (contract with the provider, customer NDA, or a model that runs on your own infrastructure). If in doubt, ask before you start — and never give the assistant passwords, tokens or private keys.
+
+**TARAflow version:** 0.20.2-beta or later. Older versions cannot import a DFD with child pages (chat mode).
+
 ## How to start
 
 1. Open a new conversation with your assistant.
@@ -58,6 +62,7 @@ You do not need everything at the start; the assistant asks per phase. The more 
 | Assistant can | read this repository and run Node (e.g. Claude Code, Copilot agent) | only read and write files in the conversation |
 | It produces | a complete `.tara.json`, built with TARAflow's own services and checked with the results dump | import files per tab (DFD, assets, hazards, risks) |
 | Reliability | high — TARAflow computes threats and risks | lower — check every import carefully |
+| State | ready | usable, still limited: it works through the exports of your TARAflow (see [`agent-guide.md` § 4](agent-guide.md#chat-mode)); a reference of the import formats is in preparation |
 
 The assistant tells you at the start which mode it can use.
 
