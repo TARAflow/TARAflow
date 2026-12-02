@@ -1,8 +1,8 @@
 # TARAflow — Input from EmbedRisk: SL-T Attacker Profile, EN IEC 62443 prAA:2026, MITRE EMB3D
 
-> **Purpose of this document:** a listener of a TARAflow talk sent his own tool, EmbedRisk. This document records the three points from that review that are worth following up in TARAflow, with the current state verified in code, the open questions, and proposed work packages. It decides nothing; the decisions are listed in §6.
+> **Purpose of this document:** a listener of a TARAflow talk sent his own tool, EmbedRisk. This document records the three points from that review that are worth following up in TARAflow, with the current state verified in code, the open questions, and proposed work packages. Decisions and their state are listed in §6.
 
-**Status:** Open — analysis only, no decision (2026-12-02)
+**Status:** Open — rev. 2 (2026-12-02): release assignment of F-1..F-3 and EMB-2a/2b/2c (§4.5, §6, `roadmap-to-1.0.md` v0.14); rev. 1: analysis only
 **Code baseline:** `6a09b1d` (TARAflow), `511684d` (EmbedRisk, github.com/npaulat99/EmbedRisk, GPL-3.0)
 **Related:**
 - `doc/design/Open/Threat/TARAflow_ThreatEnrichment.md` — Level 1 / Level 2 threat generation, Phase E1 (MITRE ATT&CK)
@@ -128,14 +128,18 @@ The mapping is a first pass from catalogue texts and contexts; each entry must b
 
 ### 4.5 Proposed work packages
 
-| WP | Content | Schema change | Depends on |
-|---|---|---|---|
-| EMB-0 | Local EMB3D data copy (JSONL) with version pin + MITRE notice in THIRD_PARTY_NOTICES / About | no | — |
-| EMB-1 | `emb3dRefs` on threat templates for the 39 covered/partial TIDs; show in Threat tab and report | template format only | EMB-0 |
-| EMB-2 | New templates for the 16 "template missing" TIDs, using existing properties | no | EMB-1 |
-| EMB-3 | EMB3D mitigations (MID) into the mitigation catalogue, with their 62443 CR reference | no | EMB-1 |
-| EMB-4 | Property extensions, one design each: external RAM, virtualization, update chain, custom programs | yes | field-purpose register |
-| EMB-5 | Code-level TIDs as Level 2 references (with CWE) | no | Enrichment E1 hook |
+| WP | Content | Schema change | Depends on | Release |
+|---|---|---|---|---|
+| EMB-0 | Local EMB3D data copy (JSONL) with version pin + MITRE notice in THIRD_PARTY_NOTICES / About | no | — | 1.x |
+| EMB-1 | `emb3dRefs` on threat templates for the 39 covered/partial TIDs; show in Threat tab and report | template format only | EMB-0 | 1.x |
+| EMB-2a | New hardware templates: TID-103, TID-105, TID-118 | no | — | **0.21** |
+| EMB-2b | New update / credential templates: TID-210, -215, -217, -311, -312, -314, -328 | no | — | **0.22** |
+| EMB-2c | Remaining new templates: TID-203, -205, -218, -226, -329, -412 | no | — | not planned (R-8) |
+| EMB-3 | EMB3D mitigations (MID) into the mitigation catalogue, with their 62443 CR reference | no | EMB-1 | 1.x |
+| EMB-4 | Property extensions, one design each: external RAM, virtualization, update chain, custom programs | yes | field-purpose register | not planned (R-8) |
+| EMB-5 | Code-level TIDs as Level 2 references (with CWE) | no | Enrichment E1 hook | not planned (enrichment) |
+
+Release assignment (user 2026-12-02, `roadmap-to-1.0.md` v0.14): everything that changes threat results goes before the release candidate (roadmap rule 1) and into the release whose theme it shares — hardware templates with the physical attacks of 0.21, update / credential templates with model coverage stage 2 and EN 18031 in 0.22. EMB-2a/2b therefore do **not** depend on EMB-1: the templates are written in TARAflow's own wording and the TID is recorded here (Appendix A); the `emb3dRefs` are added with EMB-1 after 1.0.
 
 EMB-0 answers open decision 1 of `TARAflow_ThreatEnrichment.md` (local copy vs. API) for EMB3D: local, because TARAflow is an offline Electron app and the reference must be reproducible in the audit trail. Adding templates (EMB-2) changes what the generator produces — it falls under the catalogue-divergence handling (catalogue version stamp, sync banner).
 
@@ -153,15 +157,15 @@ Not caused by EmbedRisk, but found while checking the ChipBoundary templates. Ea
 
 ## 6. Decisions needed
 
-| # | Decision | Options |
-|---|---|---|
-| D1 | Point 1 at all? | consistency check (§2.3) / not now |
-| D2 | Which SL-T drives the attacker (Q1-a) | max over FRs / per STRIDE → FR / project-wide choice |
-| D3 | Check on attack-tree leaves (Q1-c) | yes / aggregated risk only |
-| D4 | 4-1 prAA compliance profile | after draft review / merged with EN 40000-1-2 profile / no |
-| D5 | EMB3D as Level 1 source | yes (EMB-0..3) / references only (EMB-1) / no |
-| D6 | Property extensions (EMB-4) | which of the four clusters, in which order |
-| D7 | F-1..F-3 | fix now as separate patches / with EMB-2 |
+| # | Decision | Options | State |
+|---|---|---|---|
+| D1 | Point 1 at all? | consistency check (§2.3) / not now | **after 1.0** (user 2026-12-02), once the prAA drafts are checked |
+| D2 | Which SL-T drives the attacker (Q1-a) | max over FRs / per STRIDE → FR / project-wide choice | open |
+| D3 | Check on attack-tree leaves (Q1-c) | yes / aggregated risk only | open |
+| D4 | 4-1 prAA compliance profile | after draft review / merged with EN 40000-1-2 profile / no | open |
+| D5 | EMB3D as Level 1 source | yes (EMB-0..3) / references only (EMB-1) / no | **partly decided** (user 2026-12-02): EMB-2a in 0.21, EMB-2b in 0.22, EMB-0/1/3 in 1.x |
+| D6 | Property extensions (EMB-4) | which of the four clusters, in which order | not before 1.0 |
+| D7 | F-1..F-3 | fix now as separate patches / with EMB-2 | **decided** (user 2026-12-02): 0.21, three separate commits |
 
 ---
 
