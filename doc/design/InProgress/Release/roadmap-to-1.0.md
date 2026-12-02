@@ -1,6 +1,6 @@
 # TARAflow — roadmap to 1.0.0
 
-**Status:** v0.15 · 2026-12-02 · v0.15: EMB-2b wording — TID-210 / TID-217 vs. the unsigned-update gap T-004 (review 2026-12-02); EN 40000-1-2 profile after 1.0 (user 2026-12-02) · v0.14: EmbedRisk input — catalogue fixes F-1 – F-3 and the EMB3D hardware templates in 0.21, the EMB3D update / credential templates in 0.22, EMB3D references and the SL-T check after 1.0 (user 2026-12-02) · v0.13 · 2026-11-27 · v0.13: SSH key handling — the key path checked, no hanging ssh prompts, where Resolve takes its credentials from, in 0.21 (user 2026-11-27) · v0.12: open-work findings that click through to the implementation dialog, and an implementation status filter in the risks tab, in 0.21 (user 2026-11-27) · v0.11: dismiss unsuitable proposed mitigations / verifications per threat, and the catalogue leak of gap template I-001, in 0.21 (user 2026-11-27) · v0.10 · 2026-11-21 · v0.10: EN 50742 B done (0.20 patches 09 – 19), tag rules (one base method, A as an overlay — user 2026-11-21) · v0.9: results dump of 0.19 done (0.20 patch 01); four small
+**Status:** v0.16 · 2026-12-02 · v0.16: EN 40000-1-2 profile in 0.22 next to EN 40000-1-4 — same series (user 2026-12-02) · v0.15: EMB-2b wording — TID-210 / TID-217 vs. the unsigned-update gap T-004 (review 2026-12-02); EN 40000-1-2 profile after 1.0 (user 2026-12-02) · v0.14: EmbedRisk input — catalogue fixes F-1 – F-3 and the EMB3D hardware templates in 0.21, the EMB3D update / credential templates in 0.22, EMB3D references and the SL-T check after 1.0 (user 2026-12-02) · v0.13 · 2026-11-27 · v0.13: SSH key handling — the key path checked, no hanging ssh prompts, where Resolve takes its credentials from, in 0.21 (user 2026-11-27) · v0.12: open-work findings that click through to the implementation dialog, and an implementation status filter in the risks tab, in 0.21 (user 2026-11-27) · v0.11: dismiss unsuitable proposed mitigations / verifications per threat, and the catalogue leak of gap template I-001, in 0.21 (user 2026-11-27) · v0.10 · 2026-11-21 · v0.10: EN 50742 B done (0.20 patches 09 – 19), tag rules (one base method, A as an overlay — user 2026-11-21) · v0.9: results dump of 0.19 done (0.20 patch 01); four small
 items from the 0.19 manual test and review in 0.20; EN 40000-1-4 with EN 18031 in 0.22 (user
 2026-11-20) · v0.8: the Audit SSH key field without effect (review 2026-11-20) · v0.7: 0.20 also hardens git:rawInDir and shows a component's boundary interfaces (review / user 2026-11-19/20) · v0.6: acknowledged audit findings in 0.20 (user 2026-11-17) · v0.5: snapshot hash test from 0.20 (reference 0.19, re-based in 0.21); where R-6 / R-7 go if decided for 1.0; the deliberate exception of 0.23 to rule 2 (review of cb0eabe5, second instance) · v0.4: review of the order against the design documents and
 the code (second instance, user 2026-11-14) — guard rails first in 0.20 (results dump,
@@ -95,7 +95,7 @@ once released); the design of each item stays in its own design document.
 | **0.19.0-beta** | Component import — **released 2026-11-14** | Polarion listed "planned" | file: yes (schema 14, retired asset fields) |
 | **0.20** | **Guard rails** (rule 3) and **EN 50742 Approach B** | EN 50742 A SRSL0 guard (after the stamp); repair of raw i18n keys saved as threat / risk text | results: yes (SRSL0 guard); file: additive (retention field), repair |
 | **0.21** | **Threat results correct** — physical attacks and sensors / actuators | **the one batch of field retirements** (D2, old values kept as text — R-5); DFD graph builder without side effects; typed `linkedElement` / `dataFlow`; ChipBoundary catalogue fixes F-1 – F-3 and three EMB3D hardware templates | results: yes (on regeneration); file: yes (snapshot hash — "Refresh stored state" once) |
-| **0.22** | **EN 18031-1 / -2 / -3** and **EN 40000-1-4** (shared mechanism catalogue) | model coverage stage 2 (threats and matrix react to `updateEncryption`, `keyRenewal`; F-7 certificate management); EMB3D update / credential templates; time source | results: yes (stage 2 threats); file: additive |
+| **0.22** | **EN 18031-1 / -2 / -3** and **EN 40000-1-4** (shared mechanism catalogue); **EN 40000-1-2** profile | model coverage stage 2 (threats and matrix react to `updateEncryption`, `keyRenewal`; F-7 certificate management); EMB3D update / credential templates; time source | results: yes (stage 2 threats); file: additive |
 | **0.23** | **ISO/SAE 21434 risk model** — alone | phase 2 (damage scenarios as objects) and 3b under R-10; ISO safety impact (Se4); methodology sentences; manual ISO test with a component import | file: yes (schema — last structural change); ISO results: where several damage scenarios exist |
 | **0.24** | **EN 303 645** | rating context display (model field purpose phase 2); `DataFlow.frequency: once`; rest of phase 4; audit round model | file: additive (`frequency: once`); config / commits: yes (round field) |
 | **0.25** | **ISO/SAE 21434 compliance module** | ISO phase 5 (cybersecurity requirements, additive) | file: additive |
@@ -451,7 +451,7 @@ Designs: `doc/design/Open/Threat/transducer-threat-catalogue-design.md` (phase 0
 - Release note: the fixes and the new templates change ChipBoundary / Interface threats on
   regeneration.
 
-### 3.3 0.22 — EN 18031 and EN 40000-1-4
+### 3.3 0.22 — EN 18031, EN 40000-1-4 and EN 40000-1-2
 
 - **EN 40000-1-4** (user 2026-11-20, after a talk with TÜV Süd): its technical controls are
   the mechanisms of the EN 18031 series (ACM, AUM, SUM, SSM, SCM, LGM, DLM, UNM, RLM, NMM,
@@ -461,6 +461,13 @@ Designs: `doc/design/Open/Threat/transducer-threat-catalogue-design.md` (phase 0
   the text. One mechanism catalogue for both standards, the additional controls as a module
   of their own. Only a table of contents so far — no matrix from headings: the draft text
   is needed first.
+- **EN 40000-1-2** (user 2026-12-02, `embedrisk-input-emb3d-slc-design.md` §1): its clauses
+  as a compliance profile in the Compliance tab — in 0.22 because it is part of the same
+  series as EN 40000-1-4. Same condition: the draft text in `Standards/` first, no matrix
+  from headings; if it is not there when 0.22 starts, the profile moves to after 1.0 (§5)
+  instead of being built from the table of contents. A profile is additive — no change of
+  threat or risk results. Check the overlap with a possible 62443-4-1 profile (same doc
+  D4).
 
 - Licensed texts: FprEN 18031-1 / -2 / -3 (May 2024) in `Standards/`. Coverage document
   per part (requirement IDs exist: `[XXX-n]`), K-points first, then the modules — gate in
@@ -602,10 +609,6 @@ list — users review once instead of twice; the rest changes no values.
 - **SL-T consistency check** (same doc §2, D1 – D3): a finding when a risk's expertise
   rating lies above the attacker the SL-T covers — after the EN IEC 62443-4-1 / -4-2
   prAA:2026 drafts are checked (§3); a validation finding only, no change of results.
-- **EN 40000-1-2 compliance profile** (user 2026-12-02, `embedrisk-input-emb3d-slc-design.md`
-  §1): its clauses as a profile in the Compliance tab. Same condition as EN 40000-1-4: the
-  draft text in `Standards/` first — no matrix from headings. Check the overlap with a
-  possible 62443-4-1 profile (same doc D4).
 - Doc generator rework (beyond the phase 0 snapshots), reporter leftovers
   (`phase-7-reporter-design.md`: cardinality statement, emission policy, mitigation effect
   per tree, tree image), DocBook export.

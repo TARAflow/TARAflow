@@ -2,7 +2,7 @@
 
 > **Purpose of this document:** a listener of a TARAflow talk sent his own tool, EmbedRisk. This document records the three points from that review that are worth following up in TARAflow, with the current state verified in code, the open questions, and proposed work packages. Decisions and their state are listed in §6.
 
-**Status:** Open — rev. 3 (2026-12-02): EMB-2b decision note on TID-210 / TID-217 vs. gap T-004 (§4.5); next step of §3 against the 4-2 draft already in `Standards/`; D4 and the 4-1 scope decision; EN 40000-1-2 profile in the roadmap (§1); rev. 2 (2026-12-02): release assignment of F-1..F-3 and EMB-2a/2b/2c (§4.5, §6, `roadmap-to-1.0.md` v0.14); rev. 1: analysis only
+**Status:** Open — rev. 4 (2026-12-02): EN 40000-1-2 profile planned in 0.22 next to EN 40000-1-4 (§1, `roadmap-to-1.0.md` v0.16); rev. 3 (2026-12-02): EMB-2b decision note on TID-210 / TID-217 vs. gap T-004 (§4.5); next step of §3 against the 4-2 draft already in `Standards/`; D4 and the 4-1 scope decision; EN 40000-1-2 profile in the roadmap (§1); rev. 2 (2026-12-02): release assignment of F-1..F-3 and EMB-2a/2b/2c (§4.5, §6, `roadmap-to-1.0.md` v0.14); rev. 1: analysis only
 **Code baseline:** `6a09b1d` (TARAflow), `511684d` (EmbedRisk, github.com/npaulat99/EmbedRisk, GPL-3.0)
 **Related:**
 - `doc/design/Open/Threat/TARAflow_ThreatEnrichment.md` — Level 1 / Level 2 threat generation, Phase E1 (MITRE ATT&CK)
@@ -18,7 +18,7 @@
 EmbedRisk is a TRA tool for embedded OT field devices (React web app + VS Code extension, one JSON file per TRA step, Copilot agents that interview the engineer and propose threats). Compared with TARAflow it has no property-driven threat generation, no asset-to-asset relations, no hazard chain, no signed audit trail and no ISO 21434 / EN 50742 support.
 
 Out of scope here:
-- **EN 40000-1-2 clause mapping** — straightforward as a compliance profile in the Compliance tab; no design work needed beyond the profile itself. Planned after 1.0 (`roadmap-to-1.0.md` §5), with the same condition as EN 40000-1-4: the draft text in `Standards/` first, no matrix from headings.
+- **EN 40000-1-2 clause mapping** — straightforward as a compliance profile in the Compliance tab; no design work needed beyond the profile itself. Planned in 0.22 next to EN 40000-1-4 — both are parts of the same series (`roadmap-to-1.0.md` §3.3) — with the same condition: the draft text in `Standards/` first, no matrix from headings; without the text when 0.22 starts it moves to after 1.0.
 - Everything else in EmbedRisk is already covered by TARAflow or not wanted.
 
 The three points that remain:
