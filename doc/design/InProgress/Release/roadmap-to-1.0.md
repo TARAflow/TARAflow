@@ -1,6 +1,6 @@
 # TARAflow — roadmap to 1.0.0
 
-**Status:** v0.14 · 2026-12-02 · v0.14: EmbedRisk input — catalogue fixes F-1 – F-3 and the EMB3D hardware templates in 0.21, the EMB3D update / credential templates in 0.22, EMB3D references and the SL-T check after 1.0 (user 2026-12-02) · v0.13 · 2026-11-27 · v0.13: SSH key handling — the key path checked, no hanging ssh prompts, where Resolve takes its credentials from, in 0.21 (user 2026-11-27) · v0.12: open-work findings that click through to the implementation dialog, and an implementation status filter in the risks tab, in 0.21 (user 2026-11-27) · v0.11: dismiss unsuitable proposed mitigations / verifications per threat, and the catalogue leak of gap template I-001, in 0.21 (user 2026-11-27) · v0.10 · 2026-11-21 · v0.10: EN 50742 B done (0.20 patches 09 – 19), tag rules (one base method, A as an overlay — user 2026-11-21) · v0.9: results dump of 0.19 done (0.20 patch 01); four small
+**Status:** v0.15 · 2026-12-02 · v0.15: EMB-2b wording — TID-210 / TID-217 vs. the unsigned-update gap T-004 (review 2026-12-02); EN 40000-1-2 profile after 1.0 (user 2026-12-02) · v0.14: EmbedRisk input — catalogue fixes F-1 – F-3 and the EMB3D hardware templates in 0.21, the EMB3D update / credential templates in 0.22, EMB3D references and the SL-T check after 1.0 (user 2026-12-02) · v0.13 · 2026-11-27 · v0.13: SSH key handling — the key path checked, no hanging ssh prompts, where Resolve takes its credentials from, in 0.21 (user 2026-11-27) · v0.12: open-work findings that click through to the implementation dialog, and an implementation status filter in the risks tab, in 0.21 (user 2026-11-27) · v0.11: dismiss unsuitable proposed mitigations / verifications per threat, and the catalogue leak of gap template I-001, in 0.21 (user 2026-11-27) · v0.10 · 2026-11-21 · v0.10: EN 50742 B done (0.20 patches 09 – 19), tag rules (one base method, A as an overlay — user 2026-11-21) · v0.9: results dump of 0.19 done (0.20 patch 01); four small
 items from the 0.19 manual test and review in 0.20; EN 40000-1-4 with EN 18031 in 0.22 (user
 2026-11-20) · v0.8: the Audit SSH key field without effect (review 2026-11-20) · v0.7: 0.20 also hardens git:rawInDir and shows a component's boundary interfaces (review / user 2026-11-19/20) · v0.6: acknowledged audit findings in 0.20 (user 2026-11-17) · v0.5: snapshot hash test from 0.20 (reference 0.19, re-based in 0.21); where R-6 / R-7 go if decided for 1.0; the deliberate exception of 0.23 to rule 2 (review of cb0eabe5, second instance) · v0.4: review of the order against the design documents and
 the code (second instance, user 2026-11-14) — guard rails first in 0.20 (results dump,
@@ -470,8 +470,10 @@ Designs: `doc/design/Open/Threat/transducer-threat-catalogue-design.md` (phase 0
   management (CR 1.8). EN 18031 asks for the same properties (secure update, cryptographic
   keys).
 - **EMB3D update / credential templates** (EMB-2b, user 2026-12-02,
-  `embedrisk-input-emb3d-slc-design.md` §4.5): threats for properties that exist but feed
-  no template today — TID-210 unpatchable device (`updateMechanism: none`), TID-215
+  `embedrisk-input-emb3d-slc-design.md` §4.5): threats for properties that feed no template
+  today, or not for this threat (TID-210, TID-217: `updateMechanism` feeds only the
+  unsigned-update gap T-004 — own template or T-004 extended is decided at implementation,
+  design doc §4.5) — TID-210 unpatchable device (`updateMechanism: none`), TID-215
   unencrypted update (`updateEncryption: none`), TID-217 update-induced DoS
   (`updateMechanism` / `updateDelivery`), TID-311 default credentials, TID-312 credential
   change abuse (`authenticatorChangeable`), TID-314 brute force (`loginLockout`,
@@ -600,6 +602,10 @@ list — users review once instead of twice; the rest changes no values.
 - **SL-T consistency check** (same doc §2, D1 – D3): a finding when a risk's expertise
   rating lies above the attacker the SL-T covers — after the EN IEC 62443-4-1 / -4-2
   prAA:2026 drafts are checked (§3); a validation finding only, no change of results.
+- **EN 40000-1-2 compliance profile** (user 2026-12-02, `embedrisk-input-emb3d-slc-design.md`
+  §1): its clauses as a profile in the Compliance tab. Same condition as EN 40000-1-4: the
+  draft text in `Standards/` first — no matrix from headings. Check the overlap with a
+  possible 62443-4-1 profile (same doc D4).
 - Doc generator rework (beyond the phase 0 snapshots), reporter leftovers
   (`phase-7-reporter-design.md`: cardinality statement, emission policy, mitigation effect
   per tree, tree image), DocBook export.

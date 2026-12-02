@@ -2,7 +2,7 @@
 
 > **Purpose of this document:** a listener of a TARAflow talk sent his own tool, EmbedRisk. This document records the three points from that review that are worth following up in TARAflow, with the current state verified in code, the open questions, and proposed work packages. Decisions and their state are listed in §6.
 
-**Status:** Open — rev. 2 (2026-12-02): release assignment of F-1..F-3 and EMB-2a/2b/2c (§4.5, §6, `roadmap-to-1.0.md` v0.14); rev. 1: analysis only
+**Status:** Open — rev. 3 (2026-12-02): EMB-2b decision note on TID-210 / TID-217 vs. gap T-004 (§4.5); next step of §3 against the 4-2 draft already in `Standards/`; D4 and the 4-1 scope decision; EN 40000-1-2 profile in the roadmap (§1); rev. 2 (2026-12-02): release assignment of F-1..F-3 and EMB-2a/2b/2c (§4.5, §6, `roadmap-to-1.0.md` v0.14); rev. 1: analysis only
 **Code baseline:** `6a09b1d` (TARAflow), `511684d` (EmbedRisk, github.com/npaulat99/EmbedRisk, GPL-3.0)
 **Related:**
 - `doc/design/Open/Threat/TARAflow_ThreatEnrichment.md` — Level 1 / Level 2 threat generation, Phase E1 (MITRE ATT&CK)
@@ -18,7 +18,7 @@
 EmbedRisk is a TRA tool for embedded OT field devices (React web app + VS Code extension, one JSON file per TRA step, Copilot agents that interview the engineer and propose threats). Compared with TARAflow it has no property-driven threat generation, no asset-to-asset relations, no hazard chain, no signed audit trail and no ISO 21434 / EN 50742 support.
 
 Out of scope here:
-- **EN 40000-1-2 clause mapping** — straightforward as a compliance profile in the Compliance tab; no design work needed beyond the profile itself.
+- **EN 40000-1-2 clause mapping** — straightforward as a compliance profile in the Compliance tab; no design work needed beyond the profile itself. Planned after 1.0 (`roadmap-to-1.0.md` §5), with the same condition as EN 40000-1-4: the draft text in `Standards/` first, no matrix from headings.
 - Everything else in EmbedRisk is already covered by TARAflow or not wanted.
 
 The three points that remain:
@@ -86,7 +86,7 @@ According to the EmbedRisk README, the 4-1 draft names **four threat-actor level
 
 ### 3.4 Next step
 
-Obtain both enquiry drafts and verify the clause(s) before any implementation. Until then, Point 1 is designed so that it works with the published SL definitions alone.
+The **4-2** draft (EN IEC 62443-4-2:2019/prAA:2026) is already in `Standards/` (licensed, not committed) and implemented as the compliance edition `edition-en-iec-62443-4-2-praa-2026.ts`. Next step: verify EmbedRisk's claim (§3.2) against the 4-2 draft now — whether it states the SL-C assumption as threat-actor levels. For **4-1** it is open whether the draft text is available; until it is, the 4-1 half of the claim (the TRA's attacker tied to the SL levels) stays unverified. Until then, Point 1 is designed so that it works with the published SL definitions alone.
 
 ---
 
@@ -139,6 +139,8 @@ The mapping is a first pass from catalogue texts and contexts; each entry must b
 | EMB-4 | Property extensions, one design each: external RAM, virtualization, update chain, custom programs | yes | field-purpose register | not planned (R-8) |
 | EMB-5 | Code-level TIDs as Level 2 references (with CWE) | no | Enrichment E1 hook | not planned (enrichment) |
 
+**EMB-2b — TID-210 and TID-217 vs. gap T-004.** Both name `updateMechanism`, which already feeds the gap template T-004 (`shared/threats-gap.json`, Multiprocess, `updateMechanism: none | manual_local`, "unsigned firmware update"); for TID-217 only `updateDelivery` is unused. Decide at implementation whether each gets a template of its own or T-004 is extended. Note that T-004 already covers TID-211 (unauthenticated firmware installation, Appendix A): folding TID-210 into it would make "unpatchable" and "unsigned update" one threat, although they protect different goals — the availability of a fix versus the integrity of the update — and exactly that distinction would be lost. The same holds for TID-217 (availability during an update).
+
 Release assignment (user 2026-12-02, `roadmap-to-1.0.md` v0.14): everything that changes threat results goes before the release candidate (roadmap rule 1) and into the release whose theme it shares — hardware templates with the physical attacks of 0.21, update / credential templates with model coverage stage 2 and EN 18031 in 0.22. EMB-2a/2b therefore do **not** depend on EMB-1: the templates are written in TARAflow's own wording and the TID is recorded here (Appendix A); the `emb3dRefs` are added with EMB-1 after 1.0.
 
 EMB-0 answers open decision 1 of `TARAflow_ThreatEnrichment.md` (local copy vs. API) for EMB3D: local, because TARAflow is an offline Electron app and the reference must be reproducible in the audit trail. Adding templates (EMB-2) changes what the generator produces — it falls under the catalogue-divergence handling (catalogue version stamp, sync banner).
@@ -162,7 +164,7 @@ Not caused by EmbedRisk, but found while checking the ChipBoundary templates. Ea
 | D1 | Point 1 at all? | consistency check (§2.3) / not now | **after 1.0** (user 2026-12-02), once the prAA drafts are checked |
 | D2 | Which SL-T drives the attacker (Q1-a) | max over FRs / per STRIDE → FR / project-wide choice | open |
 | D3 | Check on attack-tree leaves (Q1-c) | yes / aggregated risk only | open |
-| D4 | 4-1 prAA compliance profile | after draft review / merged with EN 40000-1-2 profile / no | open |
+| D4 | 4-1 prAA compliance profile | after draft review / merged with EN 40000-1-2 profile / no | open — note: `doc/design/Done/RegulationCompliance/iec-62443-4-2-cra-coverage.md` lists the 62443-4-1 process requirements as "out of scope (external)"; a 4-1 profile would revise that decision |
 | D5 | EMB3D as Level 1 source | yes (EMB-0..3) / references only (EMB-1) / no | **partly decided** (user 2026-12-02): EMB-2a in 0.21, EMB-2b in 0.22, EMB-0/1/3 in 1.x |
 | D6 | Property extensions (EMB-4) | which of the four clusters, in which order | not before 1.0 |
 | D7 | F-1..F-3 | fix now as separate patches / with EMB-2 | **decided** (user 2026-12-02): 0.21, three separate commits |
