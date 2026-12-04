@@ -25,7 +25,7 @@ const dfdSeed: DFDAsset = {
   assetGroup: "data",
   protectionNeed: "high",
   linkedElements: [],
-  properties: { dataType: ["configuration"], isSafetyFunction: true },
+  properties: { dataType: ["configuration"], lifecycle: "stored" },
 } as unknown as DFDAsset;
 
 function materializeFromDFD(seed: DFDAsset) {
@@ -44,7 +44,7 @@ describe("DFD create materializes a complete feature Asset (single-store invaria
     expect(asset.name).toBe("Config Data");
     expect(asset.assetGroup).toBe("data");
     expect(asset.properties?.dataType).toEqual(["configuration"]);
-    expect(asset.properties?.isSafetyFunction).toBe(true);
+    expect(asset.properties?.lifecycle).toBe("stored");
   });
 
   it("marks provenance as DFD-sourced and synced", () => {

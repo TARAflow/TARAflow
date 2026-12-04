@@ -2,7 +2,7 @@
 
 > **Purpose of this document:** many asset and DFD fields are entered (some even demanded by a validator) but read by nothing — not by threat generation, not by the risk rating, not by compliance, not by the report. This document (A) records that finding with evidence, (B) states what these fields were meant for — *context that makes the rating of attack feasibility better founded* — (C) designs the missing bridge from the model to the rating ("rating context"), and (D) proposes a rule plus a guard test so that no input field is without a purpose again. Binding once accepted: the principles in §4 and the decisions in §9.
 
-**Status:** Rev. 3 — phase 0 shipped (0.19), phase 1 shipped (0.20 patch 04, 2026-11-20: register + guard test, §10); D1 decided, other decisions open (§9)
+**Status:** Rev. 4 — phase 0 shipped (0.19), phase 1 shipped (0.20 patch 04, 2026-11-20: register + guard test, §10); D2 retirements done in 0.21 (retirement commit, §10); D1, D2 decided, other decisions open (§9)
 **Code baseline:** `5fe3b693` (branch `feature/0.19-component-tara`, after "retire the asset field protection need")
 **Related:**
 - `doc/design/Done/Risk/risk-impact-aggregation-design.md` — how impact factor values are combined (this document is about the *likelihood* side)
@@ -234,7 +234,7 @@ Retiring follows the pattern of `5fe3b693`: dropped on load before every other s
 | # | Question | Proposal |
 |---|---|---|
 | D1 | Phase 0 in 0.19? | **Decided 2026-11-14:** yes — honest messages as infos (§7), the doc correction, retiring `criticality` and the dead fields of §2.2 C. The D2 retirements in **one** commit, so users see "Refresh stored state" once. Release cut (roadmap to 1.0 v0.4, user 2026-11-14; §8): phase 1 (register + guard test) in 0.20; the D2 retirements in 0.21 (with the physical threats); phase 2 (display), `frequency: once` and the rest of phase 4 in 0.24; phase 3 (suggestions) after 1.0. |
-| D2 | Duplicate attack-surface fields on the asset (`exposure`, `physicalAccessControl`, `location`, `portability`, `serviceType`, `role`) | Retire; context comes from the elements (P1) |
+| D2 | Duplicate attack-surface fields on the asset (`exposure`, `physicalAccessControl`, `location`, `portability`, `serviceType`, `role`) | **Done in 0.21** (roadmap R-5, `doc/design/InProgress/Release/field-retirement-0-21-plan.md`): retired; context comes from the elements (P1); an old value is kept as a line in the asset's notes |
 | D3 | Keep on the asset as context: `lifecycle`, `automationLevel`, `changeFrequency`, `responsibility` | Yes; confirm the meaning of `changeFrequency` (process changes vs. data frequency) |
 | D4 | `dataType` | Deriver input for CIANAAA goals, or documentation — not rating context |
 | D5 | `DataFlow.frequency`: add `once` | Yes |
@@ -271,3 +271,17 @@ Found while registering (current truth, not fixed here):
 - `TrustBoundary.boundaryId`: written by the DFD parser, read by nothing.
 - Asset `owner`, `notes`: not in the report (only the description is) — *pending* with the
   §5 proposal "documentation → report".
+
+**0.21 retirement commit** (roadmap §3.2 R-5, `doc/design/InProgress/Release/field-retirement-0-21-plan.md`):
+retired with the drop pattern of phase 0 — D2 (`exposure`, `physicalAccessControl`,
+`location`, `portability`, `serviceType`, `role`), `isSafetyFunction` (safety functions as
+barriers, S2), the other §5 "retire" fields (`domain`, `environmentalHazard`,
+`securityRelevant`, `isProtectionTarget`, `isUnique`, `uniquenessRationale`) and the two
+element fields of §5.2 (`ExternalEntity.threatProfile`,
+`Interface.implementedControls.mechanismDetail`). A text or enum value is kept as a line in
+the notes of the asset / element ("Retired in 0.21: exposure = internet"), plain booleans
+go without a line, `isSafetyFunction: true` becomes a task line. The register lost the 14
+*pending* entries (32 *pending* left), G-6 covers the element fields too; the asset form
+shows no group details for system, infrastructure, human and physical assets any more, the
+four validator infos that asked for D2 fields are gone. After 0.21 no field carried in
+snapshots is retired before 2.0 (roadmap rule 4).

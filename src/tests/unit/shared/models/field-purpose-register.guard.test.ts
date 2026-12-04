@@ -15,7 +15,8 @@
 //   G-4  context: every factor id exists
 //   G-5  pending: only the fields of 0.20 (frozen list below) — it may
 //        shrink, never grow; a new field needs a real purpose
-//   G-6  a retired asset field is neither in the type nor in the register
+//   G-6  a retired asset or element field is neither in the type nor in the
+//        register
 //
 // When it fails for a new field: give it a purpose in
 // shared/models/field-purpose-register.ts — calculation with its readers,
@@ -31,7 +32,7 @@ import {
   type RegisteredInterface,
 } from "shared/models/field-purpose-register";
 import { BLACK_BOX_FIELDS, MODEL_FIELDS } from "shared/models/property-visibility";
-import { RETIRED_ASSET_FIELDS } from "shared/models/retired-asset-fields";
+import { RETIRED_ASSET_FIELDS, RETIRED_ELEMENT_FIELDS } from "shared/models/retired-asset-fields";
 import { ALL_PREDEFINED_FACTORS } from "features/risks/models/risk-factor-types";
 import { ELEMENT_FIELD_LAYOUT } from "features/documentation/utils/generators/property-doc-mappers";
 
@@ -87,33 +88,19 @@ const PENDING_0_20 = new Set([
   "AssetProperties.notes",
   "AssetProperties.dataType",
   "AssetProperties.lifecycle",
-  "AssetProperties.isSafetyFunction",
   "AssetProperties.externalRefs",
   "AssetProperties.automationLevel",
   "AssetProperties.changeFrequency",
-  "AssetProperties.domain",
   "AssetProperties.regulatoryReference",
   "AssetProperties.isValidatedProcess",
   "AssetProperties.validationRationale",
-  "AssetProperties.exposure",
-  "AssetProperties.physicalAccessControl",
-  "AssetProperties.location",
-  "AssetProperties.environmentalHazard",
-  "AssetProperties.isUnique",
-  "AssetProperties.uniquenessRationale",
-  "AssetProperties.portability",
-  "AssetProperties.serviceType",
   "AssetProperties.responsibility",
   "AssetProperties.responsibilityScope",
   "AssetProperties.providerName",
   "AssetProperties.slaReference",
-  "AssetProperties.role",
-  "AssetProperties.securityRelevant",
-  "AssetProperties.isProtectionTarget",
   "AssetProperties.replacementLeadTimeNote",
   "AssetProperties.highValueRationale",
   "ProcessProperties.securityControls",
-  "ExternalEntityProperties.threatProfile",
   "DataStoreProperties.accessModelSource",
   "DataFlowProperties.dataMinimization",
   "DataFlowProperties.volume",
@@ -211,12 +198,27 @@ describe.each(Object.keys(SOURCES) as RegisteredInterface[])("field purpose regi
   });
 });
 
-describe("field purpose register — retired asset fields", () => {
+describe("field purpose register — retired fields", () => {
   it("G-6: neither in the type nor in the register", () => {
     const declared = new Set(declaredProperties(SOURCES.AssetProperties, "AssetProperties"));
     for (const field of RETIRED_ASSET_FIELDS) {
       expect(declared.has(field), field).toBe(false);
       expect(field in FIELD_PURPOSE_REGISTER.AssetProperties, field).toBe(false);
+    }
+  });
+
+  it("G-6: a retired element field is neither in its element's type nor in the register (0.21)", () => {
+    const ifaceOf = Object.fromEntries(Object.entries(REGISTERED_ELEMENT_TYPES).map(([iface, type]) => [type, iface as RegisteredInterface]));
+    for (const field of RETIRED_ELEMENT_FIELDS) {
+      const iface = ifaceOf[field.elementType];
+      const name = field.path[field.path.length - 1];
+      if (field.path.length === 1) {
+        expect(declaredProperties(SOURCES[iface], iface).includes(name), name).toBe(false);
+        expect(name in FIELD_PURPOSE_REGISTER[iface], name).toBe(false);
+      } else {
+        // nested in an inline object type (implementedControls): not declared anywhere in the file
+        expect(new RegExp(`\\b${name}\\?:`).test(fs.readFileSync(path.join(SRC, SOURCES[iface]), "utf-8")), name).toBe(false);
+      }
     }
   });
 

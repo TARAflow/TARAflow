@@ -1,5 +1,5 @@
 // Model field purpose design §7 (review 2026-11-14): a missing asset group
-// property (data type, lifecycle, exposure, role, …) is an INFO — no
+// property (data type, lifecycle, automation level, …) is an INFO — no
 // calculation reads these fields yet, so they neither warn nor keep the DFD
 // phase from "complete". A missing name stays a warning.
 import { describe, expect, it } from "vitest";
@@ -18,14 +18,18 @@ describe("asset property findings: severity", () => {
       [
         "dfdValidation.assetMissingAutomationLevel",
         "dfdValidation.assetMissingDataType",
-        "dfdValidation.assetMissingExposure",
         "dfdValidation.assetMissingLifecycle",
-        "dfdValidation.assetMissingPhysicalAccess",
         "dfdValidation.assetMissingResponsibility",
-        "dfdValidation.assetMissingRole",
-        "dfdValidation.assetMissingServiceType",
       ].sort(),
     );
+  });
+
+  it("system, infrastructure and human ask for nothing — their fields are retired in 0.21", () => {
+    const warnings: ValidationFinding[] = [];
+    const infos: ValidationFinding[] = [];
+    validateAssetProperties(["system", "infrastructure", "human"].map((g) => asset(g)), warnings, infos);
+    expect(warnings).toEqual([]);
+    expect(infos).toEqual([]);
   });
 
   it("a missing name stays a warning", () => {

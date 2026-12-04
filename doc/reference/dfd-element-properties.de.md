@@ -12,7 +12,7 @@ Ein Strich in **Bezeichnung** heisst: Das Feld hat keine eigene Formularbezeichn
 
 - [Process](#process) — 35 Felder
 - [Multiprocess](#multiprocess) — 46 Felder
-- [ExternalEntity](#externalentity) — 12 Felder
+- [ExternalEntity](#externalentity) — 11 Felder
 - [DataStore](#datastore) — 21 Felder
 - [DataFlow](#dataflow) — 34 Felder
 - [Interface](#interface) — 13 Felder
@@ -125,7 +125,6 @@ Ein Strich in **Bezeichnung** heisst: Das Feld hat keine eigene Formularbezeichn
 | `threatActor` | Angenommener Bedrohungsakteur | `benign` Gutartig (vertrauenswürdiger Benutzer)<br>`curious` Neugierig (geringe Motivation)<br>`malicious` Bösartig (aktiver Angreifer)<br>`advanced` Advanced Persistent Threat (APT)<br>`insider` Insider (Missbrauch / Fehler)<br>`compromised` Kompromittierte Entität | Dokumentation |  |
 | `contractExists` | Vertrag / SLA vorhanden | ja / nein | Dokumentation |  |
 | `rateLimited` | Ratenbegrenzt | ja / nein | Berechnung (mitigations-denial.json) |  |
-| `threatProfile` | — | strukturiert | offen |  |
 | `securityControlOwnership` | — | Liste von Texten | Berechnung (use-security-drift, apply-control-suggestion) |  |
 | `owner` | Kontakt / Verantwortlicher | Text | Dokumentation |  |
 | `notes` | Weitere Notizen | Text | Dokumentation |  |

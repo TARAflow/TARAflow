@@ -2,6 +2,16 @@
 
 > English version: [taraflow-asset-relations.md](taraflow-asset-relations.md) — beide Fassungen gemeinsam pflegen.
 
+> **In 0.21 entfernt** (field-retirement-0-21-plan.md): die Asset-Properties `exposure`,
+> `physicalAccessControl`, `location`, `portability`, `serviceType`, `role`,
+> `isSafetyFunction`, `domain`, `environmentalHazard`, `securityRelevant`,
+> `isProtectionTarget`, `isUnique` und `uniquenessRationale` sind nicht mehr im Modell —
+> der Kontext der Angriffsfläche kommt aus den DFD-Elementen, eine Sicherheitsfunktion ist
+> ein Funktions-Asset mit einer `mitigates`-Kante zur Gefährdung. Ältere Dateien behalten
+> einen Textwert als Zeile in den Notizen des Assets („Retired in 0.21: exposure =
+> internet“). Wo die Abschnitte unten diese Felder noch zeigen, beschreiben sie das frühere
+> Modell.
+
 ## Konzept
 
 Die Beziehungen zwischen DFD-Elementen und Assets folgen dem **"Active-Impact Modell"** für präzise Bedrohungsanalyse (TARA):

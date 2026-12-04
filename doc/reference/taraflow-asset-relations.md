@@ -2,6 +2,15 @@
 
 > German version: [taraflow-asset-beziehungen.md](taraflow-asset-beziehungen.md) — keep both in sync.
 
+> **Retired in 0.21** (field-retirement-0-21-plan.md): the asset properties `exposure`,
+> `physicalAccessControl`, `location`, `portability`, `serviceType`, `role`,
+> `isSafetyFunction`, `domain`, `environmentalHazard`, `securityRelevant`,
+> `isProtectionTarget`, `isUnique` and `uniquenessRationale` are no longer in the model —
+> the attack-surface context comes from the DFD elements, a safety function is a function
+> asset with a `mitigates` edge to the hazard. Older files keep a text value as a line in
+> the asset's notes ("Retired in 0.21: exposure = internet"). Where the sections below
+> still show these fields, they describe the earlier model.
+
 ## Concept
 
 The relationships between DFD elements and assets follow the **"active-impact model"** for precise threat analysis (TARA):

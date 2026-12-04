@@ -717,38 +717,6 @@ export interface MultiprocessProperties {
 
 // ==================== EXTERNAL ENTITY PROPERTIES ====================
 
-/**
- * Threat profile for an External Entity — determines the base feasibility
- * of attack tree branches originating from this entity.
- *
- * Used by the attack tree generation engine (Phase 3) to initialise
- * branch feasibility F in the F × B × I scoring model.
- */
-export interface ExternalEntityThreatProfile {
-  /**
-   * Category of the external entity as threat source.
-   * Determines base feasibility before barrier reduction.
-   *
-   * public_network:    Internet, cloud backend, unauthenticated remote access → very_high
-   * corporate_it:      Corporate network (MES, ERP) — requires prior IT compromise → medium
-   * adjacent_wireless: WiFi, Bluetooth, 5G campus — physical proximity needed → high
-   * local_physical:    USB ports, HMI on-site, local service ports → low
-   * supply_chain:      Vendor software updates, firmware signing → very_low (high effort)
-   * authorized_person: Operator, maintenance with valid credentials → variable
-   */
-  category:
-    | "public_network"
-    | "corporate_it"
-    | "adjacent_wireless"
-    | "local_physical"
-    | "supply_chain"
-    | "authorized_person";
-  /** Base feasibility before barrier reduction */
-  baseFeasibility: "very_low" | "low" | "medium" | "high" | "very_high";
-  /** Rationale for this assessment (IEC 62443-4-1 traceability) */
-  rationale: string;
-}
-
 export type ExternalEntityType =
   // ── Human ─────────────────────────────────────────────────────────────────
   | "user"                    // End user, operator (IT context)
@@ -810,12 +778,6 @@ export interface ExternalEntityProperties {
     | "compromised";
   contractExists?: boolean;
   rateLimited?: boolean;
-  /**
-   * Threat profile — base feasibility for attack tree branches from this entity.
-   * Optional: set when the analyst wants deterministic F-scoring in Phase 3.
-   */
-  threatProfile?: ExternalEntityThreatProfile;
-
   /**
    * Audit trail of security controls intentionally applied to this element.
    * Managed via DFDNotificationsPanel Apply or manual analyst entry.
@@ -1750,7 +1712,7 @@ export interface InterfaceProperties {
      * sees data. For all other types authentication lives on the endpoint
      * (Process.authenticationRequired / DataFlow.endpointAuthentication), NOT
      * here. Abstract mechanism, not a concrete technology (WPA2/WPA3, BLE LE
-     * Secure Connections go in mechanismDetail).
+     * Secure Connections go in the notes — mechanismDetail is retired in 0.21).
      *
      * Threat-gen implication:
      *   none            → link-layer Spoofing threat active (open association)
@@ -1769,14 +1731,6 @@ export interface InterfaceProperties {
       | "certificate_based"
       | "pairing"
       | "mutual_pairing";
-
-    /**
-     * Optional free-text detail of the concrete link-auth technology, e.g.
-     * "WPA3-SAE", "BLE LE Secure Connections", "EAP-TLS". Keeps
-     * linkAuthentication abstract while preserving the real-world mechanism for
-     * documentation. Analyst-owned; never cascaded.
-     */
-    mechanismDetail?: string;
 
     /**
      * Physical access restriction preventing direct connector interaction.

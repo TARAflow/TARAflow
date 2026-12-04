@@ -88,5 +88,15 @@
  *       design v3 §10): project.components — imported component TARAs
  *       (snapshot, source, content hash, methodology fingerprint) and their
  *       instances in the DFD — an older release would drop them on save.
+ *  15 = 0.21, version fence, no data change (field-retirement-0-21-plan.md
+ *       RC-7) — the one fence of 0.21: the dismissed marker on proposed
+ *       mitigations / verifications (an older release drops it on the next
+ *       regeneration) and the hazard edge `mitigates` (an older release
+ *       misreads it). Same release, by the drop step before every load step
+ *       (not by this migration): the last batch of retired fields (R-5) —
+ *       the D2 asset fields, isSafetyFunction and the other "retire" fields,
+ *       ExternalEntity.threatProfile, Interface.implementedControls.
+ *       mechanismDetail; a text or enum value is kept as a line in the notes
+ *       ("Retired in 0.21: exposure = internet").
  */
-export const CURRENT_SCHEMA_VERSION = 14;
+export const CURRENT_SCHEMA_VERSION = 15;

@@ -51,6 +51,19 @@ type LegacyAssetFields = Partial<Record<RetiredAssetField, unknown>> & {
 const RETIRED_LABEL: Partial<Record<RetiredAssetField, string>> = {
   protectionNeed: "Protection Need",
   criticality: "Criticality",
+  // 0.21 (the asset form's labels)
+  exposure: "Exposure",
+  physicalAccessControl: "Physical Access Control",
+  location: "Location",
+  portability: "Portability",
+  serviceType: "Service type",
+  role: "Role",
+  isSafetyFunction: "Safety function",
+  domain: "Domain / Regulatory context",
+  environmentalHazard: "Environmental Hazard",
+  securityRelevant: "Security Relevant",
+  isProtectionTarget: "Protection target",
+  isUnique: "Unique / irreplaceable",
 };
 
 /** The value of a retired field on an asset record, if the file still had it (as text). */
@@ -589,9 +602,10 @@ export class DiffService {
       });
     }
 
-    // Retired fields (protection need, criticality, … — 0.19): no longer in
-    // memory, but the previous state (read raw from git) may still carry
-    // them; each drop shows once.
+    // Retired fields (protection need, criticality, … — 0.19; the D2 fields
+    // and the rest of the 0.21 batch): no longer in memory, but the previous
+    // state (read raw from git) may still carry them; each drop shows once
+    // (from 0.21 a kept value also shows as a change of the notes).
     for (const field of RETIRED_ASSET_FIELDS) {
       const oldValue = legacyAssetValue(previous, field);
       const newValue = legacyAssetValue(current, field);

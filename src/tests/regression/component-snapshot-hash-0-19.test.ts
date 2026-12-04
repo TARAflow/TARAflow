@@ -10,14 +10,21 @@
 // (TARAflow_Examples 1468c3f). The fixture lacks the file's `integration`
 // block (a Jira connection without secrets, but its "credentials" object
 // trips the pre-commit scan) — not part of a snapshot, the hash is the same.
-// Re-based in 0.21 on a component saved with
-// 0.21 — the field retirements change the snapshot content on purpose
-// (rule 4), in one release.
+//
+// 0.21 (field-retirement-0-21-plan.md RC-9): the field retirements change
+// the snapshot content on purpose (rule 4) — the 0.19 component loaded with
+// 0.21 differs from what 0.19 stored at exactly the places listed in
+// PLANNED_0_21; a machine sees that once as "the app reads the imported
+// state differently" (CMP_SNAPSHOT_BUILDER_CHANGED → "Refresh stored
+// state…"). Every later row-1 commit that changes snapshot content on
+// purpose adds its places there. Re-based once on a component saved with
+// 0.21 when every part of plan §5 A has landed (RC-10); this upgrade test
+// stays.
 //
 // When it fails: a migration or repair step writes into the parts of a
 // component that go into the snapshot, or a new field is written as a
 // default (rule 5: new fields optional, absent = default, never written).
-// The third test names the places.
+// The snapshot test names the places.
 
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
@@ -35,32 +42,39 @@ const STORED_0_19 = JSON.parse(readFileSync(join(DIR, "SmokeDetectorCase.snapsho
   snapshot: unknown;
 };
 
+/** The places where the snapshot of 0.21 differs from the one 0.19 stored — each on purpose (RC-9). */
+const PLANNED_0_21 = [
+  // retirement commit (R-5): isSafetyFunction: false dropped without a note line
+  "/assets/3/properties/isSafetyFunction",
+];
+
 function snapshotOf(text: string) {
   const result = componentSnapshotOfText(text);
   if (!result.ok) throw new Error(`component not readable: ${result.error} ${result.detail ?? ""}`);
   return result;
 }
 
-describe("component snapshot hash — reference 0.19 (rule 5)", () => {
+describe("component snapshot hash — reference 0.19, upgrade to 0.21 (rule 5, plan RC-9)", () => {
   it("the reference is what 0.19 recorded", () => {
     expect(STORED_0_19.contentHash).toBe("ac3ab72ad377");
   });
 
-  it("loaded with the current version: the content hash of 0.19", () => {
-    expect(snapshotOf(COMPONENT_0_19).contentHash).toBe(STORED_0_19.contentHash);
-  });
-
-  it("saved again with the current version and loaded: still the hash of 0.19", () => {
-    const saved = serialiseProject(snapshotOf(COMPONENT_0_19).project);
-    expect(snapshotOf(saved).contentHash).toBe(STORED_0_19.contentHash);
-    // and a second save changes nothing (byte-stable)
-    expect(serialiseProject(snapshotOf(saved).project)).toBe(saved);
-  });
-
-  it("the snapshot itself equals the one 0.19 stored (names the places on failure)", () => {
+  it("the snapshot differs from the one 0.19 stored only at the planned places (names the places on failure)", () => {
     const now = JSON.parse(canonicalStringify(snapshotOf(COMPONENT_0_19).snapshot));
     const then = JSON.parse(canonicalStringify(STORED_0_19.snapshot));
-    expect(changedJsonPaths(then, now)).toEqual([]);
+    expect(changedJsonPaths(then, now)).toEqual(PLANNED_0_21);
+  });
+
+  it("so the hash differs from 0.19 — the one planned refresh", () => {
+    expect(snapshotOf(COMPONENT_0_19).contentHash).not.toBe(STORED_0_19.contentHash);
+  });
+
+  it("saved again with the current version and loaded: the same hash as loaded", () => {
+    const loaded = snapshotOf(COMPONENT_0_19);
+    const saved = serialiseProject(loaded.project);
+    expect(snapshotOf(saved).contentHash).toBe(loaded.contentHash);
+    // and a second save changes nothing (byte-stable)
+    expect(serialiseProject(snapshotOf(saved).project)).toBe(saved);
   });
 });
 
@@ -79,8 +93,8 @@ describe("component snapshot hash — the EL badges are display only (0.20 patch
     expect(stripDfdBadges(withBadges)).toBe(project.dfd.xml);
   });
 
-  it("a component file holding badges (an earlier 0.20 build) still has the hash of 0.19", () => {
+  it("a component file holding badges (an earlier 0.20 build) has the hash of the file without them", () => {
     const text = JSON.stringify({ ...JSON.parse(COMPONENT_0_19), dfd: { ...JSON.parse(COMPONENT_0_19).dfd, xml: withBadges } });
-    expect(snapshotOf(text).contentHash).toBe(STORED_0_19.contentHash);
+    expect(snapshotOf(text).contentHash).toBe(snapshotOf(COMPONENT_0_19).contentHash);
   });
 });

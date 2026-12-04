@@ -2,6 +2,11 @@
 
 <sub>© Jürgen Messerer · 2026</sub>
 
+> **In 0.21 entfernt:** die Asset-Properties `exposure`, `physicalAccessControl`, `location`,
+> `portability`, `serviceType`, `role`, `isSafetyFunction`, `domain`, `environmentalHazard`,
+> `securityRelevant`, `isProtectionTarget`, `isUnique`, `uniquenessRationale` — wo dieses
+> Blatt sie zeigt, beschreibt es das frühere Modell (Details: `taraflow-asset-beziehungen.md`).
+
 ---
 
 ## Graphstruktur

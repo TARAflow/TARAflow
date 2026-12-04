@@ -12,7 +12,7 @@ A dash in **Label** means the field has no form label of its own: TARAflow sets 
 
 - [Process](#process) — 35 fields
 - [Multiprocess](#multiprocess) — 46 fields
-- [ExternalEntity](#externalentity) — 12 fields
+- [ExternalEntity](#externalentity) — 11 fields
 - [DataStore](#datastore) — 21 fields
 - [DataFlow](#dataflow) — 34 fields
 - [Interface](#interface) — 13 fields
@@ -125,7 +125,6 @@ A dash in **Label** means the field has no form label of its own: TARAflow sets 
 | `threatActor` | Assumed Threat Actor | `benign` Benign (Trusted User)<br>`curious` Curious (Low Motivation)<br>`malicious` Malicious (Active Attacker)<br>`advanced` Advanced Persistent Threat (APT)<br>`insider` Insider (Misuse / Error)<br>`compromised` Compromised Entity | documentation |  |
 | `contractExists` | Contract / SLA Exists | yes / no | documentation |  |
 | `rateLimited` | Rate Limited | yes / no | calculation (mitigations-denial.json) |  |
-| `threatProfile` | — | structured | pending |  |
 | `securityControlOwnership` | — | list of text | calculation (use-security-drift, apply-control-suggestion) |  |
 | `owner` | Contact / Owner | text | documentation |  |
 | `notes` | Additional Notes | text | documentation |  |

@@ -25,18 +25,12 @@ import { AssetGroup, AnyAssetRelationType } from "shared";
 // DFD consumers keep importing them from here unchanged.
 import type {
   AssetDataType,
-  AssetDomain,
   AutomationLevel,
-  PhysicalAccessControl,
-  Portability,
   ExternalSafetyRef,
 } from "shared/models/asset-property-types";
 export type {
   AssetDataType,
-  AssetDomain,
   AutomationLevel,
-  PhysicalAccessControl,
-  Portability,
   ExternalSafetyRef,
 };
 

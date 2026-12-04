@@ -23,6 +23,8 @@
 // array entries by their key ("[R-12]", "[likelihood]") or position. "*" is
 // one segment, "**" any number (also none).
 
+import { RETIRED_ASSET_FIELDS } from "shared/models/retired-asset-fields";
+
 export type AuditFieldClass = "covered" | "derived" | "presentation" | "runtime" | "snapshot";
 
 export interface AuditFieldEntry {
@@ -113,10 +115,12 @@ export const AUDIT_FIELD_REGISTER: readonly AuditFieldEntry[] = [
   covered("assets/assets/*/id", "asset identity"),
   covered("assets/assets/*/name", "Name"),
   covered("assets/assets/*/properties/description", "Description"),
-  covered("assets/assets/*/properties/protectionNeed", "retired field"),
-  covered("assets/assets/*/properties/criticality", "retired field"),
-  covered("assets/assets/*/protectionNeed", "retired field"),
-  covered("assets/assets/*/criticality", "retired field"),
+  // the retired fields, from the one list (field retirement plan RC-6) —
+  // the diff lists each drop once ("<field> (retired)")
+  ...RETIRED_ASSET_FIELDS.flatMap((field) => [
+    covered(`assets/assets/*/properties/${field}`, "retired field"),
+    covered(`assets/assets/*/${field}`, "retired field"),
+  ]),
   covered("assets/assets/*/overallImpact", "Overall Impact"),
   covered("assets/assets/*/impactRatings", "Impact Ratings"),
   covered("assets/assets/*/impactRatings/*", "Impact Ratings"),
