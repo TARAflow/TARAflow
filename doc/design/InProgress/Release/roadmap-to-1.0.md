@@ -1,6 +1,6 @@
 # TARAflow — roadmap to 1.0.0
 
-**Status:** v0.19 · 2026-12-04 · v0.19: the safety context changes priority, not the STRIDE set (verification 2026-12-04) · v0.18 · 2026-12-04 · v0.18: safety functions — marker in the asset graph, effect on threat generation, configuration data in the scope, schema fence (review 2026-12-04) · v0.17 · 2026-12-03 · v0.17: safety functions as barriers (`mitigates`) in 0.21, `isSafetyFunction` retired in the 0.21 batch (user 2026-12-03) · v0.16 · 2026-12-02 · v0.16: EN 40000-1-2 profile in 0.22 next to EN 40000-1-4 — same series (user 2026-12-02) · v0.15: EMB-2b wording — TID-210 / TID-217 vs. the unsigned-update gap T-004 (review 2026-12-02); EN 40000-1-2 profile after 1.0 (user 2026-12-02) · v0.14: EmbedRisk input — catalogue fixes F-1 – F-3 and the EMB3D hardware templates in 0.21, the EMB3D update / credential templates in 0.22, EMB3D references and the SL-T check after 1.0 (user 2026-12-02) · v0.13 · 2026-11-27 · v0.13: SSH key handling — the key path checked, no hanging ssh prompts, where Resolve takes its credentials from, in 0.21 (user 2026-11-27) · v0.12: open-work findings that click through to the implementation dialog, and an implementation status filter in the risks tab, in 0.21 (user 2026-11-27) · v0.11: dismiss unsuitable proposed mitigations / verifications per threat, and the catalogue leak of gap template I-001, in 0.21 (user 2026-11-27) · v0.10 · 2026-11-21 · v0.10: EN 50742 B done (0.20 patches 09 – 19), tag rules (one base method, A as an overlay — user 2026-11-21) · v0.9: results dump of 0.19 done (0.20 patch 01); four small
+**Status:** v0.20 · 2026-12-04 · v0.20: 0.21 decisions R-3, R-4, R-5, R-11, R-13 and the list of retired fields (user 2026-12-04) · v0.19 · 2026-12-04 · v0.19: the safety context changes priority, not the STRIDE set (verification 2026-12-04) · v0.18 · 2026-12-04 · v0.18: safety functions — marker in the asset graph, effect on threat generation, configuration data in the scope, schema fence (review 2026-12-04) · v0.17 · 2026-12-03 · v0.17: safety functions as barriers (`mitigates`) in 0.21, `isSafetyFunction` retired in the 0.21 batch (user 2026-12-03) · v0.16 · 2026-12-02 · v0.16: EN 40000-1-2 profile in 0.22 next to EN 40000-1-4 — same series (user 2026-12-02) · v0.15: EMB-2b wording — TID-210 / TID-217 vs. the unsigned-update gap T-004 (review 2026-12-02); EN 40000-1-2 profile after 1.0 (user 2026-12-02) · v0.14: EmbedRisk input — catalogue fixes F-1 – F-3 and the EMB3D hardware templates in 0.21, the EMB3D update / credential templates in 0.22, EMB3D references and the SL-T check after 1.0 (user 2026-12-02) · v0.13 · 2026-11-27 · v0.13: SSH key handling — the key path checked, no hanging ssh prompts, where Resolve takes its credentials from, in 0.21 (user 2026-11-27) · v0.12: open-work findings that click through to the implementation dialog, and an implementation status filter in the risks tab, in 0.21 (user 2026-11-27) · v0.11: dismiss unsuitable proposed mitigations / verifications per threat, and the catalogue leak of gap template I-001, in 0.21 (user 2026-11-27) · v0.10 · 2026-11-21 · v0.10: EN 50742 B done (0.20 patches 09 – 19), tag rules (one base method, A as an overlay — user 2026-11-21) · v0.9: results dump of 0.19 done (0.20 patch 01); four small
 items from the 0.19 manual test and review in 0.20; EN 40000-1-4 with EN 18031 in 0.22 (user
 2026-11-20) · v0.8: the Audit SSH key field without effect (review 2026-11-20) · v0.7: 0.20 also hardens git:rawInDir and shows a component's boundary interfaces (review / user 2026-11-19/20) · v0.6: acknowledged audit findings in 0.20 (user 2026-11-17) · v0.5: snapshot hash test from 0.20 (reference 0.19, re-based in 0.21); where R-6 / R-7 go if decided for 1.0; the deliberate exception of 0.23 to rule 2 (review of cb0eabe5, second instance) · v0.4: review of the order against the design documents and
 the code (second instance, user 2026-11-14) — guard rails first in 0.20 (results dump,
@@ -263,21 +263,36 @@ Designs: `doc/design/Open/Threat/transducer-threat-catalogue-design.md` (phase 0
   cyber threats; F4 the "physical world" external entity gets S/R threats; F5 sensors
   outside every trust boundary get no per-interaction threats.
 - Flows crossing a physical boundary: `crossesPhysicalBoundary` is computed and read by
-  nothing — build the generator source, or drop the flag (R-4). Adding it after 1.0 would
-  change results.
-- Sensor / actuator templates: today generic `__generic-<STRIDE>` threats — either authored
-  templates now (transducer phases 3 + 4 together) or the generic output frozen as the 1.0
-  contract and the templates after 1.0 (R-3).
+  nothing — **the generator source is built in 0.21** (R-4, user 2026-12-04); adding it
+  after 1.0 would change results.
+- Sensor / actuator templates: today generic `__generic-<STRIDE>` threats — **authored
+  templates in 0.21**: transducer phases 0 – 4, phases 3 and 4 in the same release
+  (R-3, user 2026-12-04).
 - DFD graph builder without side effects (writes derived values into properties in place —
   root of the snapshot corruption fixed in patch 82 by copies).
-- **The one batch of field retirements** — the D2 fields of
-  `model-field-purpose-and-rating-context-design.md` (`exposure`, `physicalAccessControl`,
-  `location`, `portability`, `serviceType`, `role` on the asset), retired in **one** commit
+- **The one batch of field retirements** (R-5, user 2026-12-04), retired in **one** commit
   with the existing pattern (`retired-asset-fields.ts`, drop step before every load step,
-  verifications re-keyed, one diff entry per drop). Retiring deletes values an analyst may
-  have maintained — decide with D2 (R-5) whether the old values are kept as text in the
-  asset's notes ("Retired in 0.21: exposure = …") before they are dropped. Upgrade notes:
-  "Refresh stored state" once for component imports.
+  verifications re-keyed, one diff entry per drop) — everything read by nothing that is
+  still in the model; after 0.21 a field in snapshots stays until 2.0 (rule 4):
+  - asset, D2 of `model-field-purpose-and-rating-context-design.md`: `exposure`,
+    `physicalAccessControl`, `location`, `portability`, `serviceType`, `role`;
+  - asset, `isSafetyFunction` (safety functions as barriers, S2);
+  - asset, marked "retire" in the field register without a release so far: `domain`,
+    `environmentalHazard`, `securityRelevant`, `isProtectionTarget`, `isUnique`,
+    `uniquenessRationale` (the HVA factors `replacementLeadTime`, `vendorDependency`,
+    `spareAvailability` already cover uniqueness; the rationale has no input field);
+  - elements: `ExternalEntity.threatProfile` (never built, not in the form) and
+    `Interface.implementedControls.mechanismDetail` (not in the register — the
+    recommendation is §5.2 of the design; no form sets it).
+
+  Old values: a **text or enum value** is kept as text in the asset's notes before it is
+  dropped ("Retired in 0.21: exposure = high"); a **plain boolean** is dropped without a
+  note (noise) — except `isSafetyFunction = true`, whose note is a task ("marked as safety
+  function — link the hazard it mitigates", S2). In the same commit the field register
+  entry of `physicalImpact` drops `stride-modifier.ts` as a reader (transducer F1 removes
+  that prop; the asset field's reader is `getThreatPriority`, `threat-asset-utils.ts`), so
+  the guard test stays true. Upgrade notes: "Refresh stored state" once for component
+  imports.
 - The snapshot hash test of rule 5 is re-based here: after the retirement commit, a
   component saved with 0.21 becomes the reference. Keeping old values as notes (R-5)
   changes asset content in the snapshot too — therefore in the **same commit** as the
@@ -603,12 +618,12 @@ list — users review once instead of twice; the rest changes no values.
 |---|---|---|---|
 | R-1 | The cut of §3 | 0.20 start | **decided** — v0.4 (user 2026-11-14) |
 | R-2 | EN 50742 text | 0.20 | **solved** — enquiry draft in `Standards/` (2026-11-14) |
-| R-3 | Sensor / actuator: authored templates before 1.0, or generic output frozen as the 1.0 contract? | 0.21 | open |
-| R-4 | Flows crossing a physical boundary: build the generator source, or drop the flag? | 0.21 | open |
-| R-5 | Model field purpose D2: which fields retire; old values kept as text in the notes? | 0.21 | open |
-| R-11 | `authenticatorStorage` unset counts as `software_only` whenever an element authenticates (FX-7, `threat-catalog-service.ts` contextMatch) — it also fires for a process that holds no authenticator. A value `none` ("stores no authenticator"), or a tighter "authenticates" for `logic_module`? The design doc proposes one; implemented as its own commit once decided | 0.21 | open |
+| R-3 | Sensor / actuator: authored templates before 1.0, or generic output frozen as the 1.0 contract? | 0.21 | **decided** — authored templates in 0.21, transducer phases 0 – 4, 3 and 4 together (user 2026-12-04) |
+| R-4 | Flows crossing a physical boundary: build the generator source, or drop the flag? | 0.21 | **decided** — build it in 0.21 (user 2026-12-04) |
+| R-5 | Model field purpose D2: which fields retire; old values kept as text in the notes? | 0.21 | **decided** — the list in §3.2 (D2, `isSafetyFunction`, the register's other "retire" fields, two element fields); text / enum values as a note, plain booleans without (user 2026-12-04) |
+| R-11 | `authenticatorStorage` unset counts as `software_only` whenever an element authenticates (FX-7, `threat-catalog-service.ts` contextMatch) — it also fires for a process that holds no authenticator. A value `none` ("stores no authenticator"), or a tighter "authenticates" for `logic_module`? The design doc proposes one; implemented as its own commit once decided | 0.21 | **decided** — a new value `none` ("stores no authenticator") for `authenticatorStorage`, so an unset value is no longer read as `software_only` for an element that holds no authenticator; own commit (user 2026-12-04) |
 | R-12 | SSH key of a source binding's *Resolve*: (b) say that it uses the user's SSH setup, or (a) a per-host key, machine-local, wired to `CredentialRef.sshKeyPath`? | 0.20.1 | **decided** — (b) in 0.20.1, (a) on demand (user 2026-11-27) |
-| R-13 | Safety functions as barriers: S1–S11 of `safety-function-barrier-design.md`, first S1 (edge vs. object), S2 (`isSafetyFunction` retired in the 0.21 batch), S6 (fallback for existing EN 50742 projects), S8 (`implemented_by` to physical devices) and S11 (hand-set safety marks vs. the derived context) | 0.21 | open |
+| R-13 | Safety functions as barriers: S1–S11 of `safety-function-barrier-design.md`, first S1 (edge vs. object), S2 (`isSafetyFunction` retired in the 0.21 batch), S6 (fallback for existing EN 50742 projects), S8 (`implemented_by` to physical devices) and S11 (hand-set safety marks vs. the derived context) | 0.21 | **decided** — the recommended option of each of S1 – S11 in `safety-function-barrier-design.md` §5 (user 2026-12-04) |
 | R-5b | Model field purpose D3–D8 (`model-field-purpose-and-rating-context-design.md` §9) | 0.24 | open |
 | R-6 | Measure ownership (one status per measure): before 1.0, or 2.x? It changes the structure of measures — **if before 1.0, then as a release of its own before 0.23** (the later numbers move up), never inside the ISO release | before 0.23 | open |
 | R-7 | Safety profiles (`hazard-safety-profiles-design.md`): before 1.0, or after? It brings a schema plan of its own — **if before 1.0, then as a release of its own before 0.23** (the later numbers move up), never inside the ISO release; else 1.x / 2.x | before 0.23 | open |
