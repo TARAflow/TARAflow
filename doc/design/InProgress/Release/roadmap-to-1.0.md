@@ -1,6 +1,6 @@
 # TARAflow — roadmap to 1.0.0
 
-**Status:** v0.16 · 2026-12-02 · v0.16: EN 40000-1-2 profile in 0.22 next to EN 40000-1-4 — same series (user 2026-12-02) · v0.15: EMB-2b wording — TID-210 / TID-217 vs. the unsigned-update gap T-004 (review 2026-12-02); EN 40000-1-2 profile after 1.0 (user 2026-12-02) · v0.14: EmbedRisk input — catalogue fixes F-1 – F-3 and the EMB3D hardware templates in 0.21, the EMB3D update / credential templates in 0.22, EMB3D references and the SL-T check after 1.0 (user 2026-12-02) · v0.13 · 2026-11-27 · v0.13: SSH key handling — the key path checked, no hanging ssh prompts, where Resolve takes its credentials from, in 0.21 (user 2026-11-27) · v0.12: open-work findings that click through to the implementation dialog, and an implementation status filter in the risks tab, in 0.21 (user 2026-11-27) · v0.11: dismiss unsuitable proposed mitigations / verifications per threat, and the catalogue leak of gap template I-001, in 0.21 (user 2026-11-27) · v0.10 · 2026-11-21 · v0.10: EN 50742 B done (0.20 patches 09 – 19), tag rules (one base method, A as an overlay — user 2026-11-21) · v0.9: results dump of 0.19 done (0.20 patch 01); four small
+**Status:** v0.17 · 2026-12-03 · v0.17: safety functions as barriers (`mitigates`) in 0.21, `isSafetyFunction` retired in the 0.21 batch (user 2026-12-03) · v0.16 · 2026-12-02 · v0.16: EN 40000-1-2 profile in 0.22 next to EN 40000-1-4 — same series (user 2026-12-02) · v0.15: EMB-2b wording — TID-210 / TID-217 vs. the unsigned-update gap T-004 (review 2026-12-02); EN 40000-1-2 profile after 1.0 (user 2026-12-02) · v0.14: EmbedRisk input — catalogue fixes F-1 – F-3 and the EMB3D hardware templates in 0.21, the EMB3D update / credential templates in 0.22, EMB3D references and the SL-T check after 1.0 (user 2026-12-02) · v0.13 · 2026-11-27 · v0.13: SSH key handling — the key path checked, no hanging ssh prompts, where Resolve takes its credentials from, in 0.21 (user 2026-11-27) · v0.12: open-work findings that click through to the implementation dialog, and an implementation status filter in the risks tab, in 0.21 (user 2026-11-27) · v0.11: dismiss unsuitable proposed mitigations / verifications per threat, and the catalogue leak of gap template I-001, in 0.21 (user 2026-11-27) · v0.10 · 2026-11-21 · v0.10: EN 50742 B done (0.20 patches 09 – 19), tag rules (one base method, A as an overlay — user 2026-11-21) · v0.9: results dump of 0.19 done (0.20 patch 01); four small
 items from the 0.19 manual test and review in 0.20; EN 40000-1-4 with EN 18031 in 0.22 (user
 2026-11-20) · v0.8: the Audit SSH key field without effect (review 2026-11-20) · v0.7: 0.20 also hardens git:rawInDir and shows a component's boundary interfaces (review / user 2026-11-19/20) · v0.6: acknowledged audit findings in 0.20 (user 2026-11-17) · v0.5: snapshot hash test from 0.20 (reference 0.19, re-based in 0.21); where R-6 / R-7 go if decided for 1.0; the deliberate exception of 0.23 to rule 2 (review of cb0eabe5, second instance) · v0.4: review of the order against the design documents and
 the code (second instance, user 2026-11-14) — guard rails first in 0.20 (results dump,
@@ -94,7 +94,7 @@ once released); the design of each item stays in its own design document.
 |---|---|---|---|
 | **0.19.0-beta** | Component import — **released 2026-11-14** | Polarion listed "planned" | file: yes (schema 14, retired asset fields) |
 | **0.20** | **Guard rails** (rule 3) and **EN 50742 Approach B** | EN 50742 A SRSL0 guard (after the stamp); repair of raw i18n keys saved as threat / risk text | results: yes (SRSL0 guard); file: additive (retention field), repair |
-| **0.21** | **Threat results correct** — physical attacks and sensors / actuators | **the one batch of field retirements** (D2, old values kept as text — R-5); DFD graph builder without side effects; typed `linkedElement` / `dataFlow`; ChipBoundary catalogue fixes F-1 – F-3 and three EMB3D hardware templates | results: yes (on regeneration); file: yes (snapshot hash — "Refresh stored state" once) |
+| **0.21** | **Threat results correct** — physical attacks and sensors / actuators | **the one batch of field retirements** (D2, old values kept as text — R-5); DFD graph builder without side effects; typed `linkedElement` / `dataFlow`; ChipBoundary catalogue fixes F-1 – F-3 and three EMB3D hardware templates; safety functions as barriers (`mitigates`, EN 50742 scope) | results: yes (on regeneration); file: yes (snapshot hash — "Refresh stored state" once) |
 | **0.22** | **EN 18031-1 / -2 / -3** and **EN 40000-1-4** (shared mechanism catalogue); **EN 40000-1-2** profile | model coverage stage 2 (threats and matrix react to `updateEncryption`, `keyRenewal`; F-7 certificate management); EMB3D update / credential templates; time source | results: yes (stage 2 threats); file: additive |
 | **0.23** | **ISO/SAE 21434 risk model** — alone | phase 2 (damage scenarios as objects) and 3b under R-10; ISO safety impact (Se4); methodology sentences; manual ISO test with a component import | file: yes (schema — last structural change); ISO results: where several damage scenarios exist |
 | **0.24** | **EN 303 645** | rating context display (model field purpose phase 2); `DataFlow.frequency: once`; rest of phase 4; audit round model | file: additive (`frequency: once`); config / commits: yes (round field) |
@@ -433,6 +433,19 @@ Designs: `doc/design/Open/Threat/transducer-threat-catalogue-design.md` (phase 0
   results, except one additive relation type `held_by` (data → system, decided
   2026-11-26). Design and open decisions G1, G3–G7 (first: is it more than the D20
   grouping by multiprocess?): `doc/design/Open/Assets/asset-tab-system-grouping-design.md`.
+- **Safety functions as barriers** (user 2026-12-03): `contributes_to` is the cause side;
+  a safety function prevents the hazard. Today EN 50742 takes every asset with
+  `physicalImpact` as a safety function, so a safety function must be modelled as a
+  *cause* to be assessed. New hazard edge `mitigates` (function asset → hazard item); a
+  safety function is a function asset with such an edge, implemented by several assets
+  (input → logic → output, `implemented_by`); its physical impact comes from the hazards
+  it mitigates; the graph draws `mitigates` with a bar end marker (⊣). Changes EN 50742
+  results — part of "threat results correct", with a fallback for projects without
+  `mitigates` edges until the RC (S6). `isSafetyFunction` (unused) is retired **in the one
+  retirement commit** — after 0.21 it would have to stay until 2.0 (rule 4). The edge is
+  additive (rule 5); check that an older release keeps an unknown hazard edge type, else it
+  shares the schema fence of the retirements. Design and open decisions S1–S7:
+  `doc/design/Open/Hazard/safety-function-barrier-design.md`.
 - **ChipBoundary catalogue fixes** (user 2026-12-02; found in the EMB3D mapping,
   `doc/design/Open/Threat/embedrisk-input-emb3d-slc-design.md` §5) — three separate
   commits, each with a golden test on a ChipBoundary model:
@@ -589,6 +602,7 @@ list — users review once instead of twice; the rest changes no values.
 | R-5 | Model field purpose D2: which fields retire; old values kept as text in the notes? | 0.21 | open |
 | R-11 | `authenticatorStorage` unset counts as `software_only` whenever an element authenticates (FX-7, `threat-catalog-service.ts` contextMatch) — it also fires for a process that holds no authenticator. A value `none` ("stores no authenticator"), or a tighter "authenticates" for `logic_module`? The design doc proposes one; implemented as its own commit once decided | 0.21 | open |
 | R-12 | SSH key of a source binding's *Resolve*: (b) say that it uses the user's SSH setup, or (a) a per-host key, machine-local, wired to `CredentialRef.sshKeyPath`? | 0.20.1 | **decided** — (b) in 0.20.1, (a) on demand (user 2026-11-27) |
+| R-13 | Safety functions as barriers: S1–S7 of `safety-function-barrier-design.md`, first S1 (edge vs. object), S2 (`isSafetyFunction` retired in the 0.21 batch) and S6 (fallback for existing EN 50742 projects) | 0.21 | open |
 | R-5b | Model field purpose D3–D8 (`model-field-purpose-and-rating-context-design.md` §9) | 0.24 | open |
 | R-6 | Measure ownership (one status per measure): before 1.0, or 2.x? It changes the structure of measures — **if before 1.0, then as a release of its own before 0.23** (the later numbers move up), never inside the ISO release | before 0.23 | open |
 | R-7 | Safety profiles (`hazard-safety-profiles-design.md`): before 1.0, or after? It brings a schema plan of its own — **if before 1.0, then as a release of its own before 0.23** (the later numbers move up), never inside the ISO release; else 1.x / 2.x | before 0.23 | open |
