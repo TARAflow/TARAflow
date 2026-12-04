@@ -115,7 +115,7 @@ Scope of the commit (R-5, roadmap §3.2):
 
 | Part | Why not |
 |---|---|
-| `dismissed` on drafts (dismissal design phase 2) | optional, written only when an analyst dismisses — absent in every existing component |
+| `dismissed` on drafts (dismissal design phase 2) — **done** (patch 03) | optional, written only when an analyst dismisses — absent in every existing component |
 | `mitigates` hazard edge | hazards stay out of the snapshot (`snapshot-builder.ts`) |
 | transducer phase 0 F1 – F5 | change threats on regeneration only; a load or save does not regenerate |
 
@@ -135,4 +135,5 @@ the dismissed proposals (row 3); converting `isSafetyFunction` into `mitigates` 
 |---|---|---|
 | this plan | 01 | delivered |
 | retirement commit + fence 14 → 15 | 02 | delivered |
+| `dismissed` data model (§5 B) | 03 | delivered |
 | re-base of the snapshot hash test (RC-10) | — | after §5 A2, A3 |

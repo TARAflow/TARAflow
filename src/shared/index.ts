@@ -95,6 +95,7 @@ export {
 // Threat
 export type {
   ThreatRelevanceRef,
+  DismissedMarker,
   MitigationDraftRef,
   ThreatReference,
   ThreatGoalLink,

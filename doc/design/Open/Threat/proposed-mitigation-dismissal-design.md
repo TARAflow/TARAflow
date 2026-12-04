@@ -1,8 +1,8 @@
 # TARAflow — Dismiss unsuitable proposed mitigations / verifications
 
-**Status:** v0.2 · 2026-12-04 · planned for 0.21 (roadmap §3.2, cut line: the data model
-in row 1, UI in row 3; R-11 decided) · v0.2: D1 – D5 decided, each with its check (§8) ·
-v0.1: draft
+**Status:** v0.3 · 2026-12-04 · in work for 0.21 (roadmap §3.2, cut line: the data model
+in row 1, UI in row 3; R-11 decided) · v0.3: step 2 (data model) done — §10, §11 · v0.2:
+D1 – D5 decided, each with its check (§8) · v0.1: draft
 **Code baseline:** `main` / `feature/0.21-threat-results` at `d7bd40d9`
 
 ---
@@ -181,7 +181,7 @@ rule 5 — a file without dismissals has the same snapshot hash.
 | # | Commit | Cut line row |
 |---|---|---|
 | 1 | `fix(catalog)`: drop `M-CB-I-001` / `V-CB-I-001` from gap `I-001` + consistency test | 2 |
-| 2 | `feat(threats)`: `dismissed` on drafts and shared reference, merge, bridge, risk-sync compare, audit register check — no UI; lands with or before the 0.21 fence | **1** |
+| 2 | `feat(threats)`: `dismissed` on drafts and shared reference, merge, bridge, risk-sync compare, audit register check — no UI; lands with or before the 0.21 fence | **1** — **done** (0.21 patch 03) |
 | 3 | `feat(threats)`: dismiss / restore in the threat dialog | 3 |
 | 4 | `feat(risks)`: hidden in the selection, *Show dismissed*, guard finding | 3 |
 | 5 | `feat(audit)`: readable diff lines | 3 |
@@ -191,3 +191,32 @@ rule 5 — a file without dismissals has the same snapshot hash.
 Acceptance with a model built for the test (never a customer file): dismiss a proposal
 with a reason, regenerate, sync — it stays dismissed, is not selectable in the risk dialog,
 the audit commit shows one readable line, the report names the reason.
+
+## 11. Implementation status
+
+**Step 2 — data model (0.21 patch 03, after the schema fence 14 → 15 of patch 02):**
+
+- `DismissedMarker` (`shared/models/threat-reference-types.ts`) on `MitigationDraftRef`
+  (D-M2), `MitigationDraft` / `VerificationDraft` (D-M1) and the resolved drafts of the
+  catalogue service, copied only when set.
+- `features/threats/services/proposal-dismissal.ts`: `canDismiss` (D-M3),
+  `dismissProposal` (reason trimmed and required, `at` given by the caller; editing = a new
+  dismissal, D3), `restoreProposal` (D-M6) — exported from the threats barrel for the
+  dialogs of steps 3 and 4.
+- Regeneration (`threat-identity.ts`): notes and marker carried per catalogue id; gone with
+  the id; a marker on a custom entry or a project mitigation is dropped (D-M3); no key
+  added when absent (D-M7).
+- Bridge (`extract-threat-references.ts`) copies the marker; the risk copy takes the list
+  as it is; `sameDrafts` compares reason and time (FR-D3), so the sync banner shows a
+  dismissal.
+- Audit: `threats/*/*/proposedMitigations/**` already `covered`, the risk copy `derived` —
+  checked by the test. The diff lists the change (whole list for now; readable lines in
+  step 5).
+- Found while building: the threat dialog, `refreshImplementedFlags` and the attack-path
+  references copy drafts with a spread, so they keep the marker already; the attack-path
+  top-up (`build-attack-path-threat-references.ts`) may propose a category control that is
+  dismissed on the threat — to handle in step 4 (selection), not in the data model.
+- Tests: `proposal-dismissal.test.ts` — who may carry it, dismiss / restore / edit,
+  regeneration (merge and a real regeneration on a test model), bridge, risk sync,
+  `sameDrafts`, audit register and diff, no field without a dismissal, no generator source
+  names the field (D-M4); mutation-checked (merge, bridge, compare, custom entries).

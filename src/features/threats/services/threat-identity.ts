@@ -42,6 +42,7 @@ import type {
 import { normalizeThreatTables } from "./threat-table-normalize";
 import { refreshImplementedFlags } from "./implemented-controls-mapper";
 import { isProjectMitigationId } from "./project-mitigations";
+import { withValidDismissal } from "./proposal-dismissal";
 
 // ==================== NATURAL KEYS ====================
 
@@ -125,14 +126,32 @@ export function buildThreatIndex(
 // ==================== FIELD-LEVEL MERGE ====================
 
 /**
+ * `fresh` with the analyst's note and dismissed marker of `prior` (same
+ * catalogue id); `fresh` itself when the prior entry had neither. Absent stays
+ * absent (D-M7) — no key with undefined is added.
+ */
+function carryAnalystFields<T extends MitigationDraft | VerificationDraft>(fresh: T, prior: T | undefined): T {
+  if (!prior) return fresh;
+  const kept = withValidDismissal(prior);
+  if (kept.notes === undefined && kept.dismissed === undefined) return fresh;
+  return {
+    ...fresh,
+    ...(kept.notes !== undefined ? { notes: kept.notes } : {}),
+    ...(kept.dismissed !== undefined ? { dismissed: kept.dismissed } : {}),
+  };
+}
+
+/**
  * Merge proposed mitigations across a regeneration.
  *
  * The close-loop drift flags (alreadyImplemented / implementedByProperty /
  * implementedByValue) MUST always be recomputed — they reflect live DFD model
  * state — so they are taken from `fresh`. Only the analyst's free-text `notes`
- * on catalogue (id-bearing) entries are carried over, and any fully custom
- * (no-id) analyst entries and project mitigations (M-C-nnn) are appended
- * unchanged.
+ * and the dismissed marker (dismissal design D-M5) on catalogue (id-bearing)
+ * entries are carried over — when the fresh template no longer proposes the
+ * id, both go with it — and any fully custom (no-id) analyst entries and
+ * project mitigations (M-C-nnn) are appended unchanged, except that they
+ * cannot carry a dismissed marker (D-M3).
  */
 export function mergeProposedMitigations(
   existing: MitigationDraft[] | undefined,
@@ -144,24 +163,19 @@ export function mergeProposedMitigations(
     // Project mitigations (M-C-nnn) are the analyst's choice, never the
     // template's: kept like free-text entries (custom mitigation catalog CM-3).
     if (m.id && !isProjectMitigationId(m.id)) priorById.set(m.id, m);
-    else priorCustom.push(m);
+    else priorCustom.push(withValidDismissal(m));
   }
 
-  const mergedCatalogue = fresh.map((f) => {
-    if (!f.id) return f;
-    const prior = priorById.get(f.id);
-    if (!prior || prior.notes === undefined) return f;
-    // Keep fresh derived flags; carry over the analyst note.
-    return { ...f, notes: prior.notes };
-  });
+  // Keep fresh derived flags; carry over the analyst note and the marker.
+  const mergedCatalogue = fresh.map((f) => (f.id ? carryAnalystFields(f, priorById.get(f.id)) : f));
 
   return [...mergedCatalogue, ...priorCustom];
 }
 
 /**
  * Verification equivalent of mergeProposedMitigations. VerificationDraft has no
- * derived flags, so this is purely: carry over notes on catalogue entries,
- * append custom entries.
+ * derived flags, so this is purely: carry over notes and the dismissed marker
+ * on catalogue entries, append custom entries (without a marker, D-M3).
  */
 export function mergeProposedVerifications(
   existing: VerificationDraft[] | undefined,
@@ -171,15 +185,10 @@ export function mergeProposedVerifications(
   const priorCustom: VerificationDraft[] = [];
   for (const v of existing ?? []) {
     if (v.id) priorById.set(v.id, v);
-    else priorCustom.push(v);
+    else priorCustom.push(withValidDismissal(v));
   }
 
-  const mergedCatalogue = fresh.map((f) => {
-    if (!f.id) return f;
-    const prior = priorById.get(f.id);
-    if (!prior || prior.notes === undefined) return f;
-    return { ...f, notes: prior.notes };
-  });
+  const mergedCatalogue = fresh.map((f) => (f.id ? carryAnalystFields(f, priorById.get(f.id)) : f));
 
   return [...mergedCatalogue, ...priorCustom];
 }

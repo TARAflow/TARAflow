@@ -8,6 +8,7 @@ import type {
   AssetDataReference,
   CIANAAALevel,
   DFDReference,
+  DismissedMarker,
   MitigationPropertyRole,
   PhaseStatusMap,
   ProjectTags,
@@ -134,6 +135,13 @@ export interface MitigationDraft {
    * @example "certificate"
    */
   implementedByValue?: string;
+  /**
+   * Marked not applicable on this threat by the analyst, with the reason
+   * (dismissal design D-M1). Catalogue entries only (canDismiss), never set
+   * by the generator; carried over a regeneration by catalogue id like the
+   * notes (mergeProposedMitigations). Absent = not dismissed.
+   */
+  dismissed?: DismissedMarker;
 }
 
 // ==================== VERIFICATION DRAFT ====================
@@ -146,6 +154,8 @@ export interface VerificationDraft {
   /** Catalog ID (e.g. "V-S-001"). Undefined = custom entry added by analyst. */
   id?: string;
   notes?: string;
+  /** Marked not applicable on this threat (as MitigationDraft.dismissed). */
+  dismissed?: DismissedMarker;
 }
 
 // ==================== STRIDE DEFINITIONS ====================

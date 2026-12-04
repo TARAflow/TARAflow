@@ -35,6 +35,21 @@ export const RELEVANCE_COLORS: Record<ThreatRelevanceRef, string> = {
   uncertain: "#d97706", // orange
 };
 
+// ==================== DISMISSED PROPOSAL ====================
+
+/**
+ * A catalogue proposal the analyst marked as not applicable to this threat
+ * (proposed-mitigation-dismissal-design.md D-M1 … D-M7): the reason (required,
+ * not empty) and when it was given (ISO timestamp; an edit of the reason
+ * sets it again, D3). Only on catalogue entries, never on custom entries or
+ * project mitigations (D-M3), never set by the generator (D-M4); absent =
+ * not dismissed, never written as false / null (D-M7, roadmap rule 5).
+ */
+export interface DismissedMarker {
+  reason: string;
+  at: string;
+}
+
 // ==================== MITIGATION DRAFT REF ====================
 
 /**
@@ -46,6 +61,8 @@ export interface MitigationDraftRef {
   text?: string;
   notes?: string;
   isCustom?: boolean;
+  /** Marked not applicable on the threat (D-M2) — the risks feature reads it here. */
+  dismissed?: DismissedMarker;
 }
 
 // ==================== THREAT REFERENCE ====================

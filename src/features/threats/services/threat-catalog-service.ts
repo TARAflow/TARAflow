@@ -5,7 +5,7 @@
 //   - Mitigation / verification ref resolution (MitigationDraft[] / VerificationDraft[])
 
 import i18n from "i18next";
-import type { AttackVector, ProjectTags, StrideCategory } from "shared";
+import type { AttackVector, DismissedMarker, ProjectTags, StrideCategory } from "shared";
 import type {
   ElementTemplate,
   InteractionTemplate,
@@ -757,6 +757,8 @@ export interface ResolvedMitigationDraft {
   notes?: string;
   /** True when no catalog id is present */
   isCustom: boolean;
+  /** Marked not applicable on the threat (dismissal design D-M1) — only when set. */
+  dismissed?: DismissedMarker;
 }
 
 /** Resolved form of a VerificationDraft — same shape as ResolvedMitigationDraft */
@@ -765,6 +767,7 @@ export interface ResolvedVerificationDraft {
   text: string;
   notes?: string;
   isCustom: boolean;
+  dismissed?: DismissedMarker;
 }
 
 // ==================== REF RESOLUTION ====================
@@ -788,6 +791,7 @@ export function resolveMitigationDrafts(
     text: draft.id ? getLocalizedMitigation(draft.id) : "",
     notes: draft.notes,
     isCustom: !draft.id,
+    ...(draft.dismissed ? { dismissed: draft.dismissed } : {}),
   }));
 }
 
@@ -803,5 +807,6 @@ export function resolveVerificationDrafts(
     text: draft.id ? getLocalizedVerification(draft.id) : "",
     notes: draft.notes,
     isCustom: !draft.id,
+    ...(draft.dismissed ? { dismissed: draft.dismissed } : {}),
   }));
 }
