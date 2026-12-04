@@ -89,8 +89,12 @@ describe("dismissed proposals — regeneration (D-M5)", () => {
 
   it("the generator never sets it (D-M4): no generator source names the field", () => {
     const dir = join(process.cwd(), "src/features/threats/services");
+    // paths with "/" on every platform (Windows: join gives "\\", CI 2026-12-04)
     const files = (d: string): string[] => readdirSync(d).flatMap((f) => (statSync(join(d, f)).isDirectory() ? files(join(d, f)) : [join(d, f)]));
-    const generators = files(dir).filter((f) => /(per-element|per-interaction|strategies|catalog)\//.test(f) || /generator/.test(f));
+    const generators = files(dir).filter((f) => {
+      const rel = f.replace(/\\/g, "/");
+      return /(per-element|per-interaction|strategies|catalog)\//.test(rel) || /generator/.test(rel);
+    });
     expect(generators.length).toBeGreaterThan(5);
     expect(generators.filter((f) => readFileSync(f, "utf-8").includes("dismissed"))).toEqual([]);
   });
