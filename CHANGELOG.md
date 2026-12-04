@@ -1,39 +1,30 @@
-## [Unreleased]
-
-### Security
-- **`tar` 8 for the installer build:** `electron-builder` and `node-gyp` still ask for `tar`
-  7, which all 7.x versions leave open (symlink containment and PAX header issues, rated
-  high). An npm override now installs `tar` 8.0.2 or later for them. Build-time only — `tar`
-  is not part of the shipped app.
-
-### Fixed
-- **Linux: windows belong to their launcher entry:** the desktop could not always link a
-  running TARAflow window to its menu or dock entry — Electron takes the window's app id from
-  `desktopName`, which was not set. It is now `taraflow` for the app id, the window class and
-  the `.desktop` file (whose name stays `taraflow.desktop`).
-
 ## [0.20.3-beta] - 2026-12-04
 
 Security updates of the build tools and the guide for building a TARAflow project with an AI
-assistant. No new project schema (still 14); the app's behaviour and results are unchanged.
+assistant. No new project schema (still 14); results unchanged. On Linux a TARAflow window
+now belongs to its launcher entry.
 
 ### Security
 - **Build tools** (`npm audit`): `cross-spawn` 7.1.2 fixes the critical command injection on
-  Windows when spawning batch files. `rimraf` is gone — the two clean scripts use Node's
-  `fs.rmSync` — and with it the `glob` it brought (moderate). None of these is part of the
-  shipped app; they come in through the installer build (`electron-builder`) and the build
-  scripts.
+  Windows when spawning batch files. `tar` 8.1.2 fixes the symlink containment and PAX header
+  issues (high) — `electron-builder` and `node-gyp` still ask for `tar` 7, which all 7.x
+  versions leave open, so an npm override installs 8 for them. `rimraf` is gone — the two
+  clean scripts use Node's `fs.rmSync` — and with it the `glob` it brought (moderate). None
+  of these is part of the shipped app; they come in through the installer build
+  (`electron-builder`) and the build scripts.
 - **Left open on purpose**, each with the reason:
-  - `tar` (high: symlink containment and PAX header issues) — updated to 7.5.24, the newest
-    7.x; fixed only in 8.0.2, which `electron-builder` (`^7.5.7`) and `node-gyp` (`^7.5.4`)
-    do not accept yet. Used only when building the installers, on archives from the npm
-    registry and the Electron headers; follows with the next `electron-builder` update.
   - `minimatch` in `@electron/universal` (moderate) — the offered fix would downgrade
     `electron-builder` to 25.x; build-time only (macOS installer), patterns from the own
     build configuration.
   - `i18next` below 26.3.4 (moderate) — in the app, but the issue needs translations loaded
     at run time; TARAflow loads none (all resources are built in), so it cannot be
     triggered. The major update is planned.
+
+### Fixed
+- **Linux: windows belong to their launcher entry:** the desktop could not always link a
+  running TARAflow window to its menu or dock entry — Electron takes the window's app id from
+  `desktopName`, which was not set. It is now `taraflow` for the app id, the window class and
+  the `.desktop` file (whose name stays `taraflow.desktop`).
 
 ### Added
 - **Guide for building a TARAflow project with an AI assistant** (`doc/ai/`): an agent guide
