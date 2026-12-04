@@ -286,12 +286,13 @@ Designs: `doc/design/Open/Threat/transducer-threat-catalogue-design.md` (phase 0
     recommendation is §5.2 of the design; no form sets it).
 
   Old values: a **text or enum value** is kept as text in the asset's notes before it is
-  dropped ("Retired in 0.21: exposure = high"); a **plain boolean** is dropped without a
+  dropped ("Retired in 0.21: exposure = internet"); a **plain boolean** is dropped without a
   note (noise) — except `isSafetyFunction = true`, whose note is a task ("marked as safety
   function — link the hazard it mitigates", S2). In the same commit the field register
   entry of `physicalImpact` drops `stride-modifier.ts` as a reader (transducer F1 removes
   that prop; the asset field's reader is `getThreatPriority`, `threat-asset-utils.ts`), so
-  the guard test stays true. Upgrade notes: "Refresh stored state" once for component
+  the guard test stays true. The two **element fields** are dropped without a note: no form
+  has ever set them (`threatProfile` is an object, `mechanismDetail` model-only). Upgrade notes: "Refresh stored state" once for component
   imports.
 - The snapshot hash test of rule 5 is re-based here: after the retirement commit, a
   component saved with 0.21 becomes the reference. Keeping old values as notes (R-5)

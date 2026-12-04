@@ -9,8 +9,8 @@ and their effect on threat generation (M9), `implemented_by` to physical devices
 compatibility of older releases (§9) · v0.3 (verification of v0.2 against the code,
 2026-12-04): M9 has no STRIDE effect — the sensor / actuator rule it relied on is a no-op
 and is removed by transducer F1 in the same release (§4a, S10); hand-set marks completed
-(§2, S11); S5 names a field retired in 0.21; §9 sharpened · **§5 decided 2026-12-04 (R-13): the recommended option of each of S1 – S11**, before any
-code as planned.
+(§2, S11); S5 names a field retired in 0.21; §9 sharpened · **§5 decided 2026-12-04
+(R-13): the recommended option of each of S1 – S11**, before any code as planned.
 
 ---
 
