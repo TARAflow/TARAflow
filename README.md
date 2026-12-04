@@ -504,6 +504,8 @@ The required Node.js version is currently defined in `package.json` as:
 >=24 <25
 ```
 
+The repository carries a `.nvmrc` with `24`: `nvm use` (or `fnm use`) in the repository selects it. With another version npm warns (`EBADENGINE`) — the CI and the release build run on Node 24, so build and test locally with it too.
+
 A working Git installation is required for the Git-integrated audit functionality.
 
 ---
