@@ -728,7 +728,7 @@ Recent development versions include:
 * `v0.20.0-beta` — EN 50742 Approach B; EN 50742 relevance by safety zone or path for A and B, SRSL 0 only for an isolated safety function, exposure levels and the safety zone shown in the diagram (never stored); threat catalogue version stamp; audit commits name every change of the file; prefixed boundaries of imported components; git channel hardening; DFD info of an element while rating threats and risks; *Change prefix…* for imported instances; tracker settings kept on disconnect (schema 14, no conversion)
 * `v0.20.1-beta` — git over SSH never waits on a hidden prompt (batch mode, hints for host key and ssh-agent); audit SSH key path checked (a `.pub` is caught, the private key offered); *Resolve* says it uses your SSH setup; risks filter by implementation status; risk table column widths
 * `v0.20.2-beta` — leveled DFDs survive their own export and import (DFD export format 1.1 with the page tree, checked on import); a refused DFD import names its reasons in the language of the UI
-* `v0.20.3-beta` — security updates of the build tools (`cross-spawn`, `tar`, `glob`); guide for building a TARAflow project with an AI assistant (`doc/ai/`)
+* `v0.20.3-beta` — security updates of the build tools (`cross-spawn` fixed, `rimraf` and its `glob` removed; `tar` waits for `electron-builder`); guide for building a TARAflow project with an AI assistant (`doc/ai/`)
 
 The current development state is represented by:
 

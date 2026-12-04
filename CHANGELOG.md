@@ -1,18 +1,25 @@
-## [0.20.3-beta] - 2026-12-02
+## [0.20.3-beta] - 2026-12-04
 
 Security updates of the build tools and the guide for building a TARAflow project with an AI
 assistant. No new project schema (still 14); the app's behaviour and results are unchanged.
 
 ### Security
-- **Build tools updated** (`npm audit`): `cross-spawn` 7.1.2 (critical: command injection on
-  Windows when spawning batch files), `tar` 7.5.24 (high: symlink containment and PAX header
-  issues), `glob` 13.0.7 in `rimraf` (moderate). They come in only through the installer
-  build (`electron-builder`) and the build scripts — none of them is part of the shipped
-  app. Left open on purpose: `minimatch` in `@electron/universal` (the offered fix would
-  downgrade `electron-builder` to 25.x; build-time only, patterns from the own build
-  configuration) and `i18next` below 26.3.4 (runtime, but TARAflow loads no translations at
-  run time — all resources are built in — so the issue cannot be triggered; the major
-  update is planned).
+- **Build tools** (`npm audit`): `cross-spawn` 7.1.2 fixes the critical command injection on
+  Windows when spawning batch files. `rimraf` is gone — the two clean scripts use Node's
+  `fs.rmSync` — and with it the `glob` it brought (moderate). None of these is part of the
+  shipped app; they come in through the installer build (`electron-builder`) and the build
+  scripts.
+- **Left open on purpose**, each with the reason:
+  - `tar` (high: symlink containment and PAX header issues) — updated to 7.5.24, the newest
+    7.x; fixed only in 8.0.2, which `electron-builder` (`^7.5.7`) and `node-gyp` (`^7.5.4`)
+    do not accept yet. Used only when building the installers, on archives from the npm
+    registry and the Electron headers; follows with the next `electron-builder` update.
+  - `minimatch` in `@electron/universal` (moderate) — the offered fix would downgrade
+    `electron-builder` to 25.x; build-time only (macOS installer), patterns from the own
+    build configuration.
+  - `i18next` below 26.3.4 (moderate) — in the app, but the issue needs translations loaded
+    at run time; TARAflow loads none (all resources are built in), so it cannot be
+    triggered. The major update is planned.
 
 ### Added
 - **Guide for building a TARAflow project with an AI assistant** (`doc/ai/`): an agent guide
