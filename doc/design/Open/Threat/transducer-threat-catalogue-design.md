@@ -1,6 +1,6 @@
 # TARAflow — Sensor & Actuator Threat Catalogue and Generator Support (per-element + per-interaction)
 
-**Version:** 0.2 · **Status:** phase 0 in work (0.21, roadmap §3.2 cut line row 1, R-3: phases 0 – 4 in 0.21) — F1, F3, F4 done (§12) · **Date:** 2026-11-09 · v0.2 2026-12-04
+**Version:** 0.2 · **Status:** phase 0 in work (0.21, roadmap §3.2 cut line row 1, R-3: phases 0 – 4 in 0.21) — F1 – F4 done (§12) · **Date:** 2026-11-09 · v0.2 2026-12-04
 **Extends / supersedes:** §8 ("Threat coupling") and the threat-related open points in §10 of `ELEMENT-sensor-actuator_v0_5.md`. The element model (§1–§7 there) is unchanged and assumed.
 **Baseline:** `main` @ `28f41fb`.
 
@@ -476,3 +476,20 @@ Note for the results dump: two inputs with the same file name (e.g.
 `TARAflow_Examples/SmokeDetector.tara.json` and `src/tests/fixtures/SmokeDetector.tara.json`)
 write the same output file, and `--compare` then pairs different projects — dump them into
 separate output folders.
+
+**F2** (0.21 patch 10): `FLOW_SCOPED_FLAT_KEYS` and `interactionContextProps`
+(`interaction-generator.ts`) replace `{ ...connectionProps, ...endpointProps }` for the sender
+and the receiver perspective: `location`, `redundancy`, `protocol`, `safetyFunction`,
+`accessMode`, `encryptionInTransit`, `physicalPathProtection` come from the flow alone (absent
+on the flow = absent, never the endpoint's value); every other key as before. Only embedded
+interaction templates use these keys, and the endpoint fields of the same name (transducer
+`location` internal / external, `redundancy` none / homogeneous / diverse) have another
+meaning — so nothing that matched on purpose stops matching (P6). Golden test: DF-7 into the
+actuator AC-2 now gets T-006 / D-003 instead of T-001 / D-001, nothing else. Examples:
+results dump unchanged.
+
+Found, not changed: the ChipBoundary receiver case (a flow ending at a chip boundary,
+neither end in a trust boundary) matches templates on the chip boundary's properties only —
+the flow's keys (e.g. `protocol: jtag`) never reach it. Making it consistent would change
+results outside phase 0 — to decide with the ChipBoundary fixes F-1 – F-3 (roadmap §3.2,
+row 2).

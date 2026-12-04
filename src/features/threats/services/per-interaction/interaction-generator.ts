@@ -60,6 +60,44 @@ import { isPhysicalCoupling } from "../physical-coupling-scope";
 
 type Perspective = "sender" | "receiver";
 
+// ==================== CONTEXT OF A PERSPECTIVE ====================
+
+/**
+ * Flat context keys that describe the flow, not its ends (transducer design
+ * §4.2, F2): resolved from the data flow only. Before, the template context
+ * was `{ ...connectionProps, ...endpointProps }`, so an endpoint field of the
+ * same name shadowed the flow's — a sensor's `location` (internal / external)
+ * or `redundancy` (none / homogeneous / diverse) replaced the flow's
+ * `location` (field_cable, …) and `redundancy` (none / failover, …), and the
+ * embedded templates T-006 / D-003 never matched a flow into a transducer.
+ */
+export const FLOW_SCOPED_FLAT_KEYS = [
+  "location",
+  "redundancy",
+  "protocol",
+  "safetyFunction",
+  "accessMode",
+  "encryptionInTransit",
+  "physicalPathProtection",
+] as const;
+
+/**
+ * The template context of one perspective: the flow's properties, the
+ * endpoint's on top — except the flow-scoped keys, which come from the flow
+ * alone (absent on the flow = absent, never the endpoint's value).
+ */
+export function interactionContextProps(
+  connectionProps: Record<string, unknown>,
+  endpointProps: Record<string, unknown> | null,
+): Record<string, unknown> {
+  const merged: Record<string, unknown> = { ...connectionProps, ...(endpointProps ?? {}) };
+  for (const key of FLOW_SCOPED_FLAT_KEYS) {
+    if (key in connectionProps) merged[key] = connectionProps[key];
+    else delete merged[key];
+  }
+  return merged;
+}
+
 // ==================== SCOPE ====================
 
 /**
@@ -232,7 +270,8 @@ export class InteractionThreatGenerator {
       // threat belongs to the boundary that owns the conversation).
       // connectionProps merged with element props: DataFlow-level properties
       // (location, safetyFunction, accessMode, protocol) are needed for
-      // safety/physical DataFlow interaction templates.
+      // safety/physical DataFlow interaction templates — and win over an
+      // endpoint field of the same name (interactionContextProps, F2).
       const connectionProps =
         ((connection as any)?.properties as Record<string, unknown>) ?? {};
       const senderTableKey = senderTB ?? receiverTB;
@@ -257,7 +296,7 @@ export class InteractionThreatGenerator {
               elementToAssets,
               project,
               strategy,
-              { ...connectionProps, ...sourceProps },
+              interactionContextProps(connectionProps, sourceProps),
             ),
           );
         }
@@ -290,7 +329,7 @@ export class InteractionThreatGenerator {
               elementToAssets,
               project,
               strategy,
-              { ...connectionProps, ...targetProps },
+              interactionContextProps(connectionProps, targetProps),
             ),
           );
         }

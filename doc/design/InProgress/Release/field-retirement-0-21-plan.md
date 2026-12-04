@@ -140,4 +140,5 @@ the dismissed proposals (row 3); converting `isSafetyFunction` into `mitigates` 
 | transducer golden test (phase 0 baseline) | 07 | delivered |
 | transducer F1 + `physicalImpact` register entry (RC-8) | 08 | delivered |
 | transducer F3 + F4 (physical couplings / physical world out of scope) | 09 | delivered |
+| transducer F2 (flow-scoped context keys) | 10 | delivered |
 | re-base of the snapshot hash test (RC-10) | — | after §5 A2, A3 |

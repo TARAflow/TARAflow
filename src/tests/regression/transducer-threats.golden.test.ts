@@ -13,11 +13,13 @@
 //
 // The lists below are what the generators produce — "<anchor>|<STRIDE>|<flow
 // end>|<template>|<source>", in output order (source: the provenance badge of
-// the threat table). A line marked F2 or F5 is a known wrong result; the
-// phase-0 commit that fixes it changes the list here, so every change of
-// results is a reviewed line in a diff. Fixed so far: F1 (the "properties"
-// badge from the no-op transducer rule), F3 + F4 (cyber threats on the physical
-// couplings DF-1 / DF-4 / DF-5, S / R threats of the physical world EE-1).
+// the threat table). A line marked F5 is a known wrong result; the phase-0
+// commit that fixes it changes the list here, so every change of results is a
+// reviewed line in a diff. Fixed so far: F1 (the "properties" badge from the
+// no-op transducer rule), F3 + F4 (cyber threats on the physical couplings
+// DF-1 / DF-4 / DF-5, S / R threats of the physical world EE-1), F2 (DF-7 into
+// AC-2: the flow's field_cable now wins over the actuator's location — T-006 /
+// D-003 instead of T-001 / D-001).
 
 import { describe, expect, it } from "vitest";
 import { toReferenceGraph } from "app/utils/to-reference-graph";
@@ -149,10 +151,10 @@ const PER_INTERACTION = [
   "DF-7|D|source|D-002|generated:classic",
   "DF-7|E|source|E-002|generated:classic",
   "DF-7|S|target|S-001|generated:classic",
-  "DF-7|T|target|T-001|generated:classic", // F2 — the actuator's location shadows the flow's field_cable (T-006 / D-003 expected)
+  "DF-7|T|target|T-006|generated:classic",
   "DF-7|R|target|R-001|generated:classic",
   "DF-7|I|target|I-001|generated:classic",
-  "DF-7|D|target|D-001|generated:classic", // F2 — the actuator's location shadows the flow's field_cable (T-006 / D-003 expected)
+  "DF-7|D|target|D-003|generated:classic",
   "DF-7|E|target|E-001|generated:classic",
 ];
 
