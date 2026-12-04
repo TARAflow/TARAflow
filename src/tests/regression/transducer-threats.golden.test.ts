@@ -1,0 +1,199 @@
+// Golden test of the threats on a sensor / actuator model (roadmap §3.2: "the
+// concrete wrong cases → a golden test on such a model, then the generator
+// changes"; transducer-threat-catalogue-design.md §2, phase 0). A model built
+// for the test, never a customer file:
+//
+//   TB-1 Controller: P-1 Control Logic, SE-1 Tank Temperature, AC-1 Inlet Valve
+//   outside every boundary: EE-1 Physical World, SE-2 Field Level Sensor,
+//                           AC-2 Field Pump (location external)
+//   physical couplings (medium physical): DF-1 world → SE-1, DF-4 AC-1 → world,
+//                                         DF-5 world → SE-2
+//   cyber flows (field cable, no redundancy): DF-2 SE-1 → P-1, DF-3 P-1 → AC-1,
+//                                             DF-6 SE-2 → P-1, DF-7 P-1 → AC-2
+//
+// The lists below are what the generators produce — "<anchor>|<STRIDE>|<flow
+// end>|<template>|<source>", in output order (source: the provenance badge of
+// the threat table). A line marked F1 – F5 is a known wrong result; the phase-0 commit that fixes it changes the list here, so every
+// change of results is a reviewed line in a diff. F5 is the absence of
+// per-interaction threats on DF-5 (world → SE-2, neither end in a boundary).
+
+import { describe, expect, it } from "vitest";
+import { toReferenceGraph } from "app/utils/to-reference-graph";
+import dfdService from "features/dfd/services/dfd-service";
+import type { DFDGraph } from "features/dfd/models/dfd-graph-types";
+import type { DFDProjectData } from "features/dfd/models/dfd-types";
+import { DFDGraphAnalysisContext } from "features/dfd/adapters/dfd-graph-analysis-context";
+import type { Threat, ThreatConfiguration, ThreatProjectData, ThreatTable } from "features/threats/models/threat-types";
+import { elementThreatGenerator } from "features/threats/services/per-element/element-generator";
+import { interactionThreatGenerator } from "features/threats/services/per-interaction/interaction-generator";
+import { flow, mxfile, node, page } from "../fixtures/leveled-dfd-xml";
+
+const xml = mxfile(page("top", "Plant",
+  `<object label="Controller" type="trustboundary" id="tb"><mxCell vertex="1" parent="1" style="rounded=0;dashed=1;"><mxGeometry x="0" y="0" width="1000" height="900" as="geometry"/></mxCell></object>` +
+  node("p1", "process", "Control Logic", "P-1", 100) +
+  node("se1", "sensor", "Tank Temperature", "SE-1", 300) +
+  node("ac1", "actuator", "Inlet Valve", "AC-1", 500) +
+  node("world", "externalentity", "Physical World", "EE-1", 1500) +
+  node("se2", "sensor", "Field Level Sensor", "SE-2", 1800) +
+  flow("df1", "heat", "DF-1", "world", "se1") +
+  flow("df2", "send temperature", "DF-2", "se1", "p1") +
+  flow("df3", "send valve command", "DF-3", "p1", "ac1") +
+  flow("df4", "move", "DF-4", "ac1", "world") +
+  flow("df5", "level", "DF-5", "world", "se2") +
+  flow("df6", "send level", "DF-6", "se2", "p1") +
+  node("ac2", "actuator", "Field Pump", "AC-2", 2100) +
+  flow("df7", "send pump command", "DF-7", "p1", "ac2")));
+const el = (id: string, displayId: string, name: string, type: string, x: number, properties: object = {}) => ({ id, displayId, name, type, position: { x, y: 10 }, size: { width: 120, height: 60 }, properties });
+const elements = [
+  { ...el("tb", "TB-1", "Controller", "TrustBoundary", 0), size: { width: 1000, height: 900 } },
+  el("p1", "P-1", "Control Logic", "Process", 100),
+  el("se1", "SE-1", "Tank Temperature", "Sensor", 300, { location: "internal", redundancy: "none" }),
+  el("ac1", "AC-1", "Inlet Valve", "Actuator", 500, { location: "internal", redundancy: "none" }),
+  el("world", "EE-1", "Physical World", "ExternalEntity", 1500, { entityType: "physical_environment" }),
+  el("se2", "SE-2", "Field Level Sensor", "Sensor", 1800),
+  el("ac2", "AC-2", "Field Pump", "Actuator", 2100, { location: "external", redundancy: "none" }),
+] as never[];
+const c = (id: string, displayId: string, name: string, from: string, to: string, properties: object = {}) => ({ id, displayId, name, from, to, properties });
+const connections = [
+  c("df1", "DF-1", "heat", "world", "se1", { medium: "physical" }),
+  c("df2", "DF-2", "send temperature", "se1", "p1", { location: "field_cable", redundancy: "none" }),
+  c("df3", "DF-3", "send valve command", "p1", "ac1", { location: "field_cable", redundancy: "none" }),
+  c("df4", "DF-4", "move", "ac1", "world", { medium: "physical" }),
+  c("df5", "DF-5", "level", "world", "se2", { medium: "physical" }),
+  c("df6", "DF-6", "send level", "se2", "p1", { location: "field_cable", redundancy: "none" }),
+  c("df7", "DF-7", "send pump command", "p1", "ac2", { location: "field_cable", redundancy: "none" }),
+] as never[];
+
+const graph = dfdService.saveDFDFromXml({ id: "m", name: "Plant", phaseStatus: {}, dfd: { xml, elements, connections, assets: [] } } as unknown as DFDProjectData, xml).dfd.graph as DFDGraph;
+const config = { activeMethod: "per-element", forceClassicMode: false, zeroTrustMode: false } as unknown as ThreatConfiguration;
+const project = {
+  id: "m",
+  name: "Plant",
+  phaseStatus: {},
+  info: { tags: { domain: ["industrial"], platform: ["Embedded"], regulation: [], custom: [] } },
+  dfdGraph: toReferenceGraph(graph),
+  threats: { configuration: config, perElementTables: [], perInteractionTables: [], lastModified: "" },
+  lastModified: "",
+} as unknown as ThreatProjectData;
+
+const line = (t: Threat) =>
+  `${t.linkedElement?.displayId ?? t.dataFlow?.dataFlowId}|${t.strideCategory}|${t.interactionContext?.victimRole ?? ""}|${t.templateId}|${t.source}`;
+const lines = (tables: ThreatTable[]) => tables.flatMap((x) => x.threats).map(line);
+
+const PER_ELEMENT = [
+  "P-1|S||S-002|generated:classic",
+  "P-1|T||T-001|generated:classic",
+  "P-1|R||R-002|generated:classic",
+  "P-1|I||I-001|generated:classic",
+  "P-1|D||D-001|generated:classic",
+  "P-1|E||E-001|generated:classic",
+  "SE-1|S||S-003|generated:properties", // F1 — "properties" from the no-op transducer rule
+  "SE-1|T||T-015|generated:properties", // F1 — "properties" from the no-op transducer rule
+  "SE-1|D||D-007|generated:classic",
+  "AC-1|S||S-004|generated:classic",
+  "AC-1|T||T-016|generated:classic",
+  "AC-1|D||D-008|generated:classic",
+  "DF-2|T||T-009|generated:classic",
+  "DF-2|I||I-003|generated:classic",
+  "DF-2|D||D-004|generated:classic",
+  "DF-3|T||T-009|generated:classic",
+  "DF-3|I||I-003|generated:classic",
+  "DF-3|D||D-004|generated:classic",
+  "DF-1|T||T-003|generated:classic", // F3 — cyber threat on a physical coupling
+  "DF-1|I||I-003|generated:classic", // F3 — cyber threat on a physical coupling
+  "DF-1|D||D-003|generated:classic", // F3 — cyber threat on a physical coupling
+  "DF-4|T||T-003|generated:classic", // F3 — cyber threat on a physical coupling
+  "DF-4|I||I-003|generated:classic", // F3 — cyber threat on a physical coupling
+  "DF-4|D||D-003|generated:classic", // F3 — cyber threat on a physical coupling
+  "DF-5|T||T-003|generated:classic", // F3 — cyber threat on a physical coupling
+  "DF-5|I||I-003|generated:classic", // F3 — cyber threat on a physical coupling
+  "DF-5|D||D-003|generated:classic", // F3 — cyber threat on a physical coupling
+  "DF-6|T||T-009|generated:classic",
+  "DF-6|I||I-003|generated:classic",
+  "DF-6|D||D-004|generated:classic",
+  "DF-7|T||T-009|generated:classic",
+  "DF-7|I||I-003|generated:classic",
+  "DF-7|D||D-004|generated:classic",
+  "EE-1|S||S-001|generated:classic", // F4 — the physical world gets S/R
+  "EE-1|R||R-001|generated:classic", // F4 — the physical world gets S/R
+  "SE-2|S||S-003|generated:classic",
+  "SE-2|T||T-015|generated:classic",
+  "SE-2|D||D-007|generated:classic",
+  "AC-2|S||S-004|generated:classic",
+  "AC-2|T||T-016|generated:classic",
+  "AC-2|D||D-008|generated:classic",
+];
+
+const PER_INTERACTION = [
+  "DF-1|S|source|S-002|generated:classic", // F3 — cyber threat on a physical coupling
+  "DF-1|T|source|T-002|generated:classic", // F3 — cyber threat on a physical coupling
+  "DF-1|R|source|R-002|generated:classic", // F3 — cyber threat on a physical coupling
+  "DF-1|I|source|I-002|generated:classic", // F3 — cyber threat on a physical coupling
+  "DF-1|D|source|D-002|generated:classic", // F3 — cyber threat on a physical coupling
+  "DF-1|E|source|E-002|generated:classic", // F3 — cyber threat on a physical coupling
+  "DF-1|S|target|S-001|generated:properties", // F3 — cyber threat on a physical coupling
+  "DF-1|T|target|T-001|generated:properties", // F3 — cyber threat on a physical coupling
+  "DF-1|R|target|R-001|generated:properties", // F3 — cyber threat on a physical coupling
+  "DF-1|I|target|I-001|generated:properties", // F3 — cyber threat on a physical coupling
+  "DF-1|D|target|D-001|generated:classic", // F3 — cyber threat on a physical coupling
+  "DF-1|E|target|E-001|generated:properties", // F3 — cyber threat on a physical coupling
+  "DF-2|S|source|S-002|generated:properties", // F1 — "properties" from the no-op transducer rule
+  "DF-2|T|source|T-002|generated:properties", // F1 — "properties" from the no-op transducer rule
+  "DF-2|R|source|R-002|generated:properties", // F1 — "properties" from the no-op transducer rule
+  "DF-2|I|source|I-002|generated:properties", // F1 — "properties" from the no-op transducer rule
+  "DF-2|D|source|D-002|generated:classic",
+  "DF-2|E|source|E-002|generated:properties", // F1 — "properties" from the no-op transducer rule
+  "DF-3|S|source|S-002|generated:classic",
+  "DF-3|T|source|T-002|generated:classic",
+  "DF-3|R|source|R-002|generated:classic",
+  "DF-3|I|source|I-002|generated:classic",
+  "DF-3|D|source|D-002|generated:classic",
+  "DF-3|E|source|E-002|generated:classic",
+  "DF-4|S|source|S-002|generated:classic", // F3 — cyber threat on a physical coupling
+  "DF-4|T|source|T-002|generated:classic", // F3 — cyber threat on a physical coupling
+  "DF-4|R|source|R-002|generated:classic", // F3 — cyber threat on a physical coupling
+  "DF-4|I|source|I-002|generated:classic", // F3 — cyber threat on a physical coupling
+  "DF-4|D|source|D-002|generated:classic", // F3 — cyber threat on a physical coupling
+  "DF-4|E|source|E-002|generated:classic", // F3 — cyber threat on a physical coupling
+  "DF-4|S|target|S-001|generated:classic", // F3 — cyber threat on a physical coupling
+  "DF-4|T|target|T-001|generated:classic", // F3 — cyber threat on a physical coupling
+  "DF-4|R|target|R-001|generated:classic", // F3 — cyber threat on a physical coupling
+  "DF-4|I|target|I-001|generated:classic", // F3 — cyber threat on a physical coupling
+  "DF-4|D|target|D-001|generated:classic", // F3 — cyber threat on a physical coupling
+  "DF-4|E|target|E-001|generated:classic", // F3 — cyber threat on a physical coupling
+  "DF-6|S|source|S-002|generated:classic",
+  "DF-6|T|source|T-002|generated:classic",
+  "DF-6|R|source|R-002|generated:classic",
+  "DF-6|I|source|I-002|generated:classic",
+  "DF-6|D|source|D-002|generated:classic",
+  "DF-6|E|source|E-002|generated:classic",
+  "DF-6|S|target|S-001|generated:classic",
+  "DF-6|T|target|T-006|generated:classic",
+  "DF-6|R|target|R-001|generated:classic",
+  "DF-6|I|target|I-001|generated:classic",
+  "DF-6|D|target|D-003|generated:classic",
+  "DF-6|E|target|E-001|generated:classic",
+  "DF-7|S|source|S-002|generated:classic",
+  "DF-7|T|source|T-002|generated:classic",
+  "DF-7|R|source|R-002|generated:classic",
+  "DF-7|I|source|I-002|generated:classic",
+  "DF-7|D|source|D-002|generated:classic",
+  "DF-7|E|source|E-002|generated:classic",
+  "DF-7|S|target|S-001|generated:classic",
+  "DF-7|T|target|T-001|generated:classic", // F2 — the actuator's location shadows the flow's field_cable (T-006 / D-003 expected)
+  "DF-7|R|target|R-001|generated:classic",
+  "DF-7|I|target|I-001|generated:classic",
+  "DF-7|D|target|D-001|generated:classic", // F2 — the actuator's location shadows the flow's field_cable (T-006 / D-003 expected)
+  "DF-7|E|target|E-001|generated:classic",
+];
+
+describe("transducer threats — golden (phase 0)", () => {
+  it("per element", () => {
+    expect(lines(elementThreatGenerator.generateThreatsForProject(project, config))).toEqual(PER_ELEMENT);
+  });
+
+  it("per interaction", () => {
+    const iconfig = { ...config, activeMethod: "per-interaction" } as ThreatConfiguration;
+    expect(lines(interactionThreatGenerator.generateThreatsForProject(project, new DFDGraphAnalysisContext(graph), iconfig))).toEqual(PER_INTERACTION);
+  });
+});
