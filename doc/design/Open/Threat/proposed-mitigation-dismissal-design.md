@@ -1,7 +1,8 @@
 # TARAflow — Dismiss unsuitable proposed mitigations / verifications
 
-**Status:** draft v0.1 · 2026-12-04 · planned for 0.21 (roadmap §3.2, cut line: the data
-model in row 1, UI in row 3; R-11 decided) · open decisions in §8 before any code
+**Status:** v0.2 · 2026-12-04 · planned for 0.21 (roadmap §3.2, cut line: the data model
+in row 1, UI in row 3; R-11 decided) · v0.2: D1 – D5 decided, each with its check (§8) ·
+v0.1: draft
 **Code baseline:** `main` / `feature/0.21-threat-results` at `d7bd40d9`
 
 ---
@@ -125,8 +126,9 @@ traceability).
   no authenticator (it validates a token issued elsewhere) still matches the gap
   template.
 - New value **`none`** ("stores no authenticator") for `Process.authenticatorStorage`
-  (`control-property-options.ts`; the ChipBoundary list stays as it is; Multiprocess: D5). `none` is not
-  weak; unset keeps today's rule. Field register, i18n en / de, form help text.
+  (`control-property-options.ts`; the ChipBoundary list stays as it is; Multiprocess too,
+  D5). `none` is not weak; unset keeps today's rule. Field register, i18n en / de, form
+  help text.
 - Additive enum value: an older release shows it as an unknown value and keeps it; no
   fence of its own. Results change only where an analyst sets it.
 - **Multiprocess** (verified at `40ec1097`): `I-001` covers Process **and** Multiprocess,
@@ -141,15 +143,15 @@ traceability).
 roadmap cut line row 1) with the field retirements; no data change. The data model (D-M1 …
 D-M7) is therefore in the first commits of 0.21; the dialogs and the report follow on top.
 
-## 8. Open decisions
+## 8. Decisions (decided 2026-12-04, user; reviewed by the second instance)
 
-| ID | Question | Options | Recommendation |
+| ID | Question | Decided | How to verify |
 |---|---|---|---|
-| D1 | Guard finding level | (a) warning; (b) info | (a) — a selected measure the threat calls "not applicable" is a contradiction in the analysis. |
-| D2 | Dismiss in bulk ("this measure on all threats of this element / the project") | (a) no, per threat; (b) per element; (c) project-wide rule | (a) in 0.21 — every dismissal has its own reason; (c) would be a new kind of object. |
-| D3 | Editing the reason | (a) restore and dismiss again; (b) edit in place | (b) — the audit line shows old → new reason; `at` is set to the time of the edit (the audit history keeps the first one). |
-| D4 | Coverage view (`computeAllMitigationCoverage`) for a dismissed proposal | (a) skip it; (b) keep it | (a) — it is not offered, so its coverage is noise. |
-| D5 | Multiprocess in R-11 (§6) | (a) `none` for Process only, Multiprocess unchanged; (b) `none` for Multiprocess too, and `I-001` matches the multiprocess weak value `system_software` (the R-11 commit) | (b) — today an explicit `system_software` suppresses the threat that an unset value raises; a fix after 1.0 would change results. |
+| D1 | Guard finding level | (a) **warning** — a selected measure the threat calls "not applicable" is a contradiction in the analysis. | A risk with a selected, dismissed id has exactly one finding of severity `warning`; it disappears when the measure is deselected or the proposal restored (FR-D5 test). |
+| D2 | Dismiss in bulk | (a) **no, per threat** in 0.21 — every dismissal has its own reason. A later "apply to all threats of this element" is a UI function only (the marker stays per threat), possible even after 1.0 without a format change. | No bulk action in the dialogs; the marker exists only on `MitigationDraft` / `VerificationDraft` of one threat (type test). |
+| D3 | Editing the reason | (b) **edit in place**; `at` becomes the time of the edit, the audit history keeps the first one. | Editing the reason changes `reason` and `at`, nothing else; the audit diff shows one line "reason changed: old → new" (FR-D6 test). |
+| D4 | Coverage view for a dismissed proposal | (a) **skipped** — it is not offered, so its coverage is noise; gaps stay visible instead of hidden. | `computeAllMitigationCoverage` gets no dismissed ids (unit test on `use-mitigation-selection`). |
+| D5 | Multiprocess in R-11 | (b) **`none` for Multiprocess too, and `I-001` matches the multiprocess weak value `system_software`** — in the R-11 commit; after 1.0 the fix would change results. | Golden test (FR-D8): Process unset + authenticates → `I-001`; Process `none` → no `I-001`; Multiprocess `system_software` → `I-001`; Multiprocess `none` → no `I-001`; Multiprocess unset + authenticates → `I-001` as today. |
 
 ## 9. Requirements
 
@@ -162,7 +164,7 @@ D-M7) is therefore in the first commits of 0.21; the dialogs and the report foll
 | FR-D5 | Risk dialog: hidden and not selectable, *Show dismissed (n)*, guard finding (D1). | MUST |
 | FR-D6 | Audit diff line per entry (dismissed / restored / reason changed). | MUST |
 | FR-D7 | Report: "Not applicable" lines per threat, also in the CLI report. | SHOULD |
-| FR-D8 | R-11: `authenticatorStorage: none` (§6). | MUST |
+| FR-D8 | R-11: `authenticatorStorage: none` for Process **and** Multiprocess; `I-001` matches the multiprocess weak value `system_software` (§6, D5). | MUST |
 | NFR-D1 | i18n en / de for every text (action, reason field, toggle, finding, report line, diff label). | MUST |
 | NFR-D2 | No feature-to-feature import: risks read the flag from `shared`. | MUST |
 | NFR-D3 | Rule 5: absent stays absent; snapshot hash of a file without dismissals unchanged. | MUST |
@@ -184,7 +186,7 @@ rule 5 — a file without dismissals has the same snapshot hash.
 | 4 | `feat(risks)`: hidden in the selection, *Show dismissed*, guard finding | 3 |
 | 5 | `feat(audit)`: readable diff lines | 3 |
 | 6 | `feat(report)`: "Not applicable" per threat | 3 |
-| 7 | `feat(dfd)`: `authenticatorStorage: none` (R-11) | 2 |
+| 7 | `feat(dfd)`: `authenticatorStorage: none` for Process and Multiprocess, `I-001` and `system_software` (R-11, D5) | 2 |
 
 Acceptance with a model built for the test (never a customer file): dismiss a proposal
 with a reason, regenerate, sync — it stays dismissed, is not selectable in the risk dialog,
