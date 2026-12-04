@@ -5,6 +5,7 @@
   "private": true,
   "type": "module",
   "main": "dist-electron/main.cjs",
+  "desktopName": "taraflow.desktop",
   "description": "TARAflow App – Threat Analysis and Risk Assessment app build",
   "author": "Juergen M. <1004272+messi1@users.noreply.github.com>",
   "engines": {
@@ -52,7 +53,8 @@
         "deb"
       ],
       "category": "Utility",
-      "icon": "build-resources/icon.png"
+      "icon": "build-resources/icon.png",
+      "syncDesktopName": true
     },
     "win": {
       "target": [

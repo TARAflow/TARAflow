@@ -1,3 +1,11 @@
+## [Unreleased]
+
+### Fixed
+- **Linux: windows belong to their launcher entry:** the desktop could not always link a
+  running TARAflow window to its menu or dock entry — Electron takes the window's app id from
+  `desktopName`, which was not set. It is now `taraflow` for the app id, the window class and
+  the `.desktop` file (whose name stays `taraflow.desktop`).
+
 ## [0.20.3-beta] - 2026-12-04
 
 Security updates of the build tools and the guide for building a TARAflow project with an AI
