@@ -1,6 +1,6 @@
 {
   "name": "taraflow",
-  "version": "0.20.2-beta",
+  "version": "0.20.3-beta",
   "license": "GPL-3.0-or-later",
   "private": true,
   "type": "module",
