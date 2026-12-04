@@ -125,10 +125,15 @@ traceability).
   no authenticator (it validates a token issued elsewhere) still matches the gap
   template.
 - New value **`none`** ("stores no authenticator") for `Process.authenticatorStorage`
-  (`control-property-options.ts`; the ChipBoundary list stays as it is). `none` is not
+  (`control-property-options.ts`; the ChipBoundary list stays as it is; Multiprocess: D5). `none` is not
   weak; unset keeps today's rule. Field register, i18n en / de, form help text.
 - Additive enum value: an older release shows it as an unknown value and keeps it; no
   fence of its own. Results change only where an analyst sets it.
+- **Multiprocess** (verified at `40ec1097`): `I-001` covers Process **and** Multiprocess,
+  but `MultiprocessProperties.authenticatorStorage` has no `software_only` — its weak value
+  is `system_software`. `weakLogin` compares with `software_only`, so a multiprocess that
+  *declares* weak storage never matches `I-001`, while an unset one does. Same code, same
+  commit question → D5.
 
 ## 7. Schema
 
@@ -142,8 +147,9 @@ D-M7) is therefore in the first commits of 0.21; the dialogs and the report foll
 |---|---|---|---|
 | D1 | Guard finding level | (a) warning; (b) info | (a) — a selected measure the threat calls "not applicable" is a contradiction in the analysis. |
 | D2 | Dismiss in bulk ("this measure on all threats of this element / the project") | (a) no, per threat; (b) per element; (c) project-wide rule | (a) in 0.21 — every dismissal has its own reason; (c) would be a new kind of object. |
-| D3 | Editing the reason | (a) restore and dismiss again; (b) edit in place | (b) — the audit line shows old → new reason. |
+| D3 | Editing the reason | (a) restore and dismiss again; (b) edit in place | (b) — the audit line shows old → new reason; `at` is set to the time of the edit (the audit history keeps the first one). |
 | D4 | Coverage view (`computeAllMitigationCoverage`) for a dismissed proposal | (a) skip it; (b) keep it | (a) — it is not offered, so its coverage is noise. |
+| D5 | Multiprocess in R-11 (§6) | (a) `none` for Process only, Multiprocess unchanged; (b) `none` for Multiprocess too, and `I-001` matches the multiprocess weak value `system_software` (the R-11 commit) | (b) — today an explicit `system_software` suppresses the threat that an unset value raises; a fix after 1.0 would change results. |
 
 ## 9. Requirements
 
