@@ -1,0 +1,185 @@
+# TARAflow — Dismiss unsuitable proposed mitigations / verifications
+
+**Status:** draft v0.1 · 2026-12-04 · planned for 0.21 (roadmap §3.2, cut line: the data
+model in row 1, UI in row 3; R-11 decided) · open decisions in §8 before any code
+**Code baseline:** `main` / `feature/0.21-threat-results` at `d7bd40d9`
+
+---
+
+## 1. Problem
+
+A threat proposes the mitigations and verifications of its template. Some of them do not
+fit the product, and the analyst cannot say so:
+
+- a proposal that does not apply stays selectable in the risk dialog;
+- deleting it does not help — the next threat regeneration proposes it again;
+- the report cannot say *why* a catalogue measure does not apply, which a reviewer of an
+  IEC 62443-4-1 / CRA TARA asks for.
+
+The case that started it (a customer project, user 2026-11-27): a mobile-app process that
+authenticates with OAuth got a chip side-channel countermeasure proposed (`M-CB-I-001`) —
+a catalogue leak (§5) — and a hardware key store (`M-I-006`) that covers tokens at rest
+only. The first is a catalogue defect, the second a proposal the analyst must be able to
+dismiss with a reason.
+
+## 2. Starting point (verified at `d7bd40d9`)
+
+- **Drafts** (`features/threats/models/threat-types.ts`): `MitigationDraft` — `id?`
+  (catalogue id; absent = custom entry), `notes?`, the closed-loop fields
+  `alreadyImplemented?`, `implementedByProperty?`, `implementedByValue?`;
+  `VerificationDraft` — `id?`, `notes?`.
+- **Regeneration** (`features/threats/services/threat-identity.ts`):
+  `mergeProposedMitigations` / `mergeProposedVerifications` take the fresh template list,
+  carry `notes` over per catalogue id, and append custom entries. Project mitigations
+  (`M-C-nnn`) are kept like custom entries — the analyst's choice, never the template's.
+  Nothing else survives a regeneration.
+- **Bridge to risks** (`app/utils/extract-threat-references.ts`): the shared
+  `MitigationDraftRef` (`shared/models/threat-reference-types.ts`: `id`, `text`, `notes`,
+  `isCustom`) — **one type for both** `proposedMitigations` and `proposedVerifications`.
+- **Risk copy** (`features/risks/services/risk-sync-service.ts`): `Risk.proposedMitigations`
+  is a copy of the reference; `sameDrafts` decides whether a risk needs an update and
+  compares id, notes and the custom marker only.
+- **Risk dialog** (`risk-dialog/use-mitigation-selection.ts`): selectable list from the
+  proposals plus coverage (`computeAllMitigationCoverage`).
+- **Audit** (`features/audit/models/audit-field-register.ts`): the threat lists are
+  `covered` ("Mitigations" / "Verifications"), the risk copies `derived`. The diff
+  (`diff-service.ts`) shows a changed list as the **whole JSON** in one line.
+- **Report** (`documentation/utils/generators/base-generator.ts`, `pdfmake-converter.ts`;
+  the CLI uses the same generators): the proposals per threat via
+  `resolveMitigationDrafts` / `resolveVerificationDrafts`.
+- **Schema** (`app/services/schema-version.ts`): 14; fence rule (decision 15): a new number
+  only when an older release would drop or misread new fields.
+- **An older release and a new field on a draft:** nothing normalises drafts on load or
+  save, so a plain open and save keeps it — but the next regeneration drops it
+  (`merge…` carries notes only), and the older release shows the proposal as selectable
+  again. That is "drop and misread" → a fence.
+
+## 3. Model
+
+| ID | Rule |
+|---|---|
+| D-M1 | `MitigationDraft` and `VerificationDraft` get `dismissed?: { reason: string; at: string }`. `reason` is required and not empty (trimmed); `at` is an ISO timestamp. |
+| D-M2 | `MitigationDraftRef` (shared) gets the same field — the risks feature reads it without importing from threats. The app-layer bridge copies it. |
+| D-M3 | Only **catalogue proposals** can be dismissed: an entry with a catalogue `id` that is no project mitigation (`M-C-nnn`). Custom entries and project mitigations are the analyst's own — they are removed, as today. |
+| D-M4 | The generator **never** sets `dismissed`. |
+| D-M5 | Regeneration carries `dismissed` per catalogue id, like `notes`. If the fresh template no longer proposes the id, the marker goes with it — the decision was about this proposal on this threat, not about the id in general. |
+| D-M6 | *Restore* removes the field; nothing else changes. |
+| D-M7 | Optional and additive (roadmap rule 5): absent = not dismissed, never written as `false` / `null` — a file without dismissals keeps its snapshot content hash. |
+
+## 4. Behaviour
+
+**Threat dialog** (`threat-dialog.tsx`, proposals list)
+
+- Per catalogue proposal an action *Not applicable…*: a reason field (required), ✓ / ✗ as
+  for the threat texts (0.20). Dismissed entries move to a collapsed group below, each
+  with its reason and *Restore*.
+- An entry with `alreadyImplemented: true` (closed loop) can be dismissed too, with a hint
+  ("the DFD says this control is implemented — dismiss anyway?").
+
+**Risk dialog** (`use-mitigation-selection.ts` and the list it feeds)
+
+- Dismissed proposals are **not selectable** and hidden; a toggle *Show dismissed (n)* shows
+  them read-only with their reason.
+- **Guard:** a dismissed id that is already in `selectedMitigations` is not hidden
+  silently — the risk gets a finding "selected, but marked not applicable on the threat"
+  (risks feature, from the flag in the reference). It stays selected until the analyst
+  removes it or restores the proposal.
+- `sameDrafts` compares `dismissed` too, so a dismissal reaches the risk copy with the next
+  sync (and the sync banner shows it).
+
+**Audit** — the register entries already cover the field (`proposedMitigations/**`). The
+diff gets a readable line per changed entry instead of the whole list:
+`M-CB-I-001 dismissed: <reason>` / `M-CB-I-001 restored`.
+
+**Report** — per threat, below its proposals: "Not applicable: <measure> — <reason>". A
+reviewer sees why a catalogue measure is not part of the treatment (IEC 62443-4-1
+traceability).
+
+## 5. Catalogue fix (Part A)
+
+- **Leak:** the gap template `I-001` (`catalog/threats/shared/threats-gap.json`, Process /
+  Multiprocess, context `authenticatorStorage: software_only`) proposes `M-CB-I-001`
+  (chip side channels; `affectsProperties` ChipBoundary `tamperProtection`,
+  `platform: Embedded`) and its verification `V-CB-I-001`. Shared gap templates apply in
+  every domain — a mobile or cloud process gets a chip countermeasure. Fix: drop both
+  from `I-001`.
+- **Consistency rule** (a catalogue test): a mitigation is **hardware-only** when all its
+  `affectsProperties` target `ChipBoundary` / `PhysicalBoundary`, or its `context.platform`
+  is `["Embedded"]` only. A template may list a hardware-only mitigation (or a verification
+  paired with one) only when the template is **hardware-gated**: it lives in an
+  `embedded/` domain folder, or its `elementTypes` contain `ChipBoundary` /
+  `PhysicalBoundary`, or its context requires a chip property (`chipType`,
+  `tamperProtection`, `sideChannelProtection`).
+- **Calibrated on today's catalogue:** 109 templates, exactly **one** violation —
+  `shared/threats-gap.json` `I-001` → `M-CB-I-001`. The cruder rule "the mitigation's
+  target type must be one of the template's element types" gives 15 hits, most of them
+  correct (an embedded process protected by the chip's secure boot; a physical boundary
+  protected by chip tamper protection — defence in depth). The test must fail on today's
+  `I-001`.
+
+## 6. R-11 — `authenticatorStorage: none` (decided 2026-12-04, own commit)
+
+- Today `weakLogin` (`threat-catalog-service.ts`) reads an unset `authenticatorStorage`
+  as `software_only` whenever the element authenticates (`authenticationRequired` set and
+  not `no`, or a boundary authentication). A process that authenticates users but holds
+  no authenticator (it validates a token issued elsewhere) still matches the gap
+  template.
+- New value **`none`** ("stores no authenticator") for `Process.authenticatorStorage`
+  (`control-property-options.ts`; the ChipBoundary list stays as it is). `none` is not
+  weak; unset keeps today's rule. Field register, i18n en / de, form help text.
+- Additive enum value: an older release shows it as an unknown value and keeps it; no
+  fence of its own. Results change only where an analyst sets it.
+
+## 7. Schema
+
+`dismissed` is the reason for a fence (§2) — it shares the **one fence of 0.21** (14 → 15,
+roadmap cut line row 1) with the field retirements; no data change. The data model (D-M1 …
+D-M7) is therefore in the first commits of 0.21; the dialogs and the report follow on top.
+
+## 8. Open decisions
+
+| ID | Question | Options | Recommendation |
+|---|---|---|---|
+| D1 | Guard finding level | (a) warning; (b) info | (a) — a selected measure the threat calls "not applicable" is a contradiction in the analysis. |
+| D2 | Dismiss in bulk ("this measure on all threats of this element / the project") | (a) no, per threat; (b) per element; (c) project-wide rule | (a) in 0.21 — every dismissal has its own reason; (c) would be a new kind of object. |
+| D3 | Editing the reason | (a) restore and dismiss again; (b) edit in place | (b) — the audit line shows old → new reason. |
+| D4 | Coverage view (`computeAllMitigationCoverage`) for a dismissed proposal | (a) skip it; (b) keep it | (a) — it is not offered, so its coverage is noise. |
+
+## 9. Requirements
+
+| ID | Requirement | Level |
+|---|---|---|
+| FR-D1 | Catalogue fix of `I-001` (§5) and the consistency test (fails on today's catalogue). | MUST |
+| FR-D2 | `dismissed` on both drafts and on `MitigationDraftRef`; bridge copies it; merge carries it (D-M5); guard against custom / project entries (D-M3). | MUST |
+| FR-D3 | Risk sync: `sameDrafts` compares `dismissed`. | MUST |
+| FR-D4 | Threat dialog: dismiss with reason, collapsed group, restore, closed-loop hint. | MUST |
+| FR-D5 | Risk dialog: hidden and not selectable, *Show dismissed (n)*, guard finding (D1). | MUST |
+| FR-D6 | Audit diff line per entry (dismissed / restored / reason changed). | MUST |
+| FR-D7 | Report: "Not applicable" lines per threat, also in the CLI report. | SHOULD |
+| FR-D8 | R-11: `authenticatorStorage: none` (§6). | MUST |
+| NFR-D1 | i18n en / de for every text (action, reason field, toggle, finding, report line, diff label). | MUST |
+| NFR-D2 | No feature-to-feature import: risks read the flag from `shared`. | MUST |
+| NFR-D3 | Rule 5: absent stays absent; snapshot hash of a file without dismissals unchanged. | MUST |
+
+**Tests (minimum):** merge — survives a regeneration, goes when the id is no longer
+proposed, notes and marker together, custom / project entries cannot carry it; risk sync —
+the flag reaches the copy, the selection hides it, the guard finding fires for a selected
+dismissed id; catalogue — the consistency test fails on today's `I-001`; schema — the fence
+runs without changing data; report — a dismissed proposal with its reason in the output;
+rule 5 — a file without dismissals has the same snapshot hash.
+
+## 10. Steps (one commit each, each builds and tests on its own)
+
+| # | Commit | Cut line row |
+|---|---|---|
+| 1 | `fix(catalog)`: drop `M-CB-I-001` / `V-CB-I-001` from gap `I-001` + consistency test | 2 |
+| 2 | `feat(threats)`: `dismissed` on drafts and shared reference, merge, bridge, risk-sync compare, audit register check — no UI; lands with or before the 0.21 fence | **1** |
+| 3 | `feat(threats)`: dismiss / restore in the threat dialog | 3 |
+| 4 | `feat(risks)`: hidden in the selection, *Show dismissed*, guard finding | 3 |
+| 5 | `feat(audit)`: readable diff lines | 3 |
+| 6 | `feat(report)`: "Not applicable" per threat | 3 |
+| 7 | `feat(dfd)`: `authenticatorStorage: none` (R-11) | 2 |
+
+Acceptance with a model built for the test (never a customer file): dismiss a proposal
+with a reason, regenerate, sync — it stays dismissed, is not selectable in the risk dialog,
+the audit commit shows one readable line, the report names the reason.
