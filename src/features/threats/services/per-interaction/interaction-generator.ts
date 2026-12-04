@@ -54,6 +54,7 @@ import {
   mergeGeneratedTables,
   interactionThreatNaturalKey,
 } from "../threat-identity";
+import { isPhysicalCoupling } from "../physical-coupling-scope";
 
 // ==================== TYPES ====================
 
@@ -141,6 +142,8 @@ export class InteractionThreatGenerator {
         connection?.excludeFromThreatGen ||
         (connection as any)?.properties?.excludeFromThreatGen;
       if (isExcluded) continue;
+      // F3: a physical coupling is no cyber interface (physical-coupling-scope.ts)
+      if (isPhysicalCoupling(connection)) continue;
 
       // Imported component (§7.1): a perspective whose victim is a part of
       // the component gets the component's threat, not a generated one.

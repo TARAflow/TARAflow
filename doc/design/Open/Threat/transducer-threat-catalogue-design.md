@@ -1,6 +1,6 @@
 # TARAflow — Sensor & Actuator Threat Catalogue and Generator Support (per-element + per-interaction)
 
-**Version:** 0.2 · **Status:** phase 0 in work (0.21, roadmap §3.2 cut line row 1, R-3: phases 0 – 4 in 0.21) — F1 done (§12) · **Date:** 2026-11-09 · v0.2 2026-12-04
+**Version:** 0.2 · **Status:** phase 0 in work (0.21, roadmap §3.2 cut line row 1, R-3: phases 0 – 4 in 0.21) — F1, F3, F4 done (§12) · **Date:** 2026-11-09 · v0.2 2026-12-04
 **Extends / supersedes:** §8 ("Threat coupling") and the threat-related open points in §10 of `ELEMENT-sensor-actuator_v0_5.md`. The element model (§1–§7 there) is unchanged and assumed.
 **Baseline:** `main` @ `28f41fb`.
 
@@ -460,3 +460,19 @@ props they read (`failSafeState`, `physicalImpact`, `isHazardTarget`, `safetyCla
   `DataFlow.redundancy` listing `stride-modifier.ts` as reader too: only the Sensor rule read
   a `redundancy` there (the sensor's own); the flow field is read by the catalogue context alone.
 
+**F3 + F4** (0.21 patch 09): `features/threats/services/physical-coupling-scope.ts` —
+`isPhysicalCoupling` (a flow with `medium: "physical"`) and `isPhysicalWorld` (an external
+entity whose every flow is a physical coupling; one cyber flow makes it an actor again).
+Not a STRIDE modifier but a scope rule at generator level, like `excludeFromThreatGen`, so it
+also holds in classic mode (`forceClassicMode` skips the modifiers); applied in both
+generators and in both sync checks — otherwise the sync would report the couplings and the
+physical world as "without threats" for ever (the sync can never add them). Golden test: the
+marked F3 / F4 lines disappear (per element 9 on the couplings and 2 on the physical world, per interaction 24), nothing else changes. The
+examples have no physical coupling — their results dump is unchanged. On regeneration,
+threats on physical couplings and on a physical-world entity disappear; ones carrying analyst
+data surface through the reconciliation (release note).
+
+Note for the results dump: two inputs with the same file name (e.g.
+`TARAflow_Examples/SmokeDetector.tara.json` and `src/tests/fixtures/SmokeDetector.tara.json`)
+write the same output file, and `--compare` then pairs different projects — dump them into
+separate output folders.

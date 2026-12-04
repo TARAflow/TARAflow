@@ -52,6 +52,7 @@ import { createStrategy } from "../strategies/strategy-factory";
 import type { IGeneratorStrategy } from "../../models/strategy-types";
 import { modulesToSource } from "../../models/strategy-types";
 import { shouldEliminateThreat } from "../threat-elimination-filter";
+import { isPhysicalCoupling, isPhysicalWorld } from "../physical-coupling-scope";
 import {
   getImplementedMitigationHints,
   mergeMitigationHints,
@@ -513,6 +514,8 @@ export class ElementThreatGenerator {
         (connection as any)?.properties?.excludeFromThreatGen;
       if (isExcluded) continue;
       if (isEeToEeFlow(connection, graph)) continue;
+      // F3: a physical coupling is no cyber interface (physical-coupling-scope.ts)
+      if (isPhysicalCoupling(connection)) continue;
 
       // Properties MUST travel with the element: the strategy's property
       // modifiers (e.g. EL0 → no S/I) and the template matching read them.
@@ -570,6 +573,8 @@ export class ElementThreatGenerator {
     const threats: Threat[] = [];
     for (const element of graph.elementsById.values()) {
       if (element.type !== "ExternalEntity") continue;
+      // F4: the physical world is no actor (physical-coupling-scope.ts)
+      if (isPhysicalWorld(element.id, graph)) continue;
       threats.push(
         ...this.generateThreatsForElement(
           element,
@@ -740,6 +745,8 @@ export class ElementThreatGenerator {
     project: ThreatProjectData,
   ): StrideCategory[] {
     if (project.excludedElementIds?.has(element.id)) return [];
+    // F4: the physical world gets no threat — not "missing" in the sync check
+    if (project.dfdGraph && isPhysicalWorld(element.id, project.dfdGraph)) return [];
     const baseCategories = STRIDE_PER_ELEMENT_TYPE[element.type] || [];
     try {
       const { categories } = createStrategy().getStrideCategories(

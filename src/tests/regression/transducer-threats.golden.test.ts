@@ -13,10 +13,11 @@
 //
 // The lists below are what the generators produce — "<anchor>|<STRIDE>|<flow
 // end>|<template>|<source>", in output order (source: the provenance badge of
-// the threat table). A line marked F2 – F5 is a known wrong result (F1, the
-// "properties" badge from the no-op transducer rule, is fixed); the phase-0 commit that fixes it changes the list here, so every
-// change of results is a reviewed line in a diff. F5 is the absence of
-// per-interaction threats on DF-5 (world → SE-2, neither end in a boundary).
+// the threat table). A line marked F2 or F5 is a known wrong result; the
+// phase-0 commit that fixes it changes the list here, so every change of
+// results is a reviewed line in a diff. Fixed so far: F1 (the "properties"
+// badge from the no-op transducer rule), F3 + F4 (cyber threats on the physical
+// couplings DF-1 / DF-4 / DF-5, S / R threats of the physical world EE-1).
 
 import { describe, expect, it } from "vitest";
 import { toReferenceGraph } from "app/utils/to-reference-graph";
@@ -27,6 +28,8 @@ import { DFDGraphAnalysisContext } from "features/dfd/adapters/dfd-graph-analysi
 import type { Threat, ThreatConfiguration, ThreatProjectData, ThreatTable } from "features/threats/models/threat-types";
 import { elementThreatGenerator } from "features/threats/services/per-element/element-generator";
 import { interactionThreatGenerator } from "features/threats/services/per-interaction/interaction-generator";
+import { elementThreatSync } from "features/threats/services/per-element/element-sync";
+import { interactionThreatSync } from "features/threats/services/per-interaction/interaction-sync";
 import { flow, mxfile, node, page } from "../fixtures/leveled-dfd-xml";
 
 const xml = mxfile(page("top", "Plant",
@@ -100,23 +103,12 @@ const PER_ELEMENT = [
   "DF-3|T||T-009|generated:classic",
   "DF-3|I||I-003|generated:classic",
   "DF-3|D||D-004|generated:classic",
-  "DF-1|T||T-003|generated:classic", // F3 — cyber threat on a physical coupling
-  "DF-1|I||I-003|generated:classic", // F3 — cyber threat on a physical coupling
-  "DF-1|D||D-003|generated:classic", // F3 — cyber threat on a physical coupling
-  "DF-4|T||T-003|generated:classic", // F3 — cyber threat on a physical coupling
-  "DF-4|I||I-003|generated:classic", // F3 — cyber threat on a physical coupling
-  "DF-4|D||D-003|generated:classic", // F3 — cyber threat on a physical coupling
-  "DF-5|T||T-003|generated:classic", // F3 — cyber threat on a physical coupling
-  "DF-5|I||I-003|generated:classic", // F3 — cyber threat on a physical coupling
-  "DF-5|D||D-003|generated:classic", // F3 — cyber threat on a physical coupling
   "DF-6|T||T-009|generated:classic",
   "DF-6|I||I-003|generated:classic",
   "DF-6|D||D-004|generated:classic",
   "DF-7|T||T-009|generated:classic",
   "DF-7|I||I-003|generated:classic",
   "DF-7|D||D-004|generated:classic",
-  "EE-1|S||S-001|generated:classic", // F4 — the physical world gets S/R
-  "EE-1|R||R-001|generated:classic", // F4 — the physical world gets S/R
   "SE-2|S||S-003|generated:classic",
   "SE-2|T||T-015|generated:classic",
   "SE-2|D||D-007|generated:classic",
@@ -126,18 +118,6 @@ const PER_ELEMENT = [
 ];
 
 const PER_INTERACTION = [
-  "DF-1|S|source|S-002|generated:classic", // F3 — cyber threat on a physical coupling
-  "DF-1|T|source|T-002|generated:classic", // F3 — cyber threat on a physical coupling
-  "DF-1|R|source|R-002|generated:classic", // F3 — cyber threat on a physical coupling
-  "DF-1|I|source|I-002|generated:classic", // F3 — cyber threat on a physical coupling
-  "DF-1|D|source|D-002|generated:classic", // F3 — cyber threat on a physical coupling
-  "DF-1|E|source|E-002|generated:classic", // F3 — cyber threat on a physical coupling
-  "DF-1|S|target|S-001|generated:classic", // F3 — cyber threat on a physical coupling
-  "DF-1|T|target|T-001|generated:classic", // F3 — cyber threat on a physical coupling
-  "DF-1|R|target|R-001|generated:classic", // F3 — cyber threat on a physical coupling
-  "DF-1|I|target|I-001|generated:classic", // F3 — cyber threat on a physical coupling
-  "DF-1|D|target|D-001|generated:classic", // F3 — cyber threat on a physical coupling
-  "DF-1|E|target|E-001|generated:classic", // F3 — cyber threat on a physical coupling
   "DF-2|S|source|S-002|generated:classic",
   "DF-2|T|source|T-002|generated:classic",
   "DF-2|R|source|R-002|generated:classic",
@@ -150,18 +130,6 @@ const PER_INTERACTION = [
   "DF-3|I|source|I-002|generated:classic",
   "DF-3|D|source|D-002|generated:classic",
   "DF-3|E|source|E-002|generated:classic",
-  "DF-4|S|source|S-002|generated:classic", // F3 — cyber threat on a physical coupling
-  "DF-4|T|source|T-002|generated:classic", // F3 — cyber threat on a physical coupling
-  "DF-4|R|source|R-002|generated:classic", // F3 — cyber threat on a physical coupling
-  "DF-4|I|source|I-002|generated:classic", // F3 — cyber threat on a physical coupling
-  "DF-4|D|source|D-002|generated:classic", // F3 — cyber threat on a physical coupling
-  "DF-4|E|source|E-002|generated:classic", // F3 — cyber threat on a physical coupling
-  "DF-4|S|target|S-001|generated:classic", // F3 — cyber threat on a physical coupling
-  "DF-4|T|target|T-001|generated:classic", // F3 — cyber threat on a physical coupling
-  "DF-4|R|target|R-001|generated:classic", // F3 — cyber threat on a physical coupling
-  "DF-4|I|target|I-001|generated:classic", // F3 — cyber threat on a physical coupling
-  "DF-4|D|target|D-001|generated:classic", // F3 — cyber threat on a physical coupling
-  "DF-4|E|target|E-001|generated:classic", // F3 — cyber threat on a physical coupling
   "DF-6|S|source|S-002|generated:classic",
   "DF-6|T|source|T-002|generated:classic",
   "DF-6|R|source|R-002|generated:classic",
@@ -196,5 +164,31 @@ describe("transducer threats — golden (phase 0)", () => {
   it("per interaction", () => {
     const iconfig = { ...config, activeMethod: "per-interaction" } as ThreatConfiguration;
     expect(lines(interactionThreatGenerator.generateThreatsForProject(project, new DFDGraphAnalysisContext(graph), iconfig))).toEqual(PER_INTERACTION);
+  });
+});
+
+describe("transducer threats — the physical couplings are out of scope everywhere (F3, F4)", () => {
+  const iconfig = { ...config, activeMethod: "per-interaction" } as ThreatConfiguration;
+  const withTables = (pe: ThreatTable[], pi: ThreatTable[]) =>
+    ({ ...project, threats: { configuration: config, perElementTables: pe, perInteractionTables: pi, lastModified: "" } }) as unknown as ThreatProjectData;
+
+  it("after generation both methods are in sync — no physical flow, no physical world reported as missing", () => {
+    const pe = elementThreatGenerator.generateThreatsForProject(project, config);
+    const pi = interactionThreatGenerator.generateThreatsForProject(project, new DFDGraphAnalysisContext(graph), iconfig);
+    const element = elementThreatSync.checkSyncStatus(withTables(pe, pi), pe);
+    const interaction = interactionThreatSync.checkSyncStatus(withTables(pe, pi), pi);
+    expect([element.missingInThreats.elements.map((e) => e.displayId), element.missingInThreats.dataFlows.map((c) => c.displayId)]).toEqual([[], []]);
+    expect(interaction.missingInThreats.dataFlows.map((c) => c.displayId)).toEqual([]);
+  });
+
+  it("classic mode too: the coupling is a fact of the model, not a generation module", () => {
+    const classic = { ...config, forceClassicMode: true } as ThreatConfiguration;
+    const anchors = (tables: ThreatTable[]) => new Set(lines(tables).map((l) => l.split("|")[0]));
+    const pe = anchors(elementThreatGenerator.generateThreatsForProject(project, classic));
+    const pi = anchors(interactionThreatGenerator.generateThreatsForProject(project, new DFDGraphAnalysisContext(graph), { ...classic, activeMethod: "per-interaction" } as ThreatConfiguration));
+    for (const physical of ["DF-1", "DF-4", "DF-5", "EE-1"]) {
+      expect(pe.has(physical), `per element ${physical}`).toBe(false);
+      expect(pi.has(physical), `per interaction ${physical}`).toBe(false);
+    }
   });
 });

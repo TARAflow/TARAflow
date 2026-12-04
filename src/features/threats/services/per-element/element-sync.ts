@@ -10,6 +10,7 @@ import type {
   ThreatSyncResult,
 } from "../../models/threat-types";
 import { ElementChange } from "../../models/per-element-types";
+import { isPhysicalCoupling } from "../physical-coupling-scope";
 import {
   elementThreatGenerator,
   buildElementToAssetsIndex,
@@ -243,6 +244,8 @@ export class ElementThreatSync {
       if (project.excludedElementIds?.has(connection.id)) continue;
       // EE → EE: out of scope, the generator makes none — never "missing".
       if (isEeToEeFlow(connection, graph)) continue;
+      // F3: a physical coupling gets no threat — never "missing" either.
+      if (isPhysicalCoupling(connection)) continue;
 
       if (!threatenedConnections.has(connection.id)) {
         missingConnections.push(connection);

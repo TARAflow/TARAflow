@@ -23,6 +23,7 @@ import {
   DFDGraphReference,
   DFDAnalysisContext,
 } from "shared";
+import { isPhysicalCoupling } from "../physical-coupling-scope";
 
 // ==================== ELEMENT CHANGE ====================
 
@@ -259,6 +260,8 @@ export class InteractionThreatSync {
         connection.excludeFromThreatGen ||
         (connection as any)?.properties?.excludeFromThreatGen;
       if (isExcluded) continue;
+      // F3: a physical coupling gets no threat — never "missing" either.
+      if (isPhysicalCoupling(connection)) continue;
       // A flow inside an imported component carries the component's threats
       // (§7.1); a boundary flow keeps the machine-side perspective.
       const excluded = project.excludedElementIds;
