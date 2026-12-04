@@ -101,7 +101,7 @@ safety function (function asset) ---mitigates-----┘
 | M7 | The Phase 6 `HazardBarrier` becomes the `mitigates` edge: `role` and later `dependencyAssetIds` / PL are attributes of the edge, `realizedByAssetIds` is read from `implemented_by`. One concept, not two. |
 | M3b | The **data a safety function depends on** belongs to it as well: data assets with `configures` or `required_by` to the safety function (safety-related configuration, parameters, calibration) — with their stores, flows and interfaces in the EN 50742 scope. The talk's example attack goes exactly there (tampered configuration, not the guard sensor). |
 | M8 | A safety function is **marked wherever function assets are shown** — first in the asset graph of the DFD tab (§4), then in the asset table and the DFD asset panel. Derived from M2, never stored. |
-| M9 | The safety-function context **reaches threat generation** through the app layer (§4a): the safety function itself, the assets implementing it (M3) and the data it depends on (M3b) carry it in `AssetReference`; elements linked to them get a safety signal and their threats a higher priority. |
+| M9 | The safety-function context **reaches threat generation** through the app layer (§4a): the safety function itself, the assets implementing it (M3) and the data it depends on (M3b) carry it in `AssetReference`; elements linked to them get a derived safety context (no change of the STRIDE set, S10) and their threats a higher priority. |
 
 ## 4. Graph view
 
@@ -175,7 +175,7 @@ safety function (function asset) ---mitigates-----┘
 | FR-S8 | Report: per safety function the mitigated hazards, SF-ID, implementing assets, interfaces and SRSL. | SHOULD |
 | FR-S9 | Asset graph: safety function marker, tooltip and legend (M8, §4); filter "safety functions only" (SHOULD). | MUST |
 | FR-S10 | `AssetReference.safetyFunction` / `servesSafetyFunctionIds` filled by the app layer (M3, M3b, §4a). | MUST |
-| FR-S11 | Threat generation: derived safety signal for linked elements, priority tier, threat → safety function trace (§4a); golden test on a model with a safety function, its devices and its configuration data. | MUST |
+| FR-S11 | Threat generation: derived safety context for linked elements (catalogue context match), priority tier, threat → safety function trace (§4a); golden test on a model with a safety function, its devices and its configuration data — the STRIDE sets stay unchanged. | MUST |
 | FR-S12 | Hazard import: `mitigates` proposals from the `safetyFunction` column (S7 (b)). | SHOULD |
 | FR-S13 | A2A rule `function → physical: implemented_by` (S8). | MUST |
 | NFR-S1 | `mitigates` is optional and additive (rule 5): a file without it has the same content hash. | MUST |
