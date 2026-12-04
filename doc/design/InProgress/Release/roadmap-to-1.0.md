@@ -1,6 +1,6 @@
 # TARAflow — roadmap to 1.0.0
 
-**Status:** v0.20 · 2026-12-04 · v0.20: 0.21 decisions R-3, R-4, R-5, R-11, R-13 and the list of retired fields (user 2026-12-04) · v0.19 · 2026-12-04 · v0.19: the safety context changes priority, not the STRIDE set (verification 2026-12-04) · v0.18 · 2026-12-04 · v0.18: safety functions — marker in the asset graph, effect on threat generation, configuration data in the scope, schema fence (review 2026-12-04) · v0.17 · 2026-12-03 · v0.17: safety functions as barriers (`mitigates`) in 0.21, `isSafetyFunction` retired in the 0.21 batch (user 2026-12-03) · v0.16 · 2026-12-02 · v0.16: EN 40000-1-2 profile in 0.22 next to EN 40000-1-4 — same series (user 2026-12-02) · v0.15: EMB-2b wording — TID-210 / TID-217 vs. the unsigned-update gap T-004 (review 2026-12-02); EN 40000-1-2 profile after 1.0 (user 2026-12-02) · v0.14: EmbedRisk input — catalogue fixes F-1 – F-3 and the EMB3D hardware templates in 0.21, the EMB3D update / credential templates in 0.22, EMB3D references and the SL-T check after 1.0 (user 2026-12-02) · v0.13 · 2026-11-27 · v0.13: SSH key handling — the key path checked, no hanging ssh prompts, where Resolve takes its credentials from, in 0.21 (user 2026-11-27) · v0.12: open-work findings that click through to the implementation dialog, and an implementation status filter in the risks tab, in 0.21 (user 2026-11-27) · v0.11: dismiss unsuitable proposed mitigations / verifications per threat, and the catalogue leak of gap template I-001, in 0.21 (user 2026-11-27) · v0.10 · 2026-11-21 · v0.10: EN 50742 B done (0.20 patches 09 – 19), tag rules (one base method, A as an overlay — user 2026-11-21) · v0.9: results dump of 0.19 done (0.20 patch 01); four small
+**Status:** v0.21 · 2026-12-04 · v0.21: 0.21 cut line — all of 0.21 in one release with one schema fence; what depends on the fence comes first (user 2026-12-04) · v0.20 · 2026-12-04 · v0.20: 0.21 decisions R-3, R-4, R-5, R-11, R-13 and the list of retired fields (user 2026-12-04) · v0.19 · 2026-12-04 · v0.19: the safety context changes priority, not the STRIDE set (verification 2026-12-04) · v0.18 · 2026-12-04 · v0.18: safety functions — marker in the asset graph, effect on threat generation, configuration data in the scope, schema fence (review 2026-12-04) · v0.17 · 2026-12-03 · v0.17: safety functions as barriers (`mitigates`) in 0.21, `isSafetyFunction` retired in the 0.21 batch (user 2026-12-03) · v0.16 · 2026-12-02 · v0.16: EN 40000-1-2 profile in 0.22 next to EN 40000-1-4 — same series (user 2026-12-02) · v0.15: EMB-2b wording — TID-210 / TID-217 vs. the unsigned-update gap T-004 (review 2026-12-02); EN 40000-1-2 profile after 1.0 (user 2026-12-02) · v0.14: EmbedRisk input — catalogue fixes F-1 – F-3 and the EMB3D hardware templates in 0.21, the EMB3D update / credential templates in 0.22, EMB3D references and the SL-T check after 1.0 (user 2026-12-02) · v0.13 · 2026-11-27 · v0.13: SSH key handling — the key path checked, no hanging ssh prompts, where Resolve takes its credentials from, in 0.21 (user 2026-11-27) · v0.12: open-work findings that click through to the implementation dialog, and an implementation status filter in the risks tab, in 0.21 (user 2026-11-27) · v0.11: dismiss unsuitable proposed mitigations / verifications per threat, and the catalogue leak of gap template I-001, in 0.21 (user 2026-11-27) · v0.10 · 2026-11-21 · v0.10: EN 50742 B done (0.20 patches 09 – 19), tag rules (one base method, A as an overlay — user 2026-11-21) · v0.9: results dump of 0.19 done (0.20 patch 01); four small
 items from the 0.19 manual test and review in 0.20; EN 40000-1-4 with EN 18031 in 0.22 (user
 2026-11-20) · v0.8: the Audit SSH key field without effect (review 2026-11-20) · v0.7: 0.20 also hardens git:rawInDir and shows a component's boundary interfaces (review / user 2026-11-19/20) · v0.6: acknowledged audit findings in 0.20 (user 2026-11-17) · v0.5: snapshot hash test from 0.20 (reference 0.19, re-based in 0.21); where R-6 / R-7 go if decided for 1.0; the deliberate exception of 0.23 to rule 2 (review of cb0eabe5, second instance) · v0.4: review of the order against the design documents and
 the code (second instance, user 2026-11-14) — guard rails first in 0.20 (results dump,
@@ -253,6 +253,19 @@ loads, and saved again loads, with the content hash 0.19 recorded at its import
 
 ### 3.2 0.21 — physical attacks, sensors and actuators, field retirements
 
+**Cut line** (user 2026-12-04): the goal is **all of 0.21 in this release**, so there is
+only **one schema fence (14 → 15)** before 1.0's format freeze. 0.21 is the largest
+release up to 1.0, so the work is ordered by what depends on the fence:
+
+| Order | Part | Why |
+|---|---|---|
+| 1 — fence-bound, cannot move | the one retirement commit (R-5) and the schema fence 14 → 15; `mitigates` as a hazard edge type (an older release misreads it); the data model of dismissed proposals (`dismissed` on the drafts — an older release drops it on save); transducer phase 0 (F1 goes with the `physicalImpact` register entry of the retirement commit) | moving any of it means a second fence, or a field kept until 2.0 (rule 4) |
+| 2 — result-changing, additive | transducer phases 3 + 4 (together); the generator source for flows crossing a physical boundary (R-4); EMB3D hardware templates (EMB-2a); ChipBoundary fixes F-1 – F-3; the safety-function context in threat generation; R-11 `authenticatorStorage: none` | additive — if 0.21 has to be cut, they move to 0.22 (still before the RC, where results may change), never after 1.0 |
+| 3 — UI / workflow | dismiss / restore in the threat and risk dialogs and the report (on top of the data model of row 1); open-work findings with click-through; the safety-function marker in the asset graph; the items moved from 0.20 | no format or result change of their own |
+
+Rows 1 – 3 are the order of work, not of value: row 1 first, so a cut never leaves the
+format half done. A cut is decided explicitly and written here; it never moves a row-1 part.
+
 Designs: `doc/design/Open/Threat/transducer-threat-catalogue-design.md` (phase 0) and
 `doc/design/Open/Threat/taraflow-physicalboundary-threat-spec.md`.
 
@@ -343,7 +356,8 @@ Designs: `doc/design/Open/Threat/transducer-threat-catalogue-design.md` (phase 0
      text is deleted as today), never set by the generator. The merge on regeneration
      carries it by catalogue id like the notes; when the template no longer proposes the
      id, the marker goes with it. Audit register and a readable diff label
-     ("dismissed: reason"). A schema fence 14 → 15 without data change, so an older
+     ("dismissed: reason"). A schema fence 14 → 15 without data change (the one fence of
+     0.21, cut line row 1), so an older
      release does not drop the marker on save — shared with the bump of the field
      retirements above.
   3. **Threat dialog:** "Not applicable…" with a mandatory reason; dismissed entries
