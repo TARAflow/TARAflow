@@ -127,6 +127,14 @@ describe("HI-10 — apply (update existing)", () => {
     expect(derivedEdges(out, byRef(out, "9"))).toHaveLength(1);
   });
 
+  it("the barrier edge of a new item comes along (mitigates, 0.21)", () => {
+    const newId = plan.added[0].id;
+    const barrier: HazardRelation = { type: "mitigates", from: "A-SF-1", to: newId };
+    const withBarrier = { ...incoming, relations: [...incoming.relations, barrier] };
+    const out2 = applyReimport(data, withBarrier, plan, "2026-10-26T10:00:00.000Z");
+    expect(out2.relations).toContainEqual(barrier);
+  });
+
   it("a changed row updates the item and its import-derived edge, flagged for review", () => {
     const item = byRef(out, "2.2");
     expect(item.id).toBe(byRef(data, "2.2").id);

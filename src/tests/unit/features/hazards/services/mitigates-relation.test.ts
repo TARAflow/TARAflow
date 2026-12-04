@@ -136,6 +136,8 @@ describe("mitigates — the places that read the asset end of a hazard edge", ()
     const misread = [
       /isContributesTo\((\w+)\)\s*\?\s*\1\.(from|to)\s*:\s*\1\.(from|to)/,
       /\.type\s*===\s*"contributes_to"\s*\?\s*\[?\s*\w+\.(from|to)\s*,?\s*\w*\.?\w*\]?\s*:\s*\[?\s*\w+\.(from|to)/,
+      // the same through a local flag: const c = isContributesTo(r); … c ? r.from : r.to
+      /(\w+)\s*=\s*isContributesTo\(\w+\);[\s\S]{0,300}?\b\1\s*\?\s*\w+\.(from|to)\s*:\s*\w+\.(from|to)/,
     ];
     expect(sources.filter((f) => misread.some((re) => re.test(readFileSync(f, "utf-8"))))).toEqual([]);
   });

@@ -109,9 +109,10 @@ export function buildAssetGraph(
       // FR-V11b: hazard edges link an asset of a visible layer and a hazard.
       if (hazardsOn) {
         for (const r of hazardRelations) {
-          const contributes = isContributesTo(r);
-          const asset = assetsById.get(contributes ? r.from : r.to);
-          const hz = HAZARD_PREFIX + (contributes ? r.to : r.from);
+          // mitigates (0.21): no neighbour until barrier design step 2 draws the edge
+          if (isMitigates(r)) continue;
+          const asset = assetsById.get(hazardRelationAssetId(r));
+          const hz = HAZARD_PREFIX + hazardRelationHazardId(r);
           if (!asset || !hazardIds.has(hz) || !inVisibleLayer(asset)) continue;
           (neighbours.get(asset.id) ?? neighbours.set(asset.id, []).get(asset.id)!).push(hz);
           (neighbours.get(hz) ?? neighbours.set(hz, []).get(hz)!).push(asset.id);
