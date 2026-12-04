@@ -253,14 +253,15 @@ loads, and saved again loads, with the content hash 0.19 recorded at its import
 
 ### 3.2 0.21 — physical attacks, sensors and actuators, field retirements
 
-**Cut line** (user 2026-12-04): the goal is **all of 0.21 in this release**, so there is
-only **one schema fence (14 → 15)** before 1.0's format freeze. 0.21 is the largest
-release up to 1.0, so the work is ordered by what depends on the fence:
+**Cut line** (user 2026-12-04): the goal is **all of 0.21 in this release**, so 0.21 needs
+only **one schema fence (14 → 15)** — no second one in a 0.21.x or 0.22; the next and last
+structural fence is the ISO risk model of 0.23 (rule 6). 0.21 is the largest release up to
+1.0, so the work is ordered by what depends on the fence:
 
 | Order | Part | Why |
 |---|---|---|
-| 1 — fence-bound, cannot move | the one retirement commit (R-5) and the schema fence 14 → 15; `mitigates` as a hazard edge type (an older release misreads it); the data model of dismissed proposals (`dismissed` on the drafts — an older release drops it on save); transducer phase 0 (F1 goes with the `physicalImpact` register entry of the retirement commit) | moving any of it means a second fence, or a field kept until 2.0 (rule 4) |
-| 2 — result-changing, additive | transducer phases 3 + 4 (together); the generator source for flows crossing a physical boundary (R-4); EMB3D hardware templates (EMB-2a); ChipBoundary fixes F-1 – F-3; the safety-function context in threat generation; R-11 `authenticatorStorage: none` | additive — if 0.21 has to be cut, they move to 0.22 (still before the RC, where results may change), never after 1.0 |
+| 1 — fence-bound, cannot move | the one retirement commit (R-5) and the schema fence 14 → 15; `mitigates` as a hazard edge type (an older release misreads it); the data model of dismissed proposals (`dismissed` on the drafts — an older release drops it on save); transducer phase 0 F1 (goes with the `physicalImpact` register entry of the retirement commit; F2 – F5 are generator fixes and could move, but stay with F1); everything else that changes the **content of a component snapshot** — the DFD graph builder without side effects, typed `linkedElement` / `dataFlow` if it normalises stored threats — so the snapshot hash test is re-based **once** (rule 5) | moving any of it means a second fence, or a field kept until 2.0 (rule 4) |
+| 2 — result-changing, additive | transducer phases 3 + 4 (together); the generator source for flows crossing a physical boundary (R-4); EMB3D hardware templates (EMB-2a); ChipBoundary fixes F-1 – F-3; the safety-function context in threat generation; R-11 `authenticatorStorage: none`; `held_by` (asset grouping, additive A2A type — an older release reports it as unknown, the validator keeps it) | additive — if 0.21 has to be cut, they move to 0.22 (still before the RC, where results may change), never after 1.0 |
 | 3 — UI / workflow | dismiss / restore in the threat and risk dialogs and the report (on top of the data model of row 1); open-work findings with click-through; the safety-function marker in the asset graph; the items moved from 0.20 | no format or result change of their own |
 
 Rows 1 – 3 are the order of work, not of value: row 1 first, so a cut never leaves the
