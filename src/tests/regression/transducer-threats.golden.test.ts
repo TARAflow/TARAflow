@@ -13,7 +13,8 @@
 //
 // The lists below are what the generators produce — "<anchor>|<STRIDE>|<flow
 // end>|<template>|<source>", in output order (source: the provenance badge of
-// the threat table). A line marked F1 – F5 is a known wrong result; the phase-0 commit that fixes it changes the list here, so every
+// the threat table). A line marked F2 – F5 is a known wrong result (F1, the
+// "properties" badge from the no-op transducer rule, is fixed); the phase-0 commit that fixes it changes the list here, so every
 // change of results is a reviewed line in a diff. F5 is the absence of
 // per-interaction threats on DF-5 (world → SE-2, neither end in a boundary).
 
@@ -87,8 +88,8 @@ const PER_ELEMENT = [
   "P-1|I||I-001|generated:classic",
   "P-1|D||D-001|generated:classic",
   "P-1|E||E-001|generated:classic",
-  "SE-1|S||S-003|generated:properties", // F1 — "properties" from the no-op transducer rule
-  "SE-1|T||T-015|generated:properties", // F1 — "properties" from the no-op transducer rule
+  "SE-1|S||S-003|generated:classic",
+  "SE-1|T||T-015|generated:classic",
   "SE-1|D||D-007|generated:classic",
   "AC-1|S||S-004|generated:classic",
   "AC-1|T||T-016|generated:classic",
@@ -131,18 +132,18 @@ const PER_INTERACTION = [
   "DF-1|I|source|I-002|generated:classic", // F3 — cyber threat on a physical coupling
   "DF-1|D|source|D-002|generated:classic", // F3 — cyber threat on a physical coupling
   "DF-1|E|source|E-002|generated:classic", // F3 — cyber threat on a physical coupling
-  "DF-1|S|target|S-001|generated:properties", // F3 — cyber threat on a physical coupling
-  "DF-1|T|target|T-001|generated:properties", // F3 — cyber threat on a physical coupling
-  "DF-1|R|target|R-001|generated:properties", // F3 — cyber threat on a physical coupling
-  "DF-1|I|target|I-001|generated:properties", // F3 — cyber threat on a physical coupling
+  "DF-1|S|target|S-001|generated:classic", // F3 — cyber threat on a physical coupling
+  "DF-1|T|target|T-001|generated:classic", // F3 — cyber threat on a physical coupling
+  "DF-1|R|target|R-001|generated:classic", // F3 — cyber threat on a physical coupling
+  "DF-1|I|target|I-001|generated:classic", // F3 — cyber threat on a physical coupling
   "DF-1|D|target|D-001|generated:classic", // F3 — cyber threat on a physical coupling
-  "DF-1|E|target|E-001|generated:properties", // F3 — cyber threat on a physical coupling
-  "DF-2|S|source|S-002|generated:properties", // F1 — "properties" from the no-op transducer rule
-  "DF-2|T|source|T-002|generated:properties", // F1 — "properties" from the no-op transducer rule
-  "DF-2|R|source|R-002|generated:properties", // F1 — "properties" from the no-op transducer rule
-  "DF-2|I|source|I-002|generated:properties", // F1 — "properties" from the no-op transducer rule
+  "DF-1|E|target|E-001|generated:classic", // F3 — cyber threat on a physical coupling
+  "DF-2|S|source|S-002|generated:classic",
+  "DF-2|T|source|T-002|generated:classic",
+  "DF-2|R|source|R-002|generated:classic",
+  "DF-2|I|source|I-002|generated:classic",
   "DF-2|D|source|D-002|generated:classic",
-  "DF-2|E|source|E-002|generated:properties", // F1 — "properties" from the no-op transducer rule
+  "DF-2|E|source|E-002|generated:classic",
   "DF-3|S|source|S-002|generated:classic",
   "DF-3|T|source|T-002|generated:classic",
   "DF-3|R|source|R-002|generated:classic",

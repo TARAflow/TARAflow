@@ -374,90 +374,33 @@ export function modifyMultiprocessStride(
   return result;
 }
 
-export interface SensorModifierProps {
-  safetyRelevant?: boolean;
-  safetyClassification?: string; // e.g. "catastrophic" | "hazardous" | "negligible" | "none"
-  physicalImpact?: string;
-  isHazardTarget?: boolean;
-  plausibilityCheck?: string; // "none" | "range" | "model" ...
-  redundancy?: string; // "none" | "dual" | "triple" ...
-  signalAuthentication?: string; // "none" | "mac" | "signature" ...
-}
+// ==================== SENSOR / ACTUATOR ====================
+// Transducer phase 0, F1 (transducer-threat-catalogue-design.md §2, §6.1): the
+// former rules only re-added categories already in the base [S, T, D] — no-ops —
+// and read properties the transducer model does not have (failSafeState,
+// physicalImpact, isHazardTarget, a redundancy of dual / triple). They are gone;
+// the base set stands as it was. Phase 3 adds I for transducers with a
+// diagnostics / health / config channel (secondaryChannelCapabilities), the one
+// property that changes the scope — controls never remove scope (P7). The safety
+// context of a transducer reaches threat generation as priority, not as STRIDE
+// (safety-function-barrier-design.md S10).
 
-export interface ActuatorModifierProps {
-  safetyRelevant?: boolean;
-  safetyClassification?: string;
-  physicalImpact?: string;
-  isHazardTarget?: boolean;
-  commandAuthentication?: string; // "none" | "mac" | "signature" ...
-  failSafeState?: string; // "none" | "defined" ...
-  redundancy?: string;
-}
+/** The transducer properties the STRIDE scope reads — none until phase 3. */
+export type SensorModifierProps = Record<string, unknown>;
+export type ActuatorModifierProps = Record<string, unknown>;
 
-/** True when the element carries a physical/safety consequence. */
-function hasSafetySignal(p: {
-  safetyRelevant?: boolean;
-  isHazardTarget?: boolean;
-  physicalImpact?: string;
-  safetyClassification?: string;
-}): boolean {
-  if (p.safetyRelevant === true || p.isHazardTarget === true) return true;
-  if (p.physicalImpact !== undefined && p.physicalImpact !== "none")
-    return true;
-  if (
-    p.safetyClassification !== undefined &&
-    p.safetyClassification !== "none" &&
-    p.safetyClassification !== "negligible"
-  )
-    return true;
-  return false;
-}
-
-/**
- * Modulate STRIDE for a Sensor element.
- *
- * Base is [S, T, D]: a sensor identity/reading can be spoofed (S), the reading
- * tampered (T) and its availability denied (D). The modifier only re-asserts
- * categories on a safety signal or missing control — it never expands beyond the
- * base set. Missing integrity/availability mitigations keep the respective
- * category firmly in scope.
- *
- * Rules:
- *   safetyRelevant / physicalImpact / safetyClassification → keep T + D (physical impact)
- *   plausibilityCheck = none  → keep T (forged reading not detectable)
- *   redundancy = none         → keep D (single point of availability failure)
- */
+/** STRIDE for a Sensor element: the base set (a reading can be spoofed, tampered, denied). */
 export function modifySensorStride(
   base: StrideCategory[],
-  props: SensorModifierProps,
+  _props: SensorModifierProps,
 ): StrideCategory[] {
-  let result = [...base];
-  if (hasSafetySignal(props)) result = add(result, "T", "D");
-  if (props.plausibilityCheck === "none") result = add(result, "T");
-  if (props.redundancy === "none") result = add(result, "D");
-  return result;
+  return [...base];
 }
 
-/**
- * Modulate STRIDE for an Actuator element.
- *
- * Symmetric to Sensor — base [S, T, D]: an actuator command source can be
- * spoofed (S), the command tampered (T) and its execution denied (D), all with
- * physical consequence when safety-relevant. The modifier stays within the base
- * set.
- *
- * Rules:
- *   safetyRelevant / physicalImpact / safetyClassification → keep T + D
- *   commandAuthentication = none → keep T (forged command accepted)
- *   failSafeState = none         → keep D (no safe state on loss)
- */
+/** STRIDE for an Actuator element: the base set (a command can be spoofed, tampered, denied). */
 export function modifyActuatorStride(
   base: StrideCategory[],
-  props: ActuatorModifierProps,
+  _props: ActuatorModifierProps,
 ): StrideCategory[] {
-  let result = [...base];
-  if (hasSafetySignal(props)) result = add(result, "T", "D");
-  if (props.commandAuthentication === "none") result = add(result, "T");
-  if (props.failSafeState === "none") result = add(result, "D");
-  return result;
+  return [...base];
 }

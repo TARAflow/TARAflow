@@ -36,7 +36,7 @@ adjust the `../../services/...`, `../../models/...`, `../../utils/...` prefixes.
 | `unified-strategy.cianaaa.test.ts` | RC-1 (Module 2) | 1 | RED (anchors fall back to base) |
 | `cianaaa-to-stride.consolidation.test.ts` | RC-6 (single constant) | 2 | mapping GREEN; identity RED |
 | `element-generator.sensor-coverage.test.ts` | RC-2 (coverage pass) | 3 | RED (orphan Sensor not iterated) |
-| `stride-modifier.sensor-actuator.test.ts` | RC-3 (Module 1 Sensor/Actuator) | 4 | RED (functions don't exist yet) |
+| `stride-modifier.sensor-actuator.test.ts` | RC-3 (Module 1 Sensor/Actuator); since 0.21 transducer F1: the base set, unchanged | 6 | GREEN |
 | `element-generator.id-uniqueness.test.ts` | RC-5 (id/sequence) | 5 | GREEN invariant + 1 `todo` |
 | `threat-elimination-filter.test.ts` | guard | — | GREEN (regression pin) |
 

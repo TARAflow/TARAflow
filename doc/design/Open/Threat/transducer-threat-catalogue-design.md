@@ -1,6 +1,6 @@
 # TARAflow — Sensor & Actuator Threat Catalogue and Generator Support (per-element + per-interaction)
 
-**Version:** 0.1 · **Status:** proposed — not implemented · **Date:** 2026-11-09
+**Version:** 0.2 · **Status:** phase 0 in work (0.21, roadmap §3.2 cut line row 1, R-3: phases 0 – 4 in 0.21) — F1 done (§12) · **Date:** 2026-11-09 · v0.2 2026-12-04
 **Extends / supersedes:** §8 ("Threat coupling") and the threat-related open points in §10 of `ELEMENT-sensor-actuator_v0_5.md`. The element model (§1–§7 there) is unchanged and assumed.
 **Baseline:** `main` @ `28f41fb`.
 
@@ -429,3 +429,34 @@ Phase 3 without phase 4 temporarily recreates the asymmetry this document wants 
 - ⬜ **Active-sensor authoring affordance** (dual-role element, v0.5 §2.2).
 - ⬜ **Slots for other element types** (e.g. Process firmware update). The mechanism is generic, but the rollout is a separate decision.
 - ⬜ **Template ID collision hygiene**: IDs are scoped by domain and by per-element vs per-interaction locale path (`S-003` exists in three places). Works today; a later catalogue-wide prefix scheme would make cross-references in reports unambiguous.
+
+## 12. Implementation status
+
+**Golden test first** (0.21 patch 07, roadmap §3.2): `src/tests/regression/transducer-threats.golden.test.ts`
+— a model built for the test (TB with process, sensor, actuator; the physical world;
+a sensor and an actuator outside every boundary; three physical couplings, four field-cable
+flows) and the full output of both generators, `<anchor>|<STRIDE>|<flow end>|<template>|<source>`.
+The wrong results of today are marked F1 – F5; every phase-0 commit changes its lines there.
+Checked at `3945daa8` (2026-12-04), §2 holds for the current code: F2 at
+`interaction-generator.ts` (`{ ...connectionProps, ...sourceProps }` / `targetProps`) — the
+field-cable flow DF-7 into an actuator with `location: external` gets T-001 / D-001 instead of
+T-006 / D-003; F3 — the physical couplings get per-element T / I / D and per interaction up to
+twelve general templates; F4 — "Physical World" gets S / R; F5 — DF-5 (world → sensor, no
+boundary at either end) gets no per-interaction threat.
+
+**F1** (0.21 patch 08): `modifySensorStride` / `modifyActuatorStride` return the base set; the
+props they read (`failSafeState`, `physicalImpact`, `isHazardTarget`, `safetyClassification`,
+`plausibilityCheck`, …) are gone from the modifier types. Found on the way:
+
+- The rules were no-ops for the STRIDE set, but **not for the provenance badge**: the generator
+  calls the modifier with smaller bases (per category, per interaction end), where re-adding T /
+  D counted as "properties applied" — the categories were cut back to the base afterwards. The
+  results dump of the examples (Headlamp, the ESE laser cell) shows exactly that: 8 threats
+  change `source` (`generated:properties` → `generated:classic`, `generated:full` →
+  `generated:cianaaa`), no threat added or removed, no other value. On regeneration the badge
+  of such threats changes (P → C, F → G) — the new one is true; release note.
+- Field register: `physicalImpact` drops `stride-modifier.ts` as reader and names
+  `threat-asset-utils.ts` (`getThreatPriority`) — retirement plan RC-8. The guard then found
+  `DataFlow.redundancy` listing `stride-modifier.ts` as reader too: only the Sensor rule read
+  a `redundancy` there (the sensor's own); the flow field is read by the catalogue context alone.
+

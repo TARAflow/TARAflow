@@ -137,4 +137,6 @@ the dismissed proposals (row 3); converting `isSafetyFunction` into `mitigates` 
 | retirement commit + fence 14 → 15 | 02 | delivered |
 | `dismissed` data model (§5 B) | 03 | delivered |
 | `mitigates` hazard edge (§5 B) | 04 | delivered |
+| transducer golden test (phase 0 baseline) | 07 | delivered |
+| transducer F1 + `physicalImpact` register entry (RC-8) | 08 | delivered |
 | re-base of the snapshot hash test (RC-10) | — | after §5 A2, A3 |
