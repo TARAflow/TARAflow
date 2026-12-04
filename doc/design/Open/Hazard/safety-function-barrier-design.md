@@ -1,12 +1,15 @@
 # TARAflow — Safety functions as barriers (`mitigates`)
 
-**Status:** draft v0.2 · 2026-12-04 · planned for 0.21 · idea and model Juergen (2026-12-03):
+**Status:** draft v0.3 · 2026-12-04 · planned for 0.21 · idea and model Juergen (2026-12-03):
 `contributes_to` is the cause side, a safety function prevents the hazard; a safety PLC
 holds safety functions that relate to hazard items · v0.2 (review 2026-12-04): the chain of
 the ESE 2026 talk "When Cybersecurity Affects Safety" (§1), configuration data in the scope
 (M3), the safety goal on the hazard item (S9), a graph marker for safety functions (M8)
 and their effect on threat generation (M9), `implemented_by` to physical devices (S8),
-compatibility of older releases (§9) · the open decisions in §5 must be settled before any
+compatibility of older releases (§9) · v0.3 (verification of v0.2 against the code,
+2026-12-04): M9 has no STRIDE effect — the sensor / actuator rule it relied on is a no-op
+and is removed by transducer F1 in the same release (§4a, S10); hand-set marks completed
+(§2, S11); S5 names a field retired in 0.21; §9 sharpened · the open decisions in §5 must be settled before any
 code.
 
 ---
@@ -56,16 +59,20 @@ the safety function with its required performance level (ISO 13849-1) — see S9
   the hazard item's `importMeta`; hand-made hazard items have none of them.
 - **Safety marks on DFD elements, set by hand:** `safetyFunction` on a data flow (enum:
   emergency stop, safety gate, …; the catalogue context reads it), `safetyRelevant` on
-  system / multiprocess, `safetyRelevant` + `safetyClassification` on sensor / actuator.
-  Nothing derives them from the hazard chain.
+  multiprocess, interface (e.g. the USB port of a safety PLC), chip boundary and physical
+  boundary, `safetyRelevant` + `safetyClassification` on sensor / actuator
+  (`transducer-properties.ts`). Nothing derives them from the hazard chain.
 - **Threat generation and safety today:** the app layer fills `AssetReference`
   (`shared/models/asset-reference-types.ts`) with `physicalImpact`, `isHazardTarget`,
   `hazardSeverity`; `getThreatPriority` raises threats on assets with an irreversible or
   worse physical impact. The STRIDE modifiers of sensor and actuator keep T + D on a
   "safety signal" (`hasSafetySignal`, `stride-modifier.ts`), but
   `applyElementProperties` (`unified-strategy.ts`) passes them the **element** properties
-  only — `isHazardTarget` / `physicalImpact` are asset fields and never arrive there; only
-  the hand-set `safetyRelevant` / `safetyClassification` work.
+  only — `isHazardTarget` / `physicalImpact` are asset fields and never arrive there. And
+  the rule has **no effect at all**: the base set of sensor and actuator is already
+  `[S, T, D]`, `add(T, D)` changes nothing (transducer design F1). Transducer phase 0
+  (0.21) rewrites the modifiers and removes `physicalImpact` / `isHazardTarget` from their
+  props (transducer design §6.1, P7: controls never remove scope).
 - **A2A rules** (`asset-a2a-rules.ts`): `implemented_by` from a function goes to `process`
   and `system` only, not to `physical`; data → function: `required_by`, `configures`.
 - **Phase 6 concept** (`IMPLEMENTATION-hazard-item-safety-independence.md`, not planned):
@@ -122,17 +129,19 @@ safety function (function asset) ---mitigates-----┘
   `servesSafetyFunctionIds?: string[]` on the assets of M3 / M3b. Severity = worst
   `endangers` of the mitigated hazards (M4). Threats keep reading `shared` only — no import
   of hazards or assets into threats.
-- **Safety signal for elements:** an element linked to such an asset is safety-relevant for
-  the STRIDE modifiers — passed as a derived context next to the element properties, never
-  written into them (roadmap 0.21: DFD graph builder without side effects). This also makes
-  the sensor / actuator inputs `isHazardTarget` / `physicalImpact` work, which today never
-  arrive (§2). Hand-set marks stay; S11 decides how they meet the derived one.
-- **Priority:** `getThreatPriority` treats a linked safety function (or an asset serving
-  one) like an irreversible physical impact — the safety-direct tier.
+- **Safety context for elements, not for STRIDE scope:** an element linked to such an asset
+  gets a derived safety context — passed next to the element properties, never written into
+  them (roadmap 0.21: DFD graph builder without side effects). It does **not** change the
+  STRIDE set: the safety rule of sensor / actuator is a no-op and goes with transducer F1
+  (§2). The context is read by the catalogue context match (as `safetyFunction` on flows is
+  today) and by the priority. Hand-set marks stay; S11 decides how they meet the derived one.
+- **Priority:** the safety function itself already reaches the safety tier through M4
+  (`AssetReference.physicalImpact` is the resolved level, `build-asset-data-reference.ts`),
+  so the new part is the serving assets: `getThreatPriority` treats an asset serving one like an irreversible physical impact — the safety-direct tier.
 - **Traceability:** a threat on such an element names the safety function(s) it can
   defeat — for the EN 50742 view, the risk dialog and the report chain of FR-S8
   (hazard → safety function → asset → interface → threat → requirement).
-- Changes threat results (more T / D kept on sensors and actuators, other priorities) —
+- Changes threat results (priorities; threats from templates matching the safety context) —
   part of "threat results correct" in 0.21; catalogue version stamp and sync banner as for
   every generator change; results dump before / after.
 
@@ -144,13 +153,13 @@ safety function (function asset) ---mitigates-----┘
 | S2 | `isSafetyFunction` | (a) retire in the 0.21 batch; (b) keep as a derived, read-only display of M2 | (a) — roadmap rule 4: after 0.21 no snapshot field is retired before 1.0. Drop step: a `true` value without a `mitigates` edge is kept as text in the notes ("Retired in 0.21: marked as safety function — link the hazard it mitigates"), as R-5 decides for D2. No edge is created automatically: which hazard it mitigates is not known. |
 | S3 | SF-ID (`externalRefs`) | (a) stays on the asset (documentation → report); (b) moves onto the `mitigates` edge | (a) — the ID belongs to the safety function, not to one of its hazards. |
 | S4 | Attributes of `mitigates` in 0.21 | (a) `role` (preventive / mitigative), `rationale`, `provenance`; (b) also `achievedPL` / `requiredPL` | (a). PL fields are additive (rule 5, until 0.25) and come with Phase 6; `requiredPL` stays on `endangers` as Phase 6 plans. |
-| S5 | Source groups of `mitigates` | (a) function only; (b) function and the asset group of physical guards (fence, enclosure); (c) also process (administrative measure) | (b). Only function assets are safety functions for EN 50742 (M2); a physical guard is a barrier but no safety function to protect against cyber attacks. To settle: whether guards are `physical` or `infrastructure` assets — `isPhysicalBarrier` exists only on the `SafetyAnnotation` of DFD elements ("specific to infrastructure assets"); on the asset it was replaced by `physicalAccessControl: "barrier"`. |
+| S5 | Source groups of `mitigates` | (a) function only; (b) function and the asset group of physical guards (fence, enclosure); (c) also process (administrative measure) | (b). Only function assets are safety functions for EN 50742 (M2); a physical guard is a barrier but no safety function to protect against cyber attacks. To settle: whether guards are `physical` or `infrastructure` assets — `isPhysicalBarrier` exists only on the `SafetyAnnotation` of DFD elements ("specific to infrastructure assets"); on the asset it was replaced by `physicalAccessControl: "barrier"`, a D2 field **retired in the same 0.21 batch** — so the guard is recognised by its `mitigates` edge, not by that field. |
 | S6 | Existing projects with safety functions modelled as `contributes_to` | (a) clean switch of M5, release note; (b) fallback: a project without any `mitigates` edge keeps today's rule, with a warning "safety functions derived from physical impact — link the hazards they mitigate", fallback removed before the RC; (c) automatic conversion | (b) — (a) makes the SRSL of every existing EN 50742 project disappear on the next regeneration; (c) guesses. A quick action "Convert to `mitigates`" on the M6 warning (SHOULD). |
 | S7 | Hazard importer | (a) unchanged; (b) **proposes** `mitigates` edges from the column `safetyFunction` it already reads (match against the SF-ID / name of function assets), created only after confirmation; (c) creates function assets and edges automatically | (b) in 0.21 — the data is already in `importMeta`; it also serves S6 (existing projects). (c) guesses. |
 | S8 | `implemented_by` to physical devices | (a) model light curtain / contactor as `system` assets; (b) allow `function → physical: implemented_by` in the A2A rules | (b) — input and output devices of a safety function are physical devices; without (b) the chain input → logic → output (M3) cannot be drawn and FR-S4's "implemented by no asset" fires wrongly. Additive rule. |
 | S9 | Safety goal (talk: hazard → safety goal → safety function) | (a) no new field: the hazard item's risk reduction from the import (`protectiveMeasures`, `plRequired`, risk graph) is the goal, `mitigates` links the function that fulfils it; (b) a text attribute on `mitigates`; (c) typed fields on the hazard item | (a) in 0.21 — one place per hazard, no double entry; typed PL / protective-measure fields (c) with Phase 6. |
-| S10 | Effect of a safety function on STRIDE (M9) | (a) keep T + D (as the sensor / actuator rule does); (b) also S (forged command or reading) | (a) — consistent with the existing modifiers; (b) after a golden test shows it matters. Also correct the claim in `taraflow-asset-relations.md` that T, D, S are prioritised for function assets. |
-| S11 | Hand-set marks (`safetyFunction` on flows, `safetyRelevant` on system / multiprocess / transducer) vs. the derived context | (a) derived adds, hand-set stays as an override in both directions; (b) derived replaces them | (a) for 0.21, with a finding where they disagree ("linked to a safety function, but marked not safety-relevant"). Retiring them is not possible after 0.21 (rule 4) — decide with the retirement batch. |
+| S10 | Effect of a safety function on threat generation (M9) | (a) no STRIDE change — priority, context match and trace only; (b) a STRIDE rule of its own (e.g. keep T + D on any element serving a safety function) | (a) — base sets already hold T / D where they matter, and P7 of the transducer design forbids scope driven by controls; (b) only after a golden test shows a missing category. Also correct the claim in `taraflow-asset-relations.md` that T, D, S are prioritised for function assets. |
+| S11 | Hand-set marks (`safetyFunction` on flows, `safetyRelevant` on multiprocess / interface / chip boundary / physical boundary / transducer) vs. the derived context | (a) derived adds, hand-set stays as an override in both directions; (b) derived replaces them | (a) for 0.21, with a finding where they disagree ("linked to a safety function, but marked not safety-relevant"). Retiring them is not possible after 0.21 (rule 4) — decide with the retirement batch. |
 
 ## 6. Requirements
 
@@ -204,7 +213,8 @@ safety function (function asset) ---mitigates-----┘
 Checked in 0.20.3 (2026-12-04): an older release keeps an unknown hazard edge type in the
 file (`repair-hazard-asset-refs.ts` passes it through), but misreads it elsewhere —
 `update-inventory.ts` takes `r.to` of every edge that is not `contributes_to` as an asset
-(for `mitigates` that is the hazard id), and `asset-deletion.ts` removes only
+(for `mitigates` that is the hazard id, which matches no asset — the safety function's
+hazard link is silently missing from the component update), and `asset-deletion.ts` removes only
 `contributes_to` / `endangers` edges, so a `mitigates` edge of a deleted asset stays behind
 dangling. Therefore `mitigates` shares the **schema fence** of the 0.21 retirements: an
 older release refuses a 0.21 file instead of mishandling it.
