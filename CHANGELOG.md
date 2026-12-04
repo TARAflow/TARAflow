@@ -1,5 +1,11 @@
 ## [Unreleased]
 
+### Security
+- **`tar` 8 for the installer build:** `electron-builder` and `node-gyp` still ask for `tar`
+  7, which all 7.x versions leave open (symlink containment and PAX header issues, rated
+  high). An npm override now installs `tar` 8.0.2 or later for them. Build-time only — `tar`
+  is not part of the shipped app.
+
 ### Fixed
 - **Linux: windows belong to their launcher entry:** the desktop could not always link a
   running TARAflow window to its menu or dock entry — Electron takes the window's app id from
