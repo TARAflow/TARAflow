@@ -5,6 +5,7 @@
       "findings": {
         "danglingContributesTo": "Dangling cause edge: unknown hazard \"{{id}}\".",
         "danglingEndangers": "Dangling protection-target edge from unknown hazard \"{{id}}\".",
+        "danglingMitigates": "Dangling barrier edge (mitigates): unknown hazard \"{{id}}\".",
         "noContributor": "Hazard \"{{hazard}}\" has no cause (contributes_to).",
         "endangersNothing": "Hazard \"{{hazard}}\" endangers no protection target.",
         "noHazardType": "Hazard \"{{hazard}}\" has no ISO 12100 hazard type.",
@@ -14,7 +15,9 @@
         "negativeDistance": "Hazard \"{{hazard}}\": a cause has a negative hazard distance ({{distance}}).",
         "contributorGroup": "Hazard \"{{hazard}}\": asset group \"{{group}}\" cannot be a cause.",
         "targetGroup": "Hazard \"{{hazard}}\": asset group \"{{group}}\" is not a valid protection target.",
-        "targetMismatch": "Hazard \"{{hazard}}\": impact target \"{{target}}\" does not match the protection target's asset group \"{{group}}\"."
+        "targetMismatch": "Hazard \"{{hazard}}\": impact target \"{{target}}\" does not match the protection target's asset group \"{{group}}\".",
+        "barrierGroup": "Hazard \"{{hazard}}\": asset group \"{{group}}\" cannot mitigate a hazard — a barrier is a function (safety function) or a physical guard.",
+        "causeAndBarrier": "Hazard \"{{hazard}}\": asset \"{{asset}}\" both causes and mitigates it — model the cause and the safety function as separate assets."
       },
       "notifications": {
         "title_one": "{{count}} finding",

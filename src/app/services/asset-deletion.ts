@@ -20,8 +20,7 @@
 import type { Project } from "app/models/project-types";
 import type { AssetUsage } from "shared";
 import {
-  isContributesTo,
-  isEndangers,
+  hazardRelationAssetId,
   relationsOfAsset,
   removeA2ARelationsOfAsset,
 } from "shared";
@@ -37,10 +36,10 @@ export function collectAssetUsage(
   assetId: string,
 ): AssetUsage {
   const dfdCounts = countDfdAssetReferences(project.dfd, assetId);
+  // every hazard edge with this asset at its asset end (contributes_to,
+  // endangers, mitigates — 0.21)
   const hazardRelations = (project.hazards?.relations ?? []).filter(
-    (r) =>
-      (isContributesTo(r) && r.from === assetId) ||
-      (isEndangers(r) && r.to === assetId),
+    (r) => hazardRelationAssetId(r) === assetId,
   ).length;
   const blockingAttackTrees = project.attackTrees
     ? getTreesForAsset(project.attackTrees, assetId).map((t) => ({
@@ -111,9 +110,7 @@ export function purgeAssetFromProject(
       ? {
           ...project.hazards,
           relations: project.hazards.relations.filter(
-            (r) =>
-              !(isContributesTo(r) && r.from === assetId) &&
-              !(isEndangers(r) && r.to === assetId),
+            (r) => hazardRelationAssetId(r) !== assetId,
           ),
           lastModified: now,
         }

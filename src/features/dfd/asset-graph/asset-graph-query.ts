@@ -6,6 +6,8 @@
 
 import {
   compareDisplayIds,
+  hazardRelationAssetId,
+  hazardRelationHazardId,
   isContributesTo,
   isEndangers,
   validateA2ARelations,
@@ -197,8 +199,8 @@ export function sourceOnPages(
 ): AssetGraphSource {
   const elements = source.elements.filter((e) => items.has(e.id));
   const held = new Set(elements.flatMap((e) => (e.assetRelations ?? []).map((r) => r.assetId)));
-  const assetEnd = (r: HazardRelation) => (isContributesTo(r) ? r.from : r.to);
-  const hazardEnd = (r: HazardRelation) => (isContributesTo(r) ? r.to : r.from);
+  const assetEnd = (r: HazardRelation) => hazardRelationAssetId(r);
+  const hazardEnd = (r: HazardRelation) => hazardRelationHazardId(r);
   const hazardIds = new Set(
     (source.hazards?.relations ?? []).filter((r) => held.has(assetEnd(r))).map(hazardEnd),
   );

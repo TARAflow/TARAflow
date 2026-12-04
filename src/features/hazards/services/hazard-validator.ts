@@ -15,7 +15,7 @@
 
 import type { HazardData } from "../models/hazard-data-types";
 import type { AssetReference, HazardItem, HazardRelation } from "shared";
-import { isContributesTo, isEndangers } from "shared";
+import { isContributesTo, isEndangers, isMitigates } from "shared";
 import { hazardRelationService } from "./hazard-relation-service";
 import { hazardFindingLines, type HazardFinding } from "./hazard-findings";
 
@@ -80,6 +80,19 @@ export const hazardValidator = {
       }
     }
 
+    // mitigates (0.21): the barrier's group; M6 — the same asset causing and
+    // mitigating one hazard is a modelling error (a warning: the analysis
+    // still runs, but the safety function would count as its own cause)
+    const causes = new Set(contributes.map((r) => r.from));
+    for (const r of relations) {
+      if (!isMitigates(r) || r.to !== item.id) continue;
+      for (const f of hazardRelationService.mitigatesFindings(r, assets)) add(f.code, "error", f.params);
+      if (causes.has(r.from)) {
+        const asset = assets?.find((a) => a.id === r.from);
+        add("causeAndBarrier", "warning", { asset: asset?.displayId ?? asset?.name ?? r.from });
+      }
+    }
+
     return { ...hazardFindingLines(findings), findings };
   },
 
@@ -97,6 +110,9 @@ export const hazardValidator = {
       }
       if (isEndangers(r) && !ids.has(r.from)) {
         findings.push({ code: "danglingEndangers", severity: "error", params: { id: r.from } });
+      }
+      if (isMitigates(r) && !ids.has(r.to)) {
+        findings.push({ code: "danglingMitigates", severity: "error", params: { id: r.to } });
       }
     }
 

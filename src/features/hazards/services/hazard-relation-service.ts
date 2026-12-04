@@ -1,6 +1,7 @@
 // features/hazards/services/hazard-relation-service.ts
 //
-// CRUD + validation for the two Hazard edges (contributes_to / endangers).
+// CRUD + validation for the Hazard edges (contributes_to / endangers; mitigates
+// from 0.21 — safety-function-barrier-design.md M1).
 // A HazardItem is NOT an asset and has no AssetGroup, so these edges form a
 // SEPARATE relation system from AssetToAssetRelation (see hazard-types.ts).
 // Consequently the validation does NOT piggyback on ALLOWED_A2A_RELATIONS; it
@@ -13,7 +14,7 @@
 //
 // All operations are immutable: they return a new HazardData with a fresh
 // lastModified. Edges carry no id; they are identified by their endpoints
-// (contributes_to: asset->hazard, endangers: hazard->targetAsset).
+// (contributes_to and mitigates: asset->hazard, endangers: hazard->targetAsset).
 
 import type { HazardData } from "../models/hazard-data-types";
 import type {
@@ -22,11 +23,13 @@ import type {
   EndangersRelation,
   HazardImpact,
   HazardItemId,
+  MitigatesRelation,
   SafetyRelevance,
   ValueSource,
 } from "shared";
-import { isContributesTo, isEndangers } from "shared";
+import { hazardRelationAssetId, isContributesTo, isEndangers, isMitigates } from "shared";
 import {
+  HAZARD_BARRIER_GROUPS,
   HAZARD_CONTRIBUTOR_GROUPS,
   HAZARD_TARGET_GROUPS,
   targetKindForAssetGroup,
@@ -52,6 +55,16 @@ export interface AddEndangersParams {
   rationale?: string;
   provenance?: ValueSource;
 }
+
+export interface AddMitigatesParams {
+  assetId: string;
+  hazardId: HazardItemId;
+  role?: MitigatesRelation["role"];
+  rationale?: string;
+  provenance?: ValueSource;
+}
+
+export type MitigatesPatch = Partial<Pick<MitigatesRelation, "role" | "rationale" | "provenance">>;
 
 export type ContributesToPatch = Partial<
   Pick<ContributesToRelation, "relevance" | "hazardDistance" | "rationale" | "provenance">
@@ -80,16 +93,14 @@ export const hazardRelationService = {
   // ---- queries --------------------------------------------------------------
 
   /**
-   * Every asset id referenced by any edge (contributes_to.from, endangers.to).
+   * Every asset id referenced by any edge (contributes_to.from, endangers.to,
+   * mitigates.from).
    * Used to drop quick-capture assets whose only edge was removed again before
    * the dialog committed — otherwise they would be created as orphans.
    */
   referencedAssetIds(data: HazardData): Set<string> {
     const ids = new Set<string>();
-    for (const r of data.relations) {
-      if (isContributesTo(r)) ids.add(r.from);
-      else if (isEndangers(r)) ids.add(r.to);
-    }
+    for (const r of data.relations) ids.add(hazardRelationAssetId(r));
     return ids;
   },
 
@@ -141,6 +152,38 @@ export const hazardRelationService = {
           ? { ...r, ...patch }
           : r,
       ),
+    });
+  },
+
+  // ---- mitigates (0.21) ----------------------------------------------------
+
+  /** Adds a mitigates edge (the asset is a barrier of the hazard). Idempotent on (asset, hazard). */
+  addMitigates(data: HazardData, p: AddMitigatesParams): HazardData {
+    const exists = data.relations.some((r) => isMitigates(r) && r.from === p.assetId && r.to === p.hazardId);
+    if (exists) return data;
+    // optional attributes only when given (rule 5: nothing written as a default)
+    const rel: MitigatesRelation = {
+      type: "mitigates",
+      from: p.assetId,
+      to: p.hazardId,
+      ...(p.role ? { role: p.role } : {}),
+      ...(p.rationale ? { rationale: p.rationale } : {}),
+      ...(p.provenance ? { provenance: p.provenance } : {}),
+    };
+    return withTimestamp({ ...data, relations: [...data.relations, rel] });
+  },
+
+  removeMitigates(data: HazardData, assetId: string, hazardId: HazardItemId): HazardData {
+    return withTimestamp({
+      ...data,
+      relations: data.relations.filter((r) => !(isMitigates(r) && r.from === assetId && r.to === hazardId)),
+    });
+  },
+
+  updateMitigates(data: HazardData, assetId: string, hazardId: HazardItemId, patch: MitigatesPatch): HazardData {
+    return withTimestamp({
+      ...data,
+      relations: data.relations.map((r) => (isMitigates(r) && r.from === assetId && r.to === hazardId ? { ...r, ...patch } : r)),
     });
   },
 
@@ -230,6 +273,13 @@ export const hazardRelationService = {
       }
     }
     return out;
+  },
+
+  mitigatesFindings(rel: MitigatesRelation, assets?: readonly AssetReference[]): EdgeFinding[] {
+    const asset = findAsset(assets, rel.from);
+    return asset && !HAZARD_BARRIER_GROUPS.includes(asset.assetGroup)
+      ? [{ code: "barrierGroup", params: { group: asset.assetGroup } }]
+      : [];
   },
 
   /** The English sentences of contributesToFindings. */

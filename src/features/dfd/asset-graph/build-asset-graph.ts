@@ -28,7 +28,11 @@
 
 import {
   compareDisplayIds,
+  hazardRelationAssetId,
+  hazardRelationHazardId,
   isContributesTo,
+  isEndangers,
+  isMitigates,
   normalizeLegacySafetyImpact,
   worstEndangersSeverity,
   type AssetGroup,
@@ -200,9 +204,11 @@ export function buildAssetGraph(
       const distance = shown.get(nodeId);
       let linked = false;
       for (const r of hazardRelations) {
+        if (hazardRelationHazardId(r) !== item.id) continue;
+        // mitigates (0.21): drawn with its bar marker in barrier design step 2
+        if (isMitigates(r)) continue;
         const contributes = isContributesTo(r);
-        if ((contributes ? r.to : r.from) !== item.id) continue;
-        const assetId = contributes ? r.from : r.to;
+        const assetId = hazardRelationAssetId(r);
         const asset = assetsById.get(assetId);
         if (!asset) continue; // dangling: nothing is invented
         linked = true;
@@ -221,7 +227,7 @@ export function buildAssetGraph(
             relationType: "contributes_to",
             relevance: r.relevance,
           });
-        } else {
+        } else if (isEndangers(r)) {
           const severity =
             r.impact.target === "human"
               ? normalizeLegacySafetyImpact(r.impact.severity) ?? r.impact.severity

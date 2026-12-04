@@ -5,7 +5,7 @@
 //
 // A HazardItem is NOT an asset. It is the explicit hazard and the convergence point
 // between contributing assets (contributes_to) and endangered protection targets
-// (endangers). Per hazard the cardinality is N:1:M; globally it is m:n:m, with the
+// (endangers); from 0.21 also the barriers that mitigate it (mitigates). Per hazard the cardinality is N:1:M; globally it is m:n:m, with the
 // hazard item as the pivot that collapses N*M direct links into N+M.
 //
 // Lives in shared/models because DFD (graph embedding, Phase 4) and threat generation
@@ -95,7 +95,21 @@ export interface EndangersRelation {
   provenance?: ValueSource;
 }
 
-export type HazardRelation = ContributesToRelation | EndangersRelation;
+// Asset --mitigates--> HazardItem (0.21, safety-function-barrier-design.md M1, S4 (a)):
+// the barrier side of the bowtie. A function asset with such an edge is a safety
+// function (M2); a physical guard can be a barrier too (S5 (b)). Optional and
+// additive (rule 5) — the reason for a part of the schema fence 14 → 15: an older
+// release misreads an unknown hazard edge type (design §9).
+export interface MitigatesRelation {
+  type: "mitigates";
+  from: string; // barrier asset id (AssetReference.id) — Function, or a physical guard
+  to: HazardItemId;
+  role?: "preventive" | "mitigative"; // prevents the hazardous event / limits its harm
+  rationale?: string;
+  provenance?: ValueSource;
+}
+
+export type HazardRelation = ContributesToRelation | EndangersRelation | MitigatesRelation;
 
 // --- Narrowing guards ---------------------------------------------------------------
 export function isContributesTo(
@@ -108,4 +122,26 @@ export function isEndangers(
   relation: HazardRelation,
 ): relation is EndangersRelation {
   return relation.type === "endangers";
+}
+
+export function isMitigates(
+  relation: HazardRelation,
+): relation is MitigatesRelation {
+  return relation.type === "mitigates";
+}
+
+// --- Endpoints ----------------------------------------------------------------------
+// Every edge links one asset and one hazard, in a direction that depends on its type
+// (contributes_to and mitigates: asset → hazard; endangers: hazard → asset). Read the
+// ends through these two — never "not contributes_to, so the asset is `to`": that
+// misreads every other type (design §9, the misreading of older releases).
+
+/** The asset end of a hazard edge. */
+export function hazardRelationAssetId(relation: HazardRelation): string {
+  return relation.type === "endangers" ? relation.to : relation.from;
+}
+
+/** The hazard end of a hazard edge. */
+export function hazardRelationHazardId(relation: HazardRelation): HazardItemId {
+  return relation.type === "endangers" ? relation.from : relation.to;
 }

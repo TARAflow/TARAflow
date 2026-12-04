@@ -9,6 +9,7 @@
 export type HazardFindingCode =
   | "danglingContributesTo"
   | "danglingEndangers"
+  | "danglingMitigates"
   | "noContributor"
   | "endangersNothing"
   | "noHazardType"
@@ -18,7 +19,9 @@ export type HazardFindingCode =
   | "negativeDistance"
   | "contributorGroup"
   | "targetGroup"
-  | "targetMismatch";
+  | "targetMismatch"
+  | "barrierGroup"
+  | "causeAndBarrier";
 
 export interface HazardFinding {
   code: HazardFindingCode;
@@ -35,6 +38,7 @@ export type EdgeFinding = Pick<HazardFinding, "code" | "params">;
 export const HAZARD_FINDING_TEXT: Record<HazardFindingCode, string> = {
   danglingContributesTo: 'Dangling contributes_to edge -> unknown hazard "{{id}}".',
   danglingEndangers: 'Dangling endangers edge from unknown hazard "{{id}}".',
+  danglingMitigates: 'Dangling mitigates edge -> unknown hazard "{{id}}".',
   noContributor: 'Hazard "{{hazard}}" has no contributes_to input.',
   endangersNothing: 'Hazard "{{hazard}}" endangers no protection target.',
   noHazardType: 'Hazard "{{hazard}}" has no ISO 12100 hazard type.',
@@ -46,6 +50,8 @@ export const HAZARD_FINDING_TEXT: Record<HazardFindingCode, string> = {
   contributorGroup: 'contributes_to: asset group "{{group}}" is not an allowed hazard source',
   targetGroup: 'endangers: asset group "{{group}}" is not a valid protection target',
   targetMismatch: 'endangers: impact.target "{{target}}" does not match target asset group "{{group}}"',
+  barrierGroup: 'mitigates: asset group "{{group}}" cannot be a barrier (function or physical guard)',
+  causeAndBarrier: 'Hazard "{{hazard}}": asset "{{asset}}" both causes and mitigates it (contributes_to and mitigates).',
 };
 
 type Translate = (key: string, options?: Record<string, unknown>) => string;

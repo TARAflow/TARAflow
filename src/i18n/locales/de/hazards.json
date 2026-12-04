@@ -5,6 +5,7 @@
       "findings": {
         "danglingContributesTo": "Verwaiste Ursachen-Kante: unbekannte Gefährdung „{{id}}“.",
         "danglingEndangers": "Verwaiste Schutzziel-Kante von unbekannter Gefährdung „{{id}}“.",
+        "danglingMitigates": "Verwaiste Barriere-Kante (mitigates): unbekannte Gefährdung „{{id}}“.",
         "noContributor": "Gefährdung „{{hazard}}“ hat keine Ursache (contributes_to).",
         "endangersNothing": "Gefährdung „{{hazard}}“ gefährdet kein Schutzziel.",
         "noHazardType": "Gefährdung „{{hazard}}“ hat keinen ISO-12100-Gefährdungstyp.",
@@ -14,7 +15,9 @@
         "negativeDistance": "Gefährdung „{{hazard}}“: eine Ursache hat eine negative Gefährdungsdistanz ({{distance}}).",
         "contributorGroup": "Gefährdung „{{hazard}}“: Asset-Gruppe „{{group}}“ kann keine Ursache sein.",
         "targetGroup": "Gefährdung „{{hazard}}“: Asset-Gruppe „{{group}}“ ist kein gültiges Schutzziel.",
-        "targetMismatch": "Gefährdung „{{hazard}}“: Auswirkungsziel „{{target}}“ passt nicht zur Asset-Gruppe „{{group}}“ des Schutzziels."
+        "targetMismatch": "Gefährdung „{{hazard}}“: Auswirkungsziel „{{target}}“ passt nicht zur Asset-Gruppe „{{group}}“ des Schutzziels.",
+        "barrierGroup": "Gefährdung „{{hazard}}“: Asset-Gruppe „{{group}}“ kann keine Gefährdung mindern — eine Barriere ist eine Funktion (Sicherheitsfunktion) oder ein physischer Schutz.",
+        "causeAndBarrier": "Gefährdung „{{hazard}}“: Asset „{{asset}}“ ist zugleich Ursache und Barriere — Ursache und Sicherheitsfunktion als getrennte Assets modellieren."
       },
       "notifications": {
         "title_one": "{{count}} Befund",

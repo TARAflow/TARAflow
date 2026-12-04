@@ -10,7 +10,8 @@ compatibility of older releases (§9) · v0.3 (verification of v0.2 against the 
 2026-12-04): M9 has no STRIDE effect — the sensor / actuator rule it relied on is a no-op
 and is removed by transducer F1 in the same release (§4a, S10); hand-set marks completed
 (§2, S11); S5 names a field retired in 0.21; §9 sharpened · **§5 decided 2026-12-04
-(R-13): the recommended option of each of S1 – S11**, before any code as planned.
+(R-13): the recommended option of each of S1 – S11**, before any code as planned · v0.4
+(2026-12-04): step 1 done (0.21 patch 04, §10); step 5 done in the retirement commit (patch 02).
 
 ---
 
@@ -218,4 +219,31 @@ hazard link is silently missing from the component update), and `asset-deletion.
 `contributes_to` / `endangers` edges, so a `mitigates` edge of a deleted asset stays behind
 dangling. Therefore `mitigates` shares the **schema fence** of the 0.21 retirements: an
 older release refuses a 0.21 file instead of mishandling it.
+
+## 10. Implementation status
+
+**Step 1 — the edge (0.21 patch 04, cut line row 1, after the fence of patch 02):**
+
+- `MitigatesRelation` (`shared/models/hazard-types.ts`: `from` asset, `to` hazard, optional
+  `role` preventive / mitigative, `rationale`, `provenance` — S4 (a)), guard `isMitigates`,
+  and the endpoint helpers `hazardRelationAssetId` / `hazardRelationHazardId` — the one way
+  to read the ends of any hazard edge.
+- `hazard-relation-service.ts`: `addMitigates` (idempotent, optional attributes only when
+  given — rule 5), `updateMitigates`, `removeMitigates`, `mitigatesFindings`;
+  `referencedAssetIds` takes the barrier. Barrier groups (`eligible-assets-service.ts`
+  `HAZARD_BARRIER_GROUPS`): function, physical and infrastructure — S5 leaves open whether
+  a guard is a physical or an infrastructure asset, so both are accepted until settled.
+- Validator: `barrierGroup` (error), `causeAndBarrier` (M6, warning, names the asset),
+  `danglingMitigates` (error); texts en + de.
+- The places of §9 that would misread the edge in 0.21 itself, now read through the
+  endpoint helpers: asset deletion (count and cascade), hazard deletion (cascade and the
+  warning list), component update (orphaned hazard links, inventory), the asset graph of
+  some pages and its "has hazard edges" check; `build-asset-graph.ts` skips `mitigates`
+  until step 2 draws it. Places that only look at causes or targets (hazard table, dialog,
+  bridge, re-import, EN 50742 view, safety links) ignore the new type on purpose — steps 3
+  and 4 give it its effect.
+- Tests: `mitigates-relation.test.ts` — guards and ends, CRUD, validation, the cascades,
+  the page graph, and a source scan that fails on the misreading "not contributes_to, so
+  `to`" anywhere in `src/` (it found `asset-graph-view.tsx` as a third place);
+  mutation-checked.
 

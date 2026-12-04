@@ -23,7 +23,7 @@ import type {
   PhaseStatus,
   PhysicalHazardPotential,
 } from "shared";
-import { DEFAULT_HAZARD_COMBINATION_TYPE, isContributesTo, isEndangers } from "shared";
+import { DEFAULT_HAZARD_COMBINATION_TYPE, hazardRelationHazardId } from "shared";
 import { hazardValidator, type HazardValidation } from "./hazard-validator";
 
 // ==================== INPUT ====================
@@ -114,21 +114,14 @@ export const hazardService = {
     return withTimestamp({
       ...data,
       hazards: data.hazards.filter((h) => h.id !== id),
-      relations: data.relations.filter(
-        (r) =>
-          !(isContributesTo(r) && r.to === id) &&
-          !(isEndangers(r) && r.from === id),
-      ),
+      relations: data.relations.filter((r) => hazardRelationHazardId(r) !== id),
     });
   },
 
   /** Edges that would be removed if the given Hazard Item were deleted. */
   getReferencingRelations(data: HazardData, id: HazardItemId): HazardRelation[] {
-    return data.relations.filter(
-      (r) =>
-        (isContributesTo(r) && r.to === id) ||
-        (isEndangers(r) && r.from === id),
-    );
+    // every edge type, mitigates too (0.21)
+    return data.relations.filter((r) => hazardRelationHazardId(r) === id);
   },
 
   validate(

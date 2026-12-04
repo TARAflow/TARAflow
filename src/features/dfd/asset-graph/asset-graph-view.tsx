@@ -57,7 +57,7 @@ import {
 import { select, zoom, zoomIdentity, type ZoomBehavior } from "d3";
 import {
   HAZARD_SEVERITY_RANK_COLOR,
-  isContributesTo,
+  hazardRelationAssetId,
   normalizeLegacySafetyImpact,
   withSeverityClass,
   type AssetGroup,
@@ -379,7 +379,7 @@ export const AssetGraphView: React.FC<AssetGraphViewProps> = ({
   const hasHazardEdges = (id: string) =>
     id.startsWith(HAZARD_PREFIX)
       ? (source.hazards?.items ?? []).some((h) => HAZARD_PREFIX + h.id === id)
-      : (source.hazards?.relations ?? []).some((r) => (isContributesTo(r) ? r.from : r.to) === id);
+      : (source.hazards?.relations ?? []).some((r) => hazardRelationAssetId(r) === id);
 
   // Focus request from outside (asset table "show in graph").
   useEffect(() => {
