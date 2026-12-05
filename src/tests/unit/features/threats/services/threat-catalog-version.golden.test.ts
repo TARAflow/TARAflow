@@ -27,8 +27,8 @@ import { dumpThreatResults, stringifyDump } from "../../../../../../scripts/resu
 const PINNED = {
   version: 2,
   hashes: {
-    "SmokeDetector.tara.json": "18690aa0b378",
-    "Simple_Test_Project.tara.json": "f65e38109e92",
+    "SmokeDetector.tara.json": "060811589e5f",
+    "Simple_Test_Project.tara.json": "d719ae7be90d",
     "cnc-ref.tara.json": "690f1055e5d0",
     "examples/simple-controller.base.tara.json": "ce7f0f53a96b",
   } as Record<string, string>,

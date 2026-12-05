@@ -66,24 +66,19 @@
       "attack": "Attacker accesses boundary and performs actions without any record being created"
     },
     "I-013": {
-      "threat": "Power side-channel attack — cryptographic key extracted via differential power analysis",
-      "cause": "No power analysis countermeasures on chip — key-correlated power signature is measurable",
-      "attack": "Attacker captures power traces during cryptographic operations and recovers the secret key via DPA"
+      "threat": "Side-channel attack on the secure element — key material extracted through power analysis, or plaintext captured by probing the board bus between the secure element and its host",
+      "cause": "The secure element and its board connection lack side-channel countermeasures — the key-correlated power signature is measurable and the bus to the host runs on exposed traces",
+      "attack": "Attacker captures power traces during cryptographic operations and recovers the key via differential power analysis, or opens the device and probes the bus between the secure element and the host to capture plaintext"
     },
     "I-014": {
-      "threat": "Electromagnetic side-channel attack — sensitive data extracted via near-field EM emission",
-      "cause": "No electromagnetic shielding on chip — internal operations emit correlated EM signals",
-      "attack": "Attacker positions a near-field EM probe close to the chip and captures emission traces to recover key material"
+      "threat": "Side-channel attack on the FPGA — key material (e.g. the bitstream key or a key used in the fabric) extracted through power or electromagnetic analysis, or data captured by probing the board bus",
+      "cause": "The FPGA design and its board lack side-channel countermeasures — power consumption and near-field emission correlate with key-dependent operations, and security-critical bus traces are exposed",
+      "attack": "Attacker records power or near-field EM traces while the FPGA decrypts its bitstream or runs a cryptographic core and recovers the key statistically, or probes exposed bus traces on the board"
     },
     "I-015": {
-      "threat": "Timing side-channel attack — secret key inferred from execution timing variations",
-      "cause": "Cryptographic implementation uses data-dependent branches — execution time varies with key values",
-      "attack": "Attacker measures cryptographic operation durations and applies statistical timing analysis to recover the key"
-    },
-    "I-016": {
-      "threat": "Physical bus probing — data extracted by probing PCB traces",
-      "cause": "Security-critical bus traces exposed on PCB surface without potting or conformal coating",
-      "attack": "Attacker opens the device and attaches micro-probes to exposed bus traces to capture plaintext data"
+      "threat": "Side-channel attack on the microcontroller — key material extracted through power, electromagnetic or timing analysis, or data captured by probing the board bus",
+      "cause": "The microcontroller and its firmware lack side-channel countermeasures — power, near-field emission and execution time vary with key values, and security-critical bus traces are exposed",
+      "attack": "Attacker captures power or EM traces, or measures the duration of cryptographic operations over many inputs, and recovers the key statistically; or opens the device and probes exposed bus traces between the microcontroller and memory or a secure element"
     },
     "I-017": {
       "threat": "On-board bus eavesdropping — plaintext data captured from exposed PCB traces",

@@ -5,7 +5,7 @@ weight, so the progress after each patch is a count, not an estimate (user 2026-
 is ticked in the patch that finishes it. The weights are rough on purpose: a transducer phase-0
 fix counts like a dialog. Changes of scope (a cut, a new item) are written here and in §3.2.
 
-**Status:** 2026-12-05 · 19 of 46 done (41 %) · row 1: 10 of 10 (complete) · row 2: 9 of 16
+**Status:** 2026-12-05 · 20 of 47 done (43 %) · row 1: 10 of 10 (complete) · row 2: 10 of 17
 
 ## Row 1 — fence-bound (cannot move)
 
@@ -30,7 +30,7 @@ fix counts like a dialog. Changes of scope (a cut, a new item) are written here 
 - [ ] 16. EMB3D hardware templates (EMB-2a)
 - [x] 17. ChipBoundary F-1 — `chipType` "se" (22)
 - [x] 18. ChipBoundary F-2 — `sideChannelProtection` marks countermeasures implemented, drops no threat (23)
-- [x] 19. ChipBoundary F-3 — checked, no duplicate (golden test 21)
+- [x] 19. ChipBoundary F-3 — checked, no duplicate (golden test 21); the unreachable side-channel templates it missed → 47
 - [ ] 20. Barrier step 3 — resolver source "barrier" (M4)
 - [ ] 21. Barrier step 4 — EN 50742 scope from safety functions, S6 fallback
 - [ ] 22. Barrier step 7 — safety-function context in threat generation (FR-S10, FR-S11)
@@ -38,6 +38,7 @@ fix counts like a dialog. Changes of scope (a cut, a new item) are written here 
 - [x] 24. Catalogue fix of gap template I-001 + consistency test (dismissal step 1) (18)
 - [ ] 25. `held_by` (additive A2A type)
 - [x] 46. Interface EL from a physical boundary derived in every save, not only the property-only one (found in item 8; changes results of such interfaces) (20)
+- [x] 47. Unreachable ChipBoundary side-channel templates I-014 – I-016 (review of patch 21): one template per chip type, SCA-001 – 004 by chip type; guard test for templates that can never win (33 older ones frozen as known, to decide); side-channel protection marks without SCA-004 (certified) and SCA-003 (basic) (29)
 
 ## Row 3 — UI / workflow
 

@@ -66,24 +66,19 @@
       "attack": "Angreifer greift auf Grenze zu und führt Aktionen durch (Tap installieren, Hardware modifizieren) ohne Protokolleintrag — forensische Untersuchung findet keine Beweise"
     },
     "I-013": {
-      "threat": "Leistungs-Seitenkanal-Angriff — kryptografischer Schlüssel über differentielle Leistungsanalyse extrahiert",
-      "cause": "Keine Leistungsanalyse-Gegenmassnahmen auf Chip — schlüsselkorrelierte Leistungssignatur ist an den Versorgungspins messbar",
-      "attack": "Angreifer schliesst Leistungsmessgeräte an die Versorgungspins an, erfasst Leistungskurven während kryptografischer Operationen und gewinnt den geheimen Schlüssel per differentieller Leistungsanalyse (DPA)"
+      "threat": "Seitenkanal-Angriff auf das Secure Element — Schlüsselmaterial über Leistungsanalyse extrahiert oder Klartext durch Abgriff des Platinenbusses zwischen Secure Element und Host erfasst",
+      "cause": "Secure Element und seine Anbindung auf der Platine haben keine Seitenkanal-Gegenmassnahmen — die schlüsselkorrelierte Leistungssignatur ist messbar und der Bus zum Host läuft über freiliegende Leiterbahnen",
+      "attack": "Angreifer erfasst Leistungskurven während kryptografischer Operationen und gewinnt den Schlüssel per differentieller Leistungsanalyse, oder öffnet das Gerät und greift den Bus zwischen Secure Element und Host ab, um Klartext zu erfassen"
     },
     "I-014": {
-      "threat": "Elektromagnetischer Seitenkanal-Angriff — sensible Daten über Nahfeld-EM-Emission extrahiert",
-      "cause": "Keine elektromagnetische Abschirmung oder EM-Gegenmassnahmen auf Chip — interne Operationen emittieren korrelierte EM-Signale, die mit einer Nahfeldsonde detektierbar sind",
-      "attack": "Angreifer positioniert eine Nahfeld-EM-Sonde nahe dem Chip und erfasst Emissionskurven während kryptografischer Operationen zur Schlüsselgewinnung per elektromagnetischer Analyse (EMA)"
+      "threat": "Seitenkanal-Angriff auf das FPGA — Schlüsselmaterial (z. B. der Bitstream-Schlüssel oder ein in der Logik verwendeter Schlüssel) über Leistungs- oder elektromagnetische Analyse extrahiert oder Daten durch Abgriff des Platinenbusses erfasst",
+      "cause": "FPGA-Design und Platine haben keine Seitenkanal-Gegenmassnahmen — Leistungsaufnahme und Nahfeld-Emission korrelieren mit schlüsselabhängigen Operationen, und sicherheitskritische Bus-Leiterbahnen liegen frei",
+      "attack": "Angreifer zeichnet Leistungs- oder Nahfeld-EM-Kurven auf, während das FPGA seinen Bitstream entschlüsselt oder einen Krypto-Kern ausführt, und gewinnt den Schlüssel statistisch, oder greift freiliegende Bus-Leiterbahnen auf der Platine ab"
     },
     "I-015": {
-      "threat": "Timing-Seitenkanal-Angriff — geheimer Schlüssel aus Ausführungszeitvariationen abgeleitet",
-      "cause": "Kryptografische Implementierung verwendet datenabhängige Verzweigungen oder Speicherzugriffsmuster — Ausführungszeit variiert mit Schlüssel- oder Klartextwerten",
-      "attack": "Angreifer misst die Dauer kryptografischer Operationen über viele Eingaben und wendet statistische Zeitanalyse zur Schlüsselgewinnung an"
-    },
-    "I-016": {
-      "threat": "Physisches Bus-Probing — Daten durch Abgriff von Leiterplatten-Leiterbahnen extrahiert",
-      "cause": "Sicherheitskritische Bus-Leiterbahnen (CPU↔TPM, CPU↔Secure Element, CPU↔Flash) liegen ohne Verguss oder Schutzlack auf der Leiterplattenoberfläche frei",
-      "attack": "Angreifer öffnet das Gerät, befestigt Mikrosonden oder einen Logikanalysator an freiliegenden Leiterbahnen und erfasst Klartextdaten zwischen sicherheitskritischen Komponenten"
+      "threat": "Seitenkanal-Angriff auf den Mikrocontroller — Schlüsselmaterial über Leistungs-, elektromagnetische oder Timing-Analyse extrahiert oder Daten durch Abgriff des Platinenbusses erfasst",
+      "cause": "Mikrocontroller und Firmware haben keine Seitenkanal-Gegenmassnahmen — Leistung, Nahfeld-Emission und Ausführungszeit variieren mit Schlüsselwerten, und sicherheitskritische Bus-Leiterbahnen liegen frei",
+      "attack": "Angreifer erfasst Leistungs- oder EM-Kurven oder misst die Dauer kryptografischer Operationen über viele Eingaben und gewinnt den Schlüssel statistisch; oder öffnet das Gerät und greift freiliegende Bus-Leiterbahnen zwischen Mikrocontroller und Speicher oder Secure Element ab"
     },
     "I-017": {
       "threat": "On-Board-Bus-Abhören — Klartextdaten von freiliegenden Leiterplatten-Leiterbahnen erfasst",

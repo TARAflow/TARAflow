@@ -10,12 +10,12 @@ const ids = (props: Record<string, unknown>, stride: "I" | "T" = "I") =>
   getImplementedMitigationHints("ChipBoundary", props, stride).map((h) => h.id);
 
 describe("side-channel protection → implemented countermeasures", () => {
-  it("certified: the generic side-channel countermeasure and M-CB-SCA-001 … 004", () => {
-    expect(ids({ sideChannelProtection: "certified" })).toEqual(["M-CB-I-001", "M-CB-SCA-001", "M-CB-SCA-002", "M-CB-SCA-003", "M-CB-SCA-004"]);
+  it("certified: the generic side-channel countermeasure and M-CB-SCA-001 … 003 — not the board-level potting M-CB-SCA-004", () => {
+    expect(ids({ sideChannelProtection: "certified" })).toEqual(["M-CB-I-001", "M-CB-SCA-001", "M-CB-SCA-002", "M-CB-SCA-003"]);
   });
 
-  it("basic: vendor countermeasures without an evaluation — generic hardening and constant-time crypto", () => {
-    expect(ids({ sideChannelProtection: "basic" })).toEqual(["M-CB-I-001", "M-CB-SCA-003"]);
+  it("basic: vendor countermeasures without an evaluation — generic hardening only (constant-time crypto is firmware)", () => {
+    expect(ids({ sideChannelProtection: "basic" })).toEqual(["M-CB-I-001"]);
   });
 
   it("none, unset, another STRIDE category: nothing", () => {

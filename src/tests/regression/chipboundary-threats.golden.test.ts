@@ -20,6 +20,14 @@
 // but the generator emits one threat per element and STRIDE category — the
 // more specific I-013. No duplicate.
 //
+// Item 47 (0.21 patch 29, review of patch 21): I-014 – I-016 could never win —
+// same constraint key as I-013, a subset of its chip types, later in the
+// catalogue — so the EM, timing and probing countermeasures were never
+// proposed. Now one side-channel template per chip type, each with every
+// countermeasure that fits it: I-013 secure element, I-014 FPGA, I-015 MCU;
+// I-016 is gone. The secure-element threat lists no constant-time or EM
+// measure, as before (the old I-014 / I-015 did not name it).
+//
 // A change of these lists is a change of the threat catalogue: bump
 // THREAT_CATALOG_VERSION (threat-catalog-version.ts) — once per release.
 
@@ -75,19 +83,19 @@ const PER_ELEMENT = [
   "EE-1|S||S-001|M-S-001,M-S-002,M-S-004",
   "EE-1|R||R-001|M-R-001,M-R-002",
   "CB-1|T||T-005|M-T-012,M-CB-T-001",
-  "CB-1|I||I-013|M-CB-I-001,M-CB-SCA-001",
+  "CB-1|I||I-015|M-CB-I-001,M-CB-SCA-001,M-CB-SCA-002,M-CB-SCA-003,M-CB-SCA-004,M-IF-I-002",
   "CB-1|E||E-003|M-CB-E-001,M-CB-E-002",
   "CB-2|T||T-005|M-T-012,M-CB-T-001",
-  "CB-2|I||I-013|M-CB-I-001,M-CB-SCA-001",
+  "CB-2|I||I-013|M-CB-I-001,M-CB-SCA-001,M-CB-SCA-004,M-IF-I-002",
   "CB-2|E||E-003|M-CB-E-001,M-CB-E-002",
   "CB-3|T||T-005|M-T-012,M-CB-T-001",
-  "CB-3|I||I-013|M-CB-I-001,M-CB-SCA-001",
+  "CB-3|I||I-014|M-CB-I-001,M-CB-SCA-001,M-CB-SCA-002,M-CB-SCA-004,M-IF-I-002",
   "CB-3|E||E-003|M-CB-E-001,M-CB-E-002",
   "CB-4|T||T-005|M-T-012,M-CB-T-001",
   "CB-4|I||I-001|M-CB-I-001",
   "CB-4|E||E-003|M-CB-E-001,M-CB-E-002",
   "CB-5|T||T-005|M-T-012,M-CB-T-001",
-  "CB-5|I||I-013|M-CB-I-001,M-CB-SCA-001,M-CB-SCA-002,M-CB-SCA-003,M-CB-SCA-004", // F-2: the threat stays, its countermeasures implemented (below)
+  "CB-5|I||I-015|M-CB-I-001,M-CB-SCA-001,M-CB-SCA-002,M-CB-SCA-003,M-CB-SCA-004,M-IF-I-002", // F-2: the threat stays, its countermeasures implemented (below)
   "CB-5|E||E-003|M-CB-E-001,M-CB-E-002",
 ];
 
@@ -110,25 +118,26 @@ describe("chip boundary threats — golden", () => {
     expect(lines(interactionThreatGenerator.generateThreatsForProject(project, new DFDGraphAnalysisContext(graph), iconfig))).toEqual(PER_INTERACTION);
   });
 
-  it("F-3: embedded I-001 and shared I-013 both apply to an MCU — one I threat is generated, the more specific I-013", () => {
+  it("F-3: embedded I-001 and shared I-015 both apply to an MCU — one I threat is generated, the more specific I-015", () => {
     const candidates = getApplicableElementTemplates("I", "ChipBoundary", project, { chipType: "mcu" }).map((t) => `${t.domain}:${t.id}`);
     expect(candidates).toContain("embedded:I-001");
-    expect(candidates[0]).toBe("physical:I-013");
+    expect(candidates[0]).toBe("physical:I-015");
     const mcuI = lines(elementThreatGenerator.generateThreatsForProject(project, config)).filter((l) => l.startsWith("CB-1|I|"));
-    expect(mcuI).toEqual(["CB-1|I||I-013|M-CB-I-001,M-CB-SCA-001"]);
+    expect(mcuI).toEqual(["CB-1|I||I-015|M-CB-I-001,M-CB-SCA-001,M-CB-SCA-002,M-CB-SCA-003,M-CB-SCA-004,M-IF-I-002"]);
   });
 
   it("F-2: a certified chip keeps its side-channel threat; the countermeasures are marked implemented", () => {
     const threat = elementThreatGenerator.generateThreatsForProject(project, config).flatMap((t) => t.threats).find((t) => t.linkedElement?.displayId === "CB-5" && t.strideCategory === "I")!;
-    expect(threat.templateId).toBe("I-013");
+    expect(threat.templateId).toBe("I-015");
     const implemented = threat.proposedMitigations.filter((m) => m.alreadyImplemented).map((m) => [m.id, m.implementedByProperty, m.implementedByValue]);
     expect(implemented).toEqual([
       ["M-CB-I-001", "sideChannelProtection", "certified"],
       ["M-CB-SCA-001", "sideChannelProtection", "certified"],
       ["M-CB-SCA-002", "sideChannelProtection", "certified"],
       ["M-CB-SCA-003", "sideChannelProtection", "certified"],
-      ["M-CB-SCA-004", "sideChannelProtection", "certified"],
     ]);
+    // the board-level potting is not part of a chip certification (review of patch 23)
+    expect(threat.proposedMitigations.find((m) => m.id === "M-CB-SCA-004")?.alreadyImplemented).toBeFalsy();
     // the uncertified MCU: nothing marked
     const plain = elementThreatGenerator.generateThreatsForProject(project, config).flatMap((t) => t.threats).find((t) => t.linkedElement?.displayId === "CB-1" && t.strideCategory === "I")!;
     expect(plain.proposedMitigations.some((m) => m.alreadyImplemented)).toBe(false);

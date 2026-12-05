@@ -220,13 +220,16 @@ const TRANSDUCER_CONTROLS: readonly {
 /**
  * The side-channel countermeasures a protection level covers (ChipBoundary
  * F-2): basic — vendor countermeasures without an evaluation (generic SCA
- * hardening, constant-time cryptography); certified — evaluated against
- * side-channel attacks (e.g. CC AVA_VAN.5, FIPS 140-3): power and EM analysis,
- * constant time, and the board-level anti-probing measure.
+ * hardening only); certified — evaluated against side-channel attacks (e.g.
+ * CC AVA_VAN.5, FIPS 140-3): power and EM analysis and constant time. Not
+ * covered by a property of the chip (review of patch 23): constant-time
+ * cryptography under basic (M-CB-SCA-003 is a property of the firmware, not of
+ * the chip) and the board-level anti-probing measure M-CB-SCA-004 (potting on
+ * the PCB is not part of a chip certification).
  */
 const SIDE_CHANNEL_MEASURES: Record<"basic" | "certified", readonly string[]> = {
-  basic: ["M-CB-I-001", "M-CB-SCA-003"],
-  certified: ["M-CB-I-001", "M-CB-SCA-001", "M-CB-SCA-002", "M-CB-SCA-003", "M-CB-SCA-004"],
+  basic: ["M-CB-I-001"],
+  certified: ["M-CB-I-001", "M-CB-SCA-001", "M-CB-SCA-002", "M-CB-SCA-003"],
 };
 
 /**

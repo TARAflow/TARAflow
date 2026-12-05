@@ -337,6 +337,13 @@ Designs: `doc/design/Open/Threat/transducer-threat-catalogue-design.md` (phase 0
   verifications (`M-TD-…`, `V-TD-…`); strong sensor / actuator settings (e.g. cryptographic
   signal authentication, diverse redundancy, an independent hardware interlock, a defined safe
   state) show the matching mitigations as already implemented on regeneration.
+- Release note (chip side channel per chip type, patch 29): a chip boundary of type MCU,
+  FPGA or secure element gets one side-channel threat that lists every countermeasure that
+  fits its type — MCU: power, EM and timing analysis and board-level anti-probing; FPGA:
+  without timing; secure element: power analysis and anti-probing (before: power analysis
+  only). The MCU threat moves from template I-013 to I-015, the FPGA threat to I-014.
+  *Side-channel protection* certified no longer marks the board-level potting as
+  implemented, basic no longer marks constant-time cryptography.
 - Release note (transducer phase 3, patch 28): sensors and actuators get specific threats on
   regeneration once their facts are set — by stimulus domain (acoustic, optical, RF, magnetic,
   thermal / mechanical, chemical), by actuator class (motion, flow, power switching, thermal,
@@ -534,6 +541,13 @@ Designs: `doc/design/Open/Threat/transducer-threat-catalogue-design.md` (phase 0
     either add it (optional, register entry, rule 5) or drop the context key and the rule;
   - F-3: embedded I-001 and shared I-013 both create a side-channel threat for an MCU chip
     boundary — confirm with a generation run, then narrow or merge.
+  - F-3 follow-up (item 47, patch 29): I-014 – I-016 could never win against I-013 — now one
+    side-channel template per chip type. The new guard `catalog-unreachable-templates.test.ts`
+    found 33 more element templates that can never win (general templates with an empty
+    context behind the first of their category, four embedded chip-boundary templates),
+    frozen as known. **To decide** (0.21 or 0.22, before the RC — fixing them changes results
+    of almost every project): merge their mitigations into the winning template, give them a
+    distinguishing context, or retire them (texts kept for the text repair).
 - **EMB3D hardware templates** (EMB-2a, same doc §4.5): TID-103 microarchitectural side
   channels (`chipType: som`), TID-105 fault injection (ChipBoundary, `tamperProtection`),
   TID-118 electrical damage through a peripheral port (Interface `usb`). Physical attacks —
