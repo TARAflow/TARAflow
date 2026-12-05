@@ -1,6 +1,6 @@
 # TARAflow — DFD graph builder without side effects
 
-**Status:** v0.4 · 2026-12-05 · implemented (patches 14, 15, §7) · v0.4: the property-only save keeps the graph current (review of patch 14) · v0.3: v0.2: decided (user 2026-12-05: G4 and G7 yes; review of patch 12: C7 split) · v0.1: proposed · 0.21,
+**Status:** v0.5 · 2026-12-05 · implemented (patches 14, 15, 20, §7) · v0.5: the PB fallback in every build (item 46) · v0.4: the property-only save keeps the graph current (review of patch 14) · v0.3: v0.2: decided (user 2026-12-05: G4 and G7 yes; review of patch 12: C7 split) · v0.1: proposed · 0.21,
 cut line row 1, progress item 8 (`release-0-21-progress.md`); retirement plan §5 A2
 **Code baseline:** `feature/0.21-threat-results` at `cecf0202`
 
@@ -121,7 +121,8 @@ moves to §5 B (not hash-relevant); the re-base waits only for A3.
   physical boundaries (5 arguments), the property-only save path with them (6). An interface whose
   EL comes only from a physical boundary (no TB, no chip boundary) gets it on a property-only save
   and loses it again at the next full rebuild (the stale-derived rule removes it). Kept identical
-  here (G6); fixing it changes results of such interfaces — own patch, progress item 46.
+  here (G6); fixing it changes results of such interfaces — own patch, progress item 46
+  (**done** in patch 20: `build()` passes the physical boundaries too).
 - **Manual check (review of patch 12):** after this change, an interface and a crossing flow show
   the new derived EL once their trust boundary's EL is changed (the UI may have been current only
   through the in-place write).
@@ -134,3 +135,12 @@ without a topology change (e.g. `authenticatorStorage`) reached the graph, and t
 through the reference graph, only at the next rebuild or reload. Since patch 14 the maps are
 rebuilt from the saved records — the graph follows at once. A fix with an effect on results inside
 a session; release note in roadmap §3.2; test in `graph-builder-pure.test.ts`.
+
+
+**Item 46 (patch 20).** `build()` passes the physical boundaries to `deriveExposureLevels`, as the
+property-only save always did: an interface whose exposure level comes only from its physical
+boundary (no chip boundary EL; on a single page an interface is never a trust-boundary member —
+`buildTrustBoundaryMembership` skips interfaces, so the trust-boundary step derives nothing there)
+keeps it through a full rebuild. Measured on every example and fixture: no interface changes —
+the change shows only in models with such an interface. Test:
+`derive-exposure-levels.interfaces.test.ts`.

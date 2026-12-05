@@ -5,7 +5,7 @@ weight, so the progress after each patch is a count, not an estimate (user 2026-
 is ticked in the patch that finishes it. The weights are rough on purpose: a transducer phase-0
 fix counts like a dialog. Changes of scope (a cut, a new item) are written here and in §3.2.
 
-**Status:** 2026-12-05 · 12 of 46 done (26 %) · row 1: 10 of 10 (complete) · row 2: 2 of 16
+**Status:** 2026-12-05 · 13 of 46 done (28 %) · row 1: 10 of 10 (complete) · row 2: 3 of 16
 
 ## Row 1 — fence-bound (cannot move)
 
@@ -37,7 +37,7 @@ fix counts like a dialog. Changes of scope (a cut, a new item) are written here 
 - [x] 23. R-11 `authenticatorStorage: none` (dismissal step 7, D5) (19)
 - [x] 24. Catalogue fix of gap template I-001 + consistency test (dismissal step 1) (18)
 - [ ] 25. `held_by` (additive A2A type)
-- [ ] 46. Interface EL from a physical boundary derived in every save, not only the property-only one (found in item 8; changes results of such interfaces)
+- [x] 46. Interface EL from a physical boundary derived in every save, not only the property-only one (found in item 8; changes results of such interfaces) (20)
 
 ## Row 3 — UI / workflow
 

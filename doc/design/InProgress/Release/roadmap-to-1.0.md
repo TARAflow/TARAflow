@@ -332,6 +332,10 @@ Designs: `doc/design/Open/Threat/transducer-threat-catalogue-design.md` (phase 0
   so a threat regeneration in the same session could run on old properties (e.g. a changed
   `authenticatorStorage`). Regenerate threats once after upgrading if such edits were made
   without a reload.
+- Release note (patch 20): an interface whose exposure level comes only from its physical
+  boundary (PEL → EL) keeps it on every DFD save — before it appeared only after a
+  property-only save and was removed at the next topology change. Risks and EN 50742 values
+  of such interfaces follow it.
 - **Moved from 0.20** (scope freeze 2026-11-22): the acknowledged audit findings
   (`.taraflow/audit-acknowledged.json`, §3.1); a component's interfaces on its physical
   boundary as attached reference copies on the machine's top page; the signing key from

@@ -261,14 +261,17 @@ export class DefaultDFDGraphBuilder implements DFDGraphBuilder {
       facts?.flowInterfaces,
     );
 
-    // 7. Derive Exposure Levels (without the physical boundaries, as before —
-    //    only the property-only save path passes them; see the design §3)
+    // 7. Derive Exposure Levels — with the physical boundaries as the last
+    //    fallback for an interface, as the property-only save path always did
+    //    (0.21 progress item 46: before, the PB-derived EL appeared on a
+    //    property-only save and was removed again at the next full rebuild)
     const exposure = this.deriveExposureLevels(
       elements,
       connections,
       dataFlowAnalysis,
       elementTrustBoundaries,
       elementChipBoundaries,
+      elementPhysicalBoundaries,
     );
 
     // 8. Derive transducer location (Sensor/Actuator) from PhysicalBoundary containment
