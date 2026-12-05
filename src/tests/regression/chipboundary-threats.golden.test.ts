@@ -1,0 +1,111 @@
+// Golden test of the threats on chip boundaries (roadmap §3.2: ChipBoundary
+// catalogue fixes F-1 – F-3, each "with a golden test on a ChipBoundary
+// model"; embedrisk-input-emb3d-slc-design.md §5). A model built for the test:
+//
+//   CB-1 Main MCU (chipType mcu), CB-2 Secure Element (se), CB-3 FPGA (fpga),
+//   CB-4 SoM (som) — no side-channel protection set; EE-1 Debugger with a
+//   JTAG flow DF-1 into the MCU
+//
+// The lists are what the generators produce — "<anchor>|<STRIDE>|<flow end>|
+// <template>|<proposed mitigations>", in output order. A line marked F-1 is a
+// known wrong result; the commit that fixes it changes the list here.
+//
+// F-3 (a probable duplicate side-channel threat — embedded I-001 and shared
+// I-013 both apply to an MCU) is checked below: both templates are candidates,
+// but the generator emits one threat per element and STRIDE category — the
+// more specific I-013. No duplicate.
+//
+// A change of these lists is a change of the threat catalogue: bump
+// THREAT_CATALOG_VERSION (threat-catalog-version.ts) — once per release.
+
+import { describe, expect, it } from "vitest";
+import { toReferenceGraph } from "app/utils/to-reference-graph";
+import dfdService from "features/dfd/services/dfd-service";
+import type { DFDGraph } from "features/dfd/models/dfd-graph-types";
+import type { DFDProjectData } from "features/dfd/models/dfd-types";
+import { DFDGraphAnalysisContext } from "features/dfd/adapters/dfd-graph-analysis-context";
+import type { Threat, ThreatConfiguration, ThreatProjectData, ThreatTable } from "features/threats/models/threat-types";
+import { elementThreatGenerator } from "features/threats/services/per-element/element-generator";
+import { interactionThreatGenerator } from "features/threats/services/per-interaction/interaction-generator";
+import { getApplicableElementTemplates } from "features/threats/services/threat-catalog-service";
+import { flow, mxfile, node, page } from "../fixtures/leveled-dfd-xml";
+
+const box = (type: string, id: string, label: string, displayId: string, x: number) =>
+  `<object label="${label}" type="${type}" id="${id}"><mxCell vertex="1" parent="1" style="rounded=0;"><mxGeometry x="${x}" y="0" width="200" height="200" as="geometry"/></mxCell></object>` +
+  `<object label="${displayId}" type="idlabel" id="${id}_id"><mxCell connectable="0" parent="${id}" vertex="1"><mxGeometry width="35" height="18" relative="1" as="geometry"/></mxCell></object>`;
+const xml = mxfile(page("top", "Board",
+  box("chipboundary", "mcu", "Main MCU", "CB-1", 0) + box("chipboundary", "se", "Secure Element", "CB-2", 300) + box("chipboundary", "fpga", "FPGA", "CB-3", 600) + box("chipboundary", "som", "SoM", "CB-4", 900) +
+  node("dbg", "externalentity", "Debugger", "EE-1", 1300) + flow("df1", "debug access", "DF-1", "dbg", "mcu")));
+const el = (id: string, displayId: string, name: string, type: string, x: number, properties: object = {}) => ({ id, displayId, name, type, position: { x, y: 0 }, size: { width: 200, height: 200 }, properties });
+const elements = [
+  el("mcu", "CB-1", "Main MCU", "ChipBoundary", 0, { chipType: "mcu" }),
+  el("se", "CB-2", "Secure Element", "ChipBoundary", 300, { chipType: "se" }),
+  el("fpga", "CB-3", "FPGA", "ChipBoundary", 600, { chipType: "fpga" }),
+  el("som", "CB-4", "SoM", "ChipBoundary", 900, { chipType: "som" }),
+  { ...el("dbg", "EE-1", "Debugger", "ExternalEntity", 1300), size: { width: 120, height: 60 } },
+] as never[];
+const connections = [{ id: "df1", displayId: "DF-1", name: "debug access", from: "dbg", to: "mcu", properties: { protocol: "jtag" } }] as never[];
+
+const graph = dfdService.saveDFDFromXml({ id: "m", name: "Board", phaseStatus: {}, dfd: { xml, elements, connections, assets: [] } } as unknown as DFDProjectData, xml).dfd.graph as DFDGraph;
+const config = { activeMethod: "per-element", forceClassicMode: false, zeroTrustMode: false } as unknown as ThreatConfiguration;
+const project = {
+  id: "m",
+  name: "Board",
+  phaseStatus: {},
+  info: { tags: { domain: ["industrial"], platform: ["Embedded"], regulation: [], custom: [] } },
+  dfdGraph: toReferenceGraph(graph),
+  threats: { configuration: config, perElementTables: [], perInteractionTables: [], lastModified: "" },
+  lastModified: "",
+} as unknown as ThreatProjectData;
+
+const line = (t: Threat) =>
+  `${t.linkedElement?.displayId ?? t.dataFlow?.dataFlowId}|${t.strideCategory}|${t.interactionContext?.victimRole ?? ""}|${t.templateId}|${(t.proposedMitigations ?? []).map((m) => m.id).join(",")}`;
+const lines = (tables: ThreatTable[]) => tables.flatMap((x) => x.threats).map(line);
+
+const PER_ELEMENT = [
+  "DF-1|T||T-003|M-T-001,M-T-002",
+  "DF-1|I||I-003|M-I-001,M-I-002",
+  "DF-1|D||D-003|M-D-001,M-D-003",
+  "EE-1|S||S-001|M-S-001,M-S-002,M-S-004",
+  "EE-1|R||R-001|M-R-001,M-R-002",
+  "CB-1|T||T-005|M-T-012,M-CB-T-001",
+  "CB-1|I||I-013|M-CB-I-001,M-CB-SCA-001",
+  "CB-1|E||E-003|M-CB-E-001,M-CB-E-002",
+  "CB-2|T||T-005|M-T-012,M-CB-T-001",
+  "CB-2|I||I-001|M-CB-I-001", // F-1 — a secure element gets only the generic embedded I-001: I-013 / I-016 test chipType "secure_element", the model value is "se"
+  "CB-2|E||E-003|M-CB-E-001,M-CB-E-002",
+  "CB-3|T||T-005|M-T-012,M-CB-T-001",
+  "CB-3|I||I-013|M-CB-I-001,M-CB-SCA-001",
+  "CB-3|E||E-003|M-CB-E-001,M-CB-E-002",
+  "CB-4|T||T-005|M-T-012,M-CB-T-001",
+  "CB-4|I||I-001|M-CB-I-001",
+  "CB-4|E||E-003|M-CB-E-001,M-CB-E-002",
+];
+
+const PER_INTERACTION = [
+  "DF-1|S|target|S-001|M-S-001,M-S-002,M-S-004,M-S-008",
+  "DF-1|T|target|T-001|M-T-001,M-T-002",
+  "DF-1|R|target|R-001|M-R-001,M-R-002",
+  "DF-1|I|target|I-001|M-I-001,M-I-002",
+  "DF-1|D|target|D-001|M-D-001,M-D-003",
+  "DF-1|E|target|E-001|M-E-001,M-E-002,M-E-003",
+];
+
+describe("chip boundary threats — golden", () => {
+  it("per element", () => {
+    expect(lines(elementThreatGenerator.generateThreatsForProject(project, config))).toEqual(PER_ELEMENT);
+  });
+
+  it("per interaction", () => {
+    const iconfig = { ...config, activeMethod: "per-interaction" } as ThreatConfiguration;
+    expect(lines(interactionThreatGenerator.generateThreatsForProject(project, new DFDGraphAnalysisContext(graph), iconfig))).toEqual(PER_INTERACTION);
+  });
+
+  it("F-3: embedded I-001 and shared I-013 both apply to an MCU — one I threat is generated, the more specific I-013", () => {
+    const candidates = getApplicableElementTemplates("I", "ChipBoundary", project, { chipType: "mcu" }).map((t) => `${t.domain}:${t.id}`);
+    expect(candidates).toContain("embedded:I-001");
+    expect(candidates[0]).toBe("physical:I-013");
+    const mcuI = lines(elementThreatGenerator.generateThreatsForProject(project, config)).filter((l) => l.startsWith("CB-1|I|"));
+    expect(mcuI).toEqual(["CB-1|I||I-013|M-CB-I-001,M-CB-SCA-001"]);
+  });
+});
