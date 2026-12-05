@@ -27,6 +27,13 @@
 // Phase 3: AC-1 / AC-2 have no safeState — the weak value none_defined picks
 // D-010 (no safe state reached) instead of the generic D-008.
 //
+// Phase 4 (per interaction, §7): the stimulus edges DF-1 / DF-5 get the
+// receiver-side T-011 / D-006 (the world has no perspective); the sensor end of
+// a readout S-005 / T-018, its consumer T-019; the actuator end of a command
+// S-006 / T-020 / D-010. On the field cables DF-6 / DF-7 the transducer
+// templates win the T slot over the cable template T-006 (siblings — roadmap §5,
+// several threats per slot); DF-8 (sensor → actuator, a coupling) stays generic.
+//
 // A change of these lists is a change of the threat catalogue: bump
 // THREAT_CATALOG_VERSION (threat-catalog-version.ts) — its guard test hashes
 // fixtures without transducers and does not see it.
@@ -42,6 +49,7 @@ import { elementThreatGenerator } from "features/threats/services/per-element/el
 import { interactionThreatGenerator } from "features/threats/services/per-interaction/interaction-generator";
 import { elementThreatSync } from "features/threats/services/per-element/element-sync";
 import { interactionThreatSync } from "features/threats/services/per-interaction/interaction-sync";
+import { getApplicableElementTemplates, getApplicableInteractionTemplates } from "features/threats/services/threat-catalog-service";
 import { flow, mxfile, node, page } from "../fixtures/leveled-dfd-xml";
 
 const xml = mxfile(page("top", "Plant",
@@ -135,8 +143,10 @@ const PER_ELEMENT = [
 ];
 
 const PER_INTERACTION = [
-  "DF-2|S|source|S-002|generated:classic",
-  "DF-2|T|source|T-002|generated:classic",
+  "DF-1|T|target|T-011|generated:classic",
+  "DF-1|D|target|D-006|generated:classic",
+  "DF-2|S|source|S-005|generated:classic",
+  "DF-2|T|source|T-018|generated:classic",
   "DF-2|R|source|R-002|generated:classic",
   "DF-2|I|source|I-002|generated:classic",
   "DF-2|D|source|D-002|generated:classic",
@@ -147,14 +157,14 @@ const PER_INTERACTION = [
   "DF-3|I|source|I-002|generated:classic",
   "DF-3|D|source|D-002|generated:classic",
   "DF-3|E|source|E-002|generated:classic",
-  "DF-6|S|source|S-002|generated:classic",
-  "DF-6|T|source|T-002|generated:classic",
+  "DF-6|S|source|S-005|generated:classic",
+  "DF-6|T|source|T-018|generated:classic",
   "DF-6|R|source|R-002|generated:classic",
   "DF-6|I|source|I-002|generated:classic",
   "DF-6|D|source|D-002|generated:classic",
   "DF-6|E|source|E-002|generated:classic",
   "DF-6|S|target|S-001|generated:classic",
-  "DF-6|T|target|T-006|generated:classic",
+  "DF-6|T|target|T-019|generated:classic",
   "DF-6|R|target|R-001|generated:classic",
   "DF-6|I|target|I-001|generated:classic",
   "DF-6|D|target|D-003|generated:classic",
@@ -165,12 +175,14 @@ const PER_INTERACTION = [
   "DF-7|I|source|I-002|generated:classic",
   "DF-7|D|source|D-002|generated:classic",
   "DF-7|E|source|E-002|generated:classic",
-  "DF-7|S|target|S-001|generated:classic",
-  "DF-7|T|target|T-006|generated:classic",
+  "DF-7|S|target|S-006|generated:classic",
+  "DF-7|T|target|T-020|generated:classic",
   "DF-7|R|target|R-001|generated:classic",
   "DF-7|I|target|I-001|generated:classic",
-  "DF-7|D|target|D-003|generated:classic",
+  "DF-7|D|target|D-010|generated:classic",
   "DF-7|E|target|E-001|generated:classic",
+  "DF-5|T|target|T-011|generated:classic",
+  "DF-5|D|target|D-006|generated:classic",
   "DF-8|S|source|S-002|generated:classic",
   "DF-8|T|source|T-002|generated:classic",
   "DF-8|R|source|R-002|generated:classic",
@@ -223,10 +235,11 @@ describe("transducer threats — the physical couplings are out of scope everywh
     const anchors = (tables: ThreatTable[]) => new Set(lines(tables).map((l) => l.split("|")[0]));
     const pe = anchors(elementThreatGenerator.generateThreatsForProject(project, classic));
     const pi = anchors(interactionThreatGenerator.generateThreatsForProject(project, new DFDGraphAnalysisContext(graph), { ...classic, activeMethod: "per-interaction" } as ThreatConfiguration));
-    for (const physical of ["DF-1", "DF-4", "DF-5", "EE-1"]) {
-      expect(pe.has(physical), `per element ${physical}`).toBe(false);
-      expect(pi.has(physical), `per interaction ${physical}`).toBe(false);
-    }
+    for (const physical of ["DF-1", "DF-4", "DF-5", "EE-1"]) expect(pe.has(physical), `per element ${physical}`).toBe(false);
+    // per interaction: the actuation into the world and the world itself stay empty (P4, F4); the
+    // stimulus into a sensor (DF-1, DF-5) has its receiver-side threats since phase 4 (§7.2)
+    for (const physical of ["DF-4", "EE-1"]) expect(pi.has(physical), `per interaction ${physical}`).toBe(false);
+    expect(pi.has("DF-1") && pi.has("DF-5")).toBe(true);
   });
 });
 
@@ -297,6 +310,35 @@ const PER_ELEMENT_PHASE3 = [
   "AC-2|I||I-006|generated:classic",
   "AC-2|D||D-010|generated:classic",
 ];
+
+const PER_INTERACTION_PHASE4_PHYSICAL = [
+  "DF-1|S|target|S-004",
+  "DF-1|T|target|T-013",
+  "DF-1|D|target|D-007",
+  "DF-2|T|target|T-015",
+  "DF-2|D|target|D-006",
+];
+
+describe("transducer threats — golden (phase 4, per interaction)", () => {
+  const iconfig = { ...config, activeMethod: "per-interaction" } as ThreatConfiguration;
+  const generated = () => lines(interactionThreatGenerator.generateThreatsForProject(project3, new DFDGraphAnalysisContext(graph3), iconfig));
+
+  it("the stimulus edges: false echo only at the active sensor, the stimulus domain picks T, blinding without loss detection picks D", () => {
+    expect(generated().filter((l) => /^DF-[12]\|/.test(l)).map((l) => l.split("|").slice(0, 4).join("|"))).toEqual(PER_INTERACTION_PHASE4_PHYSICAL);
+  });
+
+  it("the sensor end of a readout: rogue sensor and readout tampering (sender)", () => {
+    const readout = generated().filter((l) => /^DF-[34]\|[ST]\|source/.test(l)).map((l) => l.split("|").slice(0, 4).join("|"));
+    expect(readout).toEqual(["DF-3|S|source|S-005", "DF-3|T|source|T-018", "DF-4|S|source|S-005", "DF-4|T|source|T-018"]);
+  });
+
+  it("the measures of an interaction template mirror its per-element template (P1), plus the line measures it inherits", () => {
+    const pe = (id: string) => getApplicableElementTemplates("T", "Sensor").find((t) => t.id === id)!;
+    const pi = (id: string) => getApplicableInteractionTemplates("T", "receiver").find((t) => t.id === id && t.domain === "embedded")!;
+    expect(pi("T-013").mitigations).toEqual(pe("T-018").mitigations);
+    expect(pi("T-013").verifications).toEqual(pe("T-018").verifications);
+  });
+});
 
 describe("transducer threats — golden (phase 3, per element)", () => {
   it("the templates follow the transducer facts", () => {

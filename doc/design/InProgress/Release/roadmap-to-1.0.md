@@ -351,6 +351,12 @@ Designs: `doc/design/Open/Threat/transducer-threat-catalogue-design.md` (phase 0
   tampering), embedded shared-memory stores (hardware access control), multiprocess / process
   repudiation (signature verification). Nothing is removed. *Side-channel protection*: the
   tooltips say what basic and certified cover.
+- Release note (transducer phase 4, patch 34): per interaction, the physical stimulus into a
+  sensor (world → sensor, medium physical) gets threats at the sensor — manipulation and denial
+  of the measured quantity by stimulus domain, a false echo for an active sensor; readout,
+  command and feedback flows of sensors and actuators get sensor / actuator specific threats
+  that mirror the per-element ones. On a field-cable flow to or from a transducer the
+  transducer threat now takes the tampering row instead of the cable threat.
 - Release note (a specific threat keeps the general measures, patch 31): on regeneration
   many threats propose more mitigations / verifications — every project changes, nothing is
   removed. A specific threat (a gap finding such as "no update mechanism" or "crypto
@@ -769,7 +775,8 @@ list — users review once instead of twice; the rest changes no values.
 - **Several threats per element and STRIDE category** (review of patch 30): today one
   template wins each slot, so sibling templates (two specialisations that both match, e.g.
   a gap finding and the element's own threat) compete and one is only offered in the
-  create-threat dialog. Several threats per slot changes the threat identity (element +
+  create-threat dialog (also: on a field-cable transducer flow the transducer template takes
+  the T slot from the cable template T-006, 0.21 patch 34). Several threats per slot changes the threat identity (element +
   STRIDE) — a schema and reconciliation question, with a release note. Until then the
   displacement rule of 0.21 item 49 keeps the measures of the more general templates.
 - **Rating suggestions** (model field purpose phase 3: suggestions from a validated hint

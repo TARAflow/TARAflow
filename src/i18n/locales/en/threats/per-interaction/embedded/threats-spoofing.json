@@ -14,6 +14,26 @@
       "threat": "Compromised {{sourceName}} impersonates trusted controller towards {{targetName}}",
       "cause": "{{targetName}} has no means to verify data originates from the authentic {{sourceName}}",
       "attack": "After compromising {{sourceName}}, attacker sends falsified sensor readings or control signals that {{targetName}} trusts"
+    },
+    "S-004": {
+      "threat": "False echo injected into an active sensor (radar, LiDAR, ultrasonic): a ghost target appears or a real one disappears",
+      "cause": "The active sensor accepts any returning signal in its band as its own echo; the probing is neither coded nor checked for timing consistency",
+      "attack": "Attacker records or synthesises the sensor's probing signal and sends a delayed or forged return (relay, spoofer, laser / RF / ultrasonic transmitter), so the sensor reports an object at a false distance or misses a real one"
+    },
+    "S-005": {
+      "threat": "Rogue or cloned sensor on the line — forged readings are sent in the sensor's name",
+      "cause": "Sensor identity and readings are not authenticated",
+      "attack": "Attacker connects a rogue or cloned sensor, or a device that imitates it, and feeds forged measurements into the line"
+    },
+    "S-006": {
+      "threat": "Command spoofing — the actuator executes a command from a source that only appears authorized",
+      "cause": "The actuator does not authenticate the command source",
+      "attack": "Attacker sends forged actuation commands on the command line"
+    },
+    "S-007": {
+      "threat": "Feedback spoofing — forged status or position feedback makes the controller believe the action occurred",
+      "cause": "The actuation feedback is neither authenticated nor verified by an independent measurement",
+      "attack": "Attacker forges the status or position feedback to mask non-execution or a wrong position"
     }
   }
 }

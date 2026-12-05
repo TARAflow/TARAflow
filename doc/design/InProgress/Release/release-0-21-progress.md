@@ -25,7 +25,7 @@ fix counts like a dialog. Changes of scope (a cut, a new item) are written here 
 - [x] 11. Transducer phase 1 — context model (25, 26)
 - [x] 12. Transducer phase 2 — mitigations / verifications (27)
 - [x] 13. Transducer phase 3 — per-element templates (28)
-- [ ] 14. Transducer phase 4 — per-interaction (with 13 in the same release)
+- [ ] 14. Transducer phase 4 — per-interaction (with 13 in the same release) — part 1: templates + stimulus edge (34); part 2: Variant B, impact anchor
 - [ ] 15. Generator source for flows crossing a physical boundary (R-4)
 - [ ] 16. EMB3D hardware templates (EMB-2a)
 - [x] 17. ChipBoundary F-1 — `chipType` "se" (22)

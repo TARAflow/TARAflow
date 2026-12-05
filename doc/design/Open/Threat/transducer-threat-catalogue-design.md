@@ -573,3 +573,34 @@ that holds its last state) pins S-005, T-018, T-020, T-025, T-026, I-006, D-009 
 widened STRIDE set and classic mode. Examples (dump against patch 27): two projects change — the
 ESE laser cell SE1 (optical, no loss detection: T-018, D-009) and the Headlamp SE1 (thermal:
 T-021) and AC1 (`actuatorClass: signaling`: T-030 misleading indication); nothing else.
+
+**Phase 4, part 1 — per-interaction templates and the stimulus edge (0.21 patch 34).**
+`services/transducer/transducer-interaction.ts`: `classifyTransducerInteraction` (§7.1) and
+`physicalStimulusStride` (§7.2). The interaction generator gives a physical stimulus edge
+(external entity → sensor, `medium: physical`) its receiver-side threats — T and D, S only with
+`couplingMode: active_reflection` — filed under the sensor's trust boundary or "Unbounded
+Elements" (the per-element fallback, not the PhysicalBoundary of §7.2: parity with the
+per-element tables); every other physical coupling stays empty (F3, P4). The sync check expects
+the stimulus edge. The 26 non-slotted templates of §7.3 (domain `embedded`, texts en + de; the
+table counts 26, not 28): S-004, T-011 – T-017, D-006, D-007 on the stimulus edge; S-005, T-018
+(sensor end of a readout), T-019, D-008 (its consumer), S-006, S-007, T-020 – T-026, D-009 –
+D-011 (actuator end). Deviations from §7.3: `self.elementType` is the scope key `elementType`;
+`edge.medium: [logical]` and `edge.messageType: [command]` are dropped — neither has a weak value,
+so an unset medium or message type (the usual case) would not match, and a physical edge never
+reaches these templates; instead the logical-flow templates ask for the other end
+(`peer.elementType` Process / Multiprocess / Interface / PhysicalInterface, or the consumer
+`elementType` with `peer.elementType: Sensor`), so a sensor → actuator coupling stays generic
+(§7.1). Measures mirror the per-element templates 1:1 (P1, as of patch 31); T-019 takes M-S-011,
+M-TD-T-004, M-TD-T-005 with V-S-007, V-TD-T-003. Displacement rule (item 49): the logical-flow
+templates inherit the line measures of the general interaction templates (S-001 / S-002, T-001 /
+T-002, D-001 — 16 templates); a template on a physical coupling inherits only from templates on
+physical couplings (rule in `src/tests/template-displacement.ts` — the cyber templates of a line
+were never candidates there); D-007 / D-011 do not inherit M-D-012 / M-D-015, as per element.
+
+Found: on a field-cable readout or command flow the transducer templates win the T slot over the
+cable template T-006 (golden DF-6 / DF-7; D stays with D-003 where it has more facts) — siblings,
+so the cable measures are not inherited (roadmap §5, several threats per slot). An internal flow
+(both ends in one trust boundary) has the sender perspective only, as before §7.2 — an actuator in
+the same boundary as its controller gets no actuator-end threat per interaction; the parity check
+of phase 6 has to cover it. Examples (dump against patch 31): one threat changes — the ESE laser
+cell's sensor readout gets T-018 instead of T-002.

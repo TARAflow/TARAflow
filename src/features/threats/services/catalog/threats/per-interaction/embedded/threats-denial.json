@@ -77,6 +77,207 @@
       "verifications": ["V-D-008", "V-D-004", "V-D-001", "V-D-003"],
       "isCustom": false,
       "domain": "embedded"
+    },
+    {
+      "id": "D-006",
+      "strideCategory": "D",
+      "perspective": "receiver",
+      "context": {
+        "elementType": [
+          "Sensor"
+        ],
+        "edge": {
+          "medium": [
+            "physical"
+          ]
+        }
+      },
+      "mitigations": [
+        "M-D-011",
+        "M-D-012",
+        "M-D-013"
+      ],
+      "verifications": [
+        "V-D-009"
+      ],
+      "isCustom": false,
+      "domain": "embedded"
+    },
+    {
+      "id": "D-007",
+      "strideCategory": "D",
+      "perspective": "receiver",
+      "context": {
+        "elementType": [
+          "Sensor"
+        ],
+        "edge": {
+          "medium": [
+            "physical"
+          ]
+        },
+        "stimulusDomain": [
+          "optical",
+          "acoustic",
+          "rf",
+          "electric_field",
+          "magnetic"
+        ],
+        "lossDetection": [
+          "none"
+        ]
+      },
+      "mitigations": [
+        "M-TD-D-001",
+        "M-D-011",
+        "M-TD-T-004",
+        "M-D-013"
+      ],
+      "verifications": [
+        "V-TD-D-001",
+        "V-D-009"
+      ],
+      "isCustom": false,
+      "domain": "embedded"
+    },
+    {
+      "id": "D-008",
+      "strideCategory": "D",
+      "perspective": "receiver",
+      "context": {
+        "elementType": [
+          "Process",
+          "Multiprocess",
+          "Interface",
+          "PhysicalInterface"
+        ],
+        "peer": {
+          "elementType": [
+            "Sensor"
+          ]
+        }
+      },
+      "mitigations": [
+        "M-D-011",
+        "M-D-012",
+        "M-D-013",
+        "M-D-001",
+        "M-D-003"
+      ],
+      "verifications": [
+        "V-D-009",
+        "V-D-001",
+        "V-D-003"
+      ],
+      "isCustom": false,
+      "domain": "embedded"
+    },
+    {
+      "id": "D-009",
+      "strideCategory": "D",
+      "perspective": "receiver",
+      "context": {
+        "elementType": [
+          "Actuator"
+        ],
+        "peer": {
+          "elementType": [
+            "Process",
+            "Multiprocess",
+            "Interface",
+            "PhysicalInterface"
+          ]
+        }
+      },
+      "mitigations": [
+        "M-D-014",
+        "M-D-015",
+        "M-D-001",
+        "M-D-003"
+      ],
+      "verifications": [
+        "V-D-010",
+        "V-D-001",
+        "V-D-003"
+      ],
+      "isCustom": false,
+      "domain": "embedded"
+    },
+    {
+      "id": "D-010",
+      "strideCategory": "D",
+      "perspective": "receiver",
+      "context": {
+        "elementType": [
+          "Actuator"
+        ],
+        "peer": {
+          "elementType": [
+            "Process",
+            "Multiprocess",
+            "Interface",
+            "PhysicalInterface"
+          ]
+        },
+        "safeState": [
+          "none_defined",
+          "hold_last"
+        ]
+      },
+      "mitigations": [
+        "M-TD-D-002",
+        "M-TD-D-003",
+        "M-D-014",
+        "M-D-015",
+        "M-D-001",
+        "M-D-003"
+      ],
+      "verifications": [
+        "V-TD-D-002",
+        "V-D-010",
+        "V-D-001",
+        "V-D-003"
+      ],
+      "isCustom": false,
+      "domain": "embedded"
+    },
+    {
+      "id": "D-011",
+      "strideCategory": "D",
+      "perspective": "receiver",
+      "context": {
+        "elementType": [
+          "Actuator"
+        ],
+        "peer": {
+          "elementType": [
+            "Process",
+            "Multiprocess",
+            "Interface",
+            "PhysicalInterface"
+          ]
+        },
+        "actuatorClass": [
+          "motion"
+        ],
+        "safeState": [
+          "de_energize_to_safe"
+        ]
+      },
+      "mitigations": [
+        "M-TD-D-002",
+        "M-D-014",
+        "M-D-001",
+        "M-D-003"
+      ],
+      "verifications": [
+        "V-TD-D-002",
+        "V-D-010",
+        "V-D-001",
+        "V-D-003"
+      ],
+      "isCustom": false,
+      "domain": "embedded"
     }
   ]
 }

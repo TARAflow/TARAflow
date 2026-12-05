@@ -135,6 +135,17 @@ export function generalises(general: CatalogTemplate, specific: CatalogTemplate)
 }
 
 /**
+ * A template on a physical coupling (edge.medium physical — the stimulus into
+ * a sensor, transducer phase 4) inherits only from templates on physical
+ * couplings: the cyber templates of a line (checksums, authentication, rate
+ * limiting) were never candidates there (F3) — a physical coupling has no line.
+ */
+function sameMedium(general: CatalogTemplate, winner: CatalogTemplate): boolean {
+  const physical = (t: CatalogTemplate) => (constraintValues(t.context).get("edge.medium") ?? []).includes("physical");
+  return !physical(winner) || physical(general);
+}
+
+/**
  * "<winner> over <displaced> (<slot>): <missing ids>" — every case where the
  * winning template does not propose a measure of a template it displaces and
  * that generalises it. `notInherited`: per winner ("<domain>:<id>"), the
@@ -170,7 +181,7 @@ export function displacementLosses(
           const [winner, ...displaced] = ranked;
           // siblings (neither generalises the other) are the open question of
           // several threats per slot (roadmap, after 1.0) — not checked here
-          for (const x of displaced.filter((d) => generalises(d, winner))) {
+          for (const x of displaced.filter((d) => generalises(d, winner) && sameMedium(d, winner))) {
             const excluded = notInherited[label(winner)] ?? [];
             const missing = [
               ...(x.mitigations ?? []).filter((m) => !(winner.mitigations ?? []).includes(m)),

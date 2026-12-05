@@ -37,6 +37,9 @@ export const NOT_INHERITED_INTERACTION: Readonly<Record<string, readonly string[
   "embedded:I-002": ["M-I-001", "M-I-002"],
   // shared memory / MMIO: no network — no TLS
   "embedded:I-003": ["M-I-002"],
+  // as per element (D-009 / D-011): blinding is not flooding; the de-energized state is the hazard
+  "embedded:D-007": ["M-D-012"],
+  "embedded:D-011": ["M-D-015"],
 };
 
 const T = (id: string, context: Record<string, unknown>, mitigations: string[], verifications: string[] = []): CatalogTemplate => ({

@@ -55,6 +55,7 @@ import {
   interactionThreatNaturalKey,
 } from "../threat-identity";
 import { isPhysicalCoupling } from "../physical-coupling-scope";
+import { classifyTransducerInteraction, physicalStimulusStride } from "../transducer/transducer-interaction";
 
 // ==================== TYPES ====================
 
@@ -200,7 +201,42 @@ export class InteractionThreatGenerator {
         (connection as any)?.properties?.excludeFromThreatGen;
       if (isExcluded) continue;
       // F3: a physical coupling is no cyber interface (physical-coupling-scope.ts)
-      if (isPhysicalCoupling(connection)) continue;
+      // — except the stimulus into a sensor (transducer phase 4, §7.2): the
+      // attack entry, seen from the sensor alone (the world has no
+      // perspective); the actuation into the world stays empty (P4).
+      if (isPhysicalCoupling(connection)) {
+        if (
+          classifyTransducerInteraction(source, target, connection) === "physical-stimulus" &&
+          !project.excludedElementIds?.has(df.toElementId)
+        ) {
+          const tableKey = df.toEffectiveTrustBoundary ?? UNBOUNDED_TABLE_KEY;
+          const targetProps = ((target as any).properties as Record<string, unknown>) ?? null;
+          const connectionProps = ((connection as any)?.properties as Record<string, unknown>) ?? {};
+          for (const stride of physicalStimulusStride(connection)) {
+            if (shouldEliminateThreat("DataFlow", targetProps ?? {}, stride)) continue;
+            addThreat(
+              tableKey,
+              this.createDataFlowThreat(
+                df,
+                dfDisplayId,
+                connection?.label || connection?.name || dfDisplayId,
+                source,
+                target,
+                stride,
+                "receiver",
+                tableKey,
+                this.getTBName(graph, tableKey),
+                this.getTBDisplayId(graph, tableKey),
+                elementToAssets,
+                project,
+                strategy,
+                interactionContextProps(connectionProps, targetProps),
+              ),
+            );
+          }
+        }
+        continue;
+      }
 
       // Imported component (§7.1): a perspective whose victim is a part of
       // the component gets the component's threat, not a generated one.

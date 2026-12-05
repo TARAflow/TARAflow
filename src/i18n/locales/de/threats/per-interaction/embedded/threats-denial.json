@@ -24,6 +24,36 @@
       "threat": "Inter-Core-Mailbox-Stillstand auf {{dataFlowName}} — der Shared-Memory-Austausch zwischen {{sourceName}} und {{targetName}} blockiert",
       "cause": "Der Shared-Memory-Mailbox-Handshake hat kein Timeout/Watchdog — ein hängendes oder korruptes Flag blockiert den Austausch",
       "attack": "Ein Angreifer oder Fehler hält oder korrumpiert das Mailbox-Flag, sodass der Austausch deadlockt und die Inter-Core-Kommunikation verweigert wird"
+    },
+    "D-006": {
+      "threat": "Verweigerung der Messgrösse — ein Angreifer blockiert, verdeckt oder übersteuert den Stimulus, sodass der Sensor nicht messen kann",
+      "cause": "Der Sensor erkennt einen fehlenden oder verdeckten Stimulus nicht",
+      "attack": "Angreifer verdeckt, schirmt ab oder übersteuert den Stimulus (Abdeckung, Abschirmung, Störung), sodass kein gültiger Messwert entsteht"
+    },
+    "D-007": {
+      "threat": "Unerkannte Blendung oder Sättigung: der Sensor meldet einen plausiblen festhängenden Wert, statt auszufallen",
+      "cause": "Der Sensor hat keine Verlusterkennung — Sättigung, Blendung oder ein festhängender Ausgang werden nicht gemeldet und sehen wie gültige Messwerte aus",
+      "attack": "Angreifer sättigt den Sensor mit starkem Licht, Schall, HF oder Magnetfeld, sodass er einen konstanten, plausiblen Wert liefert, während sich die echte Messgrösse ändert"
+    },
+    "D-008": {
+      "threat": "Fehlender oder veralteter Messwert — der Empfänger bemerkt nicht, dass der Sensorwert ausbleibt oder veraltet ist",
+      "cause": "Keine Frische-Prüfung und keine festgelegte Reaktion auf einen ausbleibenden Messwert auf der Empfängerseite",
+      "attack": "Angreifer stört, verwirft oder verzögert die Messwerte; der Empfänger handelt weiter auf den letzten Wert"
+    },
+    "D-009": {
+      "threat": "Aktuierungs-Verweigerung — ein Angreifer blockiert oder verzögert Kommandos, sodass eine erforderliche physische Aktion nicht rechtzeitig erfolgt",
+      "cause": "Kein Watchdog oder Fail-Safe bei ausbleibenden Kommandos",
+      "attack": "Angreifer blockiert oder verzögert den Kommandokanal, um die Aktuierung zu verhindern"
+    },
+    "D-010": {
+      "threat": "Ausfall lässt den Aktor in einem undefinierten oder seinem letzten Zustand: bei Befehls- oder Energieverlust wird kein sicherer Zustand erreicht",
+      "cause": "Für den Aktor ist kein sicherer Zustand festgelegt, oder er hält bei Befehlsverlust seinen letzten Zustand",
+      "attack": "Angreifer unterbricht Befehlskanal oder Steuerung (Störung, Überflutung, Reset), sodass der Aktor bleibt, wo er ist, oder sich undefiniert verhält, statt in einen sicheren Zustand zu gehen"
+    },
+    "D-011": {
+      "threat": "Abschalten eines Bewegungsaktors löst eine Haltebremse oder Last: der 'sichere' Zustand ist gefährlich",
+      "cause": "Der sichere Zustand schaltet den Aktor stromlos, obwohl Stromlosigkeit bei dieser Achse eine Bremse oder hängende Last freigibt",
+      "attack": "Angreifer erzwingt den stromlosen Zustand (Energieverlust, Befehlsverlust, Not-Halt-Pfad) an einer Achse, die eine Last hält, sodass die Last fällt oder die Achse frei läuft"
     }
   }
 }

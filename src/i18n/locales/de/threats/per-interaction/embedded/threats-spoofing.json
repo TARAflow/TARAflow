@@ -14,6 +14,26 @@
       "threat": "Kompromittierter {{sourceName}} imitiert vertrauenswürdigen Controller gegenüber {{targetName}}",
       "cause": "{{targetName}} besitzt keine Möglichkeit zu verifizieren, dass Daten vom authentischen {{sourceName}} stammen — ein kompromittiertes oder ersetztes System kann als legitim durchgehen",
       "attack": "Nach der Kompromittierung von {{sourceName}} nutzt der Angreifer dessen Netzwerkidentität um gefälschte Sensorwerte, Statusmeldungen oder Steuersignale zu senden, denen {{targetName}} ohne weitere Verifikation vertraut"
+    },
+    "S-004": {
+      "threat": "Falsches Echo in einen aktiven Sensor eingespeist (Radar, LiDAR, Ultraschall): ein Geisterziel erscheint oder ein echtes verschwindet",
+      "cause": "Der aktive Sensor nimmt jedes zurückkommende Signal in seinem Band als eigenes Echo an; die Abtastung ist weder codiert noch auf zeitliche Konsistenz geprüft",
+      "attack": "Angreifer zeichnet das Abtastsignal auf oder erzeugt es nach und sendet eine verzögerte oder gefälschte Antwort (Relais, Spoofer, Laser-/HF-/Ultraschallsender), sodass der Sensor ein Objekt in falscher Entfernung meldet oder ein echtes übersieht"
+    },
+    "S-005": {
+      "threat": "Fremder oder geklonter Sensor an der Leitung — gefälschte Messwerte werden im Namen des Sensors gesendet",
+      "cause": "Sensoridentität und Messwerte werden nicht authentifiziert",
+      "attack": "Angreifer schliesst einen fremden oder geklonten Sensor oder ein Gerät an, das ihn nachahmt, und speist gefälschte Messwerte in die Leitung ein"
+    },
+    "S-006": {
+      "threat": "Kommando-Spoofing — der Aktor führt ein Kommando aus einer Quelle aus, die nur autorisiert erscheint",
+      "cause": "Der Aktor authentifiziert die Kommandoquelle nicht",
+      "attack": "Angreifer sendet gefälschte Stellbefehle auf der Kommandoleitung"
+    },
+    "S-007": {
+      "threat": "Feedback-Spoofing — eine gefälschte Status- oder Positionsrückmeldung lässt die Steuerung glauben, die Aktion sei erfolgt",
+      "cause": "Die Aktor-Rückmeldung wird weder authentifiziert noch durch eine unabhängige Messung verifiziert",
+      "attack": "Angreifer fälscht die Status- oder Positionsrückmeldung, um eine Nicht-Ausführung oder eine falsche Position zu verschleiern"
     }
   }
 }

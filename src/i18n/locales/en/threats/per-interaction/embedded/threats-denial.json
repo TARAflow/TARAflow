@@ -24,6 +24,36 @@
       "threat": "Inter-core mailbox stall on {{dataFlowName}} — shared-memory exchange between {{sourceName}} and {{targetName}} halts",
       "cause": "The shared-memory mailbox handshake has no timeout or watchdog — a stuck or corrupted flag blocks the exchange",
       "attack": "An attacker or fault holds or corrupts the mailbox flag, so the exchange deadlocks and inter-core communication is denied"
+    },
+    "D-006": {
+      "threat": "Denial of the measured quantity — an attacker blocks, masks or overrides the stimulus so the sensor cannot measure",
+      "cause": "The sensor does not detect a missing or masked stimulus",
+      "attack": "Attacker obscures, shields or overwhelms the stimulus (cover, shield, jam) so no valid reading results"
+    },
+    "D-007": {
+      "threat": "Undetected blinding or saturation: the sensor reports a plausible stuck value instead of failing",
+      "cause": "The sensor has no loss detection — saturation, blinding or a stuck-at output are not flagged and look like valid readings",
+      "attack": "Attacker saturates the sensor with intense light, sound, RF or a magnetic field, so it delivers a constant, plausible value while the real measurand changes"
+    },
+    "D-008": {
+      "threat": "Missing or stale reading — the receiver does not notice that the sensor value stopped arriving or is outdated",
+      "cause": "No freshness check and no defined reaction to a missing reading on the receiving side",
+      "attack": "Attacker jams, drops or delays the readings; the receiver keeps acting on the last value"
+    },
+    "D-009": {
+      "threat": "Actuation denial — an attacker blocks or delays commands so a required physical action does not happen in time",
+      "cause": "No watchdog or fail-safe on missing commands",
+      "attack": "Attacker blocks or delays the command channel to prevent actuation"
+    },
+    "D-010": {
+      "threat": "Denial leaves the actuator in an undefined or its last state: no safe state is reached when commands or power are lost",
+      "cause": "No safe state is defined for the actuator, or it holds its last state on loss of command",
+      "attack": "Attacker interrupts the command channel or the controller (jamming, flooding, reset), so the actuator stays where it is or behaves undefined instead of going to a safe state"
+    },
+    "D-011": {
+      "threat": "De-energizing a motion actuator releases a holding brake or load: the 'safe' state is dangerous",
+      "cause": "The safe state de-energizes the actuator although for this motion axis de-energizing releases a brake or a suspended load",
+      "attack": "Attacker forces the de-energized state (power loss, command loss, emergency stop path) on an axis that holds a load, so the load drops or the axis moves freely"
     }
   }
 }

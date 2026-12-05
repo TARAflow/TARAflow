@@ -24,6 +24,7 @@ import {
   DFDAnalysisContext,
 } from "shared";
 import { isPhysicalCoupling } from "../physical-coupling-scope";
+import { classifyTransducerInteraction } from "../transducer/transducer-interaction";
 
 // ==================== ELEMENT CHANGE ====================
 
@@ -260,8 +261,13 @@ export class InteractionThreatSync {
         connection.excludeFromThreatGen ||
         (connection as any)?.properties?.excludeFromThreatGen;
       if (isExcluded) continue;
-      // F3: a physical coupling gets no threat — never "missing" either.
-      if (isPhysicalCoupling(connection)) continue;
+      // F3: a physical coupling gets no threat — never "missing" either;
+      // except the stimulus into a sensor (transducer phase 4, §7.2).
+      if (isPhysicalCoupling(connection)) {
+        const from = graph.elementsById.get(connection.from);
+        const to = graph.elementsById.get(connection.to);
+        if (!from || !to || classifyTransducerInteraction(from, to, connection) !== "physical-stimulus") continue;
+      }
       // A flow inside an imported component carries the component's threats
       // (§7.1); a boundary flow keeps the machine-side perspective.
       const excluded = project.excludedElementIds;

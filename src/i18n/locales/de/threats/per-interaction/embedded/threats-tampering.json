@@ -49,6 +49,86 @@
       "threat": "Nicht synchronisierter oder isolationsbrechender Write in Shared Memory über {{dataFlowName}}",
       "cause": "Der Schreibzugriff auf die Region ist nicht synchronisiert oder nicht MPU-isoliert — {{sourceName}} oder eine andere Domäne kann sie korrumpieren",
       "attack": "Ein Angreifer beschreibt die geteilte Region aus einem niedrig privilegierten Kontext oder während eines nebenläufigen Zugriffs und injiziert Kommandos oder korrumpiert Daten einer anderen Domäne"
+    },
+    "T-011": {
+      "threat": "Manipulation der Messgrösse — ein Angreifer beeinflusst die physikalische Grösse, die der Sensor misst, sodass er einen plausibel wirkenden, aber falschen Wert meldet",
+      "cause": "Die Messgrösse ist erreichbar und der Messwert wird nicht gegen eine unabhängige Messung gegengeprüft",
+      "attack": "Angreifer beeinflusst die physikalische Grösse am Sensor (z. B. angelegtes Feld, lokale Erwärmung, Abdecken), sodass der Sensor einen manipulierten Wert getreu meldet"
+    },
+    "T-012": {
+      "threat": "Akustische oder Ultraschall-Einkopplung: Schall ausserhalb des Messbands wird von der Nichtlinearität des Frontends demoduliert oder regt eine MEMS-Resonanz an, und der Sensor meldet einen Wert, den es nie gab",
+      "cause": "Analoges Frontend und Messelement reagieren auf Energie ausserhalb des Messbands; die Störfestigkeit wurde nur auf den Pegeln der Produktnorm geprüft",
+      "attack": "Angreifer sendet amplitudenmodulierten Ultraschall oder Schall auf der Resonanz des Messelements (z. B. aus einem versteckten Lautsprecher oder einem Richtwandler) und speist so ein kontrolliertes Signal in Mikrofone, MEMS-Inertial- oder Drucksensoren ein"
+    },
+    "T-013": {
+      "threat": "Licht- oder Laser-Einkopplung: eine projizierte oder gefälschte Szene oder ein modulierter Strahl auf dem Photodetektor lässt den Sensor einen falschen Wert melden",
+      "cause": "Der optische Pfad nimmt Licht aus jeder Richtung und Wellenlänge im Bereich des Detektors an; keine Filterung, Plausibilisierung oder diversitäre Gegenprüfung verwirft das eingespeiste Signal",
+      "attack": "Angreifer richtet einen modulierten Laser oder eine helle Lichtquelle auf Photodetektor oder Kamera oder projiziert eine falsche Szene, sodass der Sensor das Licht des Angreifers statt der echten Szene misst"
+    },
+    "T-014": {
+      "threat": "Elektromagnetische Einkopplung in Frontend oder Leitungen des Sensors (eine Leitung wirkt als Antenne): der Messwert folgt dem Signal des Angreifers",
+      "cause": "Leitungen und Eingangsstufe sind über die EMV-Pegel der Produktnorm hinaus empfindlich (resonante Leitungslängen, fehlende Filterung oder Schirmung)",
+      "attack": "Angreifer strahlt oder koppelt ein HF-Signal ein, abgestimmt auf eine Leitungsresonanz oder die Demodulation des Frontends, aus einem nahen Sender oder über eine Koppelzange, sodass der Sensorausgang die eingespeiste Signalform trägt"
+    },
+    "T-015": {
+      "threat": "Magnetfeld-Spoofing: ein externes Feld überlagert das Feld, das ein Hall-, Magnetometer- oder induktiver Sensor messen soll",
+      "cause": "Das Messelement kann sein vorgesehenes Feld nicht von einem externen unterscheiden; keine Abschirmung, Plausibilisierung oder diversitäre Gegenprüfung",
+      "attack": "Angreifer platziert einen Magneten oder Elektromagneten am Sensor (z. B. an einem Zähler, Positions- oder Drehzahlsensor), sodass er eine falsche Position, Drehzahl oder Menge meldet"
+    },
+    "T-016": {
+      "threat": "Lokale Manipulation der Messgrösse: Erwärmen oder Kühlen, Vibration oder Kraft am Messpunkt ändern, was gemessen wird, nicht den Prozess",
+      "cause": "Der Messpunkt ist erreichbar und der Messwert wird nicht gegen ein Modell oder eine zweite, unabhängige Messung geprüft",
+      "attack": "Angreifer erwärmt oder kühlt das Messelement, bringt Vibration oder Kraft am Montagepunkt auf, sodass der Sensor einen lokal manipulierten Wert getreu meldet"
+    },
+    "T-017": {
+      "threat": "Querempfindlichkeit oder Vergiftung eines chemischen Messelements: ein anderer Stoff wird als der gemessene gemeldet oder das Element wird geschädigt",
+      "cause": "Das Messelement reagiert auf andere Stoffe als die Messgrösse und seine Degradation wird nicht erkannt",
+      "attack": "Angreifer setzt den Sensor einem Störgas oder -stoff oder einem Vergiftungsmittel aus, sodass er eine falsche Konzentration meldet oder langsam an Empfindlichkeit verliert"
+    },
+    "T-018": {
+      "threat": "Manipulation am Sensorausgang — der Messwert wird im Signal- oder Datenpfad des Sensors verändert, während er den Sensor verlässt",
+      "cause": "Der Pfad vom Messelement zur Leitung hat keinen Integritätsschutz",
+      "attack": "Angreifer manipuliert das Ausgangssignal oder den Daten-Frame des Sensors (z. B. an seinen Klemmen oder seinem Leitungstreiber), sodass ein plausibel wirkender, aber falscher Wert gesendet wird"
+    },
+    "T-019": {
+      "threat": "Handeln auf einen manipulierten Messwert — der Empfänger übernimmt einen am Sensor oder auf der Leitung manipulierten Wert ungeprüft",
+      "cause": "Der Empfänger prüft den Messwert weder auf Plausibilität noch gegen eine unabhängige Messung",
+      "attack": "Angreifer manipuliert die Messgrösse, den Sensor oder die Leitung; der Empfänger steuert den Prozess auf Grundlage des falschen Werts"
+    },
+    "T-020": {
+      "threat": "Unbefugte Aktuierung — ein Angreifer schleust Stellbefehle ein oder verändert sie und bringt den Aktuator in einen unsicheren Zustand",
+      "cause": "Der Kommandopfad hat keinen Integritätsschutz und keine Verriegelungen",
+      "attack": "Angreifer schleust Stellbefehle ein oder verändert sie, um einen unbeabsichtigten Zustand zu erzwingen"
+    },
+    "T-021": {
+      "threat": "Erzwungene Bewegung ausserhalb des sicheren Bereichs: ein manipulierter Befehl treibt einen Bewegungsaktor in Quetschen, Stoss oder Einzug",
+      "cause": "Befehle erreichen den Bewegungsaktor ohne Integritätsschutz und keine vom Befehlskanal unabhängige Grenze stoppt eine unsichere Bewegung",
+      "attack": "Angreifer, der den Befehlspfad kontrolliert oder fälscht, sendet einen Bewegungsbefehl über den sicheren Bereich, die Geschwindigkeit oder Kraft hinaus oder im falschen Moment"
+    },
+    "T-022": {
+      "threat": "Erzwungenes Öffnen oder Schliessen eines Durchflussaktors (Ventil, Pumpe, Klappe) führt zu Überdruck, Leckage oder Kühlverlust",
+      "cause": "Der Durchflussaktor nimmt Befehle ohne Integritätsschutz an und keine unabhängige Grenze (Überdruckventil, Druckschalter) hält den Prozess sicher",
+      "attack": "Angreifer schliesst ein Ventil gegen eine laufende Pumpe, öffnet ein Ablassventil oder stoppt eine Kühlpumpe, sodass Druck, Füllstand oder Temperatur den sicheren Bereich verlassen"
+    },
+    "T-023": {
+      "threat": "Unerwartetes Einschalten oder Abschalten über einen manipulierten Schaltaktor (Relais, Schütz, Leistungsschalter)",
+      "cause": "Der Schaltbefehl ist nicht integritätsgeschützt und keine unabhängige Verriegelung verhindert das Einschalten eines unsicheren Kreises",
+      "attack": "Angreifer schaltet über den Befehlspfad ein Schütz oder einen Leistungsschalter während einer Wartung ein oder in einem kritischen Zustand aus"
+    },
+    "T-024": {
+      "threat": "Überhitzen oder Unterkühlen: ein manipulierter Befehl treibt einen thermischen Aktor (Heizung, Kühlung) über seine Grenzen",
+      "cause": "Heiz- oder Kühlleistung folgen dem Befehl ohne unabhängige Temperaturgrenze",
+      "attack": "Angreifer befiehlt volle Heizleistung oder stoppt die Kühlung oder fälscht den Sollwert, sodass die Temperatur den sicheren Bereich verlässt (Brand, Materialschaden, Prozessverlust)"
+    },
+    "T-025": {
+      "threat": "Über- oder Unterdosierung oder Kontamination über einen manipulierten Dosieraktor (Dosierpumpe, Injektor, Sprüher)",
+      "cause": "Dosis und Zeitpunkt folgen dem Befehl ohne unabhängige Grenze oder Prüfung der abgegebenen Menge",
+      "attack": "Angreifer ändert über den Befehlspfad Dosis, Rate oder Zeitpunkt einer Dosierpumpe oder eines Injektors, sodass Produkt oder Patient zu viel, zu wenig oder den falschen Stoff erhalten"
+    },
+    "T-026": {
+      "threat": "Irreführende Anzeige: eine eingefrorene oder verfälschte Anzeige, Leuchte oder Hupe führt den Bediener zur falschen Handlung",
+      "cause": "Der Anzeigepfad hat keine unabhängige Lebenszeichen-Prüfung, sodass ein festhängender oder verfälschter Zustand wie ein gültiger aussieht",
+      "attack": "Angreifer friert ein oder verfälscht, was eine Anzeige oder Signalleuchte zeigt (z. B. 'sicher', obwohl es das nicht ist), sodass der Bediener nicht oder falsch reagiert"
     }
   }
 }

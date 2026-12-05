@@ -158,6 +158,579 @@
       "verifications": ["V-I-003", "V-T-008", "V-T-001", "V-T-002"],
       "isCustom": false,
       "domain": "embedded"
+    },
+    {
+      "id": "T-011",
+      "strideCategory": "T",
+      "perspective": "receiver",
+      "context": {
+        "elementType": [
+          "Sensor"
+        ],
+        "edge": {
+          "medium": [
+            "physical"
+          ]
+        }
+      },
+      "mitigations": [
+        "M-T-014",
+        "M-T-015",
+        "M-T-016"
+      ],
+      "verifications": [
+        "V-T-009",
+        "V-T-010"
+      ],
+      "isCustom": false,
+      "domain": "embedded"
+    },
+    {
+      "id": "T-012",
+      "strideCategory": "T",
+      "perspective": "receiver",
+      "context": {
+        "elementType": [
+          "Sensor"
+        ],
+        "edge": {
+          "medium": [
+            "physical"
+          ]
+        },
+        "stimulusDomain": [
+          "acoustic"
+        ]
+      },
+      "mitigations": [
+        "M-TD-T-001",
+        "M-TD-T-002",
+        "M-TD-T-003",
+        "M-TD-T-004",
+        "M-TD-T-005",
+        "M-TD-T-006",
+        "M-T-014",
+        "M-T-015",
+        "M-T-016"
+      ],
+      "verifications": [
+        "V-TD-T-001",
+        "V-TD-T-003",
+        "V-TD-T-004",
+        "V-TD-T-005",
+        "V-T-009",
+        "V-T-010"
+      ],
+      "isCustom": false,
+      "domain": "embedded"
+    },
+    {
+      "id": "T-013",
+      "strideCategory": "T",
+      "perspective": "receiver",
+      "context": {
+        "elementType": [
+          "Sensor"
+        ],
+        "edge": {
+          "medium": [
+            "physical"
+          ]
+        },
+        "stimulusDomain": [
+          "optical"
+        ]
+      },
+      "mitigations": [
+        "M-TD-T-001",
+        "M-TD-T-002",
+        "M-TD-T-003",
+        "M-TD-T-004",
+        "M-TD-T-005",
+        "M-TD-T-006",
+        "M-T-014",
+        "M-T-015",
+        "M-T-016"
+      ],
+      "verifications": [
+        "V-TD-T-001",
+        "V-TD-T-003",
+        "V-TD-T-004",
+        "V-TD-T-005",
+        "V-T-009",
+        "V-T-010"
+      ],
+      "isCustom": false,
+      "domain": "embedded"
+    },
+    {
+      "id": "T-014",
+      "strideCategory": "T",
+      "perspective": "receiver",
+      "context": {
+        "elementType": [
+          "Sensor"
+        ],
+        "edge": {
+          "medium": [
+            "physical"
+          ]
+        },
+        "stimulusDomain": [
+          "rf",
+          "electric_field"
+        ]
+      },
+      "mitigations": [
+        "M-TD-T-001",
+        "M-TD-T-003",
+        "M-TD-T-004",
+        "M-TD-T-005",
+        "M-TD-T-006",
+        "M-T-014",
+        "M-T-015",
+        "M-T-016"
+      ],
+      "verifications": [
+        "V-TD-T-001",
+        "V-TD-T-003",
+        "V-TD-T-004",
+        "V-TD-T-005",
+        "V-T-009",
+        "V-T-010"
+      ],
+      "isCustom": false,
+      "domain": "embedded"
+    },
+    {
+      "id": "T-015",
+      "strideCategory": "T",
+      "perspective": "receiver",
+      "context": {
+        "elementType": [
+          "Sensor"
+        ],
+        "edge": {
+          "medium": [
+            "physical"
+          ]
+        },
+        "stimulusDomain": [
+          "magnetic"
+        ]
+      },
+      "mitigations": [
+        "M-TD-T-002",
+        "M-TD-T-004",
+        "M-TD-T-005",
+        "M-T-014",
+        "M-T-015",
+        "M-T-016"
+      ],
+      "verifications": [
+        "V-TD-T-001",
+        "V-TD-T-003",
+        "V-TD-T-004",
+        "V-T-009",
+        "V-T-010"
+      ],
+      "isCustom": false,
+      "domain": "embedded"
+    },
+    {
+      "id": "T-016",
+      "strideCategory": "T",
+      "perspective": "receiver",
+      "context": {
+        "elementType": [
+          "Sensor"
+        ],
+        "edge": {
+          "medium": [
+            "physical"
+          ]
+        },
+        "stimulusDomain": [
+          "thermal",
+          "mechanical"
+        ]
+      },
+      "mitigations": [
+        "M-T-015",
+        "M-TD-T-004",
+        "M-TD-T-005",
+        "M-T-014",
+        "M-T-016"
+      ],
+      "verifications": [
+        "V-T-010",
+        "V-TD-T-003",
+        "V-TD-T-004",
+        "V-T-009"
+      ],
+      "isCustom": false,
+      "domain": "embedded"
+    },
+    {
+      "id": "T-017",
+      "strideCategory": "T",
+      "perspective": "receiver",
+      "context": {
+        "elementType": [
+          "Sensor"
+        ],
+        "edge": {
+          "medium": [
+            "physical"
+          ]
+        },
+        "stimulusDomain": [
+          "chemical"
+        ]
+      },
+      "mitigations": [
+        "M-TD-T-004",
+        "M-TD-T-005",
+        "M-T-014",
+        "M-T-015",
+        "M-T-016"
+      ],
+      "verifications": [
+        "V-TD-T-003",
+        "V-TD-T-004",
+        "V-T-009",
+        "V-T-010"
+      ],
+      "isCustom": false,
+      "domain": "embedded"
+    },
+    {
+      "id": "T-018",
+      "strideCategory": "T",
+      "perspective": "sender",
+      "context": {
+        "elementType": [
+          "Sensor"
+        ],
+        "peer": {
+          "elementType": [
+            "Process",
+            "Multiprocess",
+            "Interface",
+            "PhysicalInterface"
+          ]
+        }
+      },
+      "mitigations": [
+        "M-T-014",
+        "M-T-015",
+        "M-T-016",
+        "M-T-001",
+        "M-T-002"
+      ],
+      "verifications": [
+        "V-T-009",
+        "V-T-010",
+        "V-T-001",
+        "V-T-002"
+      ],
+      "isCustom": false,
+      "domain": "embedded"
+    },
+    {
+      "id": "T-019",
+      "strideCategory": "T",
+      "perspective": "receiver",
+      "context": {
+        "elementType": [
+          "Process",
+          "Multiprocess",
+          "Interface",
+          "PhysicalInterface"
+        ],
+        "peer": {
+          "elementType": [
+            "Sensor"
+          ],
+          "plausibilityCheck": [
+            "none",
+            "range"
+          ]
+        }
+      },
+      "mitigations": [
+        "M-S-011",
+        "M-TD-T-004",
+        "M-TD-T-005",
+        "M-T-001",
+        "M-T-002"
+      ],
+      "verifications": [
+        "V-S-007",
+        "V-TD-T-003",
+        "V-T-001",
+        "V-T-002"
+      ],
+      "isCustom": false,
+      "domain": "embedded"
+    },
+    {
+      "id": "T-020",
+      "strideCategory": "T",
+      "perspective": "receiver",
+      "context": {
+        "elementType": [
+          "Actuator"
+        ],
+        "peer": {
+          "elementType": [
+            "Process",
+            "Multiprocess",
+            "Interface",
+            "PhysicalInterface"
+          ]
+        }
+      },
+      "mitigations": [
+        "M-T-017",
+        "M-T-018",
+        "M-T-019",
+        "M-T-001",
+        "M-T-002"
+      ],
+      "verifications": [
+        "V-T-011",
+        "V-T-012",
+        "V-T-001",
+        "V-T-002"
+      ],
+      "isCustom": false,
+      "domain": "embedded"
+    },
+    {
+      "id": "T-021",
+      "strideCategory": "T",
+      "perspective": "receiver",
+      "context": {
+        "elementType": [
+          "Actuator"
+        ],
+        "peer": {
+          "elementType": [
+            "Process",
+            "Multiprocess",
+            "Interface",
+            "PhysicalInterface"
+          ]
+        },
+        "actuatorClass": [
+          "motion"
+        ]
+      },
+      "mitigations": [
+        "M-T-017",
+        "M-T-018",
+        "M-T-019",
+        "M-TD-D-003",
+        "M-T-001",
+        "M-T-002"
+      ],
+      "verifications": [
+        "V-T-011",
+        "V-TD-T-008",
+        "V-T-012",
+        "V-T-001",
+        "V-T-002"
+      ],
+      "isCustom": false,
+      "domain": "embedded"
+    },
+    {
+      "id": "T-022",
+      "strideCategory": "T",
+      "perspective": "receiver",
+      "context": {
+        "elementType": [
+          "Actuator"
+        ],
+        "peer": {
+          "elementType": [
+            "Process",
+            "Multiprocess",
+            "Interface",
+            "PhysicalInterface"
+          ]
+        },
+        "actuatorClass": [
+          "flow"
+        ]
+      },
+      "mitigations": [
+        "M-T-017",
+        "M-T-018",
+        "M-T-019",
+        "M-T-001",
+        "M-T-002"
+      ],
+      "verifications": [
+        "V-T-011",
+        "V-TD-T-008",
+        "V-T-012",
+        "V-T-001",
+        "V-T-002"
+      ],
+      "isCustom": false,
+      "domain": "embedded"
+    },
+    {
+      "id": "T-023",
+      "strideCategory": "T",
+      "perspective": "receiver",
+      "context": {
+        "elementType": [
+          "Actuator"
+        ],
+        "peer": {
+          "elementType": [
+            "Process",
+            "Multiprocess",
+            "Interface",
+            "PhysicalInterface"
+          ]
+        },
+        "actuatorClass": [
+          "power_switching"
+        ]
+      },
+      "mitigations": [
+        "M-T-017",
+        "M-T-019",
+        "M-TD-D-003",
+        "M-T-018",
+        "M-T-001",
+        "M-T-002"
+      ],
+      "verifications": [
+        "V-T-011",
+        "V-TD-T-008",
+        "V-T-012",
+        "V-T-001",
+        "V-T-002"
+      ],
+      "isCustom": false,
+      "domain": "embedded"
+    },
+    {
+      "id": "T-024",
+      "strideCategory": "T",
+      "perspective": "receiver",
+      "context": {
+        "elementType": [
+          "Actuator"
+        ],
+        "peer": {
+          "elementType": [
+            "Process",
+            "Multiprocess",
+            "Interface",
+            "PhysicalInterface"
+          ]
+        },
+        "actuatorClass": [
+          "thermal"
+        ]
+      },
+      "mitigations": [
+        "M-T-017",
+        "M-T-018",
+        "M-T-019",
+        "M-T-001",
+        "M-T-002"
+      ],
+      "verifications": [
+        "V-T-011",
+        "V-TD-T-008",
+        "V-T-012",
+        "V-T-001",
+        "V-T-002"
+      ],
+      "isCustom": false,
+      "domain": "embedded"
+    },
+    {
+      "id": "T-025",
+      "strideCategory": "T",
+      "perspective": "receiver",
+      "context": {
+        "elementType": [
+          "Actuator"
+        ],
+        "peer": {
+          "elementType": [
+            "Process",
+            "Multiprocess",
+            "Interface",
+            "PhysicalInterface"
+          ]
+        },
+        "actuatorClass": [
+          "dispensing"
+        ]
+      },
+      "mitigations": [
+        "M-T-017",
+        "M-T-018",
+        "M-T-019",
+        "M-T-001",
+        "M-T-002"
+      ],
+      "verifications": [
+        "V-T-011",
+        "V-TD-T-008",
+        "V-T-012",
+        "V-T-001",
+        "V-T-002"
+      ],
+      "isCustom": false,
+      "domain": "embedded"
+    },
+    {
+      "id": "T-026",
+      "strideCategory": "T",
+      "perspective": "receiver",
+      "context": {
+        "elementType": [
+          "Actuator"
+        ],
+        "peer": {
+          "elementType": [
+            "Process",
+            "Multiprocess",
+            "Interface",
+            "PhysicalInterface"
+          ]
+        },
+        "actuatorClass": [
+          "signaling"
+        ]
+      },
+      "mitigations": [
+        "M-T-017",
+        "M-TD-T-011",
+        "M-T-018",
+        "M-T-019",
+        "M-T-001",
+        "M-T-002"
+      ],
+      "verifications": [
+        "V-T-011",
+        "V-TD-T-009",
+        "V-T-012",
+        "V-T-001",
+        "V-T-002"
+      ],
+      "isCustom": false,
+      "domain": "embedded"
     }
   ]
 }
