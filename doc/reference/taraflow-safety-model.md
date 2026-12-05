@@ -10,7 +10,7 @@ remain in `taraflow-asset-relations.md` and `taraflow-asset-to-asset-relations.m
 If they disagree, this document governs the safety rating, the asset documents govern
 the graph structure.
 
-State: schema v9.
+State: schema v9; section 5 describes the model from 0.21 (`mitigates`).
 
 ---
 
@@ -50,7 +50,7 @@ of the attack. They belong in the accompanying safety analysis; TARAflow referen
 ```
 
 Three sources rate an **asset**. Separately, **element properties** in the DFD (e.g.
-`safetyRelevant` on an interface) drive threat generation (section 8).
+`safetyRelevant` on an interface) drive threat generation (section 9).
 
 ---
 
@@ -111,11 +111,50 @@ implemented.
 
 *Why not build the collapsed node:* an internal Hazard Item would need a protection
 target and a stable id that survives expansion — effort without analytical gain, as long
-as the worst-of rule (section 5) combines both paths correctly.
+as the worst-of rule (section 6) combines both paths correctly.
 
 ---
 
-## 5. Rating an asset: manual, else worst-of
+## 5. Cause, barrier, independence: the safety–security chain (from 0.21)
+
+![Safety–security chain in TARAflow, example robot arm](../images/safety-security-chain-robot-arm.svg)
+
+*Figure 1 — The chain functional safety → potential hazard → safety goal → safety
+function → cybersecurity asset → cybersecurity requirement (after J. and T. Liedtke,
+"When Cybersecurity Affects Safety", ESE Kongress 2026), drawn with TARAflow's relations.
+The numbers on the nodes are the stages of the chain. The SVG is the source (plain
+text, edit it directly); design: `doc/design/Open/Hazard/safety-function-barrier-design.md`.*
+
+**Cause and barrier are different edges.** The robot arm `contributes_to` the hazard
+*Collision* — it is the cause. The safety function *Collision detection* `mitigates` the
+same hazard — it is the barrier. A safety function is never modelled as a cause:
+corrupting it removes the barrier, the arm stays the cause.
+
+**The safety function is stage 4 and stage 5 at once.** It is the barrier against the
+hazard and itself a cybersecurity asset ("safety functions as assets"), together with the
+assets that implement it (sensor, safety PLC — `implemented_by`) and the data that
+configures it (force / zone limits — `configures`).
+
+**Integrity first.** Safety functions are designed fail-safe: when one fails, the machine
+goes to the safe state — a production stop, not a harm. A *manipulated* safety function
+(raised limits, a bypassed zone, a spoofed sensor) keeps the machine running unnoticed.
+The safety function, its implementing assets and its parameters therefore carry **I and
+A**, with I as the decisive one; the cause path (F-1, robot controller) carries **I**.
+
+**Independence is visible in the graph.** The arm is `controlled_by` two systems: the robot
+controller (cause path) and the safety PLC (barrier). There is no edge between F-1 and the
+safety function. How the stop is executed (STO, contactor, brake) is not part of the
+TARA; the `controlled_by` edge and the data flow between safety PLC and drive in the DFD
+are. No `system → physical` relation is needed: `controlled_by` carries the direction.
+
+**Not nodes in the graph:** the safety analysis (stage 1, per ISO 12100 / ISO 13849 —
+in TARAflow the hazard import) and the safety goal (stage 3 — no own object, barrier
+design S9: it lies in the hazard with its `endangers` edge and in the safety functions
+that mitigate it).
+
+---
+
+## 6. Rating an asset: manual, else worst-of
 
 `resolveAssetPhysicalImpact` (`src/app/utils/resolve-asset-physical-impact.ts`):
 
@@ -149,7 +188,7 @@ under-rating.
 
 ---
 
-## 6. Safety Override Rule
+## 7. Safety Override Rule
 
 `deriveAggregatedImpact` (`src/features/assets/services/asset-physical-impact-deriver.ts`):
 
@@ -178,7 +217,7 @@ is carried by `hazardDistance` on the `contributes_to` edge.
 
 ---
 
-## 7. An asset's safety relevance is derived
+## 8. An asset's safety relevance is derived
 
 An asset has **no** safety fields of its own any more (since schema v9
 `safetyRelevant`, `containsSafetyRelevantData`, `safetyImpact`, `safetyRationale` are
@@ -198,7 +237,7 @@ projects would change. See open points.
 
 ---
 
-## 8. Where safety acts in the rest of the analysis
+## 9. Where safety acts in the rest of the analysis
 
 | Effect | Input | Code |
 |---|---|---|
@@ -211,7 +250,7 @@ projects would change. See open points.
 
 ---
 
-## 9. Migration
+## 10. Migration
 
 | Schema | Change | Why |
 |---|---|---|
@@ -222,7 +261,7 @@ projects would change. See open points.
 
 ---
 
-## 10. Where in the code
+## 11. Where in the code
 
 | Topic | File |
 |---|---|
@@ -244,7 +283,7 @@ projects would change. See open points.
 
 ---
 
-## 11. Open points
+## 12. Open points
 
 1. **Strict separation per asset.** As soon as an asset `contributes_to` a Hazard Item,
    its annotations become read-only; action "Convert to Hazard Item" (one
