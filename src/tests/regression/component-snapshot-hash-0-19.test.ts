@@ -16,10 +16,10 @@
 // 0.21 differs from what 0.19 stored at exactly the places listed in
 // PLANNED_0_21; a machine sees that once as "the app reads the imported
 // state differently" (CMP_SNAPSHOT_BUILDER_CHANGED → "Refresh stored
-// state…"). Every later row-1 commit that changes snapshot content on
-// purpose adds its places there. Re-based once on a component saved with
-// 0.21 when every part of plan §5 A has landed (RC-10); this upgrade test
-// stays.
+// state…"). No later row-1 part changed snapshot content (plan §5: the
+// graph builder and the typed threat references moved to B). Re-based on a
+// component saved with 0.21 in component-snapshot-hash-0-21.test.ts (RC-10);
+// this upgrade test stays.
 //
 // When it fails: a migration or repair step writes into the parts of a
 // component that go into the snapshot, or a new field is written as a

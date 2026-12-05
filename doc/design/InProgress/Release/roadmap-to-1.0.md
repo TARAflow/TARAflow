@@ -313,7 +313,8 @@ Designs: `doc/design/Open/Threat/transducer-threat-catalogue-design.md` (phase 0
   once for component imports.
 - Plan of the commit, the fence and the re-base:
   `doc/design/InProgress/Release/field-retirement-0-21-plan.md` (RC-1 – RC-12).
-- The snapshot hash test of rule 5 is re-based **once**, after the row-1 parts that change
+- The snapshot hash test of rule 5 is re-based **once** (done 2026-12-05, patch 17: reference
+  `component-0.21/`, only the retirement commit changed snapshot content), after the row-1 parts that change
   snapshot content (plan §5 A: the retirement commit, the DFD graph builder without side
   effects, typed `linkedElement` / `dataFlow` if it writes); until then the 0.19 test
   names the expected changes (plan RC-9). Keeping old values as notes (R-5) changes asset

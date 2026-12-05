@@ -1,6 +1,6 @@
 # TARAflow 0.21 — the retirement commit and the schema fence 14 → 15
 
-**Status:** v0.2 · 2026-12-04 · v0.2: the retirement commit done (patch 02, §7); RC-4 and
+**Status:** v0.3 · 2026-12-05 · v0.3: all of §5 A landed, the snapshot hash test re-based (patch 17, RC-10) — plan complete · v0.2 · 2026-12-04 · v0.2: the retirement commit done (patch 02, §7); RC-4 and
 RC-12 checks as built · v0.1: plan for cut line row 1 (roadmap §3.2) · decisions RC-1 –
 RC-12, each with its check · RC-3 changes R-5 for the element fields (user 2026-12-04)
 **Code baseline:** `feature/0.21-threat-results` at `e592bcb0`
@@ -148,4 +148,4 @@ the dismissed proposals (row 3); converting `isSafetyFunction` into `mitigates` 
 | graph builder without side effects (§5 A2 → B) | 14 | delivered |
 | property-only save keeps the graph current (test, release note) | 15 | delivered |
 | typed `linkedElement` / `dataFlow` (§5 A3 → B) | 16 | delivered |
-| re-base of the snapshot hash test (RC-10) | — | after §5 A2, A3 |
+| re-base of the snapshot hash test (RC-10) | 17 | delivered |
