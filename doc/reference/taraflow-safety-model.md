@@ -296,3 +296,14 @@ projects would change. See open points.
    Item. Long term only on the Hazard Item.
 4. **Scale labels per mode.** One internal scale; ISO 21434 mode shows S1–S3, machinery
    / EN 50742 mode ISO 12100. Belongs to the ISO 21434 conformance plan.
+5. **Cause and barrier on one system** (2026-12-05, from the robot arm example,
+   section 5). When the cause path and the safety function that mitigates the same
+   hazard are implemented by the **same** system (e.g. a combined standard / safety
+   PLC), the arm's two `controlled_by` edges collapse onto one node. That is no modelling
+   error but a finding: a common cause for cause and barrier — an attacker on that system
+   defeats both. Idea: a validator warning "hazard cause and mitigating safety function
+   share a system" (cause side: `contributes_to` asset → `controlled_by` /
+   `implemented_by` system; barrier side: `mitigates` function → `implemented_by`
+   system). Belongs with M6 and the Phase 6 independence analysis
+   (`IMPLEMENTATION-hazard-item-safety-independence.md`); not in 0.21 — a warning only,
+   no result change, so it may come after 1.0.

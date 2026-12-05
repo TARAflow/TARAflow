@@ -204,6 +204,9 @@ safety function (function asset) ---mitigates-----┘
 - **Asset tab grouped by system** (`doc/design/Open/Assets/asset-tab-system-grouping-design.md`):
   a safety function implemented by light curtain, safety PLC and contactor is in several
   systems (R2) → shown as *shared* (G3 (a)). `mitigates` is no grouping input.
+- **Shared system of cause and barrier** (open point 5 of `doc/reference/taraflow-safety-model.md`):
+  the first independence check that needs no new data — the `mitigates` edge and the
+  existing `implemented_by` / `controlled_by` edges suffice. Not in 0.21.
 - **Phase 6 independence analysis:** builds on the `mitigates` edge (M7) instead of a
   separate `HazardBarrier`; its §4 is updated when Phase 6 is planned.
 - **Safety–feasibility coupling** (`safety-feasibility-coupling-design.md`): unchanged —
