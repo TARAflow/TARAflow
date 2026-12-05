@@ -24,6 +24,11 @@
       "threat": "Speicher-Isolationsbypass (Lesen) — geschützte Region domänenübergreifend lesbar",
       "cause": "Die MPU/MMU-Region für Shared Memory oder MMIO-Block ist fehlkonfiguriert — Isolation zwischen Domänen wird nicht durchgesetzt",
       "attack": "Ein niedrig privilegierter Task oder Peripheriebaustein liest eine Region, auf die er keinen Zugriff haben dürfte, und extrahiert Geheimnisse oder Sensordaten"
+    },
+    "I-006": {
+      "threat": "Offenlegung über das Auslesen von Diagnose, Zustand oder Konfiguration des Transducers: Konfiguration, Kalibrierung oder Prozesszustand verlassen das Gerät",
+      "cause": "Der Diagnose- / Konfigurationskanal antwortet ohne Authentisierung und bleibt im Betrieb offen",
+      "attack": "Angreifer fragt die Diagnose- oder Konfigurationsschnittstelle des Transducers ab (Serviceprotokoll, Wartungsport, Zustandstelemetrie) und liest dessen Konfiguration, Kalibrierung oder die gemessenen Prozesswerte"
     }
   }
 }

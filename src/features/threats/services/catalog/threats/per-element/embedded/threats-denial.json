@@ -110,6 +110,82 @@
       ],
       "isCustom": false,
       "domain": "embedded"
+    },
+    {
+      "id": "D-009",
+      "strideCategory": "D",
+      "elementTypes": [
+        "Sensor"
+      ],
+      "context": {
+        "stimulusDomain": [
+          "optical",
+          "acoustic",
+          "rf",
+          "electric_field",
+          "magnetic"
+        ],
+        "lossDetection": [
+          "none"
+        ]
+      },
+      "mitigations": [
+        "M-TD-D-001",
+        "M-D-011",
+        "M-TD-T-004"
+      ],
+      "verifications": [
+        "V-TD-D-001",
+        "V-D-009"
+      ],
+      "isCustom": false,
+      "domain": "embedded"
+    },
+    {
+      "id": "D-010",
+      "strideCategory": "D",
+      "elementTypes": [
+        "Actuator"
+      ],
+      "context": {
+        "safeState": [
+          "none_defined",
+          "hold_last"
+        ]
+      },
+      "mitigations": [
+        "M-TD-D-002",
+        "M-TD-D-003",
+        "M-D-014"
+      ],
+      "verifications": [
+        "V-TD-D-002"
+      ],
+      "isCustom": false,
+      "domain": "embedded"
+    },
+    {
+      "id": "D-011",
+      "strideCategory": "D",
+      "elementTypes": [
+        "Actuator"
+      ],
+      "context": {
+        "actuatorClass": [
+          "motion"
+        ],
+        "safeState": [
+          "de_energize_to_safe"
+        ]
+      },
+      "mitigations": [
+        "M-TD-D-002"
+      ],
+      "verifications": [
+        "V-TD-D-002"
+      ],
+      "isCustom": false,
+      "domain": "embedded"
     }
   ]
 }

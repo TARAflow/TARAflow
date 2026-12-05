@@ -19,6 +19,11 @@
       "threat": "Command or feedback spoofing — an attacker issues commands that appear authorized, or spoofs the actuation feedback so the controller believes the action occurred",
       "cause": "The command source and the actuation feedback are neither authenticated nor independently verified",
       "attack": "Attacker sends forged actuation commands, or forges the status/position feedback to mask non-execution"
+    },
+    "S-005": {
+      "threat": "False echo injected into an active sensor (radar, LiDAR, ultrasonic): a ghost target appears or a real one disappears",
+      "cause": "The active sensor accepts any returning signal in its band as its own echo; the probing is neither coded nor checked for timing consistency",
+      "attack": "Attacker records or synthesises the sensor's probing signal and sends a delayed or forged return (relay, spoofer, laser / RF / ultrasonic transmitter), so the sensor reports an object at a false distance or misses a real one"
     }
   }
 }

@@ -337,6 +337,14 @@ Designs: `doc/design/Open/Threat/transducer-threat-catalogue-design.md` (phase 0
   verifications (`M-TD-…`, `V-TD-…`); strong sensor / actuator settings (e.g. cryptographic
   signal authentication, diverse redundancy, an independent hardware interlock, a defined safe
   state) show the matching mitigations as already implemented on regeneration.
+- Release note (transducer phase 3, patch 28): sensors and actuators get specific threats on
+  regeneration once their facts are set — by stimulus domain (acoustic, optical, RF, magnetic,
+  thermal / mechanical, chemical), by actuator class (motion, flow, power switching, thermal,
+  dispensing, signaling), a false-echo threat for active sensors, undetected blinding for a
+  sensor without loss detection, the missing or dangerous safe state of an actuator, and an
+  information-disclosure threat for a transducer with a diagnostics, health or configuration
+  channel (a new I row). An actuator without a safe state now gets D-010 instead of the generic
+  D-008. Threats carrying analyst data surface through the reconciliation.
 - Release note (graph builder without side effects, patch 14): a DFD save that changes only
   properties (no element or flow moved, added or removed) now updates the analysis graph at
   once — before, the graph kept the previous values until the next topology change or reload,

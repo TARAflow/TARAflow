@@ -102,3 +102,26 @@ export function buildTransducerContext(graph: GraphLike, elementId: string): Tra
     unmodelledSecondaryChannels,
   };
 }
+
+/** The secondary channels that disclose what the transducer holds (phase 3, §6.1). */
+const DISCLOSING_CHANNELS = new Set(["diagnostics", "health_status", "config"]);
+
+/**
+ * The STRIDE base set of an element (transducer design §6.1, phase 3): the
+ * per-type set, plus I for a sensor or actuator that declares a diagnostics,
+ * health or configuration channel — its configuration, calibration and process
+ * state can be read out. An identity fact of the element, not a control, so it
+ * extends the base set (which the strategy never widens and classic mode keeps)
+ * rather than the STRIDE modifier. Controls never remove scope (P7).
+ */
+export function strideBaseFor(
+  element: { type: string; properties?: unknown },
+  perType: readonly string[],
+): string[] {
+  const base = [...perType];
+  if ((element.type !== "Sensor" && element.type !== "Actuator") || base.includes("I")) return base;
+  const declared = [(element.properties as Props | undefined)?.secondaryChannelCapabilities].flat();
+  if (!declared.some((v) => typeof v === "string" && DISCLOSING_CHANNELS.has(v))) return base;
+  // keep the STRIDE order
+  return ["S", "T", "R", "I", "D", "E"].filter((c) => c === "I" || base.includes(c));
+}

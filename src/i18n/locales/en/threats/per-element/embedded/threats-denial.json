@@ -39,6 +39,21 @@
       "threat": "Actuation denial — an attacker blocks or delays commands so a required physical action does not happen in time",
       "cause": "No watchdog or fail-safe on missing commands",
       "attack": "Attacker blocks or delays the command channel to prevent actuation"
+    },
+    "D-009": {
+      "threat": "Undetected blinding or saturation: the sensor reports a plausible stuck value instead of failing",
+      "cause": "The sensor has no loss detection — saturation, blinding or a stuck-at output are not flagged and look like valid readings",
+      "attack": "Attacker saturates the sensor with intense light, sound, RF or a magnetic field, so it delivers a constant, plausible value while the real measurand changes"
+    },
+    "D-010": {
+      "threat": "Denial leaves the actuator in an undefined or its last state: no safe state is reached when commands or power are lost",
+      "cause": "No safe state is defined for the actuator, or it holds its last state on loss of command",
+      "attack": "Attacker interrupts the command channel or the controller (jamming, flooding, reset), so the actuator stays where it is or behaves undefined instead of going to a safe state"
+    },
+    "D-011": {
+      "threat": "De-energizing a motion actuator releases a holding brake or load: the 'safe' state is dangerous",
+      "cause": "The safe state de-energizes the actuator although for this motion axis de-energizing releases a brake or a suspended load",
+      "attack": "Attacker forces the de-energized state (power loss, command loss, emergency stop path) on an axis that holds a load, so the load drops or the axis moves freely"
     }
   }
 }

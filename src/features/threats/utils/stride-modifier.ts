@@ -380,12 +380,14 @@ export function modifyMultiprocessStride(
 // and read properties the transducer model does not have (failSafeState,
 // physicalImpact, isHazardTarget, a redundancy of dual / triple). They are gone;
 // the base set stands as it was. Phase 3 adds I for transducers with a
-// diagnostics / health / config channel (secondaryChannelCapabilities), the one
-// property that changes the scope — controls never remove scope (P7). The safety
+// diagnostics / health / config channel (secondaryChannelCapabilities) — in the
+// base set (strideBaseFor, transducer-context.ts), not here: the strategy
+// filters the result to the base set and classic mode skips the modifiers.
+// Controls never remove scope (P7). The safety
 // context of a transducer reaches threat generation as priority, not as STRIDE
 // (safety-function-barrier-design.md S10).
 
-/** The transducer properties the STRIDE scope reads — none until phase 3. */
+/** The transducer properties the STRIDE modifier reads — none (phase 3 extends the base set instead). */
 export type SensorModifierProps = Record<string, unknown>;
 export type ActuatorModifierProps = Record<string, unknown>;
 

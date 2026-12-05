@@ -53,7 +53,7 @@ import type { IGeneratorStrategy } from "../../models/strategy-types";
 import { modulesToSource } from "../../models/strategy-types";
 import { shouldEliminateThreat } from "../threat-elimination-filter";
 import { isPhysicalCoupling, isPhysicalWorld } from "../physical-coupling-scope";
-import { buildTransducerContext } from "../transducer/transducer-context";
+import { buildTransducerContext, strideBaseFor } from "../transducer/transducer-context";
 import type { MatchScope } from "../threat-catalog-service";
 import {
   getImplementedMitigationHints,
@@ -688,7 +688,7 @@ export class ElementThreatGenerator {
   ): Threat[] {
     // Parts of an imported component get the component's threats (§7.1).
     if (project.excludedElementIds?.has(element.id)) return [];
-    const baseCategories = STRIDE_PER_ELEMENT_TYPE[element.type] || [];
+    const baseCategories = strideBaseFor(element, STRIDE_PER_ELEMENT_TYPE[element.type] || []) as StrideCategory[];
 
     // Unified pipeline — returns categories + which modules were active
     const { categories: applicableStride } = strategy.getStrideCategories(
@@ -765,7 +765,7 @@ export class ElementThreatGenerator {
     if (project.excludedElementIds?.has(element.id)) return [];
     // F4: the physical world gets no threat — not "missing" in the sync check
     if (project.dfdGraph && isPhysicalWorld(element.id, project.dfdGraph)) return [];
-    const baseCategories = STRIDE_PER_ELEMENT_TYPE[element.type] || [];
+    const baseCategories = strideBaseFor(element, STRIDE_PER_ELEMENT_TYPE[element.type] || []) as StrideCategory[];
     try {
       const { categories } = createStrategy().getStrideCategories(
         element,

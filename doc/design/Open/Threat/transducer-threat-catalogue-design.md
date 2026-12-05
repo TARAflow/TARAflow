@@ -1,6 +1,6 @@
 # TARAflow — Sensor & Actuator Threat Catalogue and Generator Support (per-element + per-interaction)
 
-**Version:** 0.2 · **Status:** phase 0 in work (0.21, roadmap §3.2 cut line row 1, R-3: phases 0 – 4 in 0.21) — phases 0 – 2 done (§12) · **Date:** 2026-11-09 · v0.2 2026-12-04
+**Version:** 0.2 · **Status:** phase 0 in work (0.21, roadmap §3.2 cut line row 1, R-3: phases 0 – 4 in 0.21) — phases 0 – 3 done (§12) · **Date:** 2026-11-09 · v0.2 2026-12-04
 **Extends / supersedes:** §8 ("Threat coupling") and the threat-related open points in §10 of `ELEMENT-sensor-actuator_v0_5.md`. The element model (§1–§7 there) is unchanged and assumed.
 **Baseline:** `main` @ `28f41fb`.
 
@@ -553,3 +553,23 @@ common-mode injection. IEC 62443: seven references of §8.1 in the IEC design §
 references wider than their sensor / actuator effects listed with their reasons (D-29).
 Examples: one threat changes — the Headlamp actuator AC1 with a defined safe state shows
 M-TD-D-002 as implemented.
+
+**Phase 3 — per-element templates (0.21 patch 28).** The 17 templates of §6.2 in the embedded
+per-element catalogue, texts en + de: S-005 (false echo, `edge.couplingMode: active_reflection`),
+T-017 – T-022 by `stimulusDomain`, T-025 – T-030 by `actuatorClass`, I-006 (`secondaryChannel`:
+diagnostics / health_status / config), D-009 (blinding with `lossDetection: none`, for the
+stimulus domains that can be saturated from a distance), D-010 (`safeState` none_defined /
+hold_last), D-011 (motion axis whose de-energized state releases the load). The generic S-003 /
+S-004 / T-015 / T-016 / D-007 / D-008 stay the fallbacks; the most specific match wins per
+category (`bySpecificity`). One deviation from §6.1: the I of a transducer with a disclosing
+channel is not added by the STRIDE modifier but by the base set (`strideBaseFor`,
+`transducer-context.ts`, read by generation and by `getEffectiveStrideCategories`) — the
+strategy filters its result to the base set and classic mode skips the modifiers, so a modifier
+rule would have been a no-op again (F1). The channel is an identity fact of the element, not a
+control (P7). Golden test: the phase-0 model changes in two lines — AC-1 / AC-2 have no
+`safeState`, the weak value `none_defined` picks D-010 instead of D-008; a second model (LiDAR
+with active reflection and a diagnostics channel, a magnetic door sensor, a motion axis, a valve
+that holds its last state) pins S-005, T-018, T-020, T-025, T-026, I-006, D-009 – D-011, the
+widened STRIDE set and classic mode. Examples (dump against patch 27): two projects change — the
+ESE laser cell SE1 (optical, no loss detection: T-018, D-009) and the Headlamp SE1 (thermal:
+T-021) and AC1 (`actuatorClass: signaling`: T-030 misleading indication); nothing else.

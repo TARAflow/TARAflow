@@ -232,6 +232,299 @@
       ],
       "isCustom": false,
       "domain": "embedded"
+    },
+    {
+      "id": "T-017",
+      "strideCategory": "T",
+      "elementTypes": [
+        "Sensor"
+      ],
+      "context": {
+        "stimulusDomain": [
+          "acoustic"
+        ]
+      },
+      "mitigations": [
+        "M-TD-T-001",
+        "M-TD-T-002",
+        "M-TD-T-003",
+        "M-TD-T-004",
+        "M-TD-T-005",
+        "M-TD-T-006"
+      ],
+      "verifications": [
+        "V-TD-T-001",
+        "V-TD-T-003",
+        "V-TD-T-004",
+        "V-TD-T-005"
+      ],
+      "isCustom": false,
+      "domain": "embedded"
+    },
+    {
+      "id": "T-018",
+      "strideCategory": "T",
+      "elementTypes": [
+        "Sensor"
+      ],
+      "context": {
+        "stimulusDomain": [
+          "optical"
+        ]
+      },
+      "mitigations": [
+        "M-TD-T-001",
+        "M-TD-T-002",
+        "M-TD-T-003",
+        "M-TD-T-004",
+        "M-TD-T-005",
+        "M-TD-T-006"
+      ],
+      "verifications": [
+        "V-TD-T-001",
+        "V-TD-T-003",
+        "V-TD-T-004",
+        "V-TD-T-005"
+      ],
+      "isCustom": false,
+      "domain": "embedded"
+    },
+    {
+      "id": "T-019",
+      "strideCategory": "T",
+      "elementTypes": [
+        "Sensor"
+      ],
+      "context": {
+        "stimulusDomain": [
+          "rf",
+          "electric_field"
+        ]
+      },
+      "mitigations": [
+        "M-TD-T-001",
+        "M-TD-T-003",
+        "M-TD-T-004",
+        "M-TD-T-005",
+        "M-TD-T-006"
+      ],
+      "verifications": [
+        "V-TD-T-001",
+        "V-TD-T-003",
+        "V-TD-T-004",
+        "V-TD-T-005"
+      ],
+      "isCustom": false,
+      "domain": "embedded"
+    },
+    {
+      "id": "T-020",
+      "strideCategory": "T",
+      "elementTypes": [
+        "Sensor"
+      ],
+      "context": {
+        "stimulusDomain": [
+          "magnetic"
+        ]
+      },
+      "mitigations": [
+        "M-TD-T-002",
+        "M-TD-T-004",
+        "M-TD-T-005"
+      ],
+      "verifications": [
+        "V-TD-T-001",
+        "V-TD-T-003",
+        "V-TD-T-004"
+      ],
+      "isCustom": false,
+      "domain": "embedded"
+    },
+    {
+      "id": "T-021",
+      "strideCategory": "T",
+      "elementTypes": [
+        "Sensor"
+      ],
+      "context": {
+        "stimulusDomain": [
+          "thermal",
+          "mechanical"
+        ]
+      },
+      "mitigations": [
+        "M-T-015",
+        "M-TD-T-004",
+        "M-TD-T-005"
+      ],
+      "verifications": [
+        "V-T-010",
+        "V-TD-T-003",
+        "V-TD-T-004"
+      ],
+      "isCustom": false,
+      "domain": "embedded"
+    },
+    {
+      "id": "T-022",
+      "strideCategory": "T",
+      "elementTypes": [
+        "Sensor"
+      ],
+      "context": {
+        "stimulusDomain": [
+          "chemical"
+        ]
+      },
+      "mitigations": [
+        "M-TD-T-004",
+        "M-TD-T-005"
+      ],
+      "verifications": [
+        "V-TD-T-003",
+        "V-TD-T-004"
+      ],
+      "isCustom": false,
+      "domain": "embedded"
+    },
+    {
+      "id": "T-025",
+      "strideCategory": "T",
+      "elementTypes": [
+        "Actuator"
+      ],
+      "context": {
+        "actuatorClass": [
+          "motion"
+        ]
+      },
+      "mitigations": [
+        "M-T-017",
+        "M-T-018",
+        "M-T-019",
+        "M-TD-D-003"
+      ],
+      "verifications": [
+        "V-T-011",
+        "V-TD-T-008"
+      ],
+      "isCustom": false,
+      "domain": "embedded"
+    },
+    {
+      "id": "T-026",
+      "strideCategory": "T",
+      "elementTypes": [
+        "Actuator"
+      ],
+      "context": {
+        "actuatorClass": [
+          "flow"
+        ]
+      },
+      "mitigations": [
+        "M-T-017",
+        "M-T-018",
+        "M-T-019"
+      ],
+      "verifications": [
+        "V-T-011",
+        "V-TD-T-008"
+      ],
+      "isCustom": false,
+      "domain": "embedded"
+    },
+    {
+      "id": "T-027",
+      "strideCategory": "T",
+      "elementTypes": [
+        "Actuator"
+      ],
+      "context": {
+        "actuatorClass": [
+          "power_switching"
+        ]
+      },
+      "mitigations": [
+        "M-T-017",
+        "M-T-019",
+        "M-TD-D-003"
+      ],
+      "verifications": [
+        "V-T-011",
+        "V-TD-T-008"
+      ],
+      "isCustom": false,
+      "domain": "embedded"
+    },
+    {
+      "id": "T-028",
+      "strideCategory": "T",
+      "elementTypes": [
+        "Actuator"
+      ],
+      "context": {
+        "actuatorClass": [
+          "thermal"
+        ]
+      },
+      "mitigations": [
+        "M-T-017",
+        "M-T-018",
+        "M-T-019"
+      ],
+      "verifications": [
+        "V-T-011",
+        "V-TD-T-008"
+      ],
+      "isCustom": false,
+      "domain": "embedded"
+    },
+    {
+      "id": "T-029",
+      "strideCategory": "T",
+      "elementTypes": [
+        "Actuator"
+      ],
+      "context": {
+        "actuatorClass": [
+          "dispensing"
+        ]
+      },
+      "mitigations": [
+        "M-T-017",
+        "M-T-018",
+        "M-T-019"
+      ],
+      "verifications": [
+        "V-T-011",
+        "V-TD-T-008"
+      ],
+      "isCustom": false,
+      "domain": "embedded"
+    },
+    {
+      "id": "T-030",
+      "strideCategory": "T",
+      "elementTypes": [
+        "Actuator"
+      ],
+      "context": {
+        "actuatorClass": [
+          "signaling"
+        ]
+      },
+      "mitigations": [
+        "M-T-017",
+        "M-TD-T-011"
+      ],
+      "verifications": [
+        "V-T-011",
+        "V-TD-T-009"
+      ],
+      "isCustom": false,
+      "domain": "embedded"
     }
   ]
 }

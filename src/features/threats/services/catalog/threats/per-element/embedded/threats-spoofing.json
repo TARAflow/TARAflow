@@ -95,6 +95,31 @@
       ],
       "isCustom": false,
       "domain": "embedded"
+    },
+    {
+      "id": "S-005",
+      "strideCategory": "S",
+      "elementTypes": [
+        "Sensor"
+      ],
+      "context": {
+        "edge": {
+          "couplingMode": [
+            "active_reflection"
+          ]
+        }
+      },
+      "mitigations": [
+        "M-TD-S-001",
+        "M-TD-T-004",
+        "M-TD-T-005"
+      ],
+      "verifications": [
+        "V-TD-S-001",
+        "V-TD-T-003"
+      ],
+      "isCustom": false,
+      "domain": "embedded"
     }
   ]
 }

@@ -59,6 +59,29 @@
       "verifications": ["V-I-003"],
       "isCustom": false,
       "domain": "embedded"
+    },
+    {
+      "id": "I-006",
+      "strideCategory": "I",
+      "elementTypes": [
+        "Sensor",
+        "Actuator"
+      ],
+      "context": {
+        "secondaryChannel": [
+          "diagnostics",
+          "health_status",
+          "config"
+        ]
+      },
+      "mitigations": [
+        "M-TD-I-001"
+      ],
+      "verifications": [
+        "V-TD-I-001"
+      ],
+      "isCustom": false,
+      "domain": "embedded"
     }
   ]
 }

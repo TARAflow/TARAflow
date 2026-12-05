@@ -24,6 +24,9 @@
 // every boundary: per element had its threats, per interaction none — now
 // both perspectives in "Unbounded Elements").
 //
+// Phase 3: AC-1 / AC-2 have no safeState — the weak value none_defined picks
+// D-010 (no safe state reached) instead of the generic D-008.
+//
 // A change of these lists is a change of the threat catalogue: bump
 // THREAT_CATALOG_VERSION (threat-catalog-version.ts) — its guard test hashes
 // fixtures without transducers and does not see it.
@@ -107,7 +110,7 @@ const PER_ELEMENT = [
   "SE-1|D||D-007|generated:classic",
   "AC-1|S||S-004|generated:classic",
   "AC-1|T||T-016|generated:classic",
-  "AC-1|D||D-008|generated:classic",
+  "AC-1|D||D-010|generated:classic",
   "DF-2|T||T-009|generated:classic",
   "DF-2|I||I-003|generated:classic",
   "DF-2|D||D-004|generated:classic",
@@ -128,7 +131,7 @@ const PER_ELEMENT = [
   "SE-2|D||D-007|generated:classic",
   "AC-2|S||S-004|generated:classic",
   "AC-2|T||T-016|generated:classic",
-  "AC-2|D||D-008|generated:classic",
+  "AC-2|D||D-010|generated:classic",
 ];
 
 const PER_INTERACTION = [
@@ -224,5 +227,90 @@ describe("transducer threats — the physical couplings are out of scope everywh
       expect(pe.has(physical), `per element ${physical}`).toBe(false);
       expect(pi.has(physical), `per interaction ${physical}`).toBe(false);
     }
+  });
+});
+
+// Phase 3 (transducer design §6.1 / §6.2): the per-element templates that read
+// the transducer facts. A second model, also built for the test:
+//
+//   TB-1 Cell: P-1 Cell Controller,
+//     SE-1 Distance LiDAR (optical, no loss detection, diagnostics channel),
+//     SE-2 Door Position (magnetic, loss detected),
+//     AC-1 Robot Axis (motion, de-energize to safe — releases the brake),
+//     AC-2 Coolant Valve (flow, holds its last state, config channel)
+//   EE-1 Physical World: DF-1 world → SE-1 (active reflection),
+//                        DF-2 world → SE-2 (passive stimulus)
+//
+// Expected: S-005 (false echo) on SE-1 only, T-018 / T-020 by stimulus domain,
+// T-025 / T-026 by actuator class, I-006 on the two transducers that declare a
+// disclosing channel (the base set widens to S, T, I, D), D-009 on the blinded
+// optical sensor without loss detection, D-011 on the motion axis whose
+// de-energized state is not safe, D-010 on the valve that holds its last state.
+const xml3 = mxfile(page("top", "Cell",
+  `<object label="Cell" type="trustboundary" id="tb"><mxCell vertex="1" parent="1" style="rounded=0;dashed=1;"><mxGeometry x="0" y="0" width="1300" height="900" as="geometry"/></mxCell></object>` +
+  node("p1", "process", "Cell Controller", "P-1", 100) +
+  node("se1", "sensor", "Distance LiDAR", "SE-1", 300) +
+  node("se2", "sensor", "Door Position", "SE-2", 500) +
+  node("ac1", "actuator", "Robot Axis", "AC-1", 700) +
+  node("ac2", "actuator", "Coolant Valve", "AC-2", 900) +
+  node("world", "externalentity", "Physical World", "EE-1", 1500) +
+  flow("df1", "reflect", "DF-1", "world", "se1") +
+  flow("df2", "field", "DF-2", "world", "se2") +
+  flow("df3", "send distance", "DF-3", "se1", "p1") +
+  flow("df4", "send door state", "DF-4", "se2", "p1") +
+  flow("df5", "send axis command", "DF-5", "p1", "ac1") +
+  flow("df6", "send valve command", "DF-6", "p1", "ac2")));
+const elements3 = [
+  { ...el("tb", "TB-1", "Cell", "TrustBoundary", 0), size: { width: 1300, height: 900 } },
+  el("p1", "P-1", "Cell Controller", "Process", 100),
+  el("se1", "SE-1", "Distance LiDAR", "Sensor", 300, { location: "internal", stimulusDomain: "optical", lossDetection: "none", secondaryChannelCapabilities: ["diagnostics"] }),
+  el("se2", "SE-2", "Door Position", "Sensor", 500, { location: "internal", stimulusDomain: "magnetic", lossDetection: "detected_failsafe" }),
+  el("ac1", "AC-1", "Robot Axis", "Actuator", 700, { location: "internal", actuatorClass: "motion", safeState: "de_energize_to_safe" }),
+  el("ac2", "AC-2", "Coolant Valve", "Actuator", 900, { location: "internal", actuatorClass: "flow", safeState: "hold_last", secondaryChannelCapabilities: ["config"] }),
+  el("world", "EE-1", "Physical World", "ExternalEntity", 1500, { entityType: "physical_environment" }),
+] as never[];
+const connections3 = [
+  c("df1", "DF-1", "reflect", "world", "se1", { medium: "physical", couplingMode: "active_reflection" }),
+  c("df2", "DF-2", "field", "world", "se2", { medium: "physical", couplingMode: "passive_stimulus" }),
+  c("df3", "DF-3", "send distance", "se1", "p1", { location: "internal_bus" }),
+  c("df4", "DF-4", "send door state", "se2", "p1", { location: "internal_bus" }),
+  c("df5", "DF-5", "send axis command", "p1", "ac1", { location: "internal_bus" }),
+  c("df6", "DF-6", "send valve command", "p1", "ac2", { location: "internal_bus" }),
+] as never[];
+const graph3 = dfdService.saveDFDFromXml({ id: "m3", name: "Cell", phaseStatus: {}, dfd: { xml: xml3, elements: elements3, connections: connections3, assets: [] } } as unknown as DFDProjectData, xml3).dfd.graph as DFDGraph;
+const project3 = { ...project, id: "m3", name: "Cell", dfdGraph: toReferenceGraph(graph3) } as unknown as ThreatProjectData;
+const transducerLines = (tables: ThreatTable[]) => lines(tables).filter((l) => /^(SE|AC)-/.test(l));
+
+const PER_ELEMENT_PHASE3 = [
+  "SE-1|S||S-005|generated:classic",
+  "SE-1|T||T-018|generated:classic",
+  "SE-1|I||I-006|generated:classic",
+  "SE-1|D||D-009|generated:classic",
+  "SE-2|S||S-003|generated:classic",
+  "SE-2|T||T-020|generated:classic",
+  "SE-2|D||D-007|generated:classic",
+  "AC-1|S||S-004|generated:classic",
+  "AC-1|T||T-025|generated:classic",
+  "AC-1|D||D-011|generated:classic",
+  "AC-2|S||S-004|generated:classic",
+  "AC-2|T||T-026|generated:classic",
+  "AC-2|I||I-006|generated:classic",
+  "AC-2|D||D-010|generated:classic",
+];
+
+describe("transducer threats — golden (phase 3, per element)", () => {
+  it("the templates follow the transducer facts", () => {
+    expect(transducerLines(elementThreatGenerator.generateThreatsForProject(project3, config))).toEqual(PER_ELEMENT_PHASE3);
+  });
+
+  it("classic mode (modifiers skipped) keeps I-006 — the I comes from the base set, not a modifier", () => {
+    const classic = { ...config, forceClassicMode: true } as ThreatConfiguration;
+    const out = transducerLines(elementThreatGenerator.generateThreatsForProject(project3, classic)).filter((l) => l.includes("|I|"));
+    expect(out.map((l) => l.split("|").slice(0, 4).join("|"))).toEqual(["SE-1|I||I-006", "AC-2|I||I-006"]);
+  });
+
+  it("the effective STRIDE set (read by the sync check) has I on the transducers with a disclosing channel, so they are not reported missing", () => {
+    const ids = ["se1", "se2", "ac1", "ac2"].map((id) => [id, elementThreatGenerator.getEffectiveStrideCategories(project3.dfdGraph!.elementsById.get(id) as never, project3)]);
+    expect(ids).toEqual([["se1", ["S", "T", "I", "D"]], ["se2", ["S", "T", "D"]], ["ac1", ["S", "T", "D"]], ["ac2", ["S", "T", "I", "D"]]]);
   });
 });
