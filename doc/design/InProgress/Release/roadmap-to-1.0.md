@@ -351,6 +351,14 @@ Designs: `doc/design/Open/Threat/transducer-threat-catalogue-design.md` (phase 0
   tampering), embedded shared-memory stores (hardware access control), multiprocess / process
   repudiation (signature verification). Nothing is removed. *Side-channel protection*: the
   tooltips say what basic and certified cover.
+- Release note (a specific threat keeps the general measures, patch 31): on regeneration
+  many threats propose more mitigations / verifications — every project changes, nothing is
+  removed. A specific threat (a gap finding such as "no update mechanism" or "crypto
+  standard not assessed", an embedded, cloud, mobile, interface or physical template, a
+  sensor / actuator template) now also lists the measures of the general threat it takes the
+  place of — e.g. a chip boundary whose crypto standard is not assessed gets debug lock,
+  readback protection, bitstream encryption and supply-chain checks again. Unfitting
+  proposals can be dismissed per threat.
 - Release note (transducer phase 3, patch 28): sensors and actuators get specific threats on
   regeneration once their facts are set — by stimulus domain (acoustic, optical, RF, magnetic,
   thermal / mechanical, chemical), by actuator class (motion, flow, power switching, thermal,
@@ -561,15 +569,27 @@ Designs: `doc/design/Open/Threat/transducer-threat-catalogue-design.md` (phase 0
     T-013, general R-006 one verification). Those measures are merged into the winners (T-001,
     I-001, E-003, T-004, T-012, R-002) — results change only by added proposals. The guard
     now also fails when an unreachable template names a measure its winner lacks.
-  - **After the RC:** a context of its own for the alternatives that describe a genuinely
-    different case (e.g. embedded T-006 OT protocol tampering vs. T-004 firmware tampering —
-    same `technology` values today), so they are generated where they fit.
-  - **Found, to decide (0.22, before the RC):** on a chip boundary the gap template T-005
-    (`cryptoStandard: not_assessed`, a weak value — also when the field is unset) wins the T
-    slot over embedded T-001, so secure boot, readback protection and supply-chain measures
-    are proposed only once `cryptoStandard` is assessed. The same pattern as the gap template
-    I-001 (item 24): a gap finding displaces the element's own threat. The pairwise guard
-    does not see it (different keys, higher specificity — by design).
+  - Correction (review of patch 30): the merge of patch 30 reached further than embedded
+    T-006 — T-006 has two of the seven `technology` values of T-004 (protocol_stack, driver),
+    so a bootloader process now also gets M-T-002 / M-T-010 / V-IF-T-001; R-006 was
+    Multiprocess only, V-R-002 now reaches Process too. Harmless (proposals, dismissible) but
+    not a fit — see the 0.22 item below.
+  - Item 49 (patch 31, review of patch 30): **a template that wins a slot proposes at least
+    the measures of every more general template it displaces there** (one that matches
+    wherever the winner matches) — a more specific template is a specialisation, so modelling
+    more precisely (or the worst-case assumption for an unset control, FX-7) never loses
+    proposals. Started with the gap template T-005 on chip boundaries (crypto standard not
+    assessed, assumed when unset: secure boot was there, but debug lock, readback
+    protection, bitstream encryption and supply chain were lost); every gap template and many
+    specific templates did the same. Guard `catalog-displacement.test.ts` with the real
+    matcher (every pair of templates of a slot, every context that could meet both); 83
+    templates gained measures, nothing removed. Not item 24's solution (that one was a leak,
+    not a displacement). Seven measures are **not inherited** on purpose, each with its
+    reason in the guard (e.g. wireless interface D-009 without ESD protection, a blinded
+    sensor without flood rate limiting, an axis whose de-energized state is the hazard
+    without "enter safe state", on-board bus / debug port / shared memory without TLS).
+    Sibling templates (two specialisations matching one context, neither more general) are
+    not merged — that would give every template of a category the measures of all.
 - **EMB3D hardware templates** (EMB-2a, same doc §4.5): TID-103 microarchitectural side
   channels (`chipType: som`), TID-105 fault injection (ChipBoundary, `tamperProtection`),
   TID-118 electrical damage through a peripheral port (Interface `usb`). Physical attacks —
@@ -603,6 +623,13 @@ Designs: `doc/design/Open/Threat/transducer-threat-catalogue-design.md` (phase 0
   `keyRenewal` (fields since 0.18, so far DFD warnings only); then F-7 certificate
   management (CR 1.8). EN 18031 asks for the same properties (secure update, cryptographic
   keys).
+- **Embedded T-006 with a context of its own** (review of patch 30; before the RC — it
+  changes results, rule 1): OT protocol data tampering (`technology` protocol_stack / driver
+  plus a distinguishing key, e.g. a protocol on the process) so it is generated where it fits
+  instead of only offered in the create-threat dialog; then M-T-002 / M-T-010 / V-IF-T-001
+  leave T-004 again (patch 30 merged them, a bootloader does not need them). The same check
+  for the other manual alternatives of `catalog-unreachable-templates.test.ts` that describe
+  a genuinely different case.
 - **EMB3D update / credential templates** (EMB-2b, user 2026-12-02,
   `embedrisk-input-emb3d-slc-design.md` §4.5): threats for properties that feed no template
   today, or not for this threat (TID-210, TID-217: `updateMechanism` feeds only the
@@ -728,6 +755,12 @@ list — users review once instead of twice; the rest changes no values.
 ## 5. After 1.0 (1.x)
 
 - Issue trackers Polarion, Redmine, Gitee.
+- **Several threats per element and STRIDE category** (review of patch 30): today one
+  template wins each slot, so sibling templates (two specialisations that both match, e.g.
+  a gap finding and the element's own threat) compete and one is only offered in the
+  create-threat dialog. Several threats per slot changes the threat identity (element +
+  STRIDE) — a schema and reconciliation question, with a release note. Until then the
+  displacement rule of 0.21 item 49 keeps the measures of the more general templates.
 - **Rating suggestions** (model field purpose phase 3: suggestions from a validated hint
   table, starting with the window of opportunity; report "rating basis") — additive, they
   change values only of new ratings and need the hint table (D6).

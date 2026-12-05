@@ -29,8 +29,8 @@
       "context": {
         "technology": ["flash", "eeprom", "nvram"]
       },
-      "mitigations": ["M-CB-I-001", "M-I-001", "M-I-003", "M-I-006"],
-      "verifications": ["V-CB-I-001", "V-I-001"],
+      "mitigations": ["M-CB-I-001", "M-I-001", "M-I-003", "M-I-006", "M-I-004"],
+      "verifications": ["V-CB-I-001", "V-I-001", "V-I-003"],
       "isCustom": false,
       "domain": "embedded"
     },
@@ -42,8 +42,8 @@
         "technology": ["shared_memory"],
         "storeAccessModel": ["direct_access"]
       },
-      "mitigations": ["M-I-009", "M-I-008", "M-I-001"],
-      "verifications": ["V-I-006", "V-I-003"],
+      "mitigations": ["M-I-009", "M-I-008", "M-I-001", "M-I-003", "M-I-006", "M-I-004"],
+      "verifications": ["V-I-006", "V-I-003", "V-I-001"],
       "isCustom": false,
       "domain": "embedded"
     },
@@ -55,8 +55,8 @@
         "technology": ["shared_memory", "mmio_register"],
         "storeAccessModel": ["direct_access"]
       },
-      "mitigations": ["M-I-008", "M-I-003", "M-I-006"],
-      "verifications": ["V-I-003"],
+      "mitigations": ["M-I-008", "M-I-003", "M-I-006", "M-I-001", "M-I-004"],
+      "verifications": ["V-I-003", "V-I-001"],
       "isCustom": false,
       "domain": "embedded"
     },

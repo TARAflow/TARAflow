@@ -15,7 +15,8 @@
       "mitigations": [
         "M-S-001",
         "M-S-002",
-        "M-S-004"
+        "M-S-004",
+        "M-S-008"
       ],
       "verifications": [
         "V-S-001",

@@ -9,8 +9,8 @@
       "context": {
         "systemClass": ["embedded_controller", "safety_system"]
       },
-      "mitigations": ["M-E-001", "M-E-006", "M-IF-E-001", "M-E-007", "M-I-006"],
-      "verifications": ["V-E-001", "V-E-004", "V-IF-E-001"],
+      "mitigations": ["M-E-001", "M-E-006", "M-IF-E-001", "M-E-007", "M-I-006", "M-E-002", "M-E-003", "M-E-005"],
+      "verifications": ["V-E-001", "V-E-004", "V-IF-E-001", "V-E-002", "V-E-003"],
       "isCustom": false,
       "domain": "embedded"
     },
@@ -21,8 +21,8 @@
       "context": {
         "systemClass": ["embedded_controller", "scada_hmi", "gateway"]
       },
-      "mitigations": ["M-E-001", "M-E-006", "M-CB-E-001"],
-      "verifications": ["V-E-001", "V-E-004", "V-CB-E-001"],
+      "mitigations": ["M-E-001", "M-E-006", "M-CB-E-001", "M-E-002", "M-E-003", "M-E-005"],
+      "verifications": ["V-E-001", "V-E-004", "V-CB-E-001", "V-E-002", "V-E-003"],
       "isCustom": false,
       "domain": "embedded"
     },
@@ -61,8 +61,8 @@
           "protocol_stack"
         ]
       },
-      "mitigations": ["M-CB-E-001", "M-CB-E-002", "M-E-001", "M-E-007"],
-      "verifications": ["V-CB-E-001", "V-E-001"],
+      "mitigations": ["M-CB-E-001", "M-CB-E-002", "M-E-001", "M-E-007", "M-E-002", "M-E-003", "M-E-005"],
+      "verifications": ["V-CB-E-001", "V-E-001", "V-E-002", "V-E-003"],
       "isCustom": false,
       "domain": "embedded"
     }

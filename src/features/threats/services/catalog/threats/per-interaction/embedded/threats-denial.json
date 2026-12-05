@@ -36,7 +36,7 @@
         ]
       },
       "mitigations": ["M-D-001", "M-D-003", "M-IF-D-001", "M-IF-D-003"],
-      "verifications": ["V-D-001", "V-IF-D-001"],
+      "verifications": ["V-D-001", "V-IF-D-001", "V-D-003"],
       "isCustom": false,
       "domain": "embedded"
     },
@@ -48,8 +48,8 @@
         "location": ["field_cable"],
         "redundancy": ["none"]
       },
-      "mitigations": ["M-D-007", "M-D-008", "M-D-001"],
-      "verifications": ["V-D-006", "V-D-001"],
+      "mitigations": ["M-D-007", "M-D-008", "M-D-001", "M-D-003"],
+      "verifications": ["V-D-006", "V-D-001", "V-D-003"],
       "isCustom": false,
       "domain": "embedded"
     },
@@ -60,8 +60,8 @@
       "context": {
         "safetyFunction": ["emergency_stop", "safety_gate"]
       },
-      "mitigations": ["M-D-008", "M-D-001", "M-D-007"],
-      "verifications": ["V-D-007", "V-D-006"],
+      "mitigations": ["M-D-008", "M-D-001", "M-D-007", "M-D-003"],
+      "verifications": ["V-D-007", "V-D-006", "V-D-001", "V-D-003"],
       "isCustom": false,
       "domain": "embedded"
     },
@@ -73,8 +73,8 @@
         "technology": ["shared_memory"],
         "storeAccessModel": ["direct_access"]
       },
-      "mitigations": ["M-D-010", "M-D-002"],
-      "verifications": ["V-D-008", "V-D-004"],
+      "mitigations": ["M-D-010", "M-D-002", "M-D-001", "M-D-003"],
+      "verifications": ["V-D-008", "V-D-004", "V-D-001", "V-D-003"],
       "isCustom": false,
       "domain": "embedded"
     }

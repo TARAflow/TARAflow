@@ -21,7 +21,8 @@
       ],
       "verifications": [
         "V-T-001",
-        "V-T-002"
+        "V-T-002",
+        "V-T-004"
       ],
       "isCustom": false,
       "domain": "cloud"

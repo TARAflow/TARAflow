@@ -42,8 +42,8 @@
       "context": {
         "interfaceType": ["jtag", "swd", "serial"]
       },
-      "mitigations": ["M-CB-T-001", "M-CB-T-002", "M-CB-E-001"],
-      "verifications": ["V-CB-T-001", "V-CB-T-002", "V-CB-E-001"],
+      "mitigations": ["M-CB-T-001", "M-CB-T-002", "M-CB-E-001", "M-T-001", "M-T-002"],
+      "verifications": ["V-CB-T-001", "V-CB-T-002", "V-CB-E-001", "V-T-001", "V-T-002"],
       "isCustom": false,
       "domain": "embedded"
     },
@@ -60,7 +60,7 @@
         ]
       },
       "mitigations": ["M-T-001", "M-T-002", "M-T-004"],
-      "verifications": ["V-T-001", "V-T-004"],
+      "verifications": ["V-T-001", "V-T-004", "V-T-002"],
       "isCustom": false,
       "domain": "embedded"
     },
@@ -88,8 +88,8 @@
       "context": {
         "location": ["field_cable", "in_enclosure", "on_board"]
       },
-      "mitigations": ["M-T-008", "M-T-009", "M-T-001"],
-      "verifications": ["V-T-006", "V-T-001"],
+      "mitigations": ["M-T-008", "M-T-009", "M-T-001", "M-T-002"],
+      "verifications": ["V-T-006", "V-T-001", "V-T-002"],
       "isCustom": false,
       "domain": "embedded"
     },
@@ -107,7 +107,7 @@
         ]
       },
       "mitigations": ["M-T-011", "M-T-001", "M-T-002"],
-      "verifications": ["V-T-007", "V-T-001"],
+      "verifications": ["V-T-007", "V-T-001", "V-T-002"],
       "isCustom": false,
       "domain": "embedded"
     },
@@ -128,8 +128,8 @@
         ],
         "accessMode": ["read_write"]
       },
-      "mitigations": ["M-T-010", "M-T-001", "M-I-007"],
-      "verifications": ["V-T-001", "V-IF-T-001"],
+      "mitigations": ["M-T-010", "M-T-001", "M-I-007", "M-T-002", "M-T-008"],
+      "verifications": ["V-T-001", "V-IF-T-001", "V-T-002"],
       "isCustom": false,
       "domain": "embedded"
     },
@@ -141,8 +141,8 @@
         "technology": ["shared_memory", "mmio_register"],
         "storeAccessModel": ["direct_access"]
       },
-      "mitigations": ["M-T-013", "M-T-004", "M-T-001"],
-      "verifications": ["V-T-008", "V-T-001"],
+      "mitigations": ["M-T-013", "M-T-004", "M-T-001", "M-T-002"],
+      "verifications": ["V-T-008", "V-T-001", "V-T-002"],
       "isCustom": false,
       "domain": "embedded"
     },
@@ -154,8 +154,8 @@
         "technology": ["shared_memory", "mmio_register"],
         "storeAccessModel": ["direct_access"]
       },
-      "mitigations": ["M-I-008", "M-T-013", "M-T-001"],
-      "verifications": ["V-I-003", "V-T-008", "V-T-001"],
+      "mitigations": ["M-I-008", "M-T-013", "M-T-001", "M-T-002"],
+      "verifications": ["V-I-003", "V-T-008", "V-T-001", "V-T-002"],
       "isCustom": false,
       "domain": "embedded"
     }

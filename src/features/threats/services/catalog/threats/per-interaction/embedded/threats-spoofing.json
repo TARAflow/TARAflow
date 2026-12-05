@@ -18,11 +18,13 @@
         "M-S-001",
         "M-S-002",
         "M-S-003",
-        "M-S-008"
+        "M-S-008",
+        "M-S-004"
       ],
       "verifications": [
         "V-S-001",
-        "V-S-004"
+        "V-S-004",
+        "V-S-003"
       ],
       "isCustom": false,
       "domain": "embedded"
@@ -41,11 +43,14 @@
       },
       "mitigations": [
         "M-S-001",
-        "M-S-003"
+        "M-S-003",
+        "M-S-002",
+        "M-S-005"
       ],
       "verifications": [
         "V-S-001",
-        "V-S-004"
+        "V-S-004",
+        "V-S-003"
       ],
       "isCustom": false,
       "domain": "embedded"
@@ -69,11 +74,13 @@
       "mitigations": [
         "M-S-001",
         "M-S-002",
-        "M-S-008"
+        "M-S-008",
+        "M-S-004"
       ],
       "verifications": [
         "V-S-001",
-        "V-IF-S-001"
+        "V-IF-S-001",
+        "V-S-003"
       ],
       "isCustom": false,
       "domain": "embedded"

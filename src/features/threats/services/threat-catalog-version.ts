@@ -40,7 +40,9 @@ import type { ThreatData } from "../models/threat-types";
  *       ChipBoundary F-1 (chipType se) and F-2 (side-channel protection marks
  *       countermeasures), one side-channel template per chip type (I-013 se,
  *       I-014 fpga, I-015 mcu — item 47), the measures of unreachable
- *       templates merged into their winners (item 48), transducer phases 2 and 3
+ *       templates merged into their winners (item 48), a winner proposes the
+ *       measures of the more general templates it displaces (item 49),
+ *       transducer phases 2 and 3
  *
  * One bump per release, at its first change of the generation: later changes
  * in the same (unreleased) release update the pinned hashes of the guard test

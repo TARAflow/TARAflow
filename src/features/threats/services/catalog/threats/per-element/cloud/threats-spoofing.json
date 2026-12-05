@@ -17,11 +17,13 @@
       "mitigations": [
         "M-S-001",
         "M-S-002",
-        "M-S-004"
+        "M-S-004",
+        "M-S-003"
       ],
       "verifications": [
         "V-S-001",
-        "V-S-003"
+        "V-S-003",
+        "V-S-004"
       ],
       "isCustom": false,
       "domain": "cloud"

@@ -49,11 +49,13 @@
       "mitigations": [
         "M-S-001",
         "M-S-002",
-        "M-S-008"
+        "M-S-008",
+        "M-S-003"
       ],
       "verifications": [
         "V-S-001",
-        "V-IF-S-001"
+        "V-IF-S-001",
+        "V-S-004"
       ],
       "isCustom": false,
       "domain": "embedded"
@@ -112,11 +114,16 @@
       "mitigations": [
         "M-TD-S-001",
         "M-TD-T-004",
-        "M-TD-T-005"
+        "M-TD-T-005",
+        "M-S-009",
+        "M-S-010",
+        "M-S-011"
       ],
       "verifications": [
         "V-TD-S-001",
-        "V-TD-T-003"
+        "V-TD-T-003",
+        "V-S-006",
+        "V-S-007"
       ],
       "isCustom": false,
       "domain": "embedded"

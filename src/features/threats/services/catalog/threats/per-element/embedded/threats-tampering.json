@@ -53,8 +53,9 @@
         "M-IF-T-001",
         "M-T-006",
         "M-T-007"
-      , "M-T-002", "M-T-010"],
-      "verifications": ["V-CB-T-001", "V-T-001", "V-IF-T-001"],
+      , "M-T-002", "M-T-010",
+        "M-T-004"],
+      "verifications": ["V-CB-T-001", "V-T-001", "V-IF-T-001", "V-T-004"],
       "isCustom": false,
       "domain": "embedded"
     },
@@ -66,7 +67,7 @@
         "technology": ["flash", "eeprom", "nvram"]
       },
       "mitigations": ["M-CB-T-002", "M-T-001", "M-T-003", "M-I-008"],
-      "verifications": ["V-CB-T-002", "V-T-001"],
+      "verifications": ["V-CB-T-002", "V-T-001", "V-T-003"],
       "isCustom": false,
       "domain": "embedded"
     },
@@ -89,7 +90,7 @@
       "context": {
         "systemClass": ["embedded_controller", "safety_system"]
       },
-      "mitigations": ["M-T-001", "M-T-004", "M-T-006", "M-T-007"],
+      "mitigations": ["M-T-001", "M-T-004", "M-T-006", "M-T-007", "M-T-002"],
       "verifications": ["V-T-001", "V-T-004"],
       "isCustom": false,
       "domain": "embedded"
@@ -101,8 +102,8 @@
       "context": {
         "systemClass": ["embedded_controller", "scada_hmi", "gateway"]
       },
-      "mitigations": ["M-T-001", "M-T-003", "M-T-007"],
-      "verifications": ["V-T-001", "V-T-003"],
+      "mitigations": ["M-T-001", "M-T-003", "M-T-007", "M-T-002", "M-T-004"],
+      "verifications": ["V-T-001", "V-T-003", "V-T-004"],
       "isCustom": false,
       "domain": "embedded"
     },
@@ -113,8 +114,8 @@
       "context": {
         "location": ["field_cable", "in_enclosure", "on_board"]
       },
-      "mitigations": ["M-T-008", "M-T-009", "M-T-001"],
-      "verifications": ["V-T-006", "V-T-001"],
+      "mitigations": ["M-T-008", "M-T-009", "M-T-001", "M-T-002"],
+      "verifications": ["V-T-006", "V-T-001", "V-T-002"],
       "isCustom": false,
       "domain": "embedded"
     },
@@ -132,7 +133,7 @@
         ]
       },
       "mitigations": ["M-T-011", "M-T-001", "M-T-002"],
-      "verifications": ["V-T-007", "V-T-001"],
+      "verifications": ["V-T-007", "V-T-001", "V-T-002"],
       "isCustom": false,
       "domain": "embedded"
     },
@@ -153,8 +154,8 @@
         ],
         "accessMode": ["read_write"]
       },
-      "mitigations": ["M-T-010", "M-T-001", "M-I-007"],
-      "verifications": ["V-T-001", "V-IF-T-001"],
+      "mitigations": ["M-T-010", "M-T-001", "M-I-007", "M-T-002"],
+      "verifications": ["V-T-001", "V-IF-T-001", "V-T-002"],
       "isCustom": false,
       "domain": "embedded"
     },
@@ -166,8 +167,8 @@
         "technology": ["shared_memory", "mmio_register"],
         "storeAccessModel": ["direct_access"]
       },
-      "mitigations": ["M-T-013", "M-T-004", "M-T-001", "M-I-008"],
-      "verifications": ["V-T-008", "V-T-004", "V-T-001", "V-I-003"],
+      "mitigations": ["M-T-013", "M-T-004", "M-T-001", "M-I-008", "M-T-003"],
+      "verifications": ["V-T-008", "V-T-004", "V-T-001", "V-I-003", "V-T-003"],
       "isCustom": false,
       "domain": "embedded"
     },
@@ -250,13 +251,18 @@
         "M-TD-T-003",
         "M-TD-T-004",
         "M-TD-T-005",
-        "M-TD-T-006"
+        "M-TD-T-006",
+        "M-T-014",
+        "M-T-015",
+        "M-T-016"
       ],
       "verifications": [
         "V-TD-T-001",
         "V-TD-T-003",
         "V-TD-T-004",
-        "V-TD-T-005"
+        "V-TD-T-005",
+        "V-T-009",
+        "V-T-010"
       ],
       "isCustom": false,
       "domain": "embedded"
@@ -278,13 +284,18 @@
         "M-TD-T-003",
         "M-TD-T-004",
         "M-TD-T-005",
-        "M-TD-T-006"
+        "M-TD-T-006",
+        "M-T-014",
+        "M-T-015",
+        "M-T-016"
       ],
       "verifications": [
         "V-TD-T-001",
         "V-TD-T-003",
         "V-TD-T-004",
-        "V-TD-T-005"
+        "V-TD-T-005",
+        "V-T-009",
+        "V-T-010"
       ],
       "isCustom": false,
       "domain": "embedded"
@@ -306,13 +317,18 @@
         "M-TD-T-003",
         "M-TD-T-004",
         "M-TD-T-005",
-        "M-TD-T-006"
+        "M-TD-T-006",
+        "M-T-014",
+        "M-T-015",
+        "M-T-016"
       ],
       "verifications": [
         "V-TD-T-001",
         "V-TD-T-003",
         "V-TD-T-004",
-        "V-TD-T-005"
+        "V-TD-T-005",
+        "V-T-009",
+        "V-T-010"
       ],
       "isCustom": false,
       "domain": "embedded"
@@ -331,12 +347,17 @@
       "mitigations": [
         "M-TD-T-002",
         "M-TD-T-004",
-        "M-TD-T-005"
+        "M-TD-T-005",
+        "M-T-014",
+        "M-T-015",
+        "M-T-016"
       ],
       "verifications": [
         "V-TD-T-001",
         "V-TD-T-003",
-        "V-TD-T-004"
+        "V-TD-T-004",
+        "V-T-009",
+        "V-T-010"
       ],
       "isCustom": false,
       "domain": "embedded"
@@ -356,12 +377,15 @@
       "mitigations": [
         "M-T-015",
         "M-TD-T-004",
-        "M-TD-T-005"
+        "M-TD-T-005",
+        "M-T-014",
+        "M-T-016"
       ],
       "verifications": [
         "V-T-010",
         "V-TD-T-003",
-        "V-TD-T-004"
+        "V-TD-T-004",
+        "V-T-009"
       ],
       "isCustom": false,
       "domain": "embedded"
@@ -379,11 +403,16 @@
       },
       "mitigations": [
         "M-TD-T-004",
-        "M-TD-T-005"
+        "M-TD-T-005",
+        "M-T-014",
+        "M-T-015",
+        "M-T-016"
       ],
       "verifications": [
         "V-TD-T-003",
-        "V-TD-T-004"
+        "V-TD-T-004",
+        "V-T-009",
+        "V-T-010"
       ],
       "isCustom": false,
       "domain": "embedded"
@@ -407,7 +436,8 @@
       ],
       "verifications": [
         "V-T-011",
-        "V-TD-T-008"
+        "V-TD-T-008",
+        "V-T-012"
       ],
       "isCustom": false,
       "domain": "embedded"
@@ -430,7 +460,8 @@
       ],
       "verifications": [
         "V-T-011",
-        "V-TD-T-008"
+        "V-TD-T-008",
+        "V-T-012"
       ],
       "isCustom": false,
       "domain": "embedded"
@@ -449,11 +480,13 @@
       "mitigations": [
         "M-T-017",
         "M-T-019",
-        "M-TD-D-003"
+        "M-TD-D-003",
+        "M-T-018"
       ],
       "verifications": [
         "V-T-011",
-        "V-TD-T-008"
+        "V-TD-T-008",
+        "V-T-012"
       ],
       "isCustom": false,
       "domain": "embedded"
@@ -476,7 +509,8 @@
       ],
       "verifications": [
         "V-T-011",
-        "V-TD-T-008"
+        "V-TD-T-008",
+        "V-T-012"
       ],
       "isCustom": false,
       "domain": "embedded"
@@ -499,7 +533,8 @@
       ],
       "verifications": [
         "V-T-011",
-        "V-TD-T-008"
+        "V-TD-T-008",
+        "V-T-012"
       ],
       "isCustom": false,
       "domain": "embedded"
@@ -517,11 +552,14 @@
       },
       "mitigations": [
         "M-T-017",
-        "M-TD-T-011"
+        "M-TD-T-011",
+        "M-T-018",
+        "M-T-019"
       ],
       "verifications": [
         "V-T-011",
-        "V-TD-T-009"
+        "V-TD-T-009",
+        "V-T-012"
       ],
       "isCustom": false,
       "domain": "embedded"

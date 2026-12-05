@@ -10,7 +10,7 @@
         "protocol": ["spi", "i2c", "uart", "can", "lin"]
       },
       "mitigations": ["M-I-001", "M-I-002", "M-IF-I-001", "M-IF-I-002"],
-      "verifications": ["V-I-001", "V-IF-I-001"],
+      "verifications": ["V-I-001", "V-IF-I-001", "V-I-002"],
       "isCustom": false,
       "domain": "embedded"
     },
@@ -22,7 +22,7 @@
         "interfaceType": ["jtag", "swd", "serial"]
       },
       "mitigations": ["M-CB-I-001", "M-CB-E-001", "M-IF-DBG-002"],
-      "verifications": ["V-CB-I-001", "V-CB-E-001"],
+      "verifications": ["V-CB-I-001", "V-CB-E-001", "V-I-001", "V-I-002"],
       "isCustom": false,
       "domain": "embedded"
     },
@@ -35,7 +35,7 @@
         "storeAccessModel": ["direct_access"]
       },
       "mitigations": ["M-I-009", "M-I-008", "M-I-001"],
-      "verifications": ["V-I-006", "V-I-003"],
+      "verifications": ["V-I-006", "V-I-003", "V-I-001", "V-I-002"],
       "isCustom": false,
       "domain": "embedded"
     }

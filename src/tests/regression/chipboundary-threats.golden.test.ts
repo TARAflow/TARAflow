@@ -32,6 +32,12 @@
 // are in the winners E-003 (+ secure boot) and I-001 (+ debug lock, readback
 // protection; CB-4, a SoM, has no side-channel template of its own).
 //
+// Item 49 (patch 31): a winner proposes the measures of the more general
+// templates it displaces — the gap template T-005 (crypto standard not
+// assessed, assumed when unset) now brings debug lock, readback protection,
+// bitstream encryption and supply chain from embedded T-001; the side-channel
+// templates bring debug lock and readback protection from embedded I-001.
+//
 // A change of these lists is a change of the threat catalogue: bump
 // THREAT_CATALOG_VERSION (threat-catalog-version.ts) — once per release.
 
@@ -86,20 +92,20 @@ const PER_ELEMENT = [
   "DF-1|D||D-003|M-D-001,M-D-003",
   "EE-1|S||S-001|M-S-001,M-S-002,M-S-004",
   "EE-1|R||R-001|M-R-001,M-R-002",
-  "CB-1|T||T-005|M-T-012,M-CB-T-001",
-  "CB-1|I||I-015|M-CB-I-001,M-CB-SCA-001,M-CB-SCA-002,M-CB-SCA-003,M-CB-SCA-004,M-IF-I-002",
+  "CB-1|T||T-005|M-T-012,M-CB-T-001,M-CB-E-001,M-CB-T-002,M-CB-T-003,M-CB-T-004",
+  "CB-1|I||I-015|M-CB-I-001,M-CB-SCA-001,M-CB-SCA-002,M-CB-SCA-003,M-CB-SCA-004,M-IF-I-002,M-CB-E-001,M-CB-T-002",
   "CB-1|E||E-003|M-CB-E-001,M-CB-E-002,M-CB-T-001",
-  "CB-2|T||T-005|M-T-012,M-CB-T-001",
-  "CB-2|I||I-013|M-CB-I-001,M-CB-SCA-001,M-CB-SCA-004,M-IF-I-002",
+  "CB-2|T||T-005|M-T-012,M-CB-T-001,M-CB-E-001,M-CB-T-002,M-CB-T-003,M-CB-T-004",
+  "CB-2|I||I-013|M-CB-I-001,M-CB-SCA-001,M-CB-SCA-004,M-IF-I-002,M-CB-E-001,M-CB-T-002",
   "CB-2|E||E-003|M-CB-E-001,M-CB-E-002,M-CB-T-001",
-  "CB-3|T||T-005|M-T-012,M-CB-T-001",
-  "CB-3|I||I-014|M-CB-I-001,M-CB-SCA-001,M-CB-SCA-002,M-CB-SCA-004,M-IF-I-002",
+  "CB-3|T||T-005|M-T-012,M-CB-T-001,M-CB-E-001,M-CB-T-002,M-CB-T-003,M-CB-T-004",
+  "CB-3|I||I-014|M-CB-I-001,M-CB-SCA-001,M-CB-SCA-002,M-CB-SCA-004,M-IF-I-002,M-CB-E-001,M-CB-T-002",
   "CB-3|E||E-003|M-CB-E-001,M-CB-E-002,M-CB-T-001",
-  "CB-4|T||T-005|M-T-012,M-CB-T-001",
+  "CB-4|T||T-005|M-T-012,M-CB-T-001,M-CB-E-001,M-CB-T-002,M-CB-T-003,M-CB-T-004",
   "CB-4|I||I-001|M-CB-I-001,M-CB-E-001,M-CB-T-002",
   "CB-4|E||E-003|M-CB-E-001,M-CB-E-002,M-CB-T-001",
-  "CB-5|T||T-005|M-T-012,M-CB-T-001",
-  "CB-5|I||I-015|M-CB-I-001,M-CB-SCA-001,M-CB-SCA-002,M-CB-SCA-003,M-CB-SCA-004,M-IF-I-002", // F-2: the threat stays, its countermeasures implemented (below)
+  "CB-5|T||T-005|M-T-012,M-CB-T-001,M-CB-E-001,M-CB-T-002,M-CB-T-003,M-CB-T-004",
+  "CB-5|I||I-015|M-CB-I-001,M-CB-SCA-001,M-CB-SCA-002,M-CB-SCA-003,M-CB-SCA-004,M-IF-I-002,M-CB-E-001,M-CB-T-002", // F-2: the threat stays, its countermeasures implemented (below)
   "CB-5|E||E-003|M-CB-E-001,M-CB-E-002,M-CB-T-001",
 ];
 
@@ -127,7 +133,7 @@ describe("chip boundary threats — golden", () => {
     expect(candidates).toContain("embedded:I-001");
     expect(candidates[0]).toBe("physical:I-015");
     const mcuI = lines(elementThreatGenerator.generateThreatsForProject(project, config)).filter((l) => l.startsWith("CB-1|I|"));
-    expect(mcuI).toEqual(["CB-1|I||I-015|M-CB-I-001,M-CB-SCA-001,M-CB-SCA-002,M-CB-SCA-003,M-CB-SCA-004,M-IF-I-002"]);
+    expect(mcuI).toEqual(["CB-1|I||I-015|M-CB-I-001,M-CB-SCA-001,M-CB-SCA-002,M-CB-SCA-003,M-CB-SCA-004,M-IF-I-002,M-CB-E-001,M-CB-T-002"]);
   });
 
   it("F-2: a certified chip keeps its side-channel threat; the countermeasures are marked implemented", () => {

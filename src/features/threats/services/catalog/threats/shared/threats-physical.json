@@ -19,8 +19,8 @@
       "context": {
         "debugInterfaceAccessible": true
       },
-      "mitigations": ["M-CB-T-001", "M-CB-T-002", "M-CB-E-001", "M-PB-T-003"],
-      "verifications": ["V-CB-T-001", "V-CB-T-002", "V-PB-T-003"],
+      "mitigations": ["M-CB-T-001", "M-CB-T-002", "M-CB-E-001", "M-PB-T-003", "M-T-001", "M-IF-T-001", "M-IF-T-003", "M-PB-T-001", "M-PB-T-006", "M-PB-T-002"],
+      "verifications": ["V-CB-T-001", "V-CB-T-002", "V-PB-T-003", "V-T-001", "V-IF-T-001", "V-PB-T-001"],
       "isCustom": false,
       "domain": "physical"
     },
@@ -31,8 +31,8 @@
       "context": {
         "removableMediaAccessible": true
       },
-      "mitigations": ["M-IF-T-002", "M-IF-T-004", "M-PB-T-004"],
-      "verifications": ["V-IF-T-001", "V-PB-T-004"],
+      "mitigations": ["M-IF-T-002", "M-IF-T-004", "M-PB-T-004", "M-T-001", "M-IF-T-001", "M-IF-T-003", "M-PB-T-001", "M-PB-T-006", "M-PB-T-002"],
+      "verifications": ["V-IF-T-001", "V-PB-T-004", "V-T-001", "V-PB-T-001"],
       "isCustom": false,
       "domain": "physical"
     },
@@ -43,8 +43,8 @@
       "context": {
         "physicalMobility": ["portable", "removable"]
       },
-      "mitigations": ["M-T-001", "M-IF-T-003", "M-PB-T-005"],
-      "verifications": ["V-T-001", "V-I-001"],
+      "mitigations": ["M-T-001", "M-IF-T-003", "M-PB-T-005", "M-IF-T-001", "M-PB-T-001", "M-PB-T-006", "M-PB-T-002"],
+      "verifications": ["V-T-001", "V-I-001", "V-IF-T-001", "V-PB-T-001"],
       "isCustom": false,
       "domain": "physical"
     },
@@ -65,8 +65,8 @@
       "context": {
         "removableMediaAccessible": true
       },
-      "mitigations": ["M-I-002", "M-IF-I-002", "M-PB-T-004"],
-      "verifications": ["V-I-001", "V-PB-T-004"],
+      "mitigations": ["M-I-002", "M-IF-I-002", "M-PB-T-004", "M-I-001", "M-IF-I-001", "M-CB-I-001"],
+      "verifications": ["V-I-001", "V-PB-T-004", "V-IF-I-001"],
       "isCustom": false,
       "domain": "physical"
     },
@@ -87,8 +87,8 @@
       "context": {
         "physicalMobility": ["portable"]
       },
-      "mitigations": ["M-D-004", "M-D-005", "M-PB-T-005"],
-      "verifications": ["V-D-001", "V-D-004"],
+      "mitigations": ["M-D-004", "M-D-005", "M-PB-T-005", "M-PB-D-001", "M-PB-T-006"],
+      "verifications": ["V-D-001", "V-D-004", "V-IF-T-001"],
       "isCustom": false,
       "domain": "physical"
     },
@@ -134,8 +134,8 @@
       "context": {
         "debugInterfaceAccessible": true
       },
-      "mitigations": ["M-CB-E-001", "M-CB-E-002", "M-CB-T-001", "M-PB-T-003"],
-      "verifications": ["V-CB-E-001", "V-CB-E-002", "V-PB-T-003"],
+      "mitigations": ["M-CB-E-001", "M-CB-E-002", "M-CB-T-001", "M-PB-T-003", "M-E-001", "M-PB-T-001"],
+      "verifications": ["V-CB-E-001", "V-CB-E-002", "V-PB-T-003", "V-E-001", "V-PB-T-001"],
       "isCustom": false,
       "domain": "physical"
     },
@@ -159,8 +159,8 @@
       "context": {
         "chipType": ["se"]
       },
-      "mitigations": ["M-CB-I-001", "M-CB-SCA-001", "M-CB-SCA-004", "M-IF-I-002"],
-      "verifications": ["V-CB-I-001", "V-CB-SCA-001", "V-CB-SCA-004"],
+      "mitigations": ["M-CB-I-001", "M-CB-SCA-001", "M-CB-SCA-004", "M-IF-I-002", "M-CB-E-001", "M-CB-T-002"],
+      "verifications": ["V-CB-I-001", "V-CB-SCA-001", "V-CB-SCA-004", "V-CB-T-002"],
       "isCustom": false,
       "domain": "physical"
     },
@@ -171,8 +171,8 @@
       "context": {
         "chipType": ["fpga"]
       },
-      "mitigations": ["M-CB-I-001", "M-CB-SCA-001", "M-CB-SCA-002", "M-CB-SCA-004", "M-IF-I-002"],
-      "verifications": ["V-CB-I-001", "V-CB-SCA-001", "V-CB-SCA-002", "V-CB-SCA-004"],
+      "mitigations": ["M-CB-I-001", "M-CB-SCA-001", "M-CB-SCA-002", "M-CB-SCA-004", "M-IF-I-002", "M-CB-E-001", "M-CB-T-002"],
+      "verifications": ["V-CB-I-001", "V-CB-SCA-001", "V-CB-SCA-002", "V-CB-SCA-004", "V-CB-T-002"],
       "isCustom": false,
       "domain": "physical"
     },
@@ -183,8 +183,8 @@
       "context": {
         "chipType": ["mcu"]
       },
-      "mitigations": ["M-CB-I-001", "M-CB-SCA-001", "M-CB-SCA-002", "M-CB-SCA-003", "M-CB-SCA-004", "M-IF-I-002"],
-      "verifications": ["V-CB-I-001", "V-CB-SCA-001", "V-CB-SCA-002", "V-CB-SCA-003", "V-CB-SCA-004"],
+      "mitigations": ["M-CB-I-001", "M-CB-SCA-001", "M-CB-SCA-002", "M-CB-SCA-003", "M-CB-SCA-004", "M-IF-I-002", "M-CB-E-001", "M-CB-T-002"],
+      "verifications": ["V-CB-I-001", "V-CB-SCA-001", "V-CB-SCA-002", "V-CB-SCA-003", "V-CB-SCA-004", "V-CB-T-002"],
       "isCustom": false,
       "domain": "physical"
     },
@@ -198,7 +198,7 @@
         "encryptionInTransit": ["none"]
       },
       "mitigations": ["M-CB-SCA-004", "M-IF-I-001", "M-IF-I-002"],
-      "verifications": ["V-CB-SCA-004", "V-IF-I-001"],
+      "verifications": ["V-CB-SCA-004", "V-IF-I-001", "V-I-001", "V-I-002"],
       "isCustom": false,
       "domain": "physical"
     }
