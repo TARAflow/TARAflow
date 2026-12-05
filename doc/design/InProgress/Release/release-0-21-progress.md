@@ -16,7 +16,7 @@ fix counts like a dialog. Changes of scope (a cut, a new item) are written here 
 - [x] 5. Transducer F3 + F4 — physical couplings / physical world (09)
 - [x] 6. Transducer F2 — flow-scoped context keys (10)
 - [x] 7. Transducer F5 — transducer flows outside every boundary (11)
-- [ ] 8. DFD graph builder without side effects (design first)
+- [ ] 8. DFD graph builder without side effects (design proposed — patch 12, `doc/design/Open/DFD/graph-builder-without-side-effects-design.md`)
 - [ ] 9. Typed `linkedElement` / `dataFlow` (decide whether it normalises stored threats)
 - [ ] 10. Snapshot hash test re-based once (retirement plan RC-10)
 

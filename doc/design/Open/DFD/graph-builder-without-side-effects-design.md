@@ -1,0 +1,82 @@
+# TARAflow — DFD graph builder without side effects
+
+**Status:** v0.1 · 2026-12-05 · proposed (decisions G1 – G7 recommended, to confirm) · 0.21,
+cut line row 1, progress item 8 (`release-0-21-progress.md`); retirement plan §5 A2
+**Code baseline:** `feature/0.21-threat-results` at `cecf0202`
+
+---
+
+## 1. Problem
+
+`DefaultDFDGraphBuilder` (`features/dfd/services/dfd-graph-builder.ts`) builds the analysis
+graph and, on the way, **writes derived values into the objects it was given**:
+
+| Step | Writes | Into |
+|---|---|---|
+| `deriveExposureLevels` | `exposureLevel`, `exposureLevelSource` ("derived" / removed when stale) | Interface `properties` (from TB, then chip boundary, then physical boundary); DataFlow `properties` (crossing flows; `conn.properties = {}` when absent) |
+| `deriveTransducerLocations` | `location`, `locationProvenance` ("derived") | Sensor / Actuator `properties` (physical-boundary containment) |
+
+Whether such a write reaches the file depends on who called the builder and with which
+objects — nothing says so:
+
+- **single page:** the analysis view hands over the stored records themselves → the writes
+  land in the project state and are saved;
+- **leveled DFD:** elements are the stored records; connections are copies
+  `{ ...record, from, to }` that **share** the `properties` object — so a write reaches the
+  record, except where the flow had no `properties` yet (`conn.properties = {}` lands on the
+  copy and is lost);
+- **component snapshots:** the root cause of the snapshot corruption the AVE found in patch 82
+  (a write into a stored snapshot under its hash) — today guarded by copies
+  (`insert-component.ts` `structuredClone`) and by deep-freezing snapshots in development and
+  tests (`snapshot-freeze.ts`).
+
+## 2. Callers (verified at `cecf0202`)
+
+`buildDfdGraph` (`build-dfd-graph.ts`) and `deriveExposureLevels` are called from:
+
+| # | Caller | Purpose | Writes reach the state today? | Wanted |
+|---|---|---|---|---|
+| C1 | `dfd-service.ts` save from XML (≈ l. 570, full rebuild) | DFD save | yes (records) | yes — the save |
+| C2 | `dfd-service.ts` save from XML, property-only branch (`deriveExposureLevels` on the old graph) | DFD save | yes | yes |
+| C3 | `dfd-service.ts` second save path (≈ l. 741 / 744) | DFD save | yes | yes |
+| C4 | `dfd-service.ts` init (≈ l. 244) | first graph of a project | yes | yes |
+| C5 | `dfd-finalize.ts` `finalizeDfd` | DFD edits outside the editor (asset purge, …) | yes | yes |
+| C6 | `project-commit.ts` `ensureProjectGraph` | graph on load | yes — silently, into the loaded state | yes, explicitly (G4) |
+| C7 | `resolve-dfd-graph.ts` | graph at the point of use when missing | yes — into whatever object it got | no |
+| C8 | `compliance-report.ts` | report | yes — into the project it reports on | no |
+| C9 | `dfd-service.ts` validate-only (≈ l. 877) | validation | yes | no |
+| C10 | `insert-component.ts` `shellBoundaryIds` | geometry of a component | no (copies) | no — copies unnecessary |
+| C11 | `leveled/page-geometry.ts` | per-page geometry facts | into parsed page cells (thrown away) | no |
+
+## 3. Decisions (recommended)
+
+| ID | Decision | How to verify |
+|---|---|---|
+| G1 | **The builder is pure.** `build()` and the derivations never write into their input. The derivations return a `DerivedDfdProperties` value: per element / connection id the patch of the derived keys (`exposureLevel`, `exposureLevelSource`, `location`, `locationProvenance`; `undefined` = remove the key). | Test: `build()` on deep-frozen elements and connections (single page and leveled) does not throw and returns the same graph as before. |
+| G2 | **The graph carries the derived values**: `elementsById` / `connectionsById` hold copies with the patch applied — every consumer of the graph (threat generation through the reference graph, EN 50742 view, validation) sees what it sees today. | Characterization (G6): graph maps equal before / after. |
+| G3 | **Applied to the records only where the DFD is saved** (C1 – C5): `applyDerivedProperties(elements, connections, derived)` — copy-on-write, a record is replaced only when a value changes, the same arrays when nothing changes. | Characterization (G6): persisted elements / connections byte-identical. |
+| G4 | **On load (C6) explicitly**: `ensureProjectGraph` applies the patch and returns the project with the new records — as today, but visible. A derivation that changes in a release (e.g. 0.20 patch 79, chip-boundary EL) keeps reaching the file at the next save, as today. Dirty marking unchanged (the function already returns a new project). | Test: a project with a stale derived EL gets the current value from `ensureProjectGraph`; the input project object is untouched. |
+| G5 | **Everywhere else no write** (C7 – C11): report, validation, point-of-use graph, component geometry, page geometry; the `structuredClone` in `insert-component.ts` goes. | Test per caller: inputs deep-frozen, no throw; `snapshot-freeze` stays as the guard. |
+| G6 | **Regression net first** (characterization, before the change): save, init, finalize and load of every example project (single page and leveled) and the test fixtures; dump the persisted `dfd.elements` / `dfd.connections` and the graph maps; compare byte for byte after the change; mutation check (an applier that drops the patch must fail). | Dump identical; the one known difference is G7. |
+| G7 | **Leveled flow without `properties`**: today its derived EL is lost (written onto the copy); with G3 it is applied by id and saved. A bug fix, not kept for compatibility. | Characterization lists exactly these flows (if any example has one); release note when it does. |
+
+## 4. Effect on the snapshot hash (retirement plan §5 A2)
+
+The component snapshot is built from the migrated file without building the graph
+(`component-source.ts` → `parseAndRepair`), and the saved records stay identical (G6) — so this
+change does not alter snapshot content. Only G7 can add a derived EL to a leveled component's
+flow at its next save — the same as any edit. If G6 confirms it, item A2 of the retirement plan
+moves to §5 B (not hash-relevant); the re-base waits only for A3.
+
+## 5. Steps
+
+1. Characterization dump and tests on today's code (G6) — committed with step 2 as the net.
+2. Builder pure + `DerivedDfdProperties` + `applyDerivedProperties`; callers C1 – C6 apply,
+   C7 – C11 do not; `structuredClone` in C10 removed; tests G1, G4, G5; dump compared.
+3. Docs: this design → status, retirement plan §5, progress checklist item 8.
+
+## 6. Status
+
+| Step | Patch | State |
+|---|---|---|
+| design | 12 | proposed |

@@ -107,7 +107,7 @@ Scope of the commit (R-5, roadmap §3.2):
 | # | Part | Why it changes the snapshot | Status |
 |---|---|---|---|
 | A1 | the retirement commit (this plan) | assets and elements lose fields, notes grow | done (patch 02) |
-| A2 | DFD graph builder without side effects | the derived `exposureLevel` / `exposureLevelSource` of Interfaces and DataFlows are written into the stored element properties today; whatever the fix keeps on disk changes the saved elements | open — design step first |
+| A2 | DFD graph builder without side effects | the derived `exposureLevel` / `exposureLevelSource` of Interfaces and DataFlows are written into the stored element properties today; whatever the fix keeps on disk changes the saved elements | design proposed: `doc/design/Open/DFD/graph-builder-without-side-effects-design.md` (patch 12) — the saved records stay identical (G6), so A2 is expected to move to B once the characterization confirms it |
 | A3 | typed `linkedElement` / `dataFlow` — **only if** it normalises stored threats | the threats are in the snapshot; a type-only change is not on this list | open — decide in its step; the upgrade test of RC-9 shows whether it writes |
 | A4 | any repair-on-load step added in row 1 that writes into DFD, threats, assets, relations, assumptions or the overview | rule 5 | none known |
 
