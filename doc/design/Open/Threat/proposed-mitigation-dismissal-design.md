@@ -1,7 +1,8 @@
 # TARAflow — Dismiss unsuitable proposed mitigations / verifications
 
-**Status:** v0.3 · 2026-12-04 · in work for 0.21 (roadmap §3.2, cut line: the data model
-in row 1, UI in row 3; R-11 decided) · v0.3: step 2 (data model) done — §10, §11 · v0.2:
+**Status:** v0.4 · 2026-12-05 · in work for 0.21 (roadmap §3.2, cut line: the data model
+in row 1, UI in row 3; R-11 decided) · v0.4: step 1 (catalogue fix) done — §11 · v0.3: step 2
+(data model) done — §10, §11 · v0.2:
 D1 – D5 decided, each with its check (§8) · v0.1: draft
 **Code baseline:** `main` / `feature/0.21-threat-results` at `d7bd40d9`
 
@@ -180,7 +181,7 @@ rule 5 — a file without dismissals has the same snapshot hash.
 
 | # | Commit | Cut line row |
 |---|---|---|
-| 1 | `fix(catalog)`: drop `M-CB-I-001` / `V-CB-I-001` from gap `I-001` + consistency test | 2 |
+| 1 | `fix(catalog)`: drop `M-CB-I-001` / `V-CB-I-001` from gap `I-001` + consistency test | 2 — **done** (0.21 patch 18) |
 | 2 | `feat(threats)`: `dismissed` on drafts and shared reference, merge, bridge, risk-sync compare, audit register check — no UI; lands with or before the 0.21 fence | **1** — **done** (0.21 patch 03) |
 | 3 | `feat(threats)`: dismiss / restore in the threat dialog | 3 |
 | 4 | `feat(risks)`: hidden in the selection, *Show dismissed*, guard finding | 3 |
@@ -220,3 +221,13 @@ the audit commit shows one readable line, the report names the reason.
   regeneration (merge and a real regeneration on a test model), bridge, risk sync,
   `sameDrafts`, audit register and diff, no field without a dismissal, no generator source
   names the field (D-M4); mutation-checked (merge, bridge, compare, custom entries).
+
+**Step 1 — catalogue fix (0.21 patch 18):** gap template `I-001` proposes `M-I-006` / `V-I-001`
+only. `catalog-hardware-consistency.test.ts` implements the rule of §5 over all element **and**
+interaction templates (151; the rule as calibrated: 109 element templates, one leak) — one
+refinement: a *hardware-only verification* is one listed **only** by hardware-only mitigations
+(`V-T-001` is listed by `M-T-012` and by software mitigations; counting it flagged 15 correct
+templates). The test fails on the old `I-001`. Results dump of the examples: 11 per-element
+threats in 7 projects lose the chip proposal, nothing else. The threat catalogue version goes
+to 2 with this commit — it also stamps transducer phase 0, which had changed the generation
+without moving a hash of the version guard (its fixtures have no transducers).

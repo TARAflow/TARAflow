@@ -322,6 +322,10 @@ Designs: `doc/design/Open/Threat/transducer-threat-catalogue-design.md` (phase 0
   falls into the one planned refresh.
 - Release note: threats on physical edges and on "physical world" entities disappear on
   regeneration.
+- Release note (catalogue version 2, patch 18): projects generated with an older catalogue
+  show "re-evaluate"; the gap template I-001 no longer proposes the chip side-channel
+  countermeasure `M-CB-I-001` (and `V-CB-I-001`) for processes — on regeneration the proposal
+  disappears (11 threats in 7 example projects); a selected one stays selected.
 - Release note (graph builder without side effects, patch 14): a DFD save that changes only
   properties (no element or flow moved, added or removed) now updates the analysis graph at
   once — before, the graph kept the previous values until the next topology change or reload,

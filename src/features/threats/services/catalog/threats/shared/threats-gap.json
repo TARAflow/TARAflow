@@ -173,12 +173,10 @@
         ]
       },
       "mitigations": [
-        "M-I-006",
-        "M-CB-I-001"
+        "M-I-006"
       ],
       "verifications": [
-        "V-I-001",
-        "V-CB-I-001"
+        "V-I-001"
       ],
       "isCustom": false,
       "domain": "gap"

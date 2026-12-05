@@ -11,6 +11,12 @@
 //   2. put the version and the new hashes into PINNED below;
 //   3. add a results dump for the release (doc/Testing/results-dump/README.md).
 // When it fails and the catalogue was NOT meant to change: that is a bug.
+//
+// The fixtures have no sensors, actuators or physical couplings — a change
+// that shows only in the transducer golden test
+// (src/tests/regression/transducer-threats.golden.test.ts) needs the bump just
+// as well (0.21: transducer phase 0 changed the generation without moving a
+// hash here; stamped with version 2 together with the I-001 fix).
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -19,12 +25,12 @@ import { THREAT_CATALOG_VERSION } from "features/threats/services/threat-catalog
 import { dumpThreatResults, stringifyDump } from "../../../../../../scripts/results-dump/core";
 
 const PINNED = {
-  version: 1,
+  version: 2,
   hashes: {
-    "SmokeDetector.tara.json": "844a4c078565",
+    "SmokeDetector.tara.json": "18690aa0b378",
     "Simple_Test_Project.tara.json": "f65e38109e92",
     "cnc-ref.tara.json": "690f1055e5d0",
-    "examples/simple-controller.base.tara.json": "278001ae7d1a",
+    "examples/simple-controller.base.tara.json": "ce7f0f53a96b",
   } as Record<string, string>,
 };
 

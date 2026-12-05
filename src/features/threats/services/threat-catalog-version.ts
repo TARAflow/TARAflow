@@ -30,8 +30,14 @@ import type { ThreatData } from "../models/threat-types";
 /**
  * Version of the threat catalogue and generation rules.
  *   1 — the catalogue of 0.19 (stamp introduced in 0.20)
+ *   2 — 0.21: transducer phase 0 (F1 sensor / actuator STRIDE rules removed —
+ *       the provenance badge of some threats changes; F2 flow fields win over
+ *       endpoint fields of the same name; F3 / F4 no cyber threats on physical
+ *       couplings and on the physical world; F5 flows of transducers outside
+ *       every boundary per interaction); gap template I-001 without the chip
+ *       countermeasure M-CB-I-001 / V-CB-I-001
  */
-export const THREAT_CATALOG_VERSION = 1;
+export const THREAT_CATALOG_VERSION = 2;
 
 /** True when the method's stored threats were generated with an older catalogue. */
 export function isCatalogOutdated(

@@ -23,6 +23,10 @@
 // D-003 instead of T-001 / D-001), F5 (DF-8 between two transducers outside
 // every boundary: per element had its threats, per interaction none — now
 // both perspectives in "Unbounded Elements").
+//
+// A change of these lists is a change of the threat catalogue: bump
+// THREAT_CATALOG_VERSION (threat-catalog-version.ts) — its guard test hashes
+// fixtures without transducers and does not see it.
 
 import { describe, expect, it } from "vitest";
 import { toReferenceGraph } from "app/utils/to-reference-graph";
