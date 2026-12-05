@@ -1,6 +1,6 @@
 # TARAflow — DFD graph builder without side effects
 
-**Status:** v0.1 · 2026-12-05 · proposed (decisions G1 – G7 recommended, to confirm) · 0.21,
+**Status:** v0.2 · 2026-12-05 · decided (user 2026-12-05: G4 and G7 yes; review of patch 12: C7 split) · v0.1: proposed · 0.21,
 cut line row 1, progress item 8 (`release-0-21-progress.md`); retirement plan §5 A2
 **Code baseline:** `feature/0.21-threat-results` at `cecf0202`
 
@@ -32,7 +32,7 @@ objects — nothing says so:
 
 ## 2. Callers (verified at `cecf0202`)
 
-`buildDfdGraph` (`build-dfd-graph.ts`) and `deriveExposureLevels` are called from:
+`buildDfdGraph` (`build-dfd-graph.ts`), `resolveDfdGraph` (`resolve-dfd-graph.ts`, builds when the graph is missing) and `deriveExposureLevels` are called from:
 
 | # | Caller | Purpose | Writes reach the state today? | Wanted |
 |---|---|---|---|---|
@@ -42,7 +42,9 @@ objects — nothing says so:
 | C4 | `dfd-service.ts` init (≈ l. 244) | first graph of a project | yes | yes |
 | C5 | `dfd-finalize.ts` `finalizeDfd` | DFD edits outside the editor (asset purge, …) | yes | yes |
 | C6 | `project-commit.ts` `ensureProjectGraph` | graph on load | yes — silently, into the loaded state | yes, explicitly (G4) |
-| C7 | `resolve-dfd-graph.ts` | graph at the point of use when missing | yes — into whatever object it got | no |
+| C7a | `dfd-update-patch.ts` `buildDfdUpdate` → `resolveDfdGraph` (when the update and the project carry no graph) | merges a DFD update into the project, which is saved | yes | yes — the result is saved (review of patch 12) |
+| C7b | `use-pinned-tab-handlers.ts` asset purge → `resolveDfdGraph`, then `updateProject` | asset deletion | yes (when the purged DFD has no graph) | yes — saved (review of patch 12) |
+| C7c | `use-dfd-derived-data.ts` → `resolveDfdGraph` | the graph for the UI | yes — into the React state, without a new reference | no |
 | C8 | `compliance-report.ts` | report | yes — into the project it reports on | no |
 | C9 | `dfd-service.ts` validate-only (≈ l. 877) | validation | yes | no |
 | C10 | `insert-component.ts` `shellBoundaryIds` | geometry of a component | no (copies) | no — copies unnecessary |
@@ -54,11 +56,17 @@ objects — nothing says so:
 |---|---|---|
 | G1 | **The builder is pure.** `build()` and the derivations never write into their input. The derivations return a `DerivedDfdProperties` value: per element / connection id the patch of the derived keys (`exposureLevel`, `exposureLevelSource`, `location`, `locationProvenance`; `undefined` = remove the key). | Test: `build()` on deep-frozen elements and connections (single page and leveled) does not throw and returns the same graph as before. |
 | G2 | **The graph carries the derived values**: `elementsById` / `connectionsById` hold copies with the patch applied — every consumer of the graph (threat generation through the reference graph, EN 50742 view, validation) sees what it sees today. | Characterization (G6): graph maps equal before / after. |
-| G3 | **Applied to the records only where the DFD is saved** (C1 – C5): `applyDerivedProperties(elements, connections, derived)` — copy-on-write, a record is replaced only when a value changes, the same arrays when nothing changes. | Characterization (G6): persisted elements / connections byte-identical. |
-| G4 | **On load (C6) explicitly**: `ensureProjectGraph` applies the patch and returns the project with the new records — as today, but visible. A derivation that changes in a release (e.g. 0.20 patch 79, chip-boundary EL) keeps reaching the file at the next save, as today. Dirty marking unchanged (the function already returns a new project). | Test: a project with a stale derived EL gets the current value from `ensureProjectGraph`; the input project object is untouched. |
-| G5 | **Everywhere else no write** (C7 – C11): report, validation, point-of-use graph, component geometry, page geometry; the `structuredClone` in `insert-component.ts` goes. | Test per caller: inputs deep-frozen, no throw; `snapshot-freeze` stays as the guard. |
-| G6 | **Regression net first** (characterization, before the change): save, init, finalize and load of every example project (single page and leveled) and the test fixtures; dump the persisted `dfd.elements` / `dfd.connections` and the graph maps; compare byte for byte after the change; mutation check (an applier that drops the patch must fail). | Dump identical; the one known difference is G7. |
-| G7 | **Leveled flow without `properties`**: today its derived EL is lost (written onto the copy); with G3 it is applied by id and saved. A bug fix, not kept for compatibility. | Characterization lists exactly these flows (if any example has one); release note when it does. |
+| G3 | **Applied to the records only where the DFD is saved** (C1 – C5, C7a, C7b): `applyDerivedProperties(elements, connections, derived)` — copy-on-write, a record is replaced only when a value changes, the same arrays when nothing changes. | Characterization (G6): persisted elements / connections byte-identical. |
+| G4 | **On load (C6) explicitly** (user 2026-12-05: yes — stored derived values are read, e.g. by the EL badge of the DFD export; without G4 a value of an older derivation rule would stay in the file until the DFD is touched): `ensureProjectGraph` applies the patch and returns the project with the new records — as today, but visible. A derivation that changes in a release (e.g. 0.20 patch 79, chip-boundary EL) keeps reaching the file at the next save, as today. Dirty marking unchanged (the function already returns a new project). | Test: a project with a stale derived EL gets the current value from `ensureProjectGraph`; the input project object is untouched. |
+| G5 | **Everywhere else no write** (C7c, C8 – C11): the graph for the UI, report, validation, component geometry, page geometry; the `structuredClone` in `insert-component.ts` goes. | Test per caller: inputs deep-frozen, no throw; `snapshot-freeze` stays as the guard. |
+| G6 | **Regression net first** (characterization, before the change): save, init, finalize, load, the DFD update merge (C7a) and the asset purge (C7b) of every example project (single page and leveled) and the test fixtures; dump the persisted `dfd.elements` / `dfd.connections` and the graph maps; compare byte for byte after the change; mutation check (an applier that drops the patch must fail). | Dump identical; the one known difference is G7. |
+| G7 | **Leveled flow without `properties`**: today its derived EL is lost (written onto the copy); with G3 it is applied by id and saved. A bug fix, not kept for compatibility (user 2026-12-05). The copy in the graph had the value already, so threat and risk results do not change — only the file and readers of the records (e.g. the EL badge of the DFD export, `dfd-badge-legend.ts`) get it. | Characterization lists exactly these flows (if any example has one); release note when it does. |
+
+**UI after the change** (review of patch 12): today the builder writes into objects of the
+React state without a new reference; after G3 a changed record is replaced. That suits the
+memo class of bugs TARAflow met twice, but a UI place may have been current only by the
+mutation. G6 checks the file, not the UI — so a manual check after step 2: an interface shows
+the new derived EL after its trust boundary's EL is changed (and a crossing flow too).
 
 ## 4. Effect on the snapshot hash (retirement plan §5 A2)
 
@@ -79,4 +87,5 @@ moves to §5 B (not hash-relevant); the re-base waits only for A3.
 
 | Step | Patch | State |
 |---|---|---|
-| design | 12 | proposed |
+| design | 12 | done |
+| design v0.2: C7 split, G4 / G7 decided | 13 | delivered |

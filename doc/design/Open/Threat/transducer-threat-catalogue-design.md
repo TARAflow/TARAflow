@@ -505,6 +505,9 @@ DF-8 (SE-2 → AC-2, field cable); per element had its T / I / D already, per in
 has both perspectives (receiver T-006 / D-003 through F2). Examples: results dump unchanged.
 Found, not changed: Process, Multiprocess and DataStore outside every boundary have the same
 asymmetry (per element "Unbounded Elements", per interaction nothing) — widening the rule
-changes results of ordinary models; to decide separately.
+changes results of ordinary models; to decide separately — roadmap R-14 (before the RC). The table
+name "Unbounded Elements" is an English literal like the existing "Physical Interfaces" and
+"External Entities" — not through i18n; a maintenance point for all table names together
+(review of patch 11).
 
 Phase 0 is complete. Phases 1 – 4 follow in 0.21 (R-3), 3 and 4 in the same release.
