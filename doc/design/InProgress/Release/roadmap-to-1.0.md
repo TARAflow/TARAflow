@@ -630,6 +630,17 @@ Designs: `doc/design/Open/Threat/transducer-threat-catalogue-design.md` (phase 0
   leave T-004 again (patch 30 merged them, a bootloader does not need them). The same check
   for the other manual alternatives of `catalog-unreachable-templates.test.ts` that describe
   a genuinely different case.
+- **Touchscreen out of interface D-009, or ESD split from M-IF-D-001** (review of patch 31;
+  before the RC — it changes results, rule 1): D-009 covers wifi, bluetooth, nfc and
+  touchscreen and does not inherit M-IF-D-001 (patch 31, not-inherited list). Right for radio;
+  a touchscreen, though, is touched by people and must pass ESD testing (IEC 61000-4-2) —
+  only overcurrent protection and fuses are meaningless there. M-IF-D-001 bundles ESD,
+  overcurrent and fuses: either a D template of its own for the touchscreen with the ESD
+  measure, or the ESD part split into its own mitigation. Same catalogue pass as T-006.
+  Catalogue polish in the same pass, not a defect: M-D-015 bundles command timing
+  monitoring (fits every actuator) with "enter safe state on violation" (not inherited by
+  embedded D-011, where the de-energized state is the hazard) — splitting it lets D-011
+  keep the monitoring.
 - **EMB3D update / credential templates** (EMB-2b, user 2026-12-02,
   `embedrisk-input-emb3d-slc-design.md` §4.5): threats for properties that feed no template
   today, or not for this threat (TID-210, TID-217: `updateMechanism` feeds only the

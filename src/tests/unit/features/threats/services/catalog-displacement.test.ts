@@ -18,11 +18,13 @@ import { ALL_ELEMENT_TEMPLATES, ALL_INTERACTION_TEMPLATES } from "features/threa
 import { displacementLosses, generalises, type CatalogTemplate } from "../../../../template-displacement";
 
 export const NOT_INHERITED_ELEMENT: Readonly<Record<string, readonly string[]>> = {
-  // wireless / touchscreen: no cable — ESD / overcurrent protection is meaningless (D-006 / D-009 split)
+  // wireless / touchscreen: no cable — overcurrent protection and fuses are meaningless (D-006 / D-009
+  // split). A touchscreen does need ESD (IEC 61000-4-2), which M-IF-D-001 bundles: roadmap §3.3, 0.22
   "interface:D-009": ["M-IF-D-001"],
   // sensor blinding is saturation, not flooding — rate limiting does not apply
   "embedded:D-009": ["M-D-012"],
   // the de-energized "safe" state releases the load — entering it on a timing violation is the hazard
+  // (the timing monitoring in the same measure would fit — split it: roadmap §3.3, 0.22)
   "embedded:D-011": ["M-D-015"],
   // data in motion on board traces (SPI / I²C): neither at-rest encryption nor TLS
   "physical:I-017": ["M-I-001", "M-I-002"],
