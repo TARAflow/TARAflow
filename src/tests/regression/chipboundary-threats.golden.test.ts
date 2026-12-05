@@ -3,14 +3,17 @@
 // model"; embedrisk-input-emb3d-slc-design.md §5). A model built for the test:
 //
 //   CB-1 Main MCU (chipType mcu), CB-2 Secure Element (se), CB-3 FPGA (fpga),
-//   CB-4 SoM (som) — no side-channel protection set; EE-1 Debugger with a
-//   JTAG flow DF-1 into the MCU
+//   CB-4 SoM (som) — no side-channel protection set; CB-5 Certified MCU (mcu,
+//   sideChannelProtection certified — F-2); EE-1 Debugger with a JTAG flow
+//   DF-1 into the MCU
 //
 // The lists are what the generators produce — "<anchor>|<STRIDE>|<flow end>|
 // <template>|<proposed mitigations>", in output order. Every change of
 // results is a reviewed line in a diff. Fixed: F-1 (CB-2, a secure element,
 // got only the generic embedded I-001 — I-013 / I-016 tested chipType
-// "secure_element", the model value is "se").
+// "secure_element", the model value is "se"); F-2 (sideChannelProtection, a
+// model field since 0.21: CB-5 keeps its side-channel threat — protection
+// never drops a threat (P7) — and its countermeasures are marked implemented).
 //
 // F-3 (a probable duplicate side-channel threat — embedded I-001 and shared
 // I-013 both apply to an MCU) is checked below: both templates are candidates,
@@ -36,7 +39,7 @@ const box = (type: string, id: string, label: string, displayId: string, x: numb
   `<object label="${label}" type="${type}" id="${id}"><mxCell vertex="1" parent="1" style="rounded=0;"><mxGeometry x="${x}" y="0" width="200" height="200" as="geometry"/></mxCell></object>` +
   `<object label="${displayId}" type="idlabel" id="${id}_id"><mxCell connectable="0" parent="${id}" vertex="1"><mxGeometry width="35" height="18" relative="1" as="geometry"/></mxCell></object>`;
 const xml = mxfile(page("top", "Board",
-  box("chipboundary", "mcu", "Main MCU", "CB-1", 0) + box("chipboundary", "se", "Secure Element", "CB-2", 300) + box("chipboundary", "fpga", "FPGA", "CB-3", 600) + box("chipboundary", "som", "SoM", "CB-4", 900) +
+  box("chipboundary", "mcu", "Main MCU", "CB-1", 0) + box("chipboundary", "se", "Secure Element", "CB-2", 300) + box("chipboundary", "fpga", "FPGA", "CB-3", 600) + box("chipboundary", "som", "SoM", "CB-4", 900) + box("chipboundary", "mcu2", "Certified MCU", "CB-5", 1600) +
   node("dbg", "externalentity", "Debugger", "EE-1", 1300) + flow("df1", "debug access", "DF-1", "dbg", "mcu")));
 const el = (id: string, displayId: string, name: string, type: string, x: number, properties: object = {}) => ({ id, displayId, name, type, position: { x, y: 0 }, size: { width: 200, height: 200 }, properties });
 const elements = [
@@ -44,6 +47,7 @@ const elements = [
   el("se", "CB-2", "Secure Element", "ChipBoundary", 300, { chipType: "se" }),
   el("fpga", "CB-3", "FPGA", "ChipBoundary", 600, { chipType: "fpga" }),
   el("som", "CB-4", "SoM", "ChipBoundary", 900, { chipType: "som" }),
+  el("mcu2", "CB-5", "Certified MCU", "ChipBoundary", 1600, { chipType: "mcu", sideChannelProtection: "certified" }),
   { ...el("dbg", "EE-1", "Debugger", "ExternalEntity", 1300), size: { width: 120, height: 60 } },
 ] as never[];
 const connections = [{ id: "df1", displayId: "DF-1", name: "debug access", from: "dbg", to: "mcu", properties: { protocol: "jtag" } }] as never[];
@@ -82,6 +86,9 @@ const PER_ELEMENT = [
   "CB-4|T||T-005|M-T-012,M-CB-T-001",
   "CB-4|I||I-001|M-CB-I-001",
   "CB-4|E||E-003|M-CB-E-001,M-CB-E-002",
+  "CB-5|T||T-005|M-T-012,M-CB-T-001",
+  "CB-5|I||I-013|M-CB-I-001,M-CB-SCA-001,M-CB-SCA-002,M-CB-SCA-003,M-CB-SCA-004", // F-2: the threat stays, its countermeasures implemented (below)
+  "CB-5|E||E-003|M-CB-E-001,M-CB-E-002",
 ];
 
 const PER_INTERACTION = [
@@ -109,5 +116,21 @@ describe("chip boundary threats — golden", () => {
     expect(candidates[0]).toBe("physical:I-013");
     const mcuI = lines(elementThreatGenerator.generateThreatsForProject(project, config)).filter((l) => l.startsWith("CB-1|I|"));
     expect(mcuI).toEqual(["CB-1|I||I-013|M-CB-I-001,M-CB-SCA-001"]);
+  });
+
+  it("F-2: a certified chip keeps its side-channel threat; the countermeasures are marked implemented", () => {
+    const threat = elementThreatGenerator.generateThreatsForProject(project, config).flatMap((t) => t.threats).find((t) => t.linkedElement?.displayId === "CB-5" && t.strideCategory === "I")!;
+    expect(threat.templateId).toBe("I-013");
+    const implemented = threat.proposedMitigations.filter((m) => m.alreadyImplemented).map((m) => [m.id, m.implementedByProperty, m.implementedByValue]);
+    expect(implemented).toEqual([
+      ["M-CB-I-001", "sideChannelProtection", "certified"],
+      ["M-CB-SCA-001", "sideChannelProtection", "certified"],
+      ["M-CB-SCA-002", "sideChannelProtection", "certified"],
+      ["M-CB-SCA-003", "sideChannelProtection", "certified"],
+      ["M-CB-SCA-004", "sideChannelProtection", "certified"],
+    ]);
+    // the uncertified MCU: nothing marked
+    const plain = elementThreatGenerator.generateThreatsForProject(project, config).flatMap((t) => t.threats).find((t) => t.linkedElement?.displayId === "CB-1" && t.strideCategory === "I")!;
+    expect(plain.proposedMitigations.some((m) => m.alreadyImplemented)).toBe(false);
   });
 });

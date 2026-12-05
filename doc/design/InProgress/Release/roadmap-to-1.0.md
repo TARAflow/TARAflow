@@ -329,6 +329,10 @@ Designs: `doc/design/Open/Threat/transducer-threat-catalogue-design.md` (phase 0
 - Release note (ChipBoundary F-1, patch 22): a chip boundary of type secure element (`se`)
   now gets the side-channel threats I-013 / I-016 (and their countermeasures) on
   regeneration — before, the templates tested a value the model does not have.
+- Release note (ChipBoundary F-2, patch 23): a chip boundary has a new optional field
+  *Side-channel protection* (none / basic / certified). It never removes a threat: the
+  side-channel threats stay, their countermeasures are shown as already implemented (residual
+  risk with the certification as evidence). Projects without the field are unchanged.
 - Release note (graph builder without side effects, patch 14): a DFD save that changes only
   properties (no element or flow moved, added or removed) now updates the analysis graph at
   once — before, the graph kept the previous values until the next topology change or reload,

@@ -297,6 +297,7 @@ export const FIELD_PURPOSE_REGISTER: Readonly<Record<RegisteredInterface, Readon
   ChipBoundaryProperties: {
     chipType: calc("features/threats/utils/stride-modifier.ts", "features/threats/services/threat-catalog-service.ts"),
     defaultExposureLevel: calc("features/dfd/services/dfd-graph-builder.ts"),
+    sideChannelProtection: calc("features/threats/services/implemented-controls-mapper.ts"),
     debugInterfacePresent: calc("features/threats/utils/stride-modifier.ts", "features/compliance/data/evidence-rules.ts"),
     debugInterfaceLocked: calc("features/threats/utils/stride-modifier.ts", "features/compliance/data/evidence-rules.ts"),
     secureBootEnabled: calc("features/threats/utils/stride-modifier.ts", "features/compliance/data/evidence-rules.ts"),

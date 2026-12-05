@@ -96,7 +96,7 @@ export const MATCHED_CONTEXT_KEYS = [
   "systemClass", "chipType", "technology", "protocol", "entityType", "interfaceType", "regulation", "platform", "domain",
   "boundaryType", "serviceAccessPolicy", "physicalMobility", "accessibility", "monitoringType", "debugInterfaceAccessible",
   "removableMediaAccessible", "failSafeOutputState", "processSemantic", "accountManagement", "updateMechanism",
-  "authenticatorStorage", "backupMechanism", "cryptoStandard", "sideChannelProtection", "location", "redundancy",
+  "authenticatorStorage", "backupMechanism", "cryptoStandard", "location", "redundancy",
   "safetyFunction", "accessMode", "storeAccessModel", "physicalPathProtection", "encryptionInTransit",
 ] as const;
 
@@ -144,7 +144,6 @@ export function contextMatch(
     authenticatorStorage,
     backupMechanism,
     cryptoStandard,
-    sideChannelProtection,
     location,
     redundancy,
     safetyFunction,
@@ -191,11 +190,6 @@ export function contextMatch(
   if (chipType?.length) {
     const v = elementProps?.["chipType"] as string | undefined;
     if (!v || !chipType.includes(v)) return no;
-  }
-
-  if (sideChannelProtection?.length) {
-    // Default "none" when property is absent — unprotected chips are in scope.
-    if (!weak(sideChannelProtection, "sideChannelProtection", "none")) return no;
   }
 
   if (technology?.length) {

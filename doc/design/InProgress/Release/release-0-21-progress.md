@@ -5,7 +5,7 @@ weight, so the progress after each patch is a count, not an estimate (user 2026-
 is ticked in the patch that finishes it. The weights are rough on purpose: a transducer phase-0
 fix counts like a dialog. Changes of scope (a cut, a new item) are written here and in §3.2.
 
-**Status:** 2026-12-05 · 15 of 46 done (33 %) · row 1: 10 of 10 (complete) · row 2: 5 of 16
+**Status:** 2026-12-05 · 16 of 46 done (35 %) · row 1: 10 of 10 (complete) · row 2: 6 of 16
 
 ## Row 1 — fence-bound (cannot move)
 
@@ -29,7 +29,7 @@ fix counts like a dialog. Changes of scope (a cut, a new item) are written here 
 - [ ] 15. Generator source for flows crossing a physical boundary (R-4)
 - [ ] 16. EMB3D hardware templates (EMB-2a)
 - [x] 17. ChipBoundary F-1 — `chipType` "se" (22)
-- [ ] 18. ChipBoundary F-2
+- [x] 18. ChipBoundary F-2 — `sideChannelProtection` marks countermeasures implemented, drops no threat (23)
 - [x] 19. ChipBoundary F-3 — checked, no duplicate (golden test 21)
 - [ ] 20. Barrier step 3 — resolver source "barrier" (M4)
 - [ ] 21. Barrier step 4 — EN 50742 scope from safety functions, S6 fallback

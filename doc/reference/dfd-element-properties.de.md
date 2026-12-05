@@ -17,7 +17,7 @@ Ein Strich in **Bezeichnung** heisst: Das Feld hat keine eigene Formularbezeichn
 - [DataFlow](#dataflow) — 34 Felder
 - [Interface](#interface) — 13 Felder
 - [TrustBoundary](#trustboundary) — 13 Felder
-- [ChipBoundary](#chipboundary) — 15 Felder
+- [ChipBoundary](#chipboundary) — 16 Felder
 - [PhysicalBoundary](#physicalboundary) — 16 Felder
 - [Sensor](#sensor) — 20 Felder
 - [Actuator](#actuator) — 20 Felder
@@ -242,6 +242,7 @@ Ein Strich in **Bezeichnung** heisst: Das Feld hat keine eigene Formularbezeichn
 | `firmwareProtection` | Firmware-Schutz | `none` Keine<br>`rdp_level1` RDP Level 1<br>`rdp_level2` RDP Level 2<br>`locked` Locked<br>`encrypted` Encrypted | Berechnung (stride-modifier, evidence-rules) |  |
 | `bitstreamEncryption` | Bitstream-Verschlüsselung aktiviert | ja / nein | Berechnung (stride-modifier) |  |
 | `tamperProtection` | Manipulationsschutz | `none` Keine<br>`basic` Basis<br>`active` Aktiv | Berechnung (evidence-rules) |  |
+| `sideChannelProtection` | Seitenkanal-Schutz | `none` Keiner<br>`basic` Basis<br>`certified` Zertifiziert | Berechnung (implemented-controls-mapper) |  |
 | `supplyChainTrust` | Lieferketten-Vertrauen | `verified` Verifiziert<br>`unverified` Nicht verifiziert<br>`unknown` Unbekannt | Berechnung (stride-modifier) |  |
 | `authenticatorStorage` | Authenticator-Speicherung | `custom` Benutzerdefiniert<br>`software_only` Software (extrahierbar)<br>`tpm` TPM (Trusted Platform Module)<br>`secure_element` Secure Element (ATECC608 etc.)<br>`hsm` Hardware Security Module | Berechnung (threat-catalog-service) |  |
 | `cryptoStandard` | Kryptographischer Standard | `custom` Benutzerdefiniert / Regional<br>`not_assessed` Nicht bewertet<br>`nist_approved` NIST-zugelassen (AES-256, SHA-256+)<br>`fips_140_2` FIPS 140-2<br>`fips_140_3` FIPS 140-3<br>`common_criteria` | Berechnung (threat-catalog-service) |  |

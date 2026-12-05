@@ -157,8 +157,7 @@
       "strideCategory": "I",
       "elementTypes": ["ChipBoundary"],
       "context": {
-        "chipType": ["mcu", "fpga", "se"],
-        "sideChannelProtection": ["none"]
+        "chipType": ["mcu", "fpga", "se"]
       },
       "mitigations": ["M-CB-I-001", "M-CB-SCA-001"],
       "verifications": ["V-CB-I-001", "V-CB-SCA-001"],
@@ -170,8 +169,7 @@
       "strideCategory": "I",
       "elementTypes": ["ChipBoundary"],
       "context": {
-        "chipType": ["mcu", "fpga"],
-        "sideChannelProtection": ["none"]
+        "chipType": ["mcu", "fpga"]
       },
       "mitigations": ["M-CB-I-001", "M-CB-SCA-002"],
       "verifications": ["V-CB-I-001", "V-CB-SCA-002"],
@@ -183,8 +181,7 @@
       "strideCategory": "I",
       "elementTypes": ["ChipBoundary"],
       "context": {
-        "chipType": ["mcu"],
-        "sideChannelProtection": ["none"]
+        "chipType": ["mcu"]
       },
       "mitigations": ["M-CB-I-001", "M-CB-SCA-003"],
       "verifications": ["V-CB-SCA-003"],
@@ -196,8 +193,7 @@
       "strideCategory": "I",
       "elementTypes": ["ChipBoundary"],
       "context": {
-        "chipType": ["mcu", "fpga", "se"],
-        "sideChannelProtection": ["none"]
+        "chipType": ["mcu", "fpga", "se"]
       },
       "mitigations": ["M-CB-SCA-004", "M-IF-I-002"],
       "verifications": ["V-CB-SCA-004"],

@@ -17,7 +17,7 @@ A dash in **Label** means the field has no form label of its own: TARAflow sets 
 - [DataFlow](#dataflow) — 34 fields
 - [Interface](#interface) — 13 fields
 - [TrustBoundary](#trustboundary) — 13 fields
-- [ChipBoundary](#chipboundary) — 15 fields
+- [ChipBoundary](#chipboundary) — 16 fields
 - [PhysicalBoundary](#physicalboundary) — 16 fields
 - [Sensor](#sensor) — 20 fields
 - [Actuator](#actuator) — 20 fields
@@ -242,6 +242,7 @@ A dash in **Label** means the field has no form label of its own: TARAflow sets 
 | `firmwareProtection` | Firmware Protection | `none` None<br>`rdp_level1` RDP Level 1<br>`rdp_level2` RDP Level 2<br>`locked` Locked<br>`encrypted` Encrypted | calculation (stride-modifier, evidence-rules) |  |
 | `bitstreamEncryption` | Bitstream encryption enabled | yes / no | calculation (stride-modifier) |  |
 | `tamperProtection` | Tamper Protection | `none` None<br>`basic` Basic<br>`active` Active | calculation (evidence-rules) |  |
+| `sideChannelProtection` | Side-Channel Protection | `none` None<br>`basic` Basic<br>`certified` Certified | calculation (implemented-controls-mapper) |  |
 | `supplyChainTrust` | Supply Chain Trust | `verified` Verified<br>`unverified` Unverified<br>`unknown` Unknown | calculation (stride-modifier) |  |
 | `authenticatorStorage` | Authenticator Storage | `custom` Custom<br>`software_only` Software Only (extractable)<br>`tpm` TPM (Trusted Platform Module)<br>`secure_element` Secure Element<br>`hsm` Hardware Security Module | calculation (threat-catalog-service) |  |
 | `cryptoStandard` | Cryptographic Standard | `custom` Custom / Regional Standard<br>`not_assessed` Not Assessed<br>`nist_approved` NIST Approved (AES-256, SHA-256+)<br>`fips_140_2` FIPS 140-2<br>`fips_140_3` FIPS 140-3<br>`common_criteria` | calculation (threat-catalog-service) |  |

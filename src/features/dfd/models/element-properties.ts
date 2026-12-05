@@ -2098,6 +2098,21 @@ export interface ChipBoundaryProperties {
    */
   tamperProtection?: "none" | "basic" | "active";
 
+  /**
+   * Protection against side-channel analysis (power, EM, timing) — 0.21,
+   * ChipBoundary F-2. A countermeasure, never a reason to drop a threat
+   * (transducer design P7): the side-channel threats stay, the value marks
+   * their countermeasures as already implemented (implemented-controls-
+   * mapper.ts — Reduce, residual risk). Optional, no default.
+   *
+   * none      → no side-channel countermeasures
+   * basic     → vendor countermeasures without an evaluation (constant-time
+   *             crypto library, generic SCA hardening)
+   * certified → evaluated against side-channel attacks (e.g. CC AVA_VAN.5,
+   *             FIPS 140-3 physical security)
+   */
+  sideChannelProtection?: "none" | "basic" | "certified";
+
   // ── Supply Chain ──────────────────────────────────────────────────────────
   /**
    * Confidence in the chip supply chain.
