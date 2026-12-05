@@ -1,0 +1,44 @@
+{
+  "M-TD-T-001": {
+    "mitigation": "Harden the analogue front end against out-of-band coupling: input filtering and anti-aliasing with margin above the measurement band, shielded / twisted / short leads, layout and grounding for immunity beyond the product EMC test levels"
+  },
+  "M-TD-T-002": {
+    "mitigation": "Shield the sensing surface for its domain (optical filter or hood, acoustic damping mesh, magnetic shielding) without degrading the intended measurand"
+  },
+  "M-TD-T-003": {
+    "mitigation": "Detect out-of-band energy in the sensor's domain (ultrasound, RF, laser) and flag or reject readings taken while it is present"
+  },
+  "M-TD-T-004": {
+    "mitigation": "Diverse redundancy: cross-check with a second sensor using a different transduction principle or supplier; homogeneous redundancy does not cover common-mode injection"
+  },
+  "M-TD-T-005": {
+    "mitigation": "Model-based plausibility: check readings against a physical / process model, rate limits and correlated quantities"
+  },
+  "M-TD-T-006": {
+    "mitigation": "Component provenance: authorized distribution, HBOM, incoming inspection against a reference sample (component values, visual / X-ray, impedance profile) to detect counterfeit or manipulated analogue parts"
+  },
+  "M-TD-S-001": {
+    "mitigation": "Authenticate the echoes of active sensors (coded or randomised probing, timing consistency)"
+  },
+  "M-TD-D-001": {
+    "mitigation": "Detect saturation, stuck-at and blinding (signal-quality flags, noise-floor monitoring) and treat them as loss of the reading"
+  },
+  "M-TD-T-007": {
+    "mitigation": "Signed, versioned transducer firmware with anti-rollback, verified on the device before activation"
+  },
+  "M-TD-T-008": {
+    "mitigation": "Protect the calibration: authorized calibration only, bounded adjustment range, integrity-protected and logged calibration records"
+  },
+  "M-TD-I-001": {
+    "mitigation": "Restrict the diagnostic / health / configuration read-out: authentication, minimal content, disabled or locked in operation"
+  },
+  "M-TD-T-011": {
+    "mitigation": "Fail-obvious indication: independent liveness / heartbeat on displays and signal lamps, a redundant indication path for safety-relevant states"
+  },
+  "M-TD-D-002": {
+    "mitigation": "Define and design the safe state per actuator class (e.g. a spring-applied brake for motion, normally-closed / -open selection for flow) and verify it under power and command loss"
+  },
+  "M-TD-D-003": {
+    "mitigation": "Independent safe-state trigger path (hardwired emergency stop / STO) that does not depend on the command channel"
+  }
+}

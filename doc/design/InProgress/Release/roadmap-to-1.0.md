@@ -333,6 +333,10 @@ Designs: `doc/design/Open/Threat/transducer-threat-catalogue-design.md` (phase 0
   *Side-channel protection* (none / basic / certified). It never removes a threat: the
   side-channel threats stay, their countermeasures are shown as already implemented (residual
   risk with the certification as evidence). Projects without the field are unchanged.
+- Release note (transducer phase 2, patch 27): new sensor / actuator mitigations and
+  verifications (`M-TD-…`, `V-TD-…`); strong sensor / actuator settings (e.g. cryptographic
+  signal authentication, diverse redundancy, an independent hardware interlock, a defined safe
+  state) show the matching mitigations as already implemented on regeneration.
 - Release note (graph builder without side effects, patch 14): a DFD save that changes only
   properties (no element or flow moved, added or removed) now updates the analysis graph at
   once — before, the graph kept the previous values until the next topology change or reload,

@@ -1,6 +1,6 @@
 # TARAflow — Sensor & Actuator Threat Catalogue and Generator Support (per-element + per-interaction)
 
-**Version:** 0.2 · **Status:** phase 0 in work (0.21, roadmap §3.2 cut line row 1, R-3: phases 0 – 4 in 0.21) — phases 0 and 1 done (§12) · **Date:** 2026-11-09 · v0.2 2026-12-04
+**Version:** 0.2 · **Status:** phase 0 in work (0.21, roadmap §3.2 cut line row 1, R-3: phases 0 – 4 in 0.21) — phases 0 – 2 done (§12) · **Date:** 2026-11-09 · v0.2 2026-12-04
 **Extends / supersedes:** §8 ("Threat coupling") and the threat-related open points in §10 of `ELEMENT-sensor-actuator_v0_5.md`. The element model (§1–§7 there) is unchanged and assumed.
 **Baseline:** `main` @ `28f41fb`.
 
@@ -535,3 +535,21 @@ the weak value as an assumption — and the declared secondary channels no logic
 type). The scope reaches the matcher: per element `elementMatchScope` (a transducer's inbound edge;
 the template lookup adds the element type), per interaction the perspective's own type, the flow
 as `edge` and the other end as `peer`. Golden tests unchanged; phase 1 complete.
+
+
+**Phase 2 — mitigations and verifications (0.21 patch 27).** `mitigations-transducer.json`
+(14 `M-TD-…`, §8.1) and `verifications-transducer.json` (12 `V-TD-…`, §8.3), texts en + de,
+registered in the catalogue service and both i18n loaders. The design gives no pairing; each
+mitigation names the verification of its content (e.g. M-TD-T-004 diverse redundancy ↔ V-TD-T-003).
+§8.2 effects on the existing mitigations; `MitigationTargetType` gains Sensor and Actuator, the
+control-property options list their values, the "meets" table the stronger values. Two
+deviations from the table, both because one expected value cannot say it: M-TD-D-002 (*any*
+defined safe state) has no property effect — Apply would write one value whatever the actuator
+class — the mapper marks it for every `safeState` other than `none_defined`; and the mapper reads
+the stronger values as meeting the weaker ones (cryptographic signal authentication marks M-S-010
+too). The reverse direction in `implemented-controls-mapper.ts` for every §8.2 row and the new
+mitigations with an effect. M-T-016's text says that homogeneous redundancy does not cover
+common-mode injection. IEC 62443: seven references of §8.1 in the IEC design §10; nine
+references wider than their sensor / actuator effects listed with their reasons (D-29).
+Examples: one threat changes — the Headlamp actuator AC1 with a defined safe state shows
+M-TD-D-002 as implemented.

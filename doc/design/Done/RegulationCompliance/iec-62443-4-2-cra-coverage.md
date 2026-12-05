@@ -692,7 +692,7 @@ JSON, `MitigationEntry.iec62443`). A chosen mitigation meets the row where the m
 cannot show it (type C) or leaves it undecided; in the achieved run only in a done status
 and never against a model "no" (D-21), and only for risks in the component scope (D-16).
 The assignment is conservative — a reference only where the control clearly implements
-the capability; 73 of 136 mitigations carry one. Mitigations whose DFD property mapping
+the capability; 80 of 150 mitigations carry one (0.21: the sensor / actuator mitigations `M-TD-…` added). Mitigations whose DFD property mapping
 already shows the requirement are referenced too (planned vector, D-4). Since D-29 the property mapping also
 derives requirements by itself (bound to the effect's element type); the table lists only
 the hand-kept references. Project
@@ -774,6 +774,13 @@ Compliance tab (IEC-8).
 | M-NET-003 | Disable unused ports, services and protocols — keep a minimal attack surface per build | `cr-7.7` |
 | M-NET-004 | Bind services to internal interfaces only — no management or debug service on external… | `cr-7.7` |
 | M-OPS-001 | Monitor vulnerabilities and manage patches for all third-party and OS components, based… | `cr-7.8` |
+| M-TD-T-003 | Detect out-of-band energy in the sensor's domain (ultrasound, RF, laser) and flag or re… | `cr-3.4` |
+| M-TD-T-005 | Model-based plausibility: check readings against a physical / process model, rate limit… | `cr-3.5` |
+| M-TD-D-001 | Detect saturation, stuck-at and blinding (signal-quality flags, noise-floor monitoring)… | `cr-3.4` |
+| M-TD-T-007 | Signed, versioned transducer firmware with anti-rollback, verified on the device before… | `cr-3.4`, `cr-3.14` |
+| M-TD-T-008 | Protect the calibration: authorized calibration only, bounded adjustment range, integri… | `cr-2.1`, `cr-3.1` |
+| M-TD-I-001 | Restrict the diagnostic / health / configuration read-out: authentication, minimal cont… | `cr-2.1`, `cr-4.1-transit` |
+| M-TD-D-002 | Define and design the safe state per actuator class (e.g. a spring-applied brake for mo… | `cr-3.6` |
 
 ## 11. Model coverage of the type C rows (0.18 design, user 2026-11-01)
 

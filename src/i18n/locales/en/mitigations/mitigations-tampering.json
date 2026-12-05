@@ -48,7 +48,7 @@
     "mitigation": "Tamper-evident sensor housing or seal"
   },
   "M-T-016": {
-    "mitigation": "Sensor fusion or redundancy cross-check to detect single-sensor manipulation"
+    "mitigation": "Sensor fusion or redundancy cross-check to detect single-sensor manipulation; homogeneous redundancy does not cover common-mode injection — see diverse redundancy (M-TD-T-004)"
   },
   "M-T-017": {
     "mitigation": "Integrity-protect the command path (MAC/signature with replay protection); where cryptographic integrity is infeasible on legacy/analog field devices, compensate with zone/conduit segmentation and interlocks"

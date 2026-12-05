@@ -54,6 +54,17 @@ const WIDER_REFERENCES: Record<string, string> = {
   "M-D-004 cr-7.1": "a redundant system keeps essential functions in degraded mode (CR 7.1), the rule checks the exposed interfaces",
   "M-CB-I-002 cr-1.5-re1": "the hardware key store on the chip protects the authenticators of the processes the rule checks",
   "M-PB-R-002 cr-6.2": "physical SOC monitoring is part of the continuous monitoring the rule checks on boundaries and interfaces",
+  // 0.21, transducer phase 2: effects on sensors / actuators (design §8.2) — a
+  // field device is a device, its reading or command a communication
+  "M-S-009 cr-1.2": "a sensor authenticated per device is device identification and authentication; the rule checks the elements that accept the device",
+  "M-S-009 cr-1.2-re1": "per-device keys identify each sensor uniquely; the rule checks the elements that accept the device",
+  "M-S-010 cr-1.2-re1": "a provisioned identity per sensor is unique device identification; the rule checks the elements that accept the device",
+  "M-S-012 cr-1.2": "an authenticated command source is device authentication at the actuator; the rule checks the elements that accept the device",
+  "M-T-017 cr-3.1": "the integrity-protected command path is communication integrity; the rule checks the data flows",
+  "M-T-017 cr-3.1-re1": "MAC / signature on the command path is cryptographic communication integrity; the rule checks the data flows",
+  "M-D-014 cr-3.6": "an actuator's fail-safe behaviour is the deterministic output the requirement asks for; the rule checks the processes",
+  "M-TD-T-005 cr-3.5": "model-based plausibility of the readings is input validation; the rule checks the processes that take the input",
+  "M-TD-D-001 cr-3.4": "detecting saturated or blinded readings protects the integrity of the information; the rule checks other element types",
 };
 
 describe("references fit the element types of their rules (D-29)", () => {

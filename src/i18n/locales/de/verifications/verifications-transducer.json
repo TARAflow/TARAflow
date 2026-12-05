@@ -1,0 +1,38 @@
+{
+  "V-TD-T-001": {
+    "verification": "Störfestigkeits-Sweep ausserhalb des Messbands in der Stimulus-Domäne des Sensors, über die EMV-Pegel und den Frequenzbereich der Produktnorm hinaus (z. B. amplitudenmodulierter Ultraschall, HF inkl. Leitungsresonanzen, moduliertes Licht); Abweichung am Ausgang protokollieren"
+  },
+  "V-TD-T-003": {
+    "verification": "Kontrollierte Abweichung in einen Kanal des diversitären Paars einspeisen; Erkennung und spezifizierte Reaktion verifizieren"
+  },
+  "V-TD-T-004": {
+    "verification": "Physikalisch unplausible Verläufe einspeisen (Sprung, zu hohe Änderungsrate, eingefrorener Wert, inkonsistente korrelierte Grösse); Verwerfen verifizieren"
+  },
+  "V-TD-T-005": {
+    "verification": "Stichprobenartige Eingangsprüfung gegen Referenzmuster und HBOM (Bauteilwerte, Sicht- / Röntgenprüfung, Impedanzprofil)"
+  },
+  "V-TD-S-001": {
+    "verification": "Echos gegen den aktiven Sensor wiedereinspielen oder fälschen; Erkennung verifizieren"
+  },
+  "V-TD-D-001": {
+    "verification": "Sensor in Sättigung / Blendung treiben; verifizieren, dass die Verlusterkennung auslöst statt eines festhängenden plausiblen Werts"
+  },
+  "V-TD-T-006": {
+    "verification": "Installation unsignierter, veränderter und älterer Firmware versuchen; Zurückweisung verifizieren"
+  },
+  "V-TD-T-007": {
+    "verification": "Unautorisierte und ausserhalb des Bereichs liegende Kalibrierung versuchen; Zurückweisung und Protokollierung verifizieren"
+  },
+  "V-TD-I-001": {
+    "verification": "Diagnose- / Zustandsschnittstelle ohne Authentisierung und im Betrieb ansprechen; Einschränkung verifizieren"
+  },
+  "V-TD-T-008": {
+    "verification": "Bei angenommen kompromittierter Steuerung (HIL / Prüfstand) über die Grenzen hinaus ansteuern; verifizieren, dass die unabhängige physische Grenze hält"
+  },
+  "V-TD-T-009": {
+    "verification": "Anzeigepfad einfrieren oder verfälschen; verifizieren, dass der Bediener es erkennen kann (Lebenszeichen)"
+  },
+  "V-TD-D-002": {
+    "verification": "Test des sicheren Zustands je Aktor-Klasse bei Energieausfall, Befehlsausfall und Steuerungs-Reset; verifizieren, dass die Last sicher gehalten oder freigegeben wird"
+  }
+}

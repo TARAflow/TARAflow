@@ -589,7 +589,10 @@ export type MitigationTargetType =
   | "ExternalEntity"
   | "Interface"
   | "PhysicalBoundary"
-  | "ChipBoundary";
+  | "ChipBoundary"
+  // 0.21, transducer phase 2 (design §8.2)
+  | "Sensor"
+  | "Actuator";
 
 /**
  * Describes the expected effect of a mitigation on a specific DFD element property.

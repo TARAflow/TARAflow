@@ -31,6 +31,7 @@ import mitigationsDenialData from "./catalog/mitigations/mitigations-denial.json
 import mitigationsElevationData from "./catalog/mitigations/mitigations-elevation.json";
 import mitigationsInterfaceData from "./catalog/mitigations/mitigations-interface.json";
 import mitigationsChipBoundaryData from "./catalog/mitigations/mitigations-chipboundary.json";
+import mitigationsTransducerData from "./catalog/mitigations/mitigations-transducer.json";
 import mitigationsPhysicalBoundaryData from "./catalog/mitigations/mitigations-physicalboundary.json";
 import verificationsSpoofingData from "./catalog/verifications/verifications-spoofing.json";
 import verificationsTamperingData from "./catalog/verifications/verifications-tampering.json";
@@ -40,6 +41,7 @@ import verificationsDenialData from "./catalog/verifications/verifications-denia
 import verificationsElevationData from "./catalog/verifications/verifications-elevation.json";
 import verificationsInterfaceData from "./catalog/verifications/verifications-interface.json";
 import verificationsChipBoundaryData from "./catalog/verifications/verifications-chipboundary.json";
+import verificationsTransducerData from "./catalog/verifications/verifications-transducer.json";
 import verificationsPhysicalBoundaryData from "./catalog/verifications/verifications-physicalboundary.json";
 import { getMitigationCatalogVersion, registeredProjectMitigations } from "shared/services/project-mitigation-registry";
 
@@ -58,6 +60,7 @@ const ALL_MITIGATIONS: MitigationEntry[] = [
   ...((mitigationsElevationData as any).mitigations ?? []),
   ...((mitigationsInterfaceData as any).mitigations ?? []),
   ...((mitigationsChipBoundaryData as any).mitigations ?? []),
+  ...((mitigationsTransducerData as any).mitigations ?? []),
   ...((mitigationsPhysicalBoundaryData as any).mitigations ?? []),
 ];
 
@@ -70,6 +73,7 @@ const ALL_VERIFICATIONS: VerificationEntry[] = [
   ...((verificationsElevationData as any).verifications ?? []),
   ...((verificationsInterfaceData as any).verifications ?? []),
   ...((verificationsChipBoundaryData as any).verifications ?? []),
+  ...((verificationsTransducerData as any).verifications ?? []),
   ...((verificationsPhysicalBoundaryData as any).verifications ?? []),
 ];
 

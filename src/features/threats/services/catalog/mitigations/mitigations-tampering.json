@@ -276,7 +276,9 @@
       "strideCategory": "T",
       "context": {},
       "isCustom": false,
-      "affectsProperties": [],
+      "affectsProperties": [
+        {"targetType": "Sensor", "property": "redundancy", "expectedValue": "homogeneous", "confidence": "heuristic"}
+      ],
       "verifications": ["V-T-009", "V-T-010"]
     },
     {
@@ -285,7 +287,9 @@
       "context": {},
       "isCustom": false,
       "iec62443": ["cr-3.1", "cr-3.1-re1"],
-      "affectsProperties": [],
+      "affectsProperties": [
+        {"targetType": "Actuator", "property": "commandAuthentication", "expectedValue": "cryptographic", "confidence": "deterministic"}
+      ],
       "verifications": ["V-T-011", "V-T-012"]
     },
     {
@@ -301,7 +305,9 @@
       "strideCategory": "T",
       "context": {},
       "isCustom": false,
-      "affectsProperties": [],
+      "affectsProperties": [
+        {"targetType": "Actuator", "property": "hardwareInterlock", "expectedValue": "independent", "confidence": "deterministic"}
+      ],
       "verifications": ["V-T-011", "V-T-012"]
     },
     {
