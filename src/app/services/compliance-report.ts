@@ -22,7 +22,7 @@
 
 import { i18n } from "i18n";
 import type { Project } from "../models/project-types";
-import { buildAnalysisView, buildDfdGraph, analyseLeveled, isLeveled } from "features/dfd";
+import { buildAnalysisView, buildDfdGraphWithRecords, analyseLeveled, isLeveled } from "features/dfd";
 import { withComponentMeasures } from "../utils/component-treatments";
 import {
   en50742Relevance,
@@ -185,19 +185,29 @@ function attackPathThreatsOf(project: Project) {
   return buildAttackPathThreatReferences(project.attackTrees, false, project.info?.tags ?? EMPTY_PROJECT_TAGS);
 }
 
-export function prepareProjectCompliance(project: Project): ProjectComplianceContext | undefined {
-  const dfd = project.dfd as Any;
-  if (!dfd?.elements?.length) return undefined;
+export function prepareProjectCompliance(input: Project): ProjectComplianceContext | undefined {
+  if (!(input.dfd as Any)?.elements?.length) return undefined;
+  const stored = input.dfd as Any;
 
   const source = {
-    xml: dfd.xml,
-    pages: dfd.pages,
-    elements: dfd.elements,
-    connections: dfd.connections ?? [],
-    assets: dfd.assets ?? [],
+    xml: stored.xml,
+    pages: stored.pages,
+    elements: stored.elements,
+    connections: stored.connections ?? [],
+    assets: stored.assets ?? [],
   };
-  const analysis = buildAnalysisView(source);
-  const graph = buildDfdGraph(source, analysis) as Any;
+  // The evidence reads the derived values (exposure level) from the records —
+  // before 0.21 the graph builder wrote them into the project in place. Now a
+  // local view of the project carries them; the project itself is not changed
+  // (graph builder design G5).
+  const built = buildDfdGraphWithRecords(source, buildAnalysisView(source));
+  const analysis = built.view;
+  const graph = built.graph as Any;
+  const project: Project = {
+    ...input,
+    dfd: { ...stored, elements: built.elements, ...(stored.connections ? { connections: built.connections } : {}) },
+  };
+  const dfd = project.dfd as Any;
 
   // Leveled DFD: containment and the elements reached only by fallback flows.
   let containmentParent = new Map<string, string>();

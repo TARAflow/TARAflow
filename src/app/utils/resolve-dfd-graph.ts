@@ -10,8 +10,11 @@
 // rebuilt the graph as a side effect; with that save gone, any path that
 // leaves a project without a graph showed an EMPTY Threats tab. Deriving the
 // graph at the point of use removes that hidden dependency.
+//
+// resolveDfdGraph never changes the DFD (the graph for the UI, graph builder
+// design G5); a caller that saves the DFD uses resolveDfdGraphAndRecords.
 
-import { buildDfdGraph } from "features/dfd";
+import { buildDfdGraph, buildDfdGraphWithRecords } from "features/dfd";
 import type { Project } from "../models/project-types";
 
 type ProjectDfd = Project["dfd"];
@@ -32,5 +35,27 @@ export function resolveDfdGraph(dfd: ProjectDfd | null | undefined): DfdGraph | 
   } catch (err) {
     console.error("[workspace] DFD graph could not be built:", err);
     return undefined;
+  }
+}
+
+/**
+ * Like resolveDfdGraph, for callers that save the DFD afterwards (graph builder
+ * design G3, C7a / C7b): when the graph has to be built, the DFD comes back
+ * with the derived values applied to its records; otherwise the DFD as it is.
+ */
+export function resolveDfdGraphAndRecords<D extends NonNullable<ProjectDfd>>(
+  dfd: D,
+): { graph: DfdGraph | undefined; dfd: D } {
+  if (dfd.graph || !dfd.elements?.length) return { graph: resolveDfdGraph(dfd), dfd };
+  try {
+    console.warn("[workspace] DFD graph missing in project state — rebuilding from the persisted DFD");
+    const built = buildDfdGraphWithRecords({ ...(dfd as any), connections: dfd.connections ?? [], assets: dfd.assets ?? [] });
+    return {
+      graph: built.graph as DfdGraph,
+      dfd: { ...dfd, elements: built.elements, ...(dfd.connections ? { connections: built.connections } : {}) },
+    };
+  } catch (err) {
+    console.error("[workspace] DFD graph could not be built:", err);
+    return { graph: undefined, dfd };
   }
 }

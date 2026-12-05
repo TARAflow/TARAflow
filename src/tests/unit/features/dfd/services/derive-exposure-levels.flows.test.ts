@@ -3,9 +3,11 @@
 // when it no longer crosses — boundary removed or resized, endpoints moved
 // into one zone — a derived EL is cleared, a manual one stays. Bug class:
 // stale derived fields after a driver change (reported 2026-11-02).
+// Since 0.21 the builder is pure (graph builder design): the derived values
+// come back as patches — applied to the records the way a DFD save does.
 import { describe, it, expect } from "vitest";
 import { dfdParser } from "features/dfd/services/dfd-parser";
-import { DefaultDFDGraphBuilder } from "features/dfd/services/dfd-graph-builder";
+import { applyDerivedProperties, DefaultDFDGraphBuilder } from "features/dfd/services/dfd-graph-builder";
 import type { DFDConnection, DFDElement } from "features/dfd/models/dfd-types";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -18,14 +20,14 @@ const analysis = (crosses: boolean) =>
   new Map([["f", { crossesTrustBoundary: crosses, fromTrustBoundaryIds: crosses ? ["tb1"] : [], toTrustBoundaryIds: crosses ? ["tb2"] : [] } as Any]]);
 
 function derive(conn: DFDConnection, crosses: boolean | undefined) {
-  builder.deriveExposureLevels(
+  const derived = builder.deriveExposureLevels(
     [tb("tb1", "EL3"), tb("tb2", "EL1")],
     [conn],
     crosses === undefined ? new Map() : analysis(crosses),
     new Map(),
     new Map(),
   );
-  return conn.properties as Any;
+  return applyDerivedProperties([conn], derived.connections)[0].properties as Any;
 }
 
 describe("deriveExposureLevels — data flows", () => {
@@ -73,14 +75,15 @@ describe("end to end: the flow stops crossing", () => {
   function run(first: string, second: string) {
     const parse = dfdParser.parse(xml(first));
     for (const e of parse.elements) if (e.type === "TrustBoundary") (e.properties as Any).defaultExposureLevel = "EL3";
-    builder.build({ elements: parse.elements, connections: parse.connections, assets: [] });
-    const conn = parse.connections.find((c) => c.id === "f")!;
+    const first_ = builder.buildWithDerived({ elements: parse.elements, connections: parse.connections, assets: [] });
+    // the record as the save keeps it
+    const conn = applyDerivedProperties(parse.connections, first_.derived.connections).find((c) => c.id === "f")!;
     const before = { ...(conn.properties as Any) };
     // Redrawn: new geometry, the flow keeps its stored properties.
     const next = dfdParser.parse(xml(second));
     for (const e of next.elements) if (e.type === "TrustBoundary") (e.properties as Any).defaultExposureLevel = "EL3";
-    builder.build({ elements: next.elements, connections: [conn], assets: [] });
-    return { before, after: conn.properties as Any };
+    const second_ = builder.buildWithDerived({ elements: next.elements, connections: [conn], assets: [] });
+    return { before, after: applyDerivedProperties([conn], second_.derived.connections)[0].properties as Any };
   }
 
   it("both processes end up in one enlarged zone: the derived EL3 is cleared", () => {
@@ -132,8 +135,8 @@ describe("a flow ending at a chip boundary", () => {
     const parse = dfdParser.parse(xml);
     (parse.elements.find((e) => e.id === "tb")!.properties as Any).defaultExposureLevel = "EL2";
     for (const c of parse.connections) c.properties = { ...(c.properties ?? {}), ...stored };
-    builder.build({ elements: parse.elements, connections: parse.connections, assets: [] });
-    return (id: string) => parse.connections.find((c) => c.id === id)!.properties as Any;
+    const graph = builder.build({ elements: parse.elements, connections: parse.connections, assets: [] });
+    return (id: string) => graph.connectionsById.get(id)!.properties as Any;
   }
 
   it("from outside into the chip, and out of it: crossing — the boundary's EL, derived", () => {

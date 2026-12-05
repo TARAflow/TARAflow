@@ -36,7 +36,7 @@ import {
   mapDFDConnectionsToAssetFeature,
   mapDFDElementsToAssetFeature,
 } from "../../utils/dfd-to-asset-mapper";
-import { resolveDfdGraph } from "../../utils/resolve-dfd-graph";
+import { resolveDfdGraphAndRecords } from "../../utils/resolve-dfd-graph";
 import { buildAssetDataReference } from "../../utils/build-asset-data-reference";
 import { buildAssetHazardLinks } from "../../utils/build-asset-hazard-links";
 import { rememberLocalSettings } from "../../services/local-user-settings";
@@ -242,7 +242,10 @@ export function usePinnedTabHandlers({
             purged.assets.configuration?.impactScale ?? "4-level",
           )
         : undefined;
-      const graph = resolveDfdGraph(purged.dfd as Project["dfd"]);
+      // The purged DFD is saved: a graph built here brings its derived
+      // values into the records (graph builder design G3, C7b).
+      const resolved = purged.dfd ? resolveDfdGraphAndRecords(purged.dfd as NonNullable<Project["dfd"]>) : { graph: undefined, dfd: purged.dfd };
+      const graph = resolved.graph;
       const threats = graph
         ? syncThreatsWithGraph(
             current.threats ?? null,
@@ -254,7 +257,7 @@ export function usePinnedTabHandlers({
           )
         : current.threats;
 
-      await updateProject({ id, ...purged, threats });
+      await updateProject({ id, ...purged, ...(resolved.dfd ? { dfd: resolved.dfd } : {}), threats });
     },
     [findProject, updateProject],
   );

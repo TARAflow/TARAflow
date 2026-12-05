@@ -107,7 +107,7 @@ Scope of the commit (R-5, roadmap §3.2):
 | # | Part | Why it changes the snapshot | Status |
 |---|---|---|---|
 | A1 | the retirement commit (this plan) | assets and elements lose fields, notes grow | done (patch 02) |
-| A2 | DFD graph builder without side effects | the derived `exposureLevel` / `exposureLevelSource` of Interfaces and DataFlows are written into the stored element properties today; whatever the fix keeps on disk changes the saved elements | design proposed: `doc/design/Open/DFD/graph-builder-without-side-effects-design.md` (patch 12) — the saved records stay identical (G6), so A2 is expected to move to B once the characterization confirms it |
+| A2 | DFD graph builder without side effects | — | **moved to B** (patch 14): the builder is pure and the saved records stay byte-identical (graph builder design §7, G6) — no snapshot content change |
 | A3 | typed `linkedElement` / `dataFlow` — **only if** it normalises stored threats | the threats are in the snapshot; a type-only change is not on this list | open — decide in its step; the upgrade test of RC-9 shows whether it writes |
 | A4 | any repair-on-load step added in row 1 that writes into DFD, threats, assets, relations, assumptions or the overview | rule 5 | none known |
 
@@ -117,6 +117,7 @@ Scope of the commit (R-5, roadmap §3.2):
 |---|---|
 | `dismissed` on drafts (dismissal design phase 2) — **done** (patch 03) | optional, written only when an analyst dismisses — absent in every existing component |
 | `mitigates` hazard edge — **done** (patch 04) | hazards stay out of the snapshot (`snapshot-builder.ts`) |
+| DFD graph builder without side effects — **done** (patch 14) | saved records byte-identical over 22 projects (graph builder design G6) |
 | transducer phase 0 F1 – F5 | change threats on regeneration only; a load or save does not regenerate |
 
 Row 2 (`held_by`, R-11 `none`, …) is additive and absent in existing files — not on the
@@ -142,4 +143,6 @@ the dismissed proposals (row 3); converting `isSafetyFunction` into `mitigates` 
 | transducer F3 + F4 (physical couplings / physical world out of scope) | 09 | delivered |
 | transducer F2 (flow-scoped context keys) | 10 | delivered |
 | transducer F5 (transducer flows outside every boundary) | 11 | delivered |
+| graph builder design + v0.2 | 12, 13 | delivered |
+| graph builder without side effects (§5 A2 → B) | 14 | delivered |
 | re-base of the snapshot hash test (RC-10) | — | after §5 A2, A3 |

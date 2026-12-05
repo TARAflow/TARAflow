@@ -126,13 +126,83 @@ export interface DFDGraphBuilder {
 
 // ==================== DEFAULT IMPLEMENTATION ====================
 
+// ==================== DERIVED PROPERTIES ====================
+// Graph builder without side effects (doc/design/Open/DFD/graph-builder-
+// without-side-effects-design.md): the builder derives the exposure level of
+// interfaces and data flows and the location of transducers, but never writes
+// into the objects it is given (G1). It returns the derived keys as patches;
+// the graph carries them on its own copies (G2), and only the callers that
+// save the DFD apply them to the records (G3, applyDerivedProperties).
+
+/** The derived keys of one record; a value of `undefined` removes the key. */
+export type DerivedPatch = Readonly<Record<string, unknown>>;
+
+/** The derived keys per element id and per connection id. */
+export interface DerivedDfdProperties {
+  elements: ReadonlyMap<string, DerivedPatch>;
+  connections: ReadonlyMap<string, DerivedPatch>;
+}
+
+/**
+ * `records` with the patches applied, copy-on-write: a record whose values do
+ * not change stays the same object, the same array when nothing changes.
+ */
+export function applyDerivedProperties<T extends { id: string; properties?: unknown }>(
+  records: T[],
+  patches: ReadonlyMap<string, DerivedPatch>,
+): T[] {
+  if (patches.size === 0) return records;
+  let changed = false;
+  const out = records.map((record) => {
+    const patch = patches.get(record.id);
+    if (!patch) return record;
+    const before = (record.properties ?? {}) as Record<string, unknown>;
+    let props: Record<string, unknown> | undefined;
+    for (const [key, value] of Object.entries(patch)) {
+      if (value === undefined ? !(key in before) || before[key] === undefined : before[key] === value) continue;
+      props ??= { ...before };
+      if (value === undefined) delete props[key];
+      else props[key] = value;
+    }
+    if (!props) return record;
+    changed = true;
+    return { ...record, properties: props };
+  });
+  return changed ? out : records;
+}
+
+function mergePatches(a: ReadonlyMap<string, DerivedPatch>, b: ReadonlyMap<string, DerivedPatch>): Map<string, DerivedPatch> {
+  const out = new Map<string, DerivedPatch>(a);
+  for (const [id, patch] of b) out.set(id, { ...(out.get(id) ?? {}), ...patch });
+  return out;
+}
+
+/** Collects patches and answers reads with the values derived so far (the steps build on each other). */
+class Derivation {
+  readonly patches = new Map<string, Record<string, unknown>>();
+
+  /** The record's properties as the derivation sees them now. */
+  view<P>(record: { id: string; properties?: unknown }): P {
+    const patch = this.patches.get(record.id);
+    return (patch ? { ...((record.properties ?? {}) as object), ...patch } : (record.properties ?? {})) as P;
+  }
+
+  set(id: string, values: Record<string, unknown>): void {
+    this.patches.set(id, { ...(this.patches.get(id) ?? {}), ...values });
+  }
+}
+
 export class DefaultDFDGraphBuilder implements DFDGraphBuilder {
   build(input: DFDGraphBuilderInput): DFDGraph {
+    return this.buildWithDerived(input).graph;
+  }
+
+  /** The graph and the derived values (for the callers that save the DFD, G3). */
+  buildWithDerived(input: DFDGraphBuilderInput): { graph: DFDGraph; derived: DerivedDfdProperties } {
     const { elements, connections, assets, facts } = input;
 
-    // 1. Basic lookup maps
-    const elementsById = new Map(elements.map((e) => [e.id, e]));
-    const connectionsById = new Map(connections.map((c) => [c.id, c]));
+    // 1. Basic lookup maps (the input records — the analysis reads them as given)
+    const inputElementsById = new Map(elements.map((e) => [e.id, e]));
     const assetsById = new Map(assets.map((a) => [a.id, a]));
 
     // 2. Topology maps
@@ -183,7 +253,7 @@ export class DefaultDFDGraphBuilder implements DFDGraphBuilder {
     // 6. DataFlow analysis
     const dataFlowAnalysis = this.buildDataFlowAnalysis(
       connections,
-      elementsById,
+      inputElementsById,
       elementTrustBoundaries,
       effectiveElementTrustBoundary,
       elementChipBoundaries,
@@ -191,8 +261,9 @@ export class DefaultDFDGraphBuilder implements DFDGraphBuilder {
       facts?.flowInterfaces,
     );
 
-    // 7. Derive Exposure Levels
-    this.deriveExposureLevels(
+    // 7. Derive Exposure Levels (without the physical boundaries, as before —
+    //    only the property-only save path passes them; see the design §3)
+    const exposure = this.deriveExposureLevels(
       elements,
       connections,
       dataFlowAnalysis,
@@ -201,9 +272,17 @@ export class DefaultDFDGraphBuilder implements DFDGraphBuilder {
     );
 
     // 8. Derive transducer location (Sensor/Actuator) from PhysicalBoundary containment
-    this.deriveTransducerLocations(elements, elementPhysicalBoundaries);
+    const locations = this.deriveTransducerLocations(elements, elementPhysicalBoundaries);
+    const derived: DerivedDfdProperties = {
+      elements: mergePatches(exposure.elements, locations),
+      connections: exposure.connections,
+    };
 
-    return {
+    // The graph carries the derived values on its own copies (G2).
+    const elementsById = new Map(applyDerivedProperties(elements, derived.elements).map((e) => [e.id, e]));
+    const connectionsById = new Map(applyDerivedProperties(connections, derived.connections).map((c) => [c.id, c]));
+
+    const graph: DFDGraph = {
       elementsById,
       connectionsById,
       assetsById,
@@ -219,6 +298,7 @@ export class DefaultDFDGraphBuilder implements DFDGraphBuilder {
       trustBoundaryHierarchy,
       effectiveElementTrustBoundary,
     };
+    return { graph, derived };
   }
 
   // ==================== TOPOLOGY ====================
@@ -855,11 +935,15 @@ export class DefaultDFDGraphBuilder implements DFDGraphBuilder {
     // PhysicalBoundary uses PEL0–PEL4 scale, mapped 1:1 to EL0–EL4.
     // Used as final fallback when neither TB nor ChipBoundary provides an EL.
     _elementPhysicalBoundaries?: Map<string, string[]>,
-  ): void {
+  ): DerivedDfdProperties {
+    // Pure (G1): the steps read the values derived so far through `d.view`,
+    // as they read the records they wrote into before.
+    const d = new Derivation();
+    const dc = new Derivation();
     // Interface → TB-EL als Default
     for (const element of elements) {
       if (element.type !== "Interface") continue;
-      const props = element.properties as InterfaceProperties;
+      const props = d.view<InterfaceProperties>(element);
       if (props.exposureLevelSource === "manual") continue;
 
       const tbIds = elementTrustBoundaries.get(element.id) ?? [];
@@ -874,21 +958,16 @@ export class DefaultDFDGraphBuilder implements DFDGraphBuilder {
         props.exposureLevelSource === "derived" || !props.exposureLevel;
 
       if (derivedEL && canDerive) {
-        (element.properties as InterfaceProperties).exposureLevel =
-          derivedEL as ExposureLevel;
-        (element.properties as InterfaceProperties).exposureLevelSource =
-          "derived";
+        d.set(element.id, { exposureLevel: derivedEL as ExposureLevel, exposureLevelSource: "derived" });
       } else if (!derivedEL && props.exposureLevelSource === "derived") {
-        (element.properties as InterfaceProperties).exposureLevel = undefined;
-        (element.properties as InterfaceProperties).exposureLevelSource =
-          undefined;
+        d.set(element.id, { exposureLevel: undefined, exposureLevelSource: undefined });
       }
     }
 
     // Interface inside ChipBoundary: derive EL from ChipBoundary if no TB-EL found
     for (const element of elements) {
       if (element.type !== "Interface") continue;
-      const props = element.properties as InterfaceProperties;
+      const props = d.view<InterfaceProperties>(element);
       if (props.exposureLevelSource === "manual") continue;
       if (props.exposureLevel) continue; // Already derived from TB
 
@@ -902,10 +981,7 @@ export class DefaultDFDGraphBuilder implements DFDGraphBuilder {
       }
 
       if (derivedEL) {
-        (element.properties as InterfaceProperties).exposureLevel =
-          derivedEL as ExposureLevel;
-        (element.properties as InterfaceProperties).exposureLevelSource =
-          "derived";
+        d.set(element.id, { exposureLevel: derivedEL as ExposureLevel, exposureLevelSource: "derived" });
       }
     }
 
@@ -922,7 +998,7 @@ export class DefaultDFDGraphBuilder implements DFDGraphBuilder {
     // impossible. The PB.physicalExposureLevel is the best available approximation.
     for (const element of elements) {
       if (element.type !== "Interface") continue;
-      const props = element.properties as InterfaceProperties;
+      const props = d.view<InterfaceProperties>(element);
       if (props.exposureLevelSource === "manual") continue;
       if (props.exposureLevel) continue; // Already derived from TB or ChipBoundary
 
@@ -943,10 +1019,7 @@ export class DefaultDFDGraphBuilder implements DFDGraphBuilder {
       }
 
       if (derivedEL) {
-        (element.properties as InterfaceProperties).exposureLevel =
-          derivedEL as ExposureLevel;
-        (element.properties as InterfaceProperties).exposureLevelSource =
-          "derived";
+        d.set(element.id, { exposureLevel: derivedEL as ExposureLevel, exposureLevelSource: "derived" });
       }
     }
 
@@ -974,7 +1047,7 @@ export class DefaultDFDGraphBuilder implements DFDGraphBuilder {
       chipTrustBoundaries.has(elementId) ? [...chipTrustBoundaries.get(elementId)!] : [...(analysed ?? [])];
 
     for (const conn of connections) {
-      const props = conn.properties as DataFlowProperties | undefined;
+      const props = conn.properties ? dc.view<DataFlowProperties>(conn) : undefined;
       if (props?.exposureLevelSource === "manual") continue;
 
       const analysis = dataFlowAnalysis.get(conn.id);
@@ -1001,15 +1074,12 @@ export class DefaultDFDGraphBuilder implements DFDGraphBuilder {
         props?.exposureLevelSource === "derived" || !props?.exposureLevel;
 
       if (derivedEL && canDerive) {
-        if (!conn.properties) conn.properties = {};
-        (conn.properties as DataFlowProperties).exposureLevel =
-          derivedEL as ExposureLevel;
-        (conn.properties as DataFlowProperties).exposureLevelSource = "derived";
+        dc.set(conn.id, { exposureLevel: derivedEL as ExposureLevel, exposureLevelSource: "derived" });
       } else if (!derivedEL && props?.exposureLevelSource === "derived") {
-        (conn.properties as DataFlowProperties).exposureLevel = undefined;
-        (conn.properties as DataFlowProperties).exposureLevelSource = undefined;
+        dc.set(conn.id, { exposureLevel: undefined, exposureLevelSource: undefined });
       }
     }
+    return { elements: d.patches, connections: dc.patches };
   }
 
   /**
@@ -1033,7 +1103,8 @@ export class DefaultDFDGraphBuilder implements DFDGraphBuilder {
   private deriveTransducerLocations(
     elements: DFDElement[],
     elementPhysicalBoundaries: Map<string, string[]>,
-  ): void {
+  ): Map<string, DerivedPatch> {
+    const patches = new Map<string, DerivedPatch>();
     const pbById = new Map(
       elements
         .filter((e) => e.type === "PhysicalBoundary")
@@ -1066,8 +1137,8 @@ export class DefaultDFDGraphBuilder implements DFDGraphBuilder {
         location = spansABoundary ? "boundary_spanning" : "internal";
       }
 
-      props.location = location;
-      props.locationProvenance = "derived";
+      patches.set(element.id, { location, locationProvenance: "derived" });
     }
+    return patches;
   }
 }

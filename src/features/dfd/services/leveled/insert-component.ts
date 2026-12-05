@@ -202,13 +202,13 @@ export function shellBoundaryIds(component: ComponentDfdInput): string[] {
   if (members.length === 0 || boundaries.length === 0) return [];
   let graph: ReturnType<typeof buildDfdGraph>;
   try {
-    // Copies: the graph builder writes derived values into the records'
-    // properties in place, and these may be a stored snapshot's (6b).
+    // The graph builder writes nothing into the records (0.21, graph builder
+    // design G5) — a stored snapshot's records need no copy any more.
     graph = buildDfdGraph({
       xml: component.xml,
       pages: component.pages as DFDPage[] | undefined,
-      elements: structuredClone(component.elements) as DFDElement[],
-      connections: structuredClone(component.connections) as DFDConnection[],
+      elements: component.elements as DFDElement[],
+      connections: component.connections as DFDConnection[],
       assets: [],
     });
   } catch {

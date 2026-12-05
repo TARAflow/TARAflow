@@ -1,6 +1,6 @@
 # TARAflow — DFD graph builder without side effects
 
-**Status:** v0.2 · 2026-12-05 · decided (user 2026-12-05: G4 and G7 yes; review of patch 12: C7 split) · v0.1: proposed · 0.21,
+**Status:** v0.3 · 2026-12-05 · implemented (patch 14, §7) · v0.2: decided (user 2026-12-05: G4 and G7 yes; review of patch 12: C7 split) · v0.1: proposed · 0.21,
 cut line row 1, progress item 8 (`release-0-21-progress.md`); retirement plan §5 A2
 **Code baseline:** `feature/0.21-threat-results` at `cecf0202`
 
@@ -88,4 +88,39 @@ moves to §5 B (not hash-relevant); the re-base waits only for A3.
 | Step | Patch | State |
 |---|---|---|
 | design | 12 | done |
-| design v0.2: C7 split, G4 / G7 decided | 13 | delivered |
+| design v0.2: C7 split, G4 / G7 decided | 13 | done |
+| characterization + pure builder + callers | 14 | delivered |
+
+## 7. Implementation (patch 14)
+
+- `dfd-graph-builder.ts`: `deriveExposureLevels` and `deriveTransducerLocations` return patches
+  (`DerivedDfdProperties`); a small `Derivation` lets each step read what the earlier ones derived,
+  as they read the records they wrote into before; `buildWithDerived` returns the graph — its
+  `elementsById` / `connectionsById` hold copies with the patches — and the patches;
+  `applyDerivedProperties` applies them copy-on-write.
+- `build-dfd-graph.ts`: `buildDfdGraphWithRecords` (graph, records with the derived values, the
+  analysis view with them, the patches) and `analysisViewWithDerived`.
+- Callers: C1 – C5 save the records with the derived values (the property-only branch also
+  rebuilds the graph maps from them); C6 `ensureProjectGraph` and C7a / C7b
+  (`resolveDfdGraphAndRecords`) apply them; C7c `resolveDfdGraph`, C9 validate-only, C10, C11 write
+  nothing; `structuredClone` in C10 removed.
+- **Found on the way — validation and compliance read the derived values too.** The validator
+  and the compliance evidence (exposure level, EN 50742 isolation) read the records of the analysis
+  view / the project after the builder had written into them. Validation now gets the view with
+  the derived values (`checkedView`); `prepareProjectCompliance` works on a local view of the
+  project with the derived records — the project itself is no longer changed by a report.
+- **G6 result:** a dump of 22 projects (every example in `TARAflow_Examples`, the test fixtures;
+  single page and leveled) over load, init, save, property-only save, finalize, DFD update merge,
+  asset purge, the validation of both saves and the compliance evaluation (IEC 62443-4-2 2019,
+  EN 50742 A, isolation, relevance) is **byte-identical** before and after, except the input
+  projects of the compliance report, which are no longer changed (G5). No example has a leveled
+  flow without properties (G7) — the fixture test covers it. Effect on the snapshot hash: none
+  (§4) — retirement plan §5 A2 moves to B.
+- **Found, not changed (follow-up):** `build()` derives the interface exposure level without the
+  physical boundaries (5 arguments), the property-only save path with them (6). An interface whose
+  EL comes only from a physical boundary (no TB, no chip boundary) gets it on a property-only save
+  and loses it again at the next full rebuild (the stale-derived rule removes it). Kept identical
+  here (G6); fixing it changes results of such interfaces — own patch, progress item 46.
+- **Manual check (review of patch 12):** after this change, an interface and a crossing flow show
+  the new derived EL once their trust boundary's EL is changed (the UI may have been current only
+  through the in-place write).

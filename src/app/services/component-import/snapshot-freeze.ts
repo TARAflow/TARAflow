@@ -2,7 +2,8 @@
 // Multi-project TARA 6b, review 2026-11-12: an embedded component snapshot
 // is hashed; code that writes into it changes the stored state under its
 // hash (found by the AVE in patch 82: shared property objects, the graph
-// builder writing derived values in place). Many parts read the snapshot —
+// builder writing derived values in place — pure since 0.21, graph builder
+// design). Many parts read the snapshot —
 // read models, delta, treatments, report. In development and in tests the
 // snapshots are deep-frozen after loading, importing and updating, so a
 // write throws at once with the stack of the writing place, not after the

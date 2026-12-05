@@ -8,7 +8,7 @@
 import type { DFDData, DFDElement, DFDConnection } from "../models/dfd-types";
 import type { DFDAsset, ElementRelation } from "../models/dfd-asset-types";
 import { hasQualifier } from "../models/asset-relation-types";
-import { buildDfdGraph } from "./build-dfd-graph";
+import { buildDfdGraphWithRecords } from "./build-dfd-graph";
 import { calculateStats } from "./parsers/stats-calculator";
 
 // ==================== HELPER: SYNC LINKED ELEMENTS ====================
@@ -82,7 +82,8 @@ export function finalizeDfd(updated: DFDData): DFDData {
     updated.connections,
     updated.assets,
   );
-  const graph = buildDfdGraph({ ...updated, assets: syncedAssets });
+  // The derived values reach the records here, explicitly (graph builder design G3)
+  const { graph, elements, connections } = buildDfdGraphWithRecords({ ...updated, assets: syncedAssets });
   const stats = calculateStats(
     updated.elements,
     updated.connections,
@@ -90,6 +91,8 @@ export function finalizeDfd(updated: DFDData): DFDData {
   );
   return {
     ...updated,
+    elements,
+    connections,
     assets: syncedAssets,
     graph,
     stats,

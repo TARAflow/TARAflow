@@ -27,7 +27,7 @@ import {
 } from "../utils/dfd-to-asset-mapper";
 import { buildAssetHazardLinks } from "../utils/build-asset-hazard-links";
 import { buildAssetDataReference } from "../utils/build-asset-data-reference";
-import { resolveDfdGraph } from "../utils/resolve-dfd-graph";
+import { resolveDfdGraphAndRecords } from "../utils/resolve-dfd-graph";
 import { purgeAssetFromProject } from "./asset-deletion";
 import {
   pruneDeletedInstances,
@@ -56,18 +56,22 @@ export function buildDfdUpdate(
   current: Project,
   updates: DFDUpdateResult,
 ): DfdUpdateOutcome {
-  const graph =
-    updates.dfd?.graph ??
-    current.dfd?.graph ??
-    resolveDfdGraph({ ...current.dfd, ...updates.dfd } as Project["dfd"]);
+  // Merge the incoming DFD changes — the new single source of truth. When
+  // neither carries a graph it is built here, and the merged DFD is saved:
+  // the derived values go into its records (graph builder design G3, C7a).
+  const merged = { ...current.dfd, ...updates.dfd } as NonNullable<Project["dfd"]>;
+  const resolved =
+    updates.dfd?.graph ?? current.dfd?.graph
+      ? { graph: updates.dfd?.graph ?? current.dfd?.graph, dfd: merged }
+      : resolveDfdGraphAndRecords(merged);
+  const graph = resolved.graph;
   if (!graph) {
     throw new Error(
       "[DFD] Invariant violation: graph must exist after DFD update",
     );
   }
 
-  // Merge the incoming DFD changes — the new single source of truth.
-  const dfd = { ...current.dfd, ...updates.dfd, graph };
+  const dfd = { ...resolved.dfd, graph };
 
   // 1) Asset-sync FIRST. Reconcile the asset store against the new DFD so
   //    newly drawn elements exist as linked assets BEFORE threats sync —

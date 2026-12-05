@@ -133,6 +133,13 @@ vi.mock("app/hooks/use-project-file-download", () => ({
 vi.mock("features/dfd", () => ({
   // The one graph entry point (leveled DFD Phase 2c).
   buildDfdGraph: vi.fn(),
+  // ensureProjectGraph since 0.21: graph and the records with the derived
+  // values (graph builder design G4)
+  buildDfdGraphWithRecords: vi.fn((source: { elements: unknown[]; connections: unknown[] }) => ({
+    graph: {},
+    elements: source.elements,
+    connections: source.connections,
+  })),
 }));
 
 vi.mock("app/utils/commit-asset-sync", () => ({
@@ -270,7 +277,7 @@ vi.mock("app/components/dialogs/close-project-dialog", () => ({
 import { ProjectShell } from "app/components/layout/project-shell";
 import { projectService } from "app/services/project-service";
 import { projectRepository } from "app/services/project-repository";
-import { buildDfdGraph } from "features/dfd";
+import { buildDfdGraphWithRecords } from "features/dfd";
 import { commitAssetSync } from "app/utils/commit-asset-sync";
 import { commitHazardSafety } from "app/utils/commit-hazard-safety";
 
@@ -900,7 +907,7 @@ describe("ProjectShell lifecycle — activeProjectId reassignment characterizati
 
       // Before the fix, NONE of these three ran for a dialog-based import —
       // see import-path-parity.test.ts's "dialog path" characterization.
-      expect(buildDfdGraph).toHaveBeenCalled();
+      expect(buildDfdGraphWithRecords).toHaveBeenCalled();
       expect(commitAssetSync).toHaveBeenCalled();
       expect(commitHazardSafety).toHaveBeenCalled();
 
