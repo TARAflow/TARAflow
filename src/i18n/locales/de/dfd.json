@@ -994,6 +994,7 @@
             "authenticatorStorage": {
               "label": "Authenticator-Speicherung",
               "options": {
+                "none": "Keiner — speichert keinen Authenticator (prüft z. B. anderswo ausgestellte Tokens)",
                 "software_only": "Software (extrahierbar)",
                 "tpm": "TPM (Trusted Platform Module)",
                 "secure_element": "Secure Element (ATECC608 etc.)",
@@ -1330,6 +1331,7 @@
             "authenticatorStorage": {
               "label": "Authenticator-Speicherung",
               "options": {
+                "none": "Keiner — speichert keinen Authenticator (prüft z. B. anderswo ausgestellte Tokens)",
                 "system_software": "System-Software (extrahierbar)",
                 "software_only": "Nur Software",
                 "tpm": "TPM (Trusted Platform Module)",

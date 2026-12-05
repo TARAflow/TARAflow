@@ -1,7 +1,7 @@
 # TARAflow — Dismiss unsuitable proposed mitigations / verifications
 
 **Status:** v0.4 · 2026-12-05 · in work for 0.21 (roadmap §3.2, cut line: the data model
-in row 1, UI in row 3; R-11 decided) · v0.4: step 1 (catalogue fix) done — §11 · v0.3: step 2
+in row 1, UI in row 3; R-11 decided) · v0.5: step 7 (R-11) done — §11 · v0.4: step 1 (catalogue fix) done — §11 · v0.3: step 2
 (data model) done — §10, §11 · v0.2:
 D1 – D5 decided, each with its check (§8) · v0.1: draft
 **Code baseline:** `main` / `feature/0.21-threat-results` at `d7bd40d9`
@@ -187,7 +187,7 @@ rule 5 — a file without dismissals has the same snapshot hash.
 | 4 | `feat(risks)`: hidden in the selection, *Show dismissed*, guard finding | 3 |
 | 5 | `feat(audit)`: readable diff lines | 3 |
 | 6 | `feat(report)`: "Not applicable" per threat | 3 |
-| 7 | `feat(dfd)`: `authenticatorStorage: none` for Process and Multiprocess, `I-001` and `system_software` (R-11, D5) | 2 |
+| 7 | `feat(dfd)`: `authenticatorStorage: none` for Process and Multiprocess, `I-001` and `system_software` (R-11, D5) | 2 — **done** (0.21 patch 19) |
 
 Acceptance with a model built for the test (never a customer file): dismiss a proposal
 with a reason, regenerate, sync — it stays dismissed, is not selectable in the risk dialog,
@@ -231,3 +231,13 @@ templates). The test fails on the old `I-001`. Results dump of the examples: 11 
 threats in 7 projects lose the chip proposal, nothing else. The threat catalogue version goes
 to 2 with this commit — it also stamps transducer phase 0, which had changed the generation
 without moving a hash of the version guard (its fixtures have no transducers).
+
+**Step 7 — R-11 / D5 (0.21 patch 19):** `authenticatorStorage: "none"` for Process and
+Multiprocess (type, option list, texts en + de; not for the chip boundary); `I-001` matches
+`["software_only", "system_software"]`. Unset keeps the rule of before. Compliance: CR 1.5 RE(1)
+(and the rows sharing its targets, CR 1.9 RE(1), CR 1.14 RE(1)) count `none` as met — an element
+that stores no authenticator has nothing to protect in hardware; CR 3.12 (roots of trust) is not
+changed — "none" proves nothing there. An `appliesIf` exclusion was not taken: it would turn
+every element with the field unset into "unknown applicability" and change existing results.
+Examples: no project uses `system_software` — results unchanged. Tests:
+`authenticator-storage-none.test.ts` (the five FR-D8 cases and more).

@@ -76,10 +76,14 @@ const SYMMETRIC_KEY_USE = [
 
 const AUTHENTICATION_USE = [PROCESS_WITH_AUTH, MULTIPROCESS_WITH_AUTH] as const;
 
-/** The elements that authenticate keep their authenticators in hardware. */
+/**
+ * The elements that authenticate keep their authenticators in hardware — or
+ * keep none (0.21, R-11: "none" = it stores no authenticator, e.g. it validates
+ * tokens issued elsewhere; nothing to protect in hardware).
+ */
 const AUTHENTICATORS_IN_HARDWARE = [
-  { ...PROCESS_WITH_AUTH, satisfiedIf: [{ property: "authenticatorStorage", in: ["tpm", "secure_element", "hsm"] }] },
-  { ...MULTIPROCESS_WITH_AUTH, satisfiedIf: [{ property: "authenticatorStorage", in: ["tpm", "secure_element", "hsm"] }] },
+  { ...PROCESS_WITH_AUTH, satisfiedIf: [{ property: "authenticatorStorage", in: ["tpm", "secure_element", "hsm", "none"] }] },
+  { ...MULTIPROCESS_WITH_AUTH, satisfiedIf: [{ property: "authenticatorStorage", in: ["tpm", "secure_element", "hsm", "none"] }] },
 ] as const;
 
 /** A flow connects the element to a human external entity. */

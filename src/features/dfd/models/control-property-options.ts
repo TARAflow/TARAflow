@@ -32,7 +32,7 @@ export const CONTROL_PROPERTY_OPTIONS: Readonly<Record<string, readonly unknown[
     "not_specified", "no", "yes", "optional", "oauth", "saml", "certificate", "apikey", "jwt", "mtls",
   ]),
   "Process.authenticatorStorage": o<ProcessProperties["authenticatorStorage"]>([
-    "software_only", "tpm", "secure_element", "hsm", "keychain_os", "custom",
+    "none", "software_only", "tpm", "secure_element", "hsm", "keychain_os", "custom",
   ]),
   "Process.authorizationModel": o<ProcessProperties["authorizationModel"]>(["not_specified", "none", "rbac", "abac", "acl", "custom"]),
   "Process.malwareProtection": o<MalwareProtection>([
@@ -48,7 +48,7 @@ export const CONTROL_PROPERTY_OPTIONS: Readonly<Record<string, readonly unknown[
   ]),
 
   "Multiprocess.authenticatorStorage": o<MultiprocessProperties["authenticatorStorage"]>([
-    "system_software", "tpm", "secure_element", "hsm", "custom",
+    "none", "system_software", "tpm", "secure_element", "hsm", "custom",
   ]),
   "Multiprocess.authorizationModel": o<MultiprocessProperties["authorizationModel"]>([
     "not_specified", "none", "rbac", "abac", "acl", "capability_based",

@@ -342,8 +342,13 @@ export interface ProcessProperties {
    *   custom        → Proprietary mechanism
    *
    * Relevant for processes that handle: credentials, certificates, symmetric keys.
+   *
+   *   none          → stores no authenticator (0.21, R-11) — e.g. it validates
+   *                   tokens issued elsewhere; not weak. Unset keeps the rule of
+   *                   before: weak (software_only) where the process authenticates.
    */
   authenticatorStorage?:
+    | "none"
     | "software_only"
     | "tpm"
     | "secure_element"
@@ -609,8 +614,10 @@ export interface MultiprocessProperties {
    * secure_element  → Dedicated SE on the board
    * hsm             → Hardware Security Module (external or on-board)
    * custom          → Proprietary mechanism
+   * none            → stores no authenticator (0.21, R-11, D5) — not weak
    */
   authenticatorStorage?:
+    | "none"
     | "system_software"
     | "tpm"
     | "secure_element"

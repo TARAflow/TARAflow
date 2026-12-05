@@ -989,6 +989,7 @@
             "authenticatorStorage": {
               "label": "Authenticator Storage",
               "options": {
+                "none": "None — stores no authenticator (e.g. validates tokens issued elsewhere)",
                 "software_only": "Software Only (extractable)",
                 "tpm": "TPM (Trusted Platform Module)",
                 "secure_element": "Secure Element",
@@ -1325,6 +1326,7 @@
             "authenticatorStorage": {
               "label": "Authenticator Storage",
               "options": {
+                "none": "None — stores no authenticator (e.g. validates tokens issued elsewhere)",
                 "system_software": "System Software (extractable)",
                 "software_only": "Software Only",
                 "tpm": "TPM (Trusted Platform Module)",

@@ -169,7 +169,8 @@
       ],
       "context": {
         "authenticatorStorage": [
-          "software_only"
+          "software_only",
+          "system_software"
         ]
       },
       "mitigations": [
