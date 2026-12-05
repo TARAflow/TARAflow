@@ -3,6 +3,7 @@ import type { ThreatProjectData } from "../models/threat-types";
 import type { DFDGraphReference } from "shared";
 import { elementThreatSync } from "./per-element/element-sync";
 import { buildElementToAssetsIndex } from "./per-element/element-generator";
+import { impactAnchorIds } from "./transducer/transducer-context";
 // NOTE: align path with the per-element import above (per-interaction/ sibling).
 import { interactionThreatSync } from "./per-interaction/interaction-sync";
 
@@ -46,7 +47,7 @@ export function syncThreatsWithGraph(
   // the risk — which inherits linkedAssetIds from the threat — never sees the
   // asset, so its EN 50742 severity can't resolve. Re-derive linkedAssetIds
   // from the CURRENT asset store on every graph sync so the chain stays live.
-  working = refreshLinkedAssets(working, assetDataRef);
+  working = refreshLinkedAssets(working, assetDataRef, graph);
 
   // ── ISO 21434: derive relevance from the asset relationship ──────────────
   // In ISO mode a threat scenario is relevant iff it relates to an asset. Drive
@@ -122,16 +123,21 @@ function sameIds(a: string[], b: string[]): boolean {
  * Re-derive every threat's linkedAssetIds from the current asset store, so a
  * DFD asset-relation change propagates threat → risk without a full
  * regeneration. Per-element anchors read the element's assets directly;
- * per-interaction anchors union the connection + both endpoints (mirrors the
+ * per-interaction anchors union the connection + both endpoints, both add the
+ * impact anchor of an actuator or a command flow into one (mirrors the
  * generators). Only rewrites a threat object when its asset set actually
  * changed, to avoid needless churn.
  */
 export function refreshLinkedAssets(
   bundle: ThreatBundle,
   assetDataRef: ThreatProjectData["assetDataRef"],
+  graph?: DFDGraphReference,
 ): ThreatBundle {
   if (!assetDataRef) return bundle;
   const index = buildElementToAssetsIndex(assetDataRef);
+  // the impact anchor of the generators (transducer §7.2) — else this
+  // refresh dropped it on the next graph sync
+  const impact = (anchorId: string) => (graph ? impactAnchorIds(graph, anchorId).flatMap((id) => index.get(id) ?? []) : []);
 
   const refreshThreat = <T extends ThreatBundle["perElementTables"][number]["threats"][number]>(
     threat: T,
@@ -148,10 +154,13 @@ export function refreshLinkedAssets(
           ...(index.get(df.connectionId) ?? []),
           ...(df.sourceId ? (index.get(df.sourceId) ?? []) : []),
           ...(df.targetId ? (index.get(df.targetId) ?? []) : []),
+          ...impact(df.connectionId),
         ]),
       ];
     } else if (threat.linkedElement?.elementId) {
-      ids = index.get(threat.linkedElement.elementId) ?? [];
+      const elementId = threat.linkedElement.elementId;
+      const extra = impact(elementId);
+      ids = extra.length > 0 ? [...new Set([...(index.get(elementId) ?? []), ...extra])] : (index.get(elementId) ?? []);
     }
     if (ids === undefined) return threat;
     if (sameIds(threat.linkedAssetIds ?? [], ids)) return threat;

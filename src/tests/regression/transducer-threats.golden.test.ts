@@ -51,6 +51,7 @@ import { elementThreatSync } from "features/threats/services/per-element/element
 import { interactionThreatSync } from "features/threats/services/per-interaction/interaction-sync";
 import { getApplicableElementTemplates, getApplicableInteractionTemplates } from "features/threats/services/threat-catalog-service";
 import { flow, mxfile, node, page } from "../fixtures/leveled-dfd-xml";
+import { syncThreatsWithGraph } from "features/threats/services/sync-threats-with-graph";
 
 const xml = mxfile(page("top", "Plant",
   `<object label="Controller" type="trustboundary" id="tb"><mxCell vertex="1" parent="1" style="rounded=0;dashed=1;"><mxGeometry x="0" y="0" width="1000" height="900" as="geometry"/></mxCell></object>` +
@@ -354,5 +355,109 @@ describe("transducer threats — golden (phase 3, per element)", () => {
   it("the effective STRIDE set (read by the sync check) has I on the transducers with a disclosing channel, so they are not reported missing", () => {
     const ids = ["se1", "se2", "ac1", "ac2"].map((id) => [id, elementThreatGenerator.getEffectiveStrideCategories(project3.dfdGraph!.elementsById.get(id) as never, project3)]);
     expect(ids).toEqual([["se1", ["S", "T", "I", "D"]], ["se2", ["S", "T", "D"]], ["ac1", ["S", "T", "D"]], ["ac2", ["S", "T", "I", "D"]]]);
+  });
+});
+
+// Phase 4, part 2 (transducer design §7.2 impact anchor, §7.4 Variant B): the
+// cell of model 3 without the LiDAR's stimulus edge, with the robot axis
+// moving into the world, and two assets on what the axis endangers:
+//
+//   SE-1 Distance LiDAR: no physical coupling feeds it (Variant B)
+//   DF-7 AC-1 Robot Axis → EE-1 Physical World (physical actuation)
+//   A-1 Operator safety → EE-1, A-2 Axis motion → DF-7
+//
+// Expected: per interaction, the LiDAR's physical surface (T, D) anchored on
+// the sensor, from the per-element templates; SE-2 keeps its stimulus edge and
+// gets none. A-1 / A-2 on every threat of the axis and of the command flow
+// into it (DF-5) — both methods, and still after a graph sync; not on the
+// valve (AC-2, no actuation modelled) or the readouts.
+const xml4 = mxfile(page("top", "Cell",
+  `<object label="Cell" type="trustboundary" id="tb"><mxCell vertex="1" parent="1" style="rounded=0;dashed=1;"><mxGeometry x="0" y="0" width="1300" height="900" as="geometry"/></mxCell></object>` +
+  node("p1", "process", "Cell Controller", "P-1", 100) +
+  node("se1", "sensor", "Distance LiDAR", "SE-1", 300) +
+  node("se2", "sensor", "Door Position", "SE-2", 500) +
+  node("ac1", "actuator", "Robot Axis", "AC-1", 700) +
+  node("ac2", "actuator", "Coolant Valve", "AC-2", 900) +
+  node("world", "externalentity", "Physical World", "EE-1", 1500) +
+  flow("df2", "field", "DF-2", "world", "se2") +
+  flow("df3", "send distance", "DF-3", "se1", "p1") +
+  flow("df4", "send door state", "DF-4", "se2", "p1") +
+  flow("df5", "send axis command", "DF-5", "p1", "ac1") +
+  flow("df6", "send valve command", "DF-6", "p1", "ac2") +
+  flow("df7", "move", "DF-7", "ac1", "world")));
+const elements4 = elements3;
+const connections4 = [
+  ...connections3.filter((x) => (x as { id: string }).id !== "df1"),
+  c("df7", "DF-7", "move", "ac1", "world", { medium: "physical" }),
+] as never[];
+const graph4 = dfdService.saveDFDFromXml({ id: "m4", name: "Cell", phaseStatus: {}, dfd: { xml: xml4, elements: elements4, connections: connections4, assets: [] } } as unknown as DFDProjectData, xml4).dfd.graph as DFDGraph;
+const assets4 = { assets: [{ id: "A-1", name: "Operator safety", linkedElementIds: ["world"] }, { id: "A-2", name: "Axis motion", linkedElementIds: ["df7"] }] };
+const project4 = { ...project, id: "m4", name: "Cell", dfdGraph: toReferenceGraph(graph4), assetDataRef: assets4 } as unknown as ThreatProjectData;
+
+describe("transducer threats — phase 4, part 2: Variant B and the impact anchor", () => {
+  const iconfig = { ...config, activeMethod: "per-interaction" } as ThreatConfiguration;
+  const generate = (p: ThreatProjectData = project4) => interactionThreatGenerator.generateThreatsForProject(p, new DFDGraphAnalysisContext(graph4), iconfig);
+  const withTables = (p: ThreatProjectData, pi: ThreatTable[]) =>
+    ({ ...p, threats: { configuration: iconfig, perElementTables: [], perInteractionTables: pi, lastModified: "" } }) as unknown as ThreatProjectData;
+  const sensorThreats = (tables: ThreatTable[]) => tables.flatMap((t) => t.threats).filter((t) => t.linkedElement?.elementType === "Sensor");
+
+  it("the model: SE-1 has no stimulus edge, SE-2 has one, AC-1 moves into the world", () => {
+    const flows = [...project4.dfdGraph!.connectionsById.values()].map((x) => `${x.displayId}:${x.from}→${x.to}`);
+    expect(flows).not.toContain("DF-1:world→se1");
+    expect(flows).toContain("DF-2:world→se2");
+    expect(flows).toContain("DF-7:ac1→world");
+  });
+
+  it("Variant B: the surface of a sensor no physical coupling feeds is anchored on the sensor, from the per-element templates", () => {
+    const tables = generate();
+    expect(sensorThreats(tables).map(line)).toEqual(["SE-1|T||T-018|generated:classic", "SE-1|D||D-009|generated:classic"]);
+    // filed in the sensor's trust boundary, with the flows of the cell
+    const cell = tables.find((t) => t.threats.some((x) => x.dataFlow?.dataFlowId === "DF-5"))!;
+    expect(tables.filter((t) => sensorThreats([t]).length > 0)).toEqual([cell]);
+  });
+
+  it("sync: in sync after generation; a removed surface threat is missing and comes back; a new stimulus edge makes it stale", () => {
+    const tables = generate();
+    const status = interactionThreatSync.checkSyncStatus(withTables(project4, tables), tables);
+    expect([status.missingInThreats.elements, status.orphanedThreats.threatIds]).toEqual([[], []]);
+
+    const without = tables.map((t) => ({ ...t, threats: t.threats.filter((x) => x.linkedElement?.elementType !== "Sensor") }));
+    const missing = interactionThreatSync.checkSyncStatus(withTables(project4, without), without);
+    expect(missing.missingInThreats.elements.map((e) => e.displayId)).toEqual(["SE-1"]);
+    const synced = interactionThreatSync.synchronizeThreats(withTables(project4, without), new DFDGraphAnalysisContext(graph4), without, missing, { updateReferences: true, removeOrphaned: true });
+    expect(sensorThreats(synced.threatData!.perInteractionTables).map(line)).toEqual(sensorThreats(tables).map(line));
+
+    // model 3: DF-1 feeds SE-1 — the edge carries the surface now (Variant A)
+    const stale = interactionThreatSync.checkSyncStatus(withTables(project3, tables), tables);
+    expect(stale.orphanedThreats.threatIds.sort()).toEqual(sensorThreats(tables).map((t) => t.id).sort());
+  });
+
+  const assetsOf = (tables: ThreatTable[], anchor: string) =>
+    [...new Set(tables.flatMap((t) => t.threats).filter((t) => (t.linkedElement?.displayId ?? t.dataFlow?.dataFlowId) === anchor).map((t) => [...(t.linkedAssetIds ?? [])].sort().join(",")))];
+
+  it("impact anchor, per interaction: the command flow into the axis endangers what the axis moves — not the valve, not a readout", () => {
+    const tables = generate();
+    expect(assetsOf(tables, "DF-5")).toEqual(["A-1,A-2"]);
+    expect(assetsOf(tables, "DF-6")).toEqual([""]);
+    expect(assetsOf(tables, "DF-3")).toEqual([""]);
+    expect(assetsOf(tables, "DF-7")).toEqual([]); // the actuation itself carries no threat (P4)
+  });
+
+  it("impact anchor, per element: the axis and the command flow into it", () => {
+    const tables = elementThreatGenerator.generateThreatsForProject(project4, config);
+    expect(assetsOf(tables, "AC-1")).toEqual(["A-1,A-2"]);
+    expect(assetsOf(tables, "DF-5")).toEqual(["A-1,A-2"]);
+    expect(assetsOf(tables, "AC-2")).toEqual([""]);
+    expect(assetsOf(tables, "P-1")).toEqual([""]);
+  });
+
+  it("impact anchor survives the asset refresh of a graph sync", () => {
+    const strip = (tables: ThreatTable[]) => tables.map((t) => ({ ...t, threats: t.threats.map((x) => ({ ...x, linkedAssetIds: [] })) }));
+    const pe = elementThreatGenerator.generateThreatsForProject(project4, config);
+    const pi = generate();
+    const bundle = { configuration: config, perElementTables: strip(pe), perInteractionTables: strip(pi), lastModified: "" } as NonNullable<ThreatProjectData["threats"]>;
+    const synced = syncThreatsWithGraph(bundle, project4.dfdGraph!, assets4 as ThreatProjectData["assetDataRef"])!;
+    expect(assetsOf(synced.perInteractionTables, "DF-5")).toEqual(["A-1,A-2"]);
+    expect(assetsOf(synced.perElementTables, "AC-1")).toEqual(["A-1,A-2"]);
   });
 });

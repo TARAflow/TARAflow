@@ -604,3 +604,27 @@ so the cable measures are not inherited (roadmap §5, several threats per slot).
 the same boundary as its controller gets no actuator-end threat per interaction; the parity check
 of phase 6 has to cover it. Examples (dump against patch 31): one threat changes — the ESE laser
 cell's sensor readout gets T-018 instead of T-002.
+
+**Phase 4, part 2 — Variant B and the impact anchor (0.21 patch 35).** Variant B (§7.4, case
+1): a sensor no physical coupling feeds (`isVariantBSensor`, `physicalInbound` empty) gets its
+physical surface per interaction anchored on the sensor —
+`ElementThreatGenerator.generateSensorSurfaceThreats`, the per-element templates restricted to
+`SENSOR_SURFACE_STRIDE` = T, D (the set of a stimulus edge with the coupling mode unset, §7.2;
+the false echo needs an edge that declares an active coupling, the rogue sensor is the sender
+spoofing of the readout). Natural key `el::<id>::<stride>` (the interface key); table: the
+sensor's trust boundary, else "Unbounded Elements", as for the stimulus edge. Case 2 of §7.4
+(unmodelled secondary channels) belongs to the slots, phase 5. The sync check expects the surface
+threats of every Variant-B sensor (missing → "add missing" generates them) and reports them stale
+when the sensor is gone, a stimulus edge now carries the surface, or the category no longer
+applies. Impact anchor (§7.2): `impactAnchorIds` (transducer-context.ts) — a threat on an
+actuator, or on an `actuation-command` flow into one, also takes the assets linked to the
+actuator's outbound physical couplings and to the elements they reach; not the threats of the
+flow's ends (a feedback flow out of the actuator gets nothing). Both methods (the per-element
+flow threat too) and the asset refresh of every graph sync (`refreshLinkedAssets`, now with the
+graph) read the same function — the refresh dropped the anchor otherwise. Tests: golden model 4
+in `transducer-threats.golden.test.ts` (instead of the `interaction-transducer.test.ts` of §9),
+mutation-checked (refresh without the graph, no Variant-B pass, no missing report each fail a
+test). Examples (dump against patch 34): the ESE laser cell's sensor has no stimulus edge — two
+new threats per interaction (`el::SE1::T`, `el::SE1::D`); the stored example shows them as
+missing until it is regenerated (phase 6, examples). No example models an actuation with assets.
+Phase 4 complete; the parity gap of internal flows stays with phase 6.

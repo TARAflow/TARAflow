@@ -7,6 +7,7 @@
 // no template reads these facts yet.
 
 import { isPhysicalCoupling } from "../physical-coupling-scope";
+import { classifyTransducerInteraction } from "./transducer-interaction";
 
 type Props = Record<string, unknown>;
 interface GraphLike {
@@ -124,4 +125,56 @@ export function strideBaseFor(
   if (!declared.some((v) => typeof v === "string" && DISCLOSING_CHANNELS.has(v))) return base;
   // keep the STRIDE order
   return ["S", "T", "R", "I", "D", "E"].filter((c) => c === "I" || base.includes(c));
+}
+
+/**
+ * The impact anchor (transducer design §7.2, phase 4): the further ids whose
+ * linked assets a threat takes, beyond its own anchor. The physical actuation
+ * (actuator → world) carries no threat of its own (P4) — it is where an
+ * attack on the actuator does its harm. So a threat on an actuator, or on a
+ * command flow into one, also takes the assets linked to the actuator's
+ * outbound physical couplings and to the world elements they reach (the
+ * minimal two-hop propagation; the full consequence chain is §11).
+ *
+ * `anchorId` is the element or connection the threat is anchored on — not
+ * its ends: a feedback flow out of an actuator gets nothing. One function,
+ * read by both generators and by the asset refresh on every graph sync, so
+ * the anchor survives a sync.
+ */
+export function impactAnchorIds(graph: GraphLike, anchorId: string): string[] {
+  const element = graph.elementsById.get(anchorId);
+  if (element) return element.type === "Actuator" ? actuationTargets(graph, anchorId) : [];
+  const connection = graph.connectionsById.get(anchorId);
+  if (!connection?.from || !connection.to) return [];
+  const from = graph.elementsById.get(connection.from);
+  const to = graph.elementsById.get(connection.to);
+  if (!from || !to || classifyTransducerInteraction(from, to, connection) !== "actuation-command") return [];
+  return actuationTargets(graph, connection.to);
+}
+
+/** The outbound physical couplings of an actuator and the elements they reach. */
+function actuationTargets(graph: GraphLike, actuatorId: string): string[] {
+  const out: string[] = [];
+  for (const [id, c] of graph.connectionsById) {
+    if (c.from !== actuatorId || !isPhysicalCoupling({ properties: propsOf(c) })) continue;
+    out.push(c.id ?? id);
+    if (c.to) out.push(c.to);
+  }
+  return [...new Set(out)];
+}
+
+/**
+ * The physical surface of a sensor that per interaction anchors on the sensor
+ * itself (Variant B, transducer design §7.4): tampering with and denial of the
+ * measured quantity — the categories a physical stimulus edge would carry
+ * with its coupling mode unset (§7.2). Spoofing by a forged echo needs an
+ * active coupling, which only an edge declares; the rogue sensor is the
+ * sender spoofing of the readout flow.
+ */
+export const SENSOR_SURFACE_STRIDE = ["T", "D"] as const;
+
+/** A sensor no physical coupling feeds (Variant B, §7.4): its physical surface is anchored on the sensor. */
+export function isVariantBSensor(graph: GraphLike, elementId: string): boolean {
+  const context = buildTransducerContext(graph, elementId);
+  return context?.role === "sensor" && context.physicalInbound.length === 0;
 }

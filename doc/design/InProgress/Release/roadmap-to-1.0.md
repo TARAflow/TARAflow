@@ -357,6 +357,11 @@ Designs: `doc/design/Open/Threat/transducer-threat-catalogue-design.md` (phase 0
   command and feedback flows of sensors and actuators get sensor / actuator specific threats
   that mirror the per-element ones. On a field-cable flow to or from a transducer the
   transducer threat now takes the tampering row instead of the cable threat.
+- Release note (transducer phase 4, patch 35): per interaction, a sensor without a modelled
+  physical stimulus gets its manipulation and denial threats at the sensor itself — sync offers
+  to add them to existing projects. A threat on an actuator, or on a command flow into one,
+  now also links the assets of what the actuator moves (assets on its physical output and on
+  the world element it reaches), in both methods.
 - Release note (a specific threat keeps the general measures, patch 31): on regeneration
   many threats propose more mitigations / verifications — every project changes, nothing is
   removed. A specific threat (a gap finding such as "no update mechanism" or "crypto

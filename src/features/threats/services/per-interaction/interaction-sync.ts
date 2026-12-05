@@ -25,6 +25,8 @@ import {
 } from "shared";
 import { isPhysicalCoupling } from "../physical-coupling-scope";
 import { classifyTransducerInteraction } from "../transducer/transducer-interaction";
+import { elementThreatGenerator } from "../per-element/element-generator";
+import type { StrideCategory } from "shared/models/common-types";
 
 // ==================== ELEMENT CHANGE ====================
 
@@ -74,6 +76,15 @@ export class InteractionThreatSync {
 
     const threatenedConnections = new Set<string>();
     const threatenedInterfaces = new Set<string>();
+    // sensor surface threats (Variant B, transducer §7.4): what each sensor
+    // should carry, and what it carries
+    const sensorSurface = new Map<string, StrideCategory[]>();
+    for (const element of graph.elementsById.values()) {
+      if (element.type !== "Sensor") continue;
+      const categories = elementThreatGenerator.getSensorSurfaceStrideCategories(element, project);
+      if (categories.length > 0) sensorSurface.set(element.id, categories);
+    }
+    const threatenedSensors = new Set<string>();
     const orphanedThreatIds: string[] = [];
     const changedReferences: DataFlowChange[] = [];
     const changedElements: ElementChange[] = [];
@@ -193,6 +204,15 @@ export class InteractionThreatSync {
           const elementId = threat.linkedElement.elementId;
           const elementType = threat.linkedElement.elementType;
 
+          // A sensor surface threat is stale when the sensor is gone, a
+          // stimulus edge now carries its surface (Variant A), or the
+          // category no longer applies.
+          if (elementType === "Sensor") {
+            if (sensorSurface.get(elementId)?.includes(threat.strideCategory)) threatenedSensors.add(elementId);
+            else orphanedThreatIds.push(threat.id);
+            continue;
+          }
+
           if (
             elementType === "Interface" ||
             elementType === "PhysicalInterface"
@@ -305,6 +325,12 @@ export class InteractionThreatSync {
           missingInterfaces.push(element);
         }
       }
+    }
+
+    for (const sensorId of sensorSurface.keys()) {
+      if (threatenedSensors.has(sensorId)) continue;
+      const element = graph.elementsById.get(sensorId);
+      if (element) missingInterfaces.push(element);
     }
 
     const inSync =

@@ -56,6 +56,7 @@ import {
 } from "../threat-identity";
 import { isPhysicalCoupling } from "../physical-coupling-scope";
 import { classifyTransducerInteraction, physicalStimulusStride } from "../transducer/transducer-interaction";
+import { impactAnchorIds } from "../transducer/transducer-context";
 
 // ==================== TYPES ====================
 
@@ -445,6 +446,27 @@ export class InteractionThreatGenerator {
       tableMap.set(tableKey, [...(tableMap.get(tableKey) ?? []), ...threats]);
     }
 
+    // ── Sensor surface threats (Variant B) ────────────────────────────────
+    // A sensor no physical coupling feeds still has a physical surface: it is
+    // anchored on the sensor, from the per-element templates (transducer
+    // design §7.4, P3 — with a stimulus edge, the edge carries it). Table: the
+    // sensor's trust boundary, else the unbounded table, as for the edge.
+    for (const element of graph.elementsById.values()) {
+      if (element.type !== "Sensor") continue;
+      const tableKey = graph.effectiveElementTrustBoundary.get(element.id) ?? UNBOUNDED_TABLE_KEY;
+      const threats = elementThreatGenerator.generateSensorSurfaceThreats(
+        element,
+        tableKey === UNBOUNDED_TABLE_KEY ? null : tableKey,
+        this.getTBName(graph, tableKey),
+        this.getTBDisplayId(graph, tableKey),
+        elementToAssets,
+        project,
+        strategy,
+      );
+      if (threats.length === 0) continue;
+      tableMap.set(tableKey, [...(tableMap.get(tableKey) ?? []), ...threats]);
+    }
+
     // ── PhysicalBoundary threats ──────────────────────────────────────────
     // An enclosure has no flows and no interaction partners: its threats come
     // from the physical element templates, as in the per-element method. The
@@ -594,8 +616,13 @@ export class InteractionThreatGenerator {
     const connAssets = elementToAssets.get(dataFlow.connectionId) ?? [];
     const sourceAssets = elementToAssets.get(dataFlow.fromElementId) ?? [];
     const targetAssets = elementToAssets.get(dataFlow.toElementId) ?? [];
+    // impact anchor (transducer §7.2): a command flow into an actuator also
+    // endangers what the actuator's physical actuation reaches
+    const impactAssets = project.dfdGraph
+      ? impactAnchorIds(project.dfdGraph, dataFlow.connectionId).flatMap((id) => elementToAssets.get(id) ?? [])
+      : [];
     threat.linkedAssetIds = [
-      ...new Set([...connAssets, ...sourceAssets, ...targetAssets]),
+      ...new Set([...connAssets, ...sourceAssets, ...targetAssets, ...impactAssets]),
     ];
 
     // Determine source from active modules

@@ -53,7 +53,7 @@ import type { IGeneratorStrategy } from "../../models/strategy-types";
 import { modulesToSource } from "../../models/strategy-types";
 import { shouldEliminateThreat } from "../threat-elimination-filter";
 import { isPhysicalCoupling, isPhysicalWorld } from "../physical-coupling-scope";
-import { buildTransducerContext, strideBaseFor } from "../transducer/transducer-context";
+import { buildTransducerContext, impactAnchorIds, isVariantBSensor, SENSOR_SURFACE_STRIDE, strideBaseFor } from "../transducer/transducer-context";
 import type { MatchScope } from "../threat-catalog-service";
 import {
   getImplementedMitigationHints,
@@ -677,6 +677,45 @@ export class ElementThreatGenerator {
     );
   }
 
+  /**
+   * The physical surface of a sensor no physical coupling feeds — used by the
+   * per-interaction method (Variant B, transducer design §7.4): the same
+   * per-element templates, anchored on the sensor, restricted to the surface
+   * categories. With a stimulus edge (Variant A) the edge carries them.
+   */
+  public generateSensorSurfaceThreats(
+    element: DFDElementReference,
+    tableId: string | null,
+    tableName: string,
+    tableDisplayId: string,
+    elementToAssets: Map<string, string[]>,
+    project: ThreatProjectData,
+    strategy: IGeneratorStrategy,
+  ): Threat[] {
+    if (!project.dfdGraph || !isVariantBSensor(project.dfdGraph, element.id)) return [];
+    return this.generateThreatsForElement(
+      element,
+      tableId,
+      tableName,
+      tableDisplayId,
+      elementToAssets,
+      project,
+      strategy,
+      SENSOR_SURFACE_STRIDE,
+    );
+  }
+
+  /** The categories generateSensorSurfaceThreats gives this element — for the sync check. */
+  public getSensorSurfaceStrideCategories(
+    element: DFDElementReference,
+    project: ThreatProjectData,
+  ): StrideCategory[] {
+    if (!project.dfdGraph || !isVariantBSensor(project.dfdGraph, element.id)) return [];
+    return this.getEffectiveStrideCategories(element, project).filter((c) =>
+      (SENSOR_SURFACE_STRIDE as readonly string[]).includes(c),
+    );
+  }
+
   private generateThreatsForElement(
     element: DFDElementReference,
     trustBoundaryId: string | null,
@@ -685,6 +724,7 @@ export class ElementThreatGenerator {
     elementToAssets: Map<string, string[]>,
     project: ThreatProjectData,
     strategy: IGeneratorStrategy,
+    only?: readonly StrideCategory[],
   ): Threat[] {
     // Parts of an imported component get the component's threats (§7.1).
     if (project.excludedElementIds?.has(element.id)) return [];
@@ -712,6 +752,7 @@ export class ElementThreatGenerator {
 
     const elementProps = (element as any).properties ?? {};
     return applicableStride
+      .filter((strideCategory) => !only || only.includes(strideCategory))
       .filter(
         (strideCategory) =>
           !shouldEliminateThreat(element.type, elementProps, strideCategory),
@@ -840,7 +881,10 @@ export class ElementThreatGenerator {
       displayId: element.displayId,
     } as LinkedDFDElement;
 
-    threat.linkedAssetIds = elementToAssets?.get(element.id) ?? [];
+    // impact anchor (transducer §7.2): an actuator, or a command flow into
+    // one, also endangers what its physical actuation reaches
+    const anchorIds = [element.id, ...(project.dfdGraph ? impactAnchorIds(project.dfdGraph, element.id) : [])];
+    threat.linkedAssetIds = [...new Set(anchorIds.flatMap((id) => elementToAssets?.get(id) ?? []))];
 
     // Determine source from active modules
     const config = project.threats?.configuration;
