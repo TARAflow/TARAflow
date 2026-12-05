@@ -326,6 +326,9 @@ Designs: `doc/design/Open/Threat/transducer-threat-catalogue-design.md` (phase 0
   show "re-evaluate"; the gap template I-001 no longer proposes the chip side-channel
   countermeasure `M-CB-I-001` (and `V-CB-I-001`) for processes — on regeneration the proposal
   disappears (11 threats in 7 example projects); a selected one stays selected.
+- Release note (ChipBoundary F-1, patch 22): a chip boundary of type secure element (`se`)
+  now gets the side-channel threats I-013 / I-016 (and their countermeasures) on
+  regeneration — before, the templates tested a value the model does not have.
 - Release note (graph builder without side effects, patch 14): a DFD save that changes only
   properties (no element or flow moved, added or removed) now updates the analysis graph at
   once — before, the graph kept the previous values until the next topology change or reload,

@@ -157,7 +157,7 @@
       "strideCategory": "I",
       "elementTypes": ["ChipBoundary"],
       "context": {
-        "chipType": ["mcu", "fpga", "secure_element"],
+        "chipType": ["mcu", "fpga", "se"],
         "sideChannelProtection": ["none"]
       },
       "mitigations": ["M-CB-I-001", "M-CB-SCA-001"],
@@ -196,7 +196,7 @@
       "strideCategory": "I",
       "elementTypes": ["ChipBoundary"],
       "context": {
-        "chipType": ["mcu", "fpga", "secure_element"],
+        "chipType": ["mcu", "fpga", "se"],
         "sideChannelProtection": ["none"]
       },
       "mitigations": ["M-CB-SCA-004", "M-IF-I-002"],

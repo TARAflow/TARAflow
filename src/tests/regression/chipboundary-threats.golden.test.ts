@@ -7,8 +7,10 @@
 //   JTAG flow DF-1 into the MCU
 //
 // The lists are what the generators produce — "<anchor>|<STRIDE>|<flow end>|
-// <template>|<proposed mitigations>", in output order. A line marked F-1 is a
-// known wrong result; the commit that fixes it changes the list here.
+// <template>|<proposed mitigations>", in output order. Every change of
+// results is a reviewed line in a diff. Fixed: F-1 (CB-2, a secure element,
+// got only the generic embedded I-001 — I-013 / I-016 tested chipType
+// "secure_element", the model value is "se").
 //
 // F-3 (a probable duplicate side-channel threat — embedded I-001 and shared
 // I-013 both apply to an MCU) is checked below: both templates are candidates,
@@ -72,7 +74,7 @@ const PER_ELEMENT = [
   "CB-1|I||I-013|M-CB-I-001,M-CB-SCA-001",
   "CB-1|E||E-003|M-CB-E-001,M-CB-E-002",
   "CB-2|T||T-005|M-T-012,M-CB-T-001",
-  "CB-2|I||I-001|M-CB-I-001", // F-1 — a secure element gets only the generic embedded I-001: I-013 / I-016 test chipType "secure_element", the model value is "se"
+  "CB-2|I||I-013|M-CB-I-001,M-CB-SCA-001",
   "CB-2|E||E-003|M-CB-E-001,M-CB-E-002",
   "CB-3|T||T-005|M-T-012,M-CB-T-001",
   "CB-3|I||I-013|M-CB-I-001,M-CB-SCA-001",
