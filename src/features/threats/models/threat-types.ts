@@ -9,6 +9,8 @@ import type {
   CIANAAALevel,
   DFDReference,
   DismissedMarker,
+  LinkedDFDElement,
+  DataFlowReference,
   MitigationPropertyRole,
   PhaseStatusMap,
   ProjectTags,
@@ -334,11 +336,11 @@ export interface Threat {
   /** Sequential number per STRIDE category */
   sequenceNumber: number;
 
-  /** Linked DFD element — used by per-element method */
-  linkedElement: any | null;
+  /** Linked DFD element — used by per-element method (typed since 0.21; the stored shape was always this) */
+  linkedElement: LinkedDFDElement | null;
 
   /** Data flow reference — used by per-interaction method */
-  dataFlow: any | null;
+  dataFlow: DataFlowReference | null;
 
   /** Interaction context — used by per-interaction method */
   interactionContext?: any;

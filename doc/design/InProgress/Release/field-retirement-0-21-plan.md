@@ -108,7 +108,7 @@ Scope of the commit (R-5, roadmap §3.2):
 |---|---|---|---|
 | A1 | the retirement commit (this plan) | assets and elements lose fields, notes grow | done (patch 02) |
 | A2 | DFD graph builder without side effects | — | **moved to B** (patch 14): the builder is pure and the saved records stay byte-identical (graph builder design §7, G6) — no snapshot content change |
-| A3 | typed `linkedElement` / `dataFlow` — **only if** it normalises stored threats | the threats are in the snapshot; a type-only change is not on this list | open — decide in its step; the upgrade test of RC-9 shows whether it writes |
+| A3 | typed `linkedElement` / `dataFlow` | — | **moved to B** (patch 16): type-only — the stored references of 3917 threats (examples, fixtures) already have exactly the shape of `LinkedDFDElement` / `DataFlowReference`; nothing normalises them, no file changes |
 | A4 | any repair-on-load step added in row 1 that writes into DFD, threats, assets, relations, assumptions or the overview | rule 5 | none known |
 
 **B — row 1, but does not change existing snapshot content; may land after the re-base:**
@@ -118,6 +118,7 @@ Scope of the commit (R-5, roadmap §3.2):
 | `dismissed` on drafts (dismissal design phase 2) — **done** (patch 03) | optional, written only when an analyst dismisses — absent in every existing component |
 | `mitigates` hazard edge — **done** (patch 04) | hazards stay out of the snapshot (`snapshot-builder.ts`) |
 | DFD graph builder without side effects — **done** (patch 14) | saved records byte-identical over 22 projects (graph builder design G6) |
+| typed `linkedElement` / `dataFlow` — **done** (patch 16) | type-only, the stored shape was already the typed one |
 | transducer phase 0 F1 – F5 | change threats on regeneration only; a load or save does not regenerate |
 
 Row 2 (`held_by`, R-11 `none`, …) is additive and absent in existing files — not on the
@@ -145,4 +146,6 @@ the dismissed proposals (row 3); converting `isSafetyFunction` into `mitigates` 
 | transducer F5 (transducer flows outside every boundary) | 11 | delivered |
 | graph builder design + v0.2 | 12, 13 | delivered |
 | graph builder without side effects (§5 A2 → B) | 14 | delivered |
+| property-only save keeps the graph current (test, release note) | 15 | delivered |
+| typed `linkedElement` / `dataFlow` (§5 A3 → B) | 16 | delivered |
 | re-base of the snapshot hash test (RC-10) | — | after §5 A2, A3 |

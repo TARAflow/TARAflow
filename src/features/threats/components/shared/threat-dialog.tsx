@@ -646,7 +646,7 @@ export const ThreatEvalDialog: React.FC<ThreatEvalDialogProps> = ({
   const flow = currentThreat.dataFlow;
   const element = currentThreat.linkedElement;
   const contextLabel = hasInteraction && flow
-    ? [flow.displayId || flow.dataFlowId, `${flow.sourceName} → ${flow.targetName}`].filter(Boolean).join(" ")
+    ? [flow.dataFlowId, `${flow.sourceName} → ${flow.targetName}`].filter(Boolean).join(" ")
     : element
       ? [element.displayId, element.elementName].filter(Boolean).join(" ") || currentThreat.displayId
       : currentThreat.displayId;
@@ -699,7 +699,7 @@ export const ThreatEvalDialog: React.FC<ThreatEvalDialogProps> = ({
             <ElementInfoButton
               target={
                 hasInteraction && flow
-                  ? { connectionId: flow.connectionId, flowDisplayId: flow.displayId || flow.dataFlowId }
+                  ? { connectionId: flow.connectionId, flowDisplayId: flow.dataFlowId }
                   : { elementId: element?.elementId }
               }
             />

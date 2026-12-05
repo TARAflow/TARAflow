@@ -120,8 +120,6 @@ export function threatElementName(threat: Threat): string {
   return (
     threat.linkedElement?.elementName ??
     threat.dataFlow?.dataFlowName ??
-    threat.dataFlow?.label ??
-    threat.dataFlow?.name ??
     ""
   );
 }

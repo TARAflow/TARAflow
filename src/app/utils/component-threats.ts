@@ -106,7 +106,8 @@ function remapThreat(threat: Threat, instance: Instance, mapId: (id: string) => 
     dataFlow: threat.dataFlow
       ? {
           ...threat.dataFlow,
-          connectionId: mapId(threat.dataFlow.connectionId),
+          // a stored per-interaction threat always carries its connection id
+          connectionId: mapId(threat.dataFlow.connectionId as string),
           sourceId: mapId(threat.dataFlow.sourceId),
           targetId: mapId(threat.dataFlow.targetId),
           sourceName: endName(threat.dataFlow.sourceId, threat.dataFlow.sourceName),
@@ -140,7 +141,7 @@ function instanceTables(
   );
   const onDroppedPart = (t: Threat) =>
     (!!t.linkedElement && (ees.has(t.linkedElement.elementId) || eeToEe.has(t.linkedElement.elementId))) ||
-    (!!t.dataFlow && eeToEe.has(t.dataFlow.connectionId));
+    (!!t.dataFlow?.connectionId && eeToEe.has(t.dataFlow.connectionId));
   const keepElementThreat = (t: Threat) => !onDroppedPart(t);
   const keepInteractionThreat = (t: Threat) => {
     if (onDroppedPart(t)) return false;
@@ -156,7 +157,7 @@ function instanceTables(
     (snapshot.dfd?.connections ?? []).filter((c) => boundaryFlows.has(c.id)).map((c) => [c.id, c]),
   );
   const onBoundary = (t: Threat) =>
-    (!!t.dataFlow && boundaryFlows.has(t.dataFlow.connectionId)) ||
+    (!!t.dataFlow?.connectionId && boundaryFlows.has(t.dataFlow.connectionId)) ||
     (!!t.linkedElement && boundaryFlows.has(t.linkedElement.elementId));
   const overrides = new Map((instance.relevanceOverrides ?? []).map((o) => [o.threatKey, o]));
 

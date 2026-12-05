@@ -5,7 +5,7 @@ weight, so the progress after each patch is a count, not an estimate (user 2026-
 is ticked in the patch that finishes it. The weights are rough on purpose: a transducer phase-0
 fix counts like a dialog. Changes of scope (a cut, a new item) are written here and in §3.2.
 
-**Status:** 2026-12-05 · 8 of 46 done (17 %) · row 1: 8 of 10
+**Status:** 2026-12-05 · 9 of 46 done (20 %) · row 1: 9 of 10
 
 ## Row 1 — fence-bound (cannot move)
 
@@ -17,8 +17,8 @@ fix counts like a dialog. Changes of scope (a cut, a new item) are written here 
 - [x] 6. Transducer F2 — flow-scoped context keys (10)
 - [x] 7. Transducer F5 — transducer flows outside every boundary (11)
 - [x] 8. DFD graph builder without side effects (design 12, 13; implementation 14)
-- [ ] 9. Typed `linkedElement` / `dataFlow` (decide whether it normalises stored threats)
-- [ ] 10. Snapshot hash test re-based once (retirement plan RC-10) — after item 9 only (item 8 changes no snapshot content)
+- [x] 9. Typed `linkedElement` / `dataFlow` — type-only, no normalisation (16)
+- [ ] 10. Snapshot hash test re-based once (retirement plan RC-10) — all of §5 A has landed (only the retirement commit changed snapshot content)
 
 ## Row 2 — result-changing, additive (may move to 0.22, never after 1.0)
 
