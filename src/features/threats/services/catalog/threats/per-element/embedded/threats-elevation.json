@@ -31,8 +31,8 @@
       "strideCategory": "E",
       "elementTypes": ["ChipBoundary"],
       "context": {},
-      "mitigations": ["M-CB-E-001", "M-CB-E-002"],
-      "verifications": ["V-CB-E-001", "V-CB-E-002"],
+      "mitigations": ["M-CB-E-001", "M-CB-E-002", "M-CB-T-001"],
+      "verifications": ["V-CB-E-001", "V-CB-E-002", "V-CB-T-001"],
       "isCustom": false,
       "domain": "embedded"
     },

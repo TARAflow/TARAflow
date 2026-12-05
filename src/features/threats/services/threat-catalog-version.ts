@@ -39,7 +39,8 @@ import type { ThreatData } from "../models/threat-types";
  *       weak value system_software (R-11, D5); later in 0.21 (hashes only):
  *       ChipBoundary F-1 (chipType se) and F-2 (side-channel protection marks
  *       countermeasures), one side-channel template per chip type (I-013 se,
- *       I-014 fpga, I-015 mcu — item 47), transducer phases 2 and 3
+ *       I-014 fpga, I-015 mcu — item 47), the measures of unreachable
+ *       templates merged into their winners (item 48), transducer phases 2 and 3
  *
  * One bump per release, at its first change of the generation: later changes
  * in the same (unreleased) release update the pinned hashes of the guard test

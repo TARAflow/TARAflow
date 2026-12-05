@@ -16,11 +16,19 @@
 // combination of others is not found. The case that started it: the chip
 // side-channel templates I-014 – I-016 lost to I-013 for every chip type, so
 // their countermeasures M-CB-SCA-002 / -004 were never proposed.
+//
+// An unreachable template is not dead: the "create threat" dialog
+// (create-threat-dialog.tsx) offers every applicable template as an
+// alternative, not only the first. So the known ones stay — "manual
+// alternative, not generated" — but none may lose a measure: the template that
+// wins in its place must propose every mitigation and verification it names
+// (0.21 progress item 48, patch 30 — the losses found then were merged into
+// the winners, which adds proposals and removes none).
 import { describe, expect, it } from "vitest";
 import { ALL_ELEMENT_TEMPLATES, ALL_INTERACTION_TEMPLATES } from "features/threats/services/catalog/threats/index";
 
 type Ctx = Record<string, unknown>;
-type Template = { id: string; domain?: string; strideCategory: string; elementTypes?: string[]; perspective?: string; context?: Ctx };
+type Template = { id: string; domain?: string; strideCategory: string; elementTypes?: string[]; perspective?: string; context?: Ctx; mitigations?: string[]; verifications?: string[] };
 
 /** The constraints of a context as "key" / "edge.key" / "peer.key" → allowed values (true for a flag). */
 function constraints(ctx: Ctx | undefined): Map<string, Set<unknown> | true> {
@@ -54,26 +62,40 @@ function shadows(earlier: Template, later: Template): boolean {
 
 const label = (t: Template) => `${t.domain ?? "?"}:${t.id}`;
 
-/** "<template> (<type>) ← <winner>" for every slot a template can never win. */
-function unreachable(templates: readonly Template[], slotsOf: (t: Template) => string[]): string[] {
-  const out: string[] = [];
+/** Every slot a template can never win, with the template that wins there. */
+function shadowed(templates: readonly Template[], slotsOf: (t: Template) => string[]) {
+  const out: { t: Template; slot: string; winner: Template }[] = [];
   templates.forEach((t, i) => {
     for (const slot of slotsOf(t)) {
       const winner = templates.slice(0, i).find((u) => u.strideCategory === t.strideCategory && slotsOf(u).includes(slot) && shadows(u, t));
-      if (winner) out.push(`${label(t)} (${slot}) ← ${label(winner)}`);
+      if (winner) out.push({ t, slot, winner });
     }
   });
   return out;
 }
 
+/** "<template> (<type>) ← <winner>" for every slot a template can never win. */
+const unreachable = (templates: readonly Template[], slotsOf: (t: Template) => string[]) =>
+  shadowed(templates, slotsOf).map(({ t, slot, winner }) => `${label(t)} (${slot}) ← ${label(winner)}`);
+
+/** "<template> (<type>) ← <winner>: <ids>" — the measures an unreachable template names and its winner does not. */
+const lostMeasures = (templates: readonly Template[], slotsOf: (t: Template) => string[]) =>
+  shadowed(templates, slotsOf).flatMap(({ t, slot, winner }) => {
+    const missing = [
+      ...(t.mitigations ?? []).filter((m) => !(winner.mitigations ?? []).includes(m)),
+      ...(t.verifications ?? []).filter((v) => !(winner.verifications ?? []).includes(v)),
+    ];
+    return missing.length > 0 ? [`${label(t)} (${slot}) ← ${label(winner)}: ${missing.join(", ")}`] : [];
+  });
+
 /**
- * Found when the guard came in (0.21 patch 29) and not fixed there: mostly
- * general templates with an empty context behind the first one of their
- * category, and four embedded chip-boundary templates. Fixing them changes the
- * results of almost every project (more threats, other texts or mitigations) —
- * to decide (roadmap §3.2, item 47 note). A template fixed later leaves this
- * list; a new unreachable one fails the test. Their texts stay: the text
- * repair may need them for threats stored by older releases.
+ * Manual alternatives, not generated (found when the guard came in, 0.21
+ * patch 29): mostly general templates with an empty context behind the first
+ * one of their category, four embedded chip-boundary templates, two embedded
+ * templates whose context equals the winner's. Their measures are in the
+ * winner (patch 30). A template that later gets a context of its own (a
+ * genuinely different case — after the RC) leaves this list; a new
+ * unreachable one fails the test.
  */
 const KNOWN_UNREACHABLE_ELEMENT = [
   "general:S-003 (Process) ← general:S-002",
@@ -114,7 +136,7 @@ const KNOWN_UNREACHABLE_ELEMENT = [
 const elementSlots = (t: Template) => t.elementTypes ?? [];
 const interactionSlots = (t: Template) => (t.perspective ? [t.perspective] : []);
 
-describe("catalogue: every template can win somewhere", () => {
+describe("catalogue: templates that can never win", () => {
   it("bites: the chip side-channel templates as they were before 0.21 patch 29", () => {
     const sc = (id: string, chipType: string[]): Template => ({ id, domain: "physical", strideCategory: "I", elementTypes: ["ChipBoundary"], context: { chipType } });
     const before = [sc("I-013", ["mcu", "fpga", "se"]), sc("I-014", ["mcu", "fpga"]), sc("I-015", ["mcu"]), sc("I-016", ["mcu", "fpga", "se"])];
@@ -132,6 +154,16 @@ describe("catalogue: every template can win somewhere", () => {
     expect(unreachable([t("A", {}), t("B", {}, "T")], elementSlots)).toEqual([]);
     expect(unreachable([t("A", { edge: { medium: ["physical"] } }), t("B", { edge: { couplingMode: ["active_reflection"] } })], elementSlots)).toEqual([]);
     expect(unreachable([t("A", { edge: { medium: ["physical"] } }), t("B", { edge: { medium: ["physical"] } })], elementSlots)).toEqual(["?:B (Process) ← ?:A"]);
+  });
+
+  it("bites: an unreachable template whose winner lacks one of its measures", () => {
+    const t = (id: string, mitigations: string[], verifications: string[]): Template => ({ id, strideCategory: "T", elementTypes: ["ChipBoundary"], context: {}, mitigations, verifications });
+    expect(lostMeasures([t("T-001", ["M-1"], ["V-1"]), t("T-002", ["M-1", "M-2"], ["V-1", "V-2"])], elementSlots)).toEqual(["?:T-002 (ChipBoundary) ← ?:T-001: M-2, V-2"]);
+  });
+
+  it("no unreachable template loses a measure — its winner proposes all of them (manual alternatives only)", () => {
+    expect(lostMeasures(ALL_ELEMENT_TEMPLATES as unknown as Template[], elementSlots)).toEqual([]);
+    expect(lostMeasures(ALL_INTERACTION_TEMPLATES as unknown as Template[], interactionSlots)).toEqual([]);
   });
 
   it("no element template is unreachable beyond the known list", () => {

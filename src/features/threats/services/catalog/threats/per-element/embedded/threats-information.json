@@ -7,8 +7,8 @@
       "strideCategory": "I",
       "elementTypes": ["ChipBoundary"],
       "context": {},
-      "mitigations": ["M-CB-I-001"],
-      "verifications": ["V-CB-I-001"],
+      "mitigations": ["M-CB-I-001", "M-CB-E-001", "M-CB-T-002"],
+      "verifications": ["V-CB-I-001", "V-CB-T-002"],
       "isCustom": false,
       "domain": "embedded"
     },

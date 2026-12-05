@@ -28,6 +28,10 @@
 // I-016 is gone. The secure-element threat lists no constant-time or EM
 // measure, as before (the old I-014 / I-015 did not name it).
 //
+// Item 48 (patch 30): the measures of the unreachable embedded E-004 and I-002
+// are in the winners E-003 (+ secure boot) and I-001 (+ debug lock, readback
+// protection; CB-4, a SoM, has no side-channel template of its own).
+//
 // A change of these lists is a change of the threat catalogue: bump
 // THREAT_CATALOG_VERSION (threat-catalog-version.ts) — once per release.
 
@@ -84,19 +88,19 @@ const PER_ELEMENT = [
   "EE-1|R||R-001|M-R-001,M-R-002",
   "CB-1|T||T-005|M-T-012,M-CB-T-001",
   "CB-1|I||I-015|M-CB-I-001,M-CB-SCA-001,M-CB-SCA-002,M-CB-SCA-003,M-CB-SCA-004,M-IF-I-002",
-  "CB-1|E||E-003|M-CB-E-001,M-CB-E-002",
+  "CB-1|E||E-003|M-CB-E-001,M-CB-E-002,M-CB-T-001",
   "CB-2|T||T-005|M-T-012,M-CB-T-001",
   "CB-2|I||I-013|M-CB-I-001,M-CB-SCA-001,M-CB-SCA-004,M-IF-I-002",
-  "CB-2|E||E-003|M-CB-E-001,M-CB-E-002",
+  "CB-2|E||E-003|M-CB-E-001,M-CB-E-002,M-CB-T-001",
   "CB-3|T||T-005|M-T-012,M-CB-T-001",
   "CB-3|I||I-014|M-CB-I-001,M-CB-SCA-001,M-CB-SCA-002,M-CB-SCA-004,M-IF-I-002",
-  "CB-3|E||E-003|M-CB-E-001,M-CB-E-002",
+  "CB-3|E||E-003|M-CB-E-001,M-CB-E-002,M-CB-T-001",
   "CB-4|T||T-005|M-T-012,M-CB-T-001",
-  "CB-4|I||I-001|M-CB-I-001",
-  "CB-4|E||E-003|M-CB-E-001,M-CB-E-002",
+  "CB-4|I||I-001|M-CB-I-001,M-CB-E-001,M-CB-T-002",
+  "CB-4|E||E-003|M-CB-E-001,M-CB-E-002,M-CB-T-001",
   "CB-5|T||T-005|M-T-012,M-CB-T-001",
   "CB-5|I||I-015|M-CB-I-001,M-CB-SCA-001,M-CB-SCA-002,M-CB-SCA-003,M-CB-SCA-004,M-IF-I-002", // F-2: the threat stays, its countermeasures implemented (below)
-  "CB-5|E||E-003|M-CB-E-001,M-CB-E-002",
+  "CB-5|E||E-003|M-CB-E-001,M-CB-E-002,M-CB-T-001",
 ];
 
 const PER_INTERACTION = [

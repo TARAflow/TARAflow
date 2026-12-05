@@ -221,7 +221,10 @@ const TRANSDUCER_CONTROLS: readonly {
  * The side-channel countermeasures a protection level covers (ChipBoundary
  * F-2): basic — vendor countermeasures without an evaluation (generic SCA
  * hardening only); certified — evaluated against side-channel attacks (e.g.
- * CC AVA_VAN.5, FIPS 140-3): power and EM analysis and constant time. Not
+ * CC AVA_VAN.5, FIPS 140-3, PSA Certified Level 3, SESIP — the vendor's crypto
+ * library evaluated with the chip, as usual for a certified secure element or
+ * MCU; the project's own firmware is not covered): power and EM analysis and
+ * constant time. Not
  * covered by a property of the chip (review of patch 23): constant-time
  * cryptography under basic (M-CB-SCA-003 is a property of the firmware, not of
  * the chip) and the board-level anti-probing measure M-CB-SCA-004 (potting on

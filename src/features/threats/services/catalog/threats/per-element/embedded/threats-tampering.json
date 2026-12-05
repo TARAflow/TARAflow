@@ -7,8 +7,8 @@
       "strideCategory": "T",
       "elementTypes": ["ChipBoundary"],
       "context": {},
-      "mitigations": ["M-CB-T-001", "M-CB-E-001"],
-      "verifications": ["V-CB-T-001", "V-CB-E-001"],
+      "mitigations": ["M-CB-T-001", "M-CB-E-001", "M-CB-T-002", "M-CB-T-003", "M-CB-T-004"],
+      "verifications": ["V-CB-T-001", "V-CB-E-001", "V-CB-T-002", "V-CB-T-003"],
       "isCustom": false,
       "domain": "embedded"
     },
@@ -53,8 +53,8 @@
         "M-IF-T-001",
         "M-T-006",
         "M-T-007"
-      ],
-      "verifications": ["V-CB-T-001", "V-T-001"],
+      , "M-T-002", "M-T-010"],
+      "verifications": ["V-CB-T-001", "V-T-001", "V-IF-T-001"],
       "isCustom": false,
       "domain": "embedded"
     },
@@ -166,8 +166,8 @@
         "technology": ["shared_memory", "mmio_register"],
         "storeAccessModel": ["direct_access"]
       },
-      "mitigations": ["M-T-013", "M-T-004", "M-T-001"],
-      "verifications": ["V-T-008", "V-T-004", "V-T-001"],
+      "mitigations": ["M-T-013", "M-T-004", "M-T-001", "M-I-008"],
+      "verifications": ["V-T-008", "V-T-004", "V-T-001", "V-I-003"],
       "isCustom": false,
       "domain": "embedded"
     },

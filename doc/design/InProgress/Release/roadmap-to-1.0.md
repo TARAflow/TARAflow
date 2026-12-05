@@ -344,6 +344,13 @@ Designs: `doc/design/Open/Threat/transducer-threat-catalogue-design.md` (phase 0
   only). The MCU threat moves from template I-013 to I-015, the FPGA threat to I-014.
   *Side-channel protection* certified no longer marks the board-level potting as
   implemented, basic no longer marks constant-time cryptography.
+- Release note (measures of templates that never won, patch 30): some threats propose more
+  mitigations / verifications on regeneration — chip boundaries (secure boot on the elevation
+  threat; debug lock and readback protection on the generic side-channel threat), embedded
+  processes (digital signatures, read-only protocol access, tamper inspection on firmware
+  tampering), embedded shared-memory stores (hardware access control), multiprocess / process
+  repudiation (signature verification). Nothing is removed. *Side-channel protection*: the
+  tooltips say what basic and certified cover.
 - Release note (transducer phase 3, patch 28): sensors and actuators get specific threats on
   regeneration once their facts are set — by stimulus domain (acoustic, optical, RF, magnetic,
   thermal / mechanical, chemical), by actuator class (motion, flow, power switching, thermal,
@@ -545,9 +552,24 @@ Designs: `doc/design/Open/Threat/transducer-threat-catalogue-design.md` (phase 0
     side-channel template per chip type. The new guard `catalog-unreachable-templates.test.ts`
     found 33 more element templates that can never win (general templates with an empty
     context behind the first of their category, four embedded chip-boundary templates),
-    frozen as known. **To decide** (0.21 or 0.22, before the RC — fixing them changes results
-    of almost every project): merge their mitigations into the winning template, give them a
-    distinguishing context, or retire them (texts kept for the text repair).
+    frozen as known.
+  - Item 48 (patch 30, decided 2026-12-05 after a review: in 0.21 because it is small): the
+    33 are not dead — the "create threat" dialog offers every applicable template as an
+    alternative — so none is retired; they are **manual alternatives, not generated**. Sorted
+    by script: 26 lose nothing (the winner proposes all their measures); 7 lose measures
+    (embedded T-002 / T-003 / I-002 / E-004 on chip boundaries, embedded T-006, embedded
+    T-013, general R-006 one verification). Those measures are merged into the winners (T-001,
+    I-001, E-003, T-004, T-012, R-002) — results change only by added proposals. The guard
+    now also fails when an unreachable template names a measure its winner lacks.
+  - **After the RC:** a context of its own for the alternatives that describe a genuinely
+    different case (e.g. embedded T-006 OT protocol tampering vs. T-004 firmware tampering —
+    same `technology` values today), so they are generated where they fit.
+  - **Found, to decide (0.22, before the RC):** on a chip boundary the gap template T-005
+    (`cryptoStandard: not_assessed`, a weak value — also when the field is unset) wins the T
+    slot over embedded T-001, so secure boot, readback protection and supply-chain measures
+    are proposed only once `cryptoStandard` is assessed. The same pattern as the gap template
+    I-001 (item 24): a gap finding displaces the element's own threat. The pairwise guard
+    does not see it (different keys, higher specificity — by design).
 - **EMB3D hardware templates** (EMB-2a, same doc §4.5): TID-103 microarchitectural side
   channels (`chipType: som`), TID-105 fault injection (ChipBoundary, `tamperProtection`),
   TID-118 electrical damage through a peripheral port (Interface `usb`). Physical attacks —
