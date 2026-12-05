@@ -264,6 +264,7 @@ structural fence is the ISO risk model of 0.23 (rule 6). 0.21 is the largest rel
 | 2 — result-changing, additive | transducer phases 3 + 4 (together); the generator source for flows crossing a physical boundary (R-4); EMB3D hardware templates (EMB-2a); ChipBoundary fixes F-1 – F-3; the safety-function context in threat generation; R-11 `authenticatorStorage: none`; `held_by` (asset grouping, additive A2A type — an older release reports it as unknown, the validator keeps it) | additive — if 0.21 has to be cut, they move to 0.22 (still before the RC, where results may change), never after 1.0 |
 | 3 — UI / workflow | dismiss / restore in the threat and risk dialogs and the report (on top of the data model of row 1); open-work findings with click-through; the safety-function marker in the asset graph; the items moved from 0.20 | no format or result change of their own |
 
+Progress: `doc/design/InProgress/Release/release-0-21-progress.md` (one checklist, ticked per patch).
 Rows 1 – 3 are the order of work, not of value: row 1 first, so a cut never leaves the
 format half done. A cut is decided explicitly and written here; it never moves a row-1 part.
 

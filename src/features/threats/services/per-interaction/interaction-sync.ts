@@ -279,6 +279,7 @@ export class InteractionThreatSync {
           effectiveTB.get(connection.from) ?? null,
           effectiveTB.get(connection.to) ?? null,
           graph.elementsById.get(connection.to)?.type,
+          graph.elementsById.get(connection.from)?.type,
         )
       )
         continue;

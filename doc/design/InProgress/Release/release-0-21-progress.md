@@ -1,0 +1,62 @@
+# TARAflow 0.21 — progress checklist
+
+**Purpose:** one list of the work of 0.21 (roadmap §3.2, cut line rows 1 – 3), items of equal
+weight, so the progress after each patch is a count, not an estimate (user 2026-12-05). An item
+is ticked in the patch that finishes it. The weights are rough on purpose: a transducer phase-0
+fix counts like a dialog. Changes of scope (a cut, a new item) are written here and in §3.2.
+
+**Status:** 2026-12-05 · 7 of 45 done (16 %) · row 1: 7 of 10
+
+## Row 1 — fence-bound (cannot move)
+
+- [x] 1. Retirement commit + schema fence 14 → 15 (patches 01, 02)
+- [x] 2. `dismissed` on proposed mitigations / verifications — data model (03)
+- [x] 3. Hazard edge `mitigates` (04, 05)
+- [x] 4. Transducer phase 0: golden test + F1 (07, 08)
+- [x] 5. Transducer F3 + F4 — physical couplings / physical world (09)
+- [x] 6. Transducer F2 — flow-scoped context keys (10)
+- [x] 7. Transducer F5 — transducer flows outside every boundary (11)
+- [ ] 8. DFD graph builder without side effects (design first)
+- [ ] 9. Typed `linkedElement` / `dataFlow` (decide whether it normalises stored threats)
+- [ ] 10. Snapshot hash test re-based once (retirement plan RC-10)
+
+## Row 2 — result-changing, additive (may move to 0.22, never after 1.0)
+
+- [ ] 11. Transducer phase 1 — context model
+- [ ] 12. Transducer phase 2 — mitigations / verifications
+- [ ] 13. Transducer phase 3 — per-element templates
+- [ ] 14. Transducer phase 4 — per-interaction (with 13 in the same release)
+- [ ] 15. Generator source for flows crossing a physical boundary (R-4)
+- [ ] 16. EMB3D hardware templates (EMB-2a)
+- [ ] 17. ChipBoundary F-1
+- [ ] 18. ChipBoundary F-2
+- [ ] 19. ChipBoundary F-3
+- [ ] 20. Barrier step 3 — resolver source "barrier" (M4)
+- [ ] 21. Barrier step 4 — EN 50742 scope from safety functions, S6 fallback
+- [ ] 22. Barrier step 7 — safety-function context in threat generation (FR-S10, FR-S11)
+- [ ] 23. R-11 `authenticatorStorage: none` (dismissal step 7, D5)
+- [ ] 24. Catalogue fix of gap template I-001 + consistency test (dismissal step 1)
+- [ ] 25. `held_by` (additive A2A type)
+
+## Row 3 — UI / workflow
+
+- [ ] 26. Dismiss / restore in the threat dialog (dismissal step 3)
+- [ ] 27. Risk dialog: dismissed hidden, "Show dismissed", guard finding (step 4; attack-path top-up)
+- [ ] 28. Audit diff lines for dismissals (step 5)
+- [ ] 29. Report: "Not applicable" per threat (step 6)
+- [ ] 30. Open-work findings with click-through and implementation dialog navigation
+- [ ] 31. Barrier step 2 — `mitigates` drawn in the asset graph (bar marker, legend, connect dialog; `onlyRelevantHazards`)
+- [ ] 32. Barrier step 6 — safety-function marker and filter in the asset graph
+- [ ] 33. Barrier step 8 — A2A rule `implemented_by` + hazard-import proposals
+- [ ] 34. Barrier step 9 — component import and report of safety functions
+- [ ] 35. Barrier step 10 — reference example with a safety function
+- [ ] 36. Acknowledged audit findings (moved from 0.20)
+- [ ] 37. A component's physical-boundary interfaces as reference copies on the machine's top page (moved from 0.20)
+- [ ] 38. Signing key from the git configuration shown in its field (moved from 0.20)
+- [ ] 39. Audit commit names a record as the analyst knows it (0.20 manual test)
+- [ ] 40. Risk register follows a threat / DFD change in the same save (0.20 manual test)
+- [ ] 41. Missing DFD image rendered once the DFD tab is shown; Doc tab says why (0.20 manual test)
+- [ ] 42. Two files with the same project id — notice (0.20 manual test)
+- [ ] 43. Audit tab: discard the changes of the project file (0.20 manual test)
+- [ ] 44. Asset tab grouped by system asset (design decisions G1, G3 – G7, then the view)
+- [ ] 45. Release: notes, examples saved again, manual test, tag

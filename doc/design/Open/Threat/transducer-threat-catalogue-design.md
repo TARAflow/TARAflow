@@ -1,6 +1,6 @@
 # TARAflow — Sensor & Actuator Threat Catalogue and Generator Support (per-element + per-interaction)
 
-**Version:** 0.2 · **Status:** phase 0 in work (0.21, roadmap §3.2 cut line row 1, R-3: phases 0 – 4 in 0.21) — F1 – F4 done (§12) · **Date:** 2026-11-09 · v0.2 2026-12-04
+**Version:** 0.2 · **Status:** phase 0 in work (0.21, roadmap §3.2 cut line row 1, R-3: phases 0 – 4 in 0.21) — phase 0 (F1 – F5) done (§12) · **Date:** 2026-11-09 · v0.2 2026-12-04
 **Extends / supersedes:** §8 ("Threat coupling") and the threat-related open points in §10 of `ELEMENT-sensor-actuator_v0_5.md`. The element model (§1–§7 there) is unchanged and assumed.
 **Baseline:** `main` @ `28f41fb`.
 
@@ -493,3 +493,18 @@ neither end in a trust boundary) matches templates on the chip boundary's proper
 the flow's keys (e.g. `protocol: jtag`) never reach it. Making it consistent would change
 results outside phase 0 — to decide with the ChipBoundary fixes F-1 – F-3 (roadmap §3.2,
 row 2).
+
+**F5** (0.21 patch 11): `isInteractionFlowInScope` takes the source type too — a flow with no
+trust boundary at either end is in scope when one end is a sensor or actuator
+(`UNBOUNDED_INTERACTION_TYPES`); both perspectives are filed in "Unbounded Elements" (`[UB]`,
+trust boundary id `null`), the table per element uses for such elements. The sync check reads
+the same rule. After F3 a physical stimulus edge stays empty (phase 4 brings its receiver-end
+threats), so the case that remains is a cyber flow between transducers outside every
+boundary, or between such a transducer and an external entity. Golden test: the model gains
+DF-8 (SE-2 → AC-2, field cable); per element had its T / I / D already, per interaction now
+has both perspectives (receiver T-006 / D-003 through F2). Examples: results dump unchanged.
+Found, not changed: Process, Multiprocess and DataStore outside every boundary have the same
+asymmetry (per element "Unbounded Elements", per interaction nothing) — widening the rule
+changes results of ordinary models; to decide separately.
+
+Phase 0 is complete. Phases 1 – 4 follow in 0.21 (R-3), 3 and 4 in the same release.

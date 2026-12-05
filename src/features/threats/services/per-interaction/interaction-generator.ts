@@ -105,8 +105,9 @@ export function interactionContextProps(
  * all. Threats are filed in the table of the trust boundary that owns the
  * conversation; a flow with no effective trust boundary on EITHER side (e.g.
  * External Entity → External Entity) is outside the analysed system and no
- * table owns it. Exception: a flow terminating at a ChipBoundary gets the
- * receiver perspective in the chip boundary's table.
+ * table owns it. Exceptions: a flow terminating at a ChipBoundary gets the
+ * receiver perspective in the chip boundary's table; a flow with a sensor or
+ * actuator end gets both perspectives in "Unbounded Elements" (F5).
  *
  * Shared with the DFD sync check: a flow the generator never covers must not
  * be reported as "without threats" — syncing could never resolve it.
@@ -115,10 +116,28 @@ export function isInteractionFlowInScope(
   fromEffectiveTB: string | null | undefined,
   toEffectiveTB: string | null | undefined,
   targetType: string | undefined,
+  sourceType?: string,
 ): boolean {
   if (fromEffectiveTB || toEffectiveTB) return true;
-  return targetType === "ChipBoundary";
+  if (targetType === "ChipBoundary") return true;
+  // F5: a transducer outside every boundary — per element covers it too
+  return UNBOUNDED_INTERACTION_TYPES.has(targetType ?? "") || UNBOUNDED_INTERACTION_TYPES.has(sourceType ?? "");
 }
+
+/**
+ * Element types that bring a flow into the per-interaction scope although
+ * neither end is in a trust boundary (transducer phase 0, F5): a sensor or
+ * actuator outside every boundary — the common OT case. Per element gives
+ * such an element its threats in "Unbounded Elements" ([UB]); per
+ * interaction files the flow's threats in a table of the same name. Process,
+ * Multiprocess and DataStore outside every boundary have the same asymmetry
+ * — not changed here (transducer design §12).
+ */
+export const UNBOUNDED_INTERACTION_TYPES: ReadonlySet<string> = new Set(["Sensor", "Actuator"]);
+
+/** Table key of the flows filed under "Unbounded Elements" (F5). */
+const UNBOUNDED_TABLE_KEY = "__unbounded__";
+const UNBOUNDED_TABLE_NAME = "Unbounded Elements";
 
 // ==================== INTERACTION THREAT GENERATOR ====================
 
@@ -198,6 +217,7 @@ export class InteractionThreatGenerator {
           senderTB,
           receiverTB,
           graph.elementsById.get(df.toElementId)?.type,
+          graph.elementsById.get(df.fromElementId)?.type,
         )
       )
         continue;
@@ -274,7 +294,8 @@ export class InteractionThreatGenerator {
       // endpoint field of the same name (interactionContextProps, F2).
       const connectionProps =
         ((connection as any)?.properties as Record<string, unknown>) ?? {};
-      const senderTableKey = senderTB ?? receiverTB;
+      // F5: neither end in a trust boundary (a transducer end) → "Unbounded Elements"
+      const senderTableKey = senderTB ?? receiverTB ?? UNBOUNDED_TABLE_KEY;
       if (senderTableKey && !sourceExcluded) {
         const sourcePropsForElim = sourceProps ?? {};
         for (const stride of applicableStride) {
@@ -307,7 +328,7 @@ export class InteractionThreatGenerator {
       // get sender perspective only — both sides trust each other within same TB.
       // Table key: receiverTB if set, else senderTB (EE target has no TB).
       const skipReceiver = internalFlow && !zeroTrust;
-      const receiverTableKey = receiverTB ?? senderTB;
+      const receiverTableKey = receiverTB ?? senderTB ?? UNBOUNDED_TABLE_KEY;
       if (!skipReceiver && receiverTableKey && !targetExcluded) {
         const targetPropsForElim = targetProps ?? {};
         for (const stride of applicableStride) {
@@ -411,7 +432,14 @@ export class InteractionThreatGenerator {
     for (const [tbId, threats] of tableMap) {
       if (threats.length === 0) continue;
 
-      if (tbId === "__no_tb__") {
+      if (tbId === UNBOUNDED_TABLE_KEY) {
+        tables.push({
+          trustBoundaryId: null,
+          trustBoundaryName: UNBOUNDED_TABLE_NAME,
+          displayIdentifier: "[UB]",
+          threats,
+        });
+      } else if (tbId === "__no_tb__") {
         tables.push({
           trustBoundaryId: null,
           trustBoundaryName: "Physical Interfaces",
@@ -461,10 +489,12 @@ export class InteractionThreatGenerator {
   // ── Helpers ──────────────────────────────────────────────────────────────
 
   private getTBName(graph: DFDGraphReference, tbId: string): string {
+    if (tbId === UNBOUNDED_TABLE_KEY) return UNBOUNDED_TABLE_NAME;
     return graph.elementsById.get(tbId)?.name ?? tbId;
   }
 
   private getTBDisplayId(graph: DFDGraphReference, tbId: string): string {
+    if (tbId === UNBOUNDED_TABLE_KEY) return "UB";
     return graph.elementsById.get(tbId)?.displayId ?? tbId;
   }
 
@@ -507,7 +537,7 @@ export class InteractionThreatGenerator {
     const threat = createEmptyThreat(
       threatId,
       strideCategory,
-      trustBoundaryId,
+      trustBoundaryId === UNBOUNDED_TABLE_KEY ? null : trustBoundaryId,
       trustBoundaryName,
       trustBoundaryDisplayId,
       interactionContext,

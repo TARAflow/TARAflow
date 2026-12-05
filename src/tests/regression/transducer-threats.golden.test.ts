@@ -9,17 +9,20 @@
 //   physical couplings (medium physical): DF-1 world → SE-1, DF-4 AC-1 → world,
 //                                         DF-5 world → SE-2
 //   cyber flows (field cable, no redundancy): DF-2 SE-1 → P-1, DF-3 P-1 → AC-1,
-//                                             DF-6 SE-2 → P-1, DF-7 P-1 → AC-2
+//                                             DF-6 SE-2 → P-1, DF-7 P-1 → AC-2,
+//                                             DF-8 SE-2 → AC-2 (neither end in a
+//                                             boundary — F5)
 //
 // The lists below are what the generators produce — "<anchor>|<STRIDE>|<flow
 // end>|<template>|<source>", in output order (source: the provenance badge of
-// the threat table). A line marked F5 is a known wrong result; the phase-0
-// commit that fixes it changes the list here, so every change of results is a
-// reviewed line in a diff. Fixed so far: F1 (the "properties" badge from the
+// the threat table). Every change of results is a reviewed line in a diff.
+// Phase 0 fixed (transducer design §2): F1 (the "properties" badge from the
 // no-op transducer rule), F3 + F4 (cyber threats on the physical couplings
 // DF-1 / DF-4 / DF-5, S / R threats of the physical world EE-1), F2 (DF-7 into
 // AC-2: the flow's field_cable now wins over the actuator's location — T-006 /
-// D-003 instead of T-001 / D-001).
+// D-003 instead of T-001 / D-001), F5 (DF-8 between two transducers outside
+// every boundary: per element had its threats, per interaction none — now
+// both perspectives in "Unbounded Elements").
 
 import { describe, expect, it } from "vitest";
 import { toReferenceGraph } from "app/utils/to-reference-graph";
@@ -48,7 +51,8 @@ const xml = mxfile(page("top", "Plant",
   flow("df5", "level", "DF-5", "world", "se2") +
   flow("df6", "send level", "DF-6", "se2", "p1") +
   node("ac2", "actuator", "Field Pump", "AC-2", 2100) +
-  flow("df7", "send pump command", "DF-7", "p1", "ac2")));
+  flow("df7", "send pump command", "DF-7", "p1", "ac2") +
+  flow("df8", "trip pump on high level", "DF-8", "se2", "ac2")));
 const el = (id: string, displayId: string, name: string, type: string, x: number, properties: object = {}) => ({ id, displayId, name, type, position: { x, y: 10 }, size: { width: 120, height: 60 }, properties });
 const elements = [
   { ...el("tb", "TB-1", "Controller", "TrustBoundary", 0), size: { width: 1000, height: 900 } },
@@ -68,6 +72,7 @@ const connections = [
   c("df5", "DF-5", "level", "world", "se2", { medium: "physical" }),
   c("df6", "DF-6", "send level", "se2", "p1", { location: "field_cable", redundancy: "none" }),
   c("df7", "DF-7", "send pump command", "p1", "ac2", { location: "field_cable", redundancy: "none" }),
+  c("df8", "DF-8", "trip pump on high level", "se2", "ac2", { location: "field_cable", redundancy: "none" }),
 ] as never[];
 
 const graph = dfdService.saveDFDFromXml({ id: "m", name: "Plant", phaseStatus: {}, dfd: { xml, elements, connections, assets: [] } } as unknown as DFDProjectData, xml).dfd.graph as DFDGraph;
@@ -111,6 +116,9 @@ const PER_ELEMENT = [
   "DF-7|T||T-009|generated:classic",
   "DF-7|I||I-003|generated:classic",
   "DF-7|D||D-004|generated:classic",
+  "DF-8|T||T-009|generated:classic",
+  "DF-8|I||I-003|generated:classic",
+  "DF-8|D||D-004|generated:classic",
   "SE-2|S||S-003|generated:classic",
   "SE-2|T||T-015|generated:classic",
   "SE-2|D||D-007|generated:classic",
@@ -156,11 +164,31 @@ const PER_INTERACTION = [
   "DF-7|I|target|I-001|generated:classic",
   "DF-7|D|target|D-003|generated:classic",
   "DF-7|E|target|E-001|generated:classic",
+  "DF-8|S|source|S-002|generated:classic",
+  "DF-8|T|source|T-002|generated:classic",
+  "DF-8|R|source|R-002|generated:classic",
+  "DF-8|I|source|I-002|generated:classic",
+  "DF-8|D|source|D-002|generated:classic",
+  "DF-8|E|source|E-002|generated:classic",
+  "DF-8|S|target|S-001|generated:classic",
+  "DF-8|T|target|T-006|generated:classic",
+  "DF-8|R|target|R-001|generated:classic",
+  "DF-8|I|target|I-001|generated:classic",
+  "DF-8|D|target|D-003|generated:classic",
+  "DF-8|E|target|E-001|generated:classic",
 ];
 
 describe("transducer threats — golden (phase 0)", () => {
   it("per element", () => {
     expect(lines(elementThreatGenerator.generateThreatsForProject(project, config))).toEqual(PER_ELEMENT);
+  });
+
+  it("per interaction: DF-8 (no boundary at either end) is filed under Unbounded Elements, like per element (F5)", () => {
+    const iconfig = { ...config, activeMethod: "per-interaction" } as ThreatConfiguration;
+    const tables = interactionThreatGenerator.generateThreatsForProject(project, new DFDGraphAnalysisContext(graph), iconfig);
+    const ub = tables.filter((t) => t.threats.some((x) => x.dataFlow?.dataFlowId === "DF-8"));
+    expect(ub.map((t) => [t.displayIdentifier, t.trustBoundaryName, t.trustBoundaryId])).toEqual([["[UB]", "Unbounded Elements", null]]);
+    expect(ub[0].threats.every((x) => x.trustBoundaryId === null)).toBe(true);
   });
 
   it("per interaction", () => {
