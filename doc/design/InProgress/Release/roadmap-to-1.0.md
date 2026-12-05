@@ -321,6 +321,12 @@ Designs: `doc/design/Open/Threat/transducer-threat-catalogue-design.md` (phase 0
   falls into the one planned refresh.
 - Release note: threats on physical edges and on "physical world" entities disappear on
   regeneration.
+- Release note (graph builder without side effects, patch 14): a DFD save that changes only
+  properties (no element or flow moved, added or removed) now updates the analysis graph at
+  once — before, the graph kept the previous values until the next topology change or reload,
+  so a threat regeneration in the same session could run on old properties (e.g. a changed
+  `authenticatorStorage`). Regenerate threats once after upgrading if such edits were made
+  without a reload.
 - **Moved from 0.20** (scope freeze 2026-11-22): the acknowledged audit findings
   (`.taraflow/audit-acknowledged.json`, §3.1); a component's interfaces on its physical
   boundary as attached reference copies on the machine's top page; the signing key from

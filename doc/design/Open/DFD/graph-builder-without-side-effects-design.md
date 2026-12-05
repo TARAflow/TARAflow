@@ -1,6 +1,6 @@
 # TARAflow — DFD graph builder without side effects
 
-**Status:** v0.3 · 2026-12-05 · implemented (patch 14, §7) · v0.2: decided (user 2026-12-05: G4 and G7 yes; review of patch 12: C7 split) · v0.1: proposed · 0.21,
+**Status:** v0.4 · 2026-12-05 · implemented (patches 14, 15, §7) · v0.4: the property-only save keeps the graph current (review of patch 14) · v0.3: v0.2: decided (user 2026-12-05: G4 and G7 yes; review of patch 12: C7 split) · v0.1: proposed · 0.21,
 cut line row 1, progress item 8 (`release-0-21-progress.md`); retirement plan §5 A2
 **Code baseline:** `feature/0.21-threat-results` at `cecf0202`
 
@@ -89,7 +89,8 @@ moves to §5 B (not hash-relevant); the re-base waits only for A3.
 |---|---|---|
 | design | 12 | done |
 | design v0.2: C7 split, G4 / G7 decided | 13 | done |
-| characterization + pure builder + callers | 14 | delivered |
+| characterization + pure builder + callers | 14 | done |
+| property-only save: test + release note | 15 | delivered |
 
 ## 7. Implementation (patch 14)
 
@@ -124,3 +125,12 @@ moves to §5 B (not hash-relevant); the re-base waits only for A3.
 - **Manual check (review of patch 12):** after this change, an interface and a crossing flow show
   the new derived EL once their trust boundary's EL is changed (the UI may have been current only
   through the in-place write).
+
+**Property-only save — a behaviour change (review of patch 14, patch 15).** The dump of patch 14
+compared the saved records of the property-only branch (C2), not its graph maps. Measured on
+`e296c5e2`: that branch kept the previous graph object as it was — its maps pointed at the
+records of the previous save (`mergeElementProperties` makes new objects), so a property changed
+without a topology change (e.g. `authenticatorStorage`) reached the graph, and threat generation
+through the reference graph, only at the next rebuild or reload. Since patch 14 the maps are
+rebuilt from the saved records — the graph follows at once. A fix with an effect on results inside
+a session; release note in roadmap §3.2; test in `graph-builder-pure.test.ts`.

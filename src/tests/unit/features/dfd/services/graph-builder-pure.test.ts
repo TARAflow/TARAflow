@@ -20,6 +20,7 @@ import { prepareProjectCompliance } from "app/services/compliance-report";
 import { resolveDfdGraph, resolveDfdGraphAndRecords } from "app/utils/resolve-dfd-graph";
 import { buildDfdGraph, buildDfdGraphWithRecords } from "features/dfd";
 import dfdService from "features/dfd/services/dfd-service";
+import { dfdChangeDetector } from "features/dfd/utils/dfd-change-detector";
 import { applyDerivedProperties } from "features/dfd/services/dfd-graph-builder";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -143,5 +144,25 @@ describe("leveled flow without properties (G7)", () => {
     const built = buildDfdGraphWithRecords(source);
     expect(built.connections.find((c: Any) => c.id === flow.id)?.properties).toEqual({ exposureLevel: "EL1", exposureLevelSource: "derived" });
     expect(flow.properties).toBeUndefined();
+  });
+});
+
+describe("property-only save: the graph follows the properties (review of patch 14)", () => {
+  // Before 0.21 the property-only branch of saveDFDFromXml kept the previous
+  // graph object as it was: its maps pointed at the records of the previous
+  // save, so a property changed without a topology change (e.g.
+  // authenticatorStorage) reached the graph — and threat generation through
+  // the reference graph — only at the next rebuild or reload (measured on
+  // e296c5e2). Now the maps are rebuilt from the saved records.
+  it("a property changed without a topology change is in the graph at once", () => {
+    const p = singlePage();
+    const s1 = dfdService.saveDFDFromXml(p as Any, (p.dfd as Any).xml) as Any;
+    const proc = s1.dfd.elements.find((e: Any) => e.type === "Process");
+    const p2 = { ...p, dfd: { ...s1.dfd, xml: (p.dfd as Any).xml } } as Any;
+    p2.dfd.elements = p2.dfd.elements.map((e: Any) => (e.id === proc.id ? { ...e, properties: { ...e.properties, authenticatorStorage: "hardware_backed" } } : e));
+    expect(dfdChangeDetector.detect(s1.dfd.elements, s1.dfd.connections, p2.dfd.elements, p2.dfd.connections).requiresRebuild).toBe(false);
+    const s2 = dfdService.saveDFDFromXml(p2, (p.dfd as Any).xml) as Any;
+    expect(s2.dfd.graph.elementsById.get(proc.id).properties.authenticatorStorage).toBe("hardware_backed");
+    expect(s2.dfd.elements.find((e: Any) => e.id === proc.id).properties.authenticatorStorage).toBe("hardware_backed");
   });
 });
