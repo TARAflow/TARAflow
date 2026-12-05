@@ -26,7 +26,9 @@ import { changedJsonPaths } from "features/audit/services/unlisted-changes";
 import { canonicalStringify } from "shared/utils/tcs-canonical";
 
 const DIR = join(__dirname, "../fixtures/component-0.21");
-const COMPONENT_0_21 = readFileSync(join(DIR, "SmokeDetectorCase.tara.json"), "utf-8");
+// line endings as TARAflow writes them: a Windows checkout (core.autocrlf)
+// gives the committed file CRLF (CI 2026-12-05)
+const COMPONENT_0_21 = readFileSync(join(DIR, "SmokeDetectorCase.tara.json"), "utf-8").replace(/\r\n/g, "\n");
 const STORED_0_21 = JSON.parse(readFileSync(join(DIR, "SmokeDetectorCase.snapshot-0.21.json"), "utf-8")) as {
   contentHash: string;
   snapshot: unknown;
