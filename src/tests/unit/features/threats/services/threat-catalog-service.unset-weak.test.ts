@@ -11,8 +11,10 @@ import {
   findElementTemplate,
   matchesContext,
   MATCHED_CONTEXT_KEYS,
+  EDGE_CONTEXT_KEYS,
+  PEER_CONTEXT_KEYS,
 } from "features/threats/services/threat-catalog-service";
-import type { TemplateContext, ThreatProjectData } from "features/threats/models/threat-types";
+import type { EdgeContext, PeerContext, TemplateContext, ThreatProjectData } from "features/threats/models/threat-types";
 
 const project = { info: { tags: { regulation: [], platform: [], domain: [], custom: [] } } } as unknown as ThreatProjectData;
 
@@ -32,6 +34,13 @@ describe("every catalog context key is read (FX-7 guard)", () => {
         for (const key of Object.keys(t.context ?? {})) {
           if (!(MATCHED_CONTEXT_KEYS as readonly string[]).includes(key)) unknown.push(`${t.id}.${key}`);
         }
+        // the scoped keys (transducer design §4.2): no unknown nested key
+        for (const key of Object.keys(t.context?.edge ?? {})) {
+          if (!(key in EDGE_CONTEXT_KEYS)) unknown.push(`${t.id}.edge.${key}`);
+        }
+        for (const key of Object.keys(t.context?.peer ?? {})) {
+          if (!PEER_CONTEXT_KEYS.includes(key)) unknown.push(`${t.id}.peer.${key}`);
+        }
       }
     }
     expect(unknown).toEqual([]);
@@ -41,6 +50,18 @@ describe("every catalog context key is read (FX-7 guard)", () => {
 /** Compiles only when every TemplateContext key is in MATCHED_CONTEXT_KEYS. */
 type Missing = Exclude<keyof TemplateContext, (typeof MATCHED_CONTEXT_KEYS)[number]>;
 export const everyKeyListed: [Missing] extends [never] ? true : Missing = true;
+
+/** Compiles only when every EdgeContext / PeerContext key has a matcher entry. */
+type MissingEdge = Exclude<keyof EdgeContext, keyof typeof EDGE_CONTEXT_KEYS & string>;
+export const everyEdgeKeyListed: [MissingEdge] extends [never] ? true : MissingEdge = true;
+it("every PeerContext key has a matcher entry", () => {
+  const peerKeys: Record<keyof PeerContext, true> = {
+    elementType: true, stimulusDomain: true, transductionPrinciple: true, secondaryChannel: true, actuatorClass: true,
+    signalAuthentication: true, plausibilityCheck: true, sensorRedundancy: true, lossDetection: true,
+    commandAuthentication: true, safeState: true, feedbackVerification: true, hardwareInterlock: true,
+  };
+  expect(Object.keys(peerKeys).sort()).toEqual([...PEER_CONTEXT_KEYS].sort());
+});
 
 describe("unset = weak (FX-7)", () => {
   const ctx = (c: TemplateContext) => c;

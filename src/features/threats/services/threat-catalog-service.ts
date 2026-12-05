@@ -98,14 +98,102 @@ export const MATCHED_CONTEXT_KEYS = [
   "removableMediaAccessible", "failSafeOutputState", "processSemantic", "accountManagement", "updateMechanism",
   "authenticatorStorage", "backupMechanism", "cryptoStandard", "location", "redundancy",
   "safetyFunction", "accessMode", "storeAccessModel", "physicalPathProtection", "encryptionInTransit",
+  // transducer context (transducer design §4.1, §4.2 — phase 1)
+  "stimulusDomain", "transductionPrinciple", "secondaryChannel", "actuatorClass", "signalAuthentication",
+  "plausibilityCheck", "sensorRedundancy", "lossDetection", "commandAuthentication", "safeState",
+  "feedbackVerification", "hardwareInterlock", "elementType", "edge", "peer",
 ] as const;
+
+// ==================== SCOPED CONTEXT (transducer design §4.1, §4.2) ====================
+
+/** How a context key reads a property: identity (must be set) or a control with its weak value (FX-7). */
+interface KeySpec {
+  property: string;
+  /** Control key: an unset property counts as this value (an assumption). */
+  weak?: string;
+}
+
+/** Transducer keys, matched against the element itself (flat) or the peer. */
+export const TRANSDUCER_CONTEXT_KEYS: Readonly<Record<string, KeySpec>> = {
+  stimulusDomain: { property: "stimulusDomain" },
+  transductionPrinciple: { property: "transductionPrinciple" },
+  secondaryChannel: { property: "secondaryChannelCapabilities" },
+  actuatorClass: { property: "actuatorClass" },
+  signalAuthentication: { property: "signalAuthentication", weak: "none" },
+  plausibilityCheck: { property: "plausibilityCheck", weak: "none" },
+  sensorRedundancy: { property: "redundancy", weak: "none" },
+  lossDetection: { property: "lossDetection", weak: "none" },
+  commandAuthentication: { property: "commandAuthentication", weak: "none" },
+  safeState: { property: "safeState", weak: "none_defined" },
+  feedbackVerification: { property: "feedbackVerification", weak: "none" },
+  hardwareInterlock: { property: "hardwareInterlock", weak: "none" },
+};
+
+/** Keys of the `edge` scope — the flow; the flow keys keep their flat semantics. */
+export const EDGE_CONTEXT_KEYS: Readonly<Record<string, KeySpec>> = {
+  medium: { property: "medium" },
+  couplingMode: { property: "couplingMode", weak: "passive_stimulus" },
+  injectability: { property: "injectability", weak: "feasible" },
+  controllability: { property: "controllability", weak: "uncontrolled" },
+  messageType: { property: "messageType" },
+  location: { property: "location" },
+  redundancy: { property: "redundancy", weak: "none" },
+  protocol: { property: "protocol" },
+  safetyFunction: { property: "safetyFunction" },
+  accessMode: { property: "accessMode", weak: "read_write" },
+  encryptionInTransit: { property: "encryptionInTransit", weak: "none" },
+  physicalPathProtection: { property: "physicalPathProtection", weak: "none" },
+};
+
+/** Keys of the `peer` scope — the other end: its type and the transducer keys. */
+export const PEER_CONTEXT_KEYS: readonly string[] = ["elementType", ...Object.keys(TRANSDUCER_CONTEXT_KEYS)];
+
+/**
+ * What a match can see besides the element's own properties (§4.2): the
+ * element's type, the flow (`edge`) and the other end (`peer`). Absent scope
+ * parts make a template that asks for them not match — a fact the matcher
+ * does not have is never assumed.
+ */
+export interface MatchScope {
+  elementType?: string;
+  edge?: Record<string, unknown> | null;
+  peer?: { elementType?: string; props: Record<string, unknown> | null } | null;
+}
+
+const UNSET = (v: unknown) => v === undefined || v === null || v === "" || v === "not_specified";
+
+/** The listed keys of `ctx` against `props`; `assume` counts each weak value taken for an unset property. */
+function matchKeys(
+  ctx: Readonly<Record<string, unknown>>,
+  specs: Readonly<Record<string, KeySpec>>,
+  props: Record<string, unknown> | null | undefined,
+  assume: () => void,
+): boolean {
+  for (const [key, spec] of Object.entries(specs)) {
+    const wanted = ctx[key];
+    if (!Array.isArray(wanted) || wanted.length === 0) continue;
+    const value = props?.[spec.property];
+    if (UNSET(value) || (Array.isArray(value) && value.length === 0)) {
+      if (spec.weak === undefined || !wanted.includes(spec.weak)) return false;
+      assume();
+      continue;
+    }
+    if (![value].flat().some((v) => wanted.includes(v as string))) return false;
+  }
+  return true;
+}
+
+/** Number of constraints in a scope object (edge / peer) — for the specificity. */
+const scopeSize = (o: unknown) =>
+  o && typeof o === "object" ? Object.values(o).filter((v) => Array.isArray(v) && v.length > 0).length : 0;
 
 export function matchesContext(
   templateCtx: TemplateContext,
   project: ThreatProjectData,
   elementProps: Record<string, unknown> | null = null,
+  scope?: MatchScope,
 ): boolean {
-  return contextMatch(templateCtx, project, elementProps).matches;
+  return contextMatch(templateCtx, project, elementProps, scope).matches;
 }
 
 /**
@@ -117,6 +205,7 @@ export function contextMatch(
   templateCtx: TemplateContext,
   project: ThreatProjectData,
   elementProps: Record<string, unknown> | null = null,
+  scope?: MatchScope,
 ): { matches: boolean; assumed: number } {
   let assumed = 0;
   const no = { matches: false, assumed: 0 };
@@ -314,6 +403,30 @@ export function contextMatch(
     if (!weak(encryptionInTransit, "encryptionInTransit", "none")) return no;
   }
 
+  // ── Transducer context and scope (transducer design §4.1, §4.2) ───────────
+
+  const assume = () => {
+    assumed++;
+  };
+  if (!matchKeys(templateCtx as Record<string, unknown>, TRANSDUCER_CONTEXT_KEYS, elementProps, assume)) return no;
+
+  if (templateCtx.elementType?.length) {
+    if (!scope?.elementType || !templateCtx.elementType.includes(scope.elementType)) return no;
+  }
+
+  if (scopeSize(templateCtx.edge) > 0) {
+    if (!scope?.edge) return no;
+    if (!matchKeys(templateCtx.edge as Record<string, unknown>, EDGE_CONTEXT_KEYS, scope.edge, assume)) return no;
+  }
+
+  if (scopeSize(templateCtx.peer) > 0) {
+    const peer = scope?.peer;
+    if (!peer) return no;
+    const wantedType = templateCtx.peer?.elementType;
+    if (wantedType?.length && (!peer.elementType || !wantedType.includes(peer.elementType))) return no;
+    if (!matchKeys(templateCtx.peer as Record<string, unknown>, TRANSDUCER_CONTEXT_KEYS, peer.props, assume)) return no;
+  }
+
   // ── Project-level checks ──────────────────────────────────────────────────
 
   if (regulation?.length && tags) {
@@ -379,9 +492,11 @@ function bySpecificity<T extends { context: TemplateContext }>(
 
 /** Number of non-empty context constraints on a template. */
 function contextSpecificity(ctx: TemplateContext): number {
-  return Object.values(ctx ?? {}).filter((v) =>
-    Array.isArray(v) ? v.length > 0 : v === true,
-  ).length;
+  return (
+    Object.values(ctx ?? {}).filter((v) => (Array.isArray(v) ? v.length > 0 : v === true)).length +
+    scopeSize(ctx?.edge) +
+    scopeSize(ctx?.peer)
+  );
 }
 
 export function findElementTemplate(

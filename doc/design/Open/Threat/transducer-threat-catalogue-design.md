@@ -511,3 +511,14 @@ name "Unbounded Elements" is an English literal like the existing "Physical Inte
 (review of patch 11).
 
 Phase 0 is complete. Phases 1 – 4 follow in 0.21 (R-3), 3 and 4 in the same release.
+
+**Phase 1, part 1 — the context model in the matcher (0.21 patch 25).** Checked against the code
+at `83e8e8c2`: every property of §4.1 and §4.2 exists in the model, and every weak value is a
+model value (`none`, `none_defined`, `passive_stimulus`, `feasible`, `uncontrolled`).
+`TemplateContext` gains the twelve transducer keys, `elementType`, `edge` (`EdgeContext`) and
+`peer` (`PeerContext`); `contextMatch` takes an optional `MatchScope` (`elementType`, `edge`,
+`peer`) — a template that asks for a scope part the call does not have does not match (a fact is
+never assumed). Table-driven (`TRANSDUCER_CONTEXT_KEYS`, `EDGE_CONTEXT_KEYS`, `PEER_CONTEXT_KEYS`);
+the specificity counts the nested keys. The guard test checks nested catalogue keys and that every
+`EdgeContext` / `PeerContext` key has a matcher entry. No template uses the keys yet — golden
+tests and the catalogue guard unchanged.

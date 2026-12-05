@@ -850,7 +850,86 @@ export interface TemplateContext {
    * @example ["none"]
    */
   encryptionInTransit?: string[];
+
+  // ── Transducer context (transducer-threat-catalogue-design.md §4.1, phase 1) ──
+  // Matched against the element itself. Identity keys need the value; control
+  // keys match an unset property as their weak value (FX-7).
+
+  /** Sensor.stimulusDomain (identity). */
+  stimulusDomain?: string[];
+  /** Sensor.transductionPrinciple (identity). */
+  transductionPrinciple?: string[];
+  /** secondaryChannelCapabilities — any of the listed (identity). */
+  secondaryChannel?: string[];
+  /** Actuator.actuatorClass (identity). */
+  actuatorClass?: string[];
+  /** Sensor.signalAuthentication — unset = "none". */
+  signalAuthentication?: string[];
+  /** Sensor.plausibilityCheck — unset = "none". */
+  plausibilityCheck?: string[];
+  /** Sensor.redundancy — a key of its own, `redundancy` keeps its data-flow meaning; unset = "none". */
+  sensorRedundancy?: string[];
+  /** Sensor.lossDetection — unset = "none". */
+  lossDetection?: string[];
+  /** Actuator.commandAuthentication — unset = "none". */
+  commandAuthentication?: string[];
+  /** Actuator.safeState — unset = "none_defined". */
+  safeState?: string[];
+  /** Actuator.feedbackVerification — unset = "none". */
+  feedbackVerification?: string[];
+  /** Actuator.hardwareInterlock — unset = "none". */
+  hardwareInterlock?: string[];
+
+  // ── Scope (§4.2) ──────────────────────────────────────────────────────────
+
+  /** The element's own type ("self is a Sensor") — interaction templates have no elementTypes. */
+  elementType?: string[];
+  /** Facts of the flow (per interaction: the data flow; per element: a transducer's inbound physical coupling). */
+  edge?: EdgeContext;
+  /** Facts of the other end of the flow. */
+  peer?: PeerContext;
 }
+
+/** Context keys of the flow (transducer design §4.2). */
+export interface EdgeContext {
+  medium?: string[];
+  /** unset = "passive_stimulus" */
+  couplingMode?: string[];
+  /** unset = "feasible" */
+  injectability?: string[];
+  /** unset = "uncontrolled" */
+  controllability?: string[];
+  messageType?: string[];
+  location?: string[];
+  /** unset = "none" */
+  redundancy?: string[];
+  protocol?: string[];
+  safetyFunction?: string[];
+  /** unset = "read_write" */
+  accessMode?: string[];
+  /** unset = "none" */
+  encryptionInTransit?: string[];
+  /** unset = "none" */
+  physicalPathProtection?: string[];
+}
+
+/** Context keys of the other end of the flow (transducer design §4.2): its type and the transducer keys. */
+export type PeerContext = Pick<
+  TemplateContext,
+  | "elementType"
+  | "stimulusDomain"
+  | "transductionPrinciple"
+  | "secondaryChannel"
+  | "actuatorClass"
+  | "signalAuthentication"
+  | "plausibilityCheck"
+  | "sensorRedundancy"
+  | "lossDetection"
+  | "commandAuthentication"
+  | "safeState"
+  | "feedbackVerification"
+  | "hardwareInterlock"
+>;
 
 // ==================== CONFIGURATION ====================
 
