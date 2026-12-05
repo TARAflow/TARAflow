@@ -459,11 +459,14 @@ export function getApplicableElementTemplates(
   elementType: string,
   project?: ThreatProjectData,
   elementProps: Record<string, unknown> | null = null,
+  scope?: MatchScope,
 ): ElementTemplate[] {
   return bySpecificity(
     ALL_ELEMENT_TEMPLATES.filter((t) => t.strideCategory === strideCategory && t.elementTypes.includes(elementType)),
     project,
     elementProps,
+    // the element's own type is known here — templates may ask for it
+    { elementType, ...scope },
   );
 }
 
@@ -479,9 +482,10 @@ function bySpecificity<T extends { context: TemplateContext }>(
   templates: readonly T[],
   project: ThreatProjectData | undefined,
   elementProps: Record<string, unknown> | null,
+  scope?: MatchScope,
 ): T[] {
   return templates
-    .map((t) => ({ t, m: project ? contextMatch(t.context, project, elementProps) : { matches: true, assumed: 0 } }))
+    .map((t) => ({ t, m: project ? contextMatch(t.context, project, elementProps, scope) : { matches: true, assumed: 0 } }))
     .filter((x) => x.m.matches)
     .sort((a, b) => {
       const facts = (x: typeof a) => contextSpecificity(x.t.context) - x.m.assumed;
@@ -504,12 +508,14 @@ export function findElementTemplate(
   elementType: string,
   project?: ThreatProjectData,
   elementProps?: Record<string, unknown>,
+  scope?: MatchScope,
 ): ElementTemplate | undefined {
   return getApplicableElementTemplates(
     strideCategory,
     elementType,
     project,
     elementProps,
+    scope,
   )[0];
 }
 
@@ -623,12 +629,14 @@ export function getApplicableInteractionTemplates(
   perspective: "sender" | "receiver",
   threatData?: ThreatProjectData,
   elementProps: Record<string, unknown> | null = null,
+  scope?: MatchScope,
 ): InteractionTemplate[] {
     // Specificity-first, facts before assumptions (same rule as element templates).
     return bySpecificity(
       ALL_INTERACTION_TEMPLATES.filter((t) => t.strideCategory === strideCategory && t.perspective === perspective),
       threatData,
       elementProps,
+      scope,
     );
 }
 
@@ -637,12 +645,14 @@ export function findInteractionTemplate(
   perspective: "sender" | "receiver",
   threatData?: ThreatProjectData,
   elementProps: Record<string, unknown> | null = null,
+  scope?: MatchScope,
 ): InteractionTemplate | undefined {
   return getApplicableInteractionTemplates(
     strideCategory,
     perspective,
     threatData,
     elementProps,
+    scope,
   )[0];
 }
 

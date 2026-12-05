@@ -1,6 +1,6 @@
 # TARAflow — Sensor & Actuator Threat Catalogue and Generator Support (per-element + per-interaction)
 
-**Version:** 0.2 · **Status:** phase 0 in work (0.21, roadmap §3.2 cut line row 1, R-3: phases 0 – 4 in 0.21) — phase 0 (F1 – F5) done (§12) · **Date:** 2026-11-09 · v0.2 2026-12-04
+**Version:** 0.2 · **Status:** phase 0 in work (0.21, roadmap §3.2 cut line row 1, R-3: phases 0 – 4 in 0.21) — phases 0 and 1 done (§12) · **Date:** 2026-11-09 · v0.2 2026-12-04
 **Extends / supersedes:** §8 ("Threat coupling") and the threat-related open points in §10 of `ELEMENT-sensor-actuator_v0_5.md`. The element model (§1–§7 there) is unchanged and assumed.
 **Baseline:** `main` @ `28f41fb`.
 
@@ -522,3 +522,16 @@ never assumed). Table-driven (`TRANSDUCER_CONTEXT_KEYS`, `EDGE_CONTEXT_KEYS`, `P
 the specificity counts the nested keys. The guard test checks nested catalogue keys and that every
 `EdgeContext` / `PeerContext` key has a matcher entry. No template uses the keys yet — golden
 tests and the catalogue guard unchanged.
+
+
+
+**Phase 1, part 2 — transducer context and scope wiring (0.21 patch 26).**
+`services/transducer/transducer-context.ts` `buildTransducerContext` as in §4.3 (role, inbound /
+outbound physical couplings, the worst-case `inboundEdge` — coupling modes as a union, the worst
+injectability and controllability, a value unset on any coupling stays unset so the matcher takes
+the weak value as an assumption — and the declared secondary channels no logical flow models:
+`firmware_update` ↔ `firmware`, `config` / `calibration` ↔ `config` towards the transducer,
+`diagnostics` / `health_status` ↔ `status` / `telemetry` from it; there is no `calibration` message
+type). The scope reaches the matcher: per element `elementMatchScope` (a transducer's inbound edge;
+the template lookup adds the element type), per interaction the perspective's own type, the flow
+as `edge` and the other end as `peer`. Golden tests unchanged; phase 1 complete.

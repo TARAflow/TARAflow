@@ -53,6 +53,8 @@ import type { IGeneratorStrategy } from "../../models/strategy-types";
 import { modulesToSource } from "../../models/strategy-types";
 import { shouldEliminateThreat } from "../threat-elimination-filter";
 import { isPhysicalCoupling, isPhysicalWorld } from "../physical-coupling-scope";
+import { buildTransducerContext } from "../transducer/transducer-context";
+import type { MatchScope } from "../threat-catalog-service";
 import {
   getImplementedMitigationHints,
   mergeMitigationHints,
@@ -85,6 +87,21 @@ export function isEeToEeFlow(
 ): boolean {
   const type = (id: string | undefined) => (id ? graph.elementsById.get(id)?.type : undefined);
   return type(connection.from) === "ExternalEntity" && type(connection.to) === "ExternalEntity";
+}
+
+/**
+ * The match scope of an element (transducer design §4.2, phase 1): a sensor's
+ * or actuator's inbound physical coupling (worst case) as the `edge` — the
+ * same facts per interaction sees (P2). No other element has an edge per
+ * element; the element type is added by the template lookup.
+ */
+export function elementMatchScope(
+  element: { id: string; type: string },
+  project: Pick<ThreatProjectData, "dfdGraph">,
+): MatchScope | undefined {
+  if ((element.type !== "Sensor" && element.type !== "Actuator") || !project.dfdGraph) return undefined;
+  const edge = buildTransducerContext(project.dfdGraph, element.id)?.inboundEdge;
+  return edge ? { edge } : undefined;
 }
 
 export function buildElementToAssetsIndex(
@@ -707,6 +724,7 @@ export class ElementThreatGenerator {
             element.type,
             project,
             elementProps,
+            elementMatchScope(element, project),
           ) !== undefined,
       )
       .map((strideCategory) =>
@@ -774,6 +792,7 @@ export class ElementThreatGenerator {
               element.type,
               project,
               elementProps,
+              elementMatchScope(element, project),
             ) !== undefined),
       );
     } catch {
@@ -861,6 +880,7 @@ export class ElementThreatGenerator {
       element.type,
       project,
       elementProps,
+      elementMatchScope(element, project),
     );
 
     // Descriptions stored empty → rendered from i18n at display time.

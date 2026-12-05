@@ -5,7 +5,7 @@ weight, so the progress after each patch is a count, not an estimate (user 2026-
 is ticked in the patch that finishes it. The weights are rough on purpose: a transducer phase-0
 fix counts like a dialog. Changes of scope (a cut, a new item) are written here and in §3.2.
 
-**Status:** 2026-12-05 · 16 of 46 done (35 %) · row 1: 10 of 10 (complete) · row 2: 6 of 16
+**Status:** 2026-12-05 · 17 of 46 done (37 %) · row 1: 10 of 10 (complete) · row 2: 7 of 16
 
 ## Row 1 — fence-bound (cannot move)
 
@@ -22,7 +22,7 @@ fix counts like a dialog. Changes of scope (a cut, a new item) are written here 
 
 ## Row 2 — result-changing, additive (may move to 0.22, never after 1.0)
 
-- [ ] 11. Transducer phase 1 — context model
+- [x] 11. Transducer phase 1 — context model (25, 26)
 - [ ] 12. Transducer phase 2 — mitigations / verifications
 - [ ] 13. Transducer phase 3 — per-element templates
 - [ ] 14. Transducer phase 4 — per-interaction (with 13 in the same release)

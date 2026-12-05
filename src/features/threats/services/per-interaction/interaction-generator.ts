@@ -592,11 +592,21 @@ export class InteractionThreatGenerator {
     }
 
     // ── Catalog lookup ────────────────────────────────────────────────────
+    // Scope (transducer design §4.2, phase 1): the perspective's own end, the
+    // flow and the other end — templates may ask for them; none does yet.
+    const self = perspective === "sender" ? source : target;
+    const other = perspective === "sender" ? target : source;
+    const flowProps = (project.dfdGraph?.connectionsById.get(dataFlow.connectionId)?.properties ?? {}) as Record<string, unknown>;
     const template = strategy.selectInteractionTemplate(
       strideCategory,
       perspective,
       project,
       elementProps,
+      {
+        elementType: self.type,
+        edge: flowProps,
+        peer: { elementType: other.type, props: ((other as { properties?: unknown }).properties ?? null) as Record<string, unknown> | null },
+      },
     );
 
     if (template) {
