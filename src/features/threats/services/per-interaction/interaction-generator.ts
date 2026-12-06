@@ -667,6 +667,7 @@ export class InteractionThreatGenerator {
       elementProps,
       {
         elementType: self.type,
+        ...(dataFlow.crossesPhysicalBoundary ? { crossesPhysicalBoundary: true } : {}),
         edge: flowProps,
         peer: { elementType: other.type, props: ((other as { properties?: unknown }).properties ?? null) as Record<string, unknown> | null },
       },

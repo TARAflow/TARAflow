@@ -93,12 +93,16 @@ export function isEeToEeFlow(
  * The match scope of an element (transducer design §4.2, phase 1): a sensor's
  * or actuator's inbound physical coupling (worst case) as the `edge` — the
  * same facts per interaction sees (P2). No other element has an edge per
- * element; the element type is added by the template lookup.
+ * element; the element type is added by the template lookup. A data flow
+ * that crosses a physical boundary says so (R-4).
  */
 export function elementMatchScope(
   element: { id: string; type: string },
   project: Pick<ThreatProjectData, "dfdGraph">,
 ): MatchScope | undefined {
+  // R-4: a flow out of an enclosure — the same fact per interaction sees
+  if (element.type === "DataFlow")
+    return project.dfdGraph?.dataFlowAnalysis?.get(element.id)?.crossesPhysicalBoundary ? { crossesPhysicalBoundary: true } : undefined;
   if ((element.type !== "Sensor" && element.type !== "Actuator") || !project.dfdGraph) return undefined;
   const edge = buildTransducerContext(project.dfdGraph, element.id)?.inboundEdge;
   return edge ? { edge } : undefined;

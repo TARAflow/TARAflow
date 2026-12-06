@@ -42,7 +42,8 @@ import type { ThreatData } from "../models/threat-types";
  *       I-014 fpga, I-015 mcu — item 47), the measures of unreachable
  *       templates merged into their winners (item 48), a winner proposes the
  *       measures of the more general templates it displaces (item 49),
- *       transducer phases 2 and 3
+ *       transducer phases 2 – 4, a flow out of a physical boundary counts as
+ *       a field cable while its location is unset (R-4)
  *
  * One bump per release, at its first change of the generation: later changes
  * in the same (unreleased) release update the pinned hashes of the guard test

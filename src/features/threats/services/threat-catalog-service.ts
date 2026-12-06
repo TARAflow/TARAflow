@@ -160,9 +160,19 @@ export const PEER_CONTEXT_KEYS: readonly string[] = ["elementType", ...Object.ke
  */
 export interface MatchScope {
   elementType?: string;
+  /**
+   * A data flow whose ends are in different physical boundaries (R-4): it
+   * leaves an enclosure, so its path is physically reachable. With `location`
+   * unset the flow counts as a field cable — an assumption (FX-7), ranked
+   * below a fact; a set location is the analyst's fact and wins.
+   */
+  crossesPhysicalBoundary?: boolean;
   edge?: Record<string, unknown> | null;
   peer?: { elementType?: string; props: Record<string, unknown> | null } | null;
 }
+
+/** The medium a flow out of an enclosure is assumed to take when its location is unset (R-4). */
+export const CROSSING_LOCATION = "field_cable";
 
 const UNSET = (v: unknown) => v === undefined || v === null || v === "" || v === "not_specified";
 
@@ -383,7 +393,8 @@ export function contextMatch(
 
   if (location?.length) {
     const v = elementProps?.["location"] as string | undefined;
-    if (!v || !location.includes(v)) return no;
+    if (UNSET(v) && scope?.crossesPhysicalBoundary === true && location.includes(CROSSING_LOCATION)) assumed++;
+    else if (!v || !location.includes(v)) return no;
   }
 
   if (redundancy?.length) {

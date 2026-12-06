@@ -279,7 +279,12 @@ Designs: `doc/design/Open/Threat/transducer-threat-catalogue-design.md` (phase 0
   outside every trust boundary get no per-interaction threats.
 - Flows crossing a physical boundary: `crossesPhysicalBoundary` is computed and read by
   nothing — **the generator source is built in 0.21** (R-4, user 2026-12-04); adding it
-  after 1.0 would change results.
+  after 1.0 would change results. Built in patch 36: a crossing flow with its `location`
+  unset counts as a field cable (an assumption, FX-7), so the existing cable templates
+  match — per element T-009 / D-004, per interaction T-006 / D-003 (receiver); a set location
+  wins. The PHY-INT01 – 04 templates of `taraflow-physicalboundary-threat-spec.md` §3 are
+  not built: they would take the same slots as the cable templates (siblings, one threat per
+  slot).
 - Sensor / actuator templates: today generic `__generic-<STRIDE>` threats — **authored
   templates in 0.21**: transducer phases 0 – 4, phases 3 and 4 in the same release
   (R-3, user 2026-12-04).
@@ -362,6 +367,13 @@ Designs: `doc/design/Open/Threat/transducer-threat-catalogue-design.md` (phase 0
   to add them to existing projects. A threat on an actuator, or on a command flow into one,
   now also links the assets of what the actuator moves (assets on its physical output and on
   the world element it reaches), in both methods.
+- Release note (flows out of an enclosure, patch 36): a data flow between a physical
+  boundary and the outside (or between two boundaries) whose location is not set is now
+  treated as a field cable — on regeneration it gets the cable tampering and cable
+  disconnection threats with their measures (tap / splice protection, plug locking,
+  redundant paths) instead of the generic ones. Setting the flow's location replaces the
+  assumption. Also fixed: a flow threat added by the per-element DFD sync ignored the flow's
+  properties (location, protocol, …) and could get a different threat than a full generation.
 - Release note (a specific threat keeps the general measures, patch 31): on regeneration
   many threats propose more mitigations / verifications — every project changes, nothing is
   removed. A specific threat (a gap finding such as "no update mechanism" or "crypto
@@ -652,6 +664,15 @@ Designs: `doc/design/Open/Threat/transducer-threat-catalogue-design.md` (phase 0
   monitoring (fits every actuator) with "enter safe state on violation" (not inherited by
   embedded D-011, where the de-energized state is the hazard) — splitting it lets D-011
   keep the monitoring.
+- **Follow-ups of R-4** (0.21 patch 36; before the RC — results change, rule 1): (a) a
+  validator finding when a flow that crosses a physical boundary says `location: on_board`,
+  `in_enclosure` or `on_chip` — the model contradicts itself, the generator takes the analyst's
+  value; (b) `crossesChipBoundary`, `terminatesAtChipBoundary` (read only for the table of a
+  flow into a chip) and `terminatesAtPhysicalBoundary` are computed and read by no template,
+  as `crossesPhysicalBoundary` was — decide the same way (a flow between chips is on a board,
+  `on_board` assumed, which is where I-017 / T-009 apply) or drop the flags. A wireless flow out
+  of an enclosure with its location unset gets the cable assumption until the location is set —
+  intended (FX-7: an unfinished model never looks safer), not a follow-up.
 - **EMB3D update / credential templates** (EMB-2b, user 2026-12-02,
   `embedrisk-input-emb3d-slc-design.md` §4.5): threats for properties that feed no template
   today, or not for this threat (TID-210, TID-217: `updateMechanism` feeds only the
@@ -761,7 +782,7 @@ list — users review once instead of twice; the rest changes no values.
 | R-1 | The cut of §3 | 0.20 start | **decided** — v0.4 (user 2026-11-14) |
 | R-2 | EN 50742 text | 0.20 | **solved** — enquiry draft in `Standards/` (2026-11-14) |
 | R-3 | Sensor / actuator: authored templates before 1.0, or generic output frozen as the 1.0 contract? | 0.21 | **decided** — authored templates in 0.21, transducer phases 0 – 4, 3 and 4 together (user 2026-12-04) |
-| R-4 | Flows crossing a physical boundary: build the generator source, or drop the flag? | 0.21 | **decided** — build it in 0.21 (user 2026-12-04) |
+| R-4 | Flows crossing a physical boundary: build the generator source, or drop the flag? | 0.21 | **decided** — build it in 0.21 (user 2026-12-04); built in patch 36 (crossing + location unset = field cable, assumed) |
 | R-5 | Model field purpose D2: which fields retire; old values kept as text in the notes? | 0.21 | **decided** — the list in §3.2 (D2, `isSafetyFunction`, the register's other "retire" fields, two element fields); text / enum values as a note, plain booleans without (user 2026-12-04); the element fields keep text values as an element note too (user 2026-12-04, plan RC-3) |
 | R-11 | `authenticatorStorage` unset counts as `software_only` whenever an element authenticates (FX-7, `threat-catalog-service.ts` contextMatch) — it also fires for a process that holds no authenticator. A value `none` ("stores no authenticator"), or a tighter "authenticates" for `logic_module`? The design doc proposes one; implemented as its own commit once decided | 0.21 | **decided** — a new value `none` ("stores no authenticator") for `authenticatorStorage`, so an unset value is no longer read as `software_only` for an element that holds no authenticator; own commit (user 2026-12-04); **done** in 0.21 patch 19 (Process and Multiprocess; I-001 also matches `system_software`, D5) |
 | R-12 | SSH key of a source binding's *Resolve*: (b) say that it uses the user's SSH setup, or (a) a per-host key, machine-local, wired to `CredentialRef.sshKeyPath`? | 0.20.1 | **decided** — (b) in 0.20.1, (a) on demand (user 2026-11-27) |

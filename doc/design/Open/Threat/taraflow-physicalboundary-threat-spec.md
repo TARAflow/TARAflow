@@ -5,6 +5,17 @@
 **Betrifft:** Threat-Generator, Threat-Katalog, Mitigations, Verifications, Rückwärtsmapping  
 **Voraussetzung:** PhysicalBoundary Foundation Commit (DFD-Modell, Form, Validator)
 
+> **As built — source 2 (0.21 patch 36, R-4).** A data flow whose ends lie in different
+> physical boundaries (`crossesPhysicalBoundary`) counts as a field cable while its
+> `location` is unset: an assumption in the sense of FX-7 (ranked below facts), carried in
+> the match scope (`MatchScope.crossesPhysicalBoundary`, `CROSSING_LOCATION` in
+> `threat-catalog-service.ts`), so the existing cable templates match — per element T-009 /
+> D-004, per interaction T-006 / D-003 on the receiver side. A set `location` is the
+> analyst's fact and wins. The PHY-INT01 – 04 templates of §3 are **not** built: one threat
+> per slot, and they would compete with the cable templates for the T and I slots of the same
+> flow (sibling case). `terminatesAtPhysicalBoundary` (PHY-INT04) stays read by nothing —
+> decided with the 0.22 follow-ups of R-4 (roadmap §3.3). Test: `src/tests/regression/physical-boundary-crossing.golden.test.ts`.
+
 ---
 
 ## 1. Architektur-Überblick
