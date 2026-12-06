@@ -837,6 +837,7 @@ export const AssetTable = React.memo<AssetTableProps>(
           );
           const impact = resolved.level;
           const fromHazard = resolved.source === "hazard";
+          const fromBarrier = resolved.source === "barrier";
           const source: "derived" | "manual" | undefined =
             resolved.source === "manual"
               ? "manual"
@@ -881,6 +882,8 @@ export const AssetTable = React.memo<AssetTableProps>(
                         ? t("tabs.assets.tooltips.safetyImpact.hazard", {
                             defaultValue: "Derived from hazard",
                           })
+                        : fromBarrier
+                        ? t("tabs.assets.tooltips.safetyImpact.barrier")
                         : t(
                             isManual
                               ? "tabs.assets.tooltips.safetyImpact.manual"
@@ -1636,10 +1639,12 @@ export const AssetTable = React.memo<AssetTableProps>(
         sortable: false,
         renderCell: (params: GridRenderCellParams<Asset>) => {
           const summary = hazardLinks?.[params.row.id];
+          const mitigated = summary?.mitigates ?? [];
           if (
             !summary ||
             (summary.endangeredBy.length === 0 &&
-              summary.contributesTo.length === 0)
+              summary.contributesTo.length === 0 &&
+              mitigated.length === 0)
           ) {
             return <Typography color="text.disabled">–</Typography>;
           }
@@ -1713,6 +1718,24 @@ export const AssetTable = React.memo<AssetTableProps>(
                       {summary.contributesTo.slice(0, 8).map(renderLink)}
                     </>
                   )}
+                  {mitigated.length > 0 && (
+                    <>
+                      <Typography
+                        variant="caption"
+                        fontWeight="bold"
+                        display="block"
+                        sx={{
+                          mt:
+                            summary.endangeredBy.length || summary.contributesTo.length
+                              ? 0.75
+                              : 0,
+                        }}
+                      >
+                        {t("tabs.assets.tooltips.hazards.mitigates")}
+                      </Typography>
+                      {mitigated.slice(0, 8).map(renderLink)}
+                    </>
+                  )}
                 </Box>
               }
             >
@@ -1740,6 +1763,20 @@ export const AssetTable = React.memo<AssetTableProps>(
                         ? `→ ${summary.contributesTo[0].relevance}`
                         : `→ ${summary.contributesTo.length}`
                     }
+                    size="small"
+                    variant="outlined"
+                    sx={{
+                      fontWeight: 600,
+                      fontSize: "0.75rem",
+                      height: 20,
+                      cursor: "help",
+                      "& .MuiChip-label": { px: 0.6 },
+                    }}
+                  />
+                )}
+                {mitigated.length > 0 && (
+                  <Chip
+                    label={`⊣ ${mitigated.length}`}
                     size="small"
                     variant="outlined"
                     sx={{

@@ -250,3 +250,26 @@ older release refuses a 0.21 file instead of mishandling it.
   `to`" anywhere in `src/` (it found `asset-graph-view.tsx` as a third place);
   mutation-checked.
 
+**Step 3 — the resolver source "barrier" (0.21 patch 38, progress item 20, FR-S2):**
+
+- `buildAssetHazardLinks` projects `mitigates` as a third role (`AssetHazardSummary.mitigates`,
+  role `"barrier"`, the mitigated hazard's worst `endangers` severity) and
+  `barrierSeverity`; `worstSeverity` includes it.
+- `resolveAssetPhysicalImpact`: source `"barrier"` — only for a **function** asset (M2; a
+  physical or infrastructure guard is a barrier but takes no rating, S5); worst-of with
+  cause and annotation, ties cause → barrier → annotation; `conflict` when an annotation
+  meets either hazard side; manual wins.
+- `commitHazardSafety` stores it as `physicalImpactSource: "hazard"` — no new stored value —
+  with the barrier in the rationale. **Decision (for review):** a barrier alone is
+  *indirect* — its loss harms only when the cause acts too — so the Safety Override (→
+  CRITICAL) is reached only through a direct cause at the same level; a safety function
+  rated `fatal` gets HIGH+. Removing the edge reverts the asset to the annotation pipeline.
+- Double-modelling warning counts the barrier role; asset table: source "derived from the
+  hazard it mitigates", hazard column lists the mitigated hazards (⊣ chip); asset dialog
+  shows the rationale of a hazard-chain value (FR-S2 provenance).
+- Effect: EN 50742 still takes every asset with a physical impact (step 4 narrows it to
+  M2) — a safety function with a `mitigates` edge now has one, so it enters the view
+  without being modelled as a cause. Results dump: no example has a `mitigates` edge yet
+  (step 10) — no change.
+- Test: `safety-function-barrier-source.test.ts` on the robot arm of the safety model
+  reference §5 (projection, resolver, commit, revert), mutation-checked.

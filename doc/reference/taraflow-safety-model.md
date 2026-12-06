@@ -44,12 +44,13 @@ of the attack. They belong in the accompanying safety analysis; TARAflow referen
   relation)              │   manual, else worst-of      │      │
  Hazard Item ───────────►│                              │      ├─► aggregatedImpact (override rule)
  (contributes_to /       └──────────────────────────────┘      ├─► risk factor "Safety" (Se1–Se4)
-  endangers)                         ▲                         └─► EN 50742 severity
+  mitigates / endangers)             ▲                         └─► EN 50742 severity
  Manual override ────────────────────┘
  (asset dialog, with rationale)
 ```
 
-Three sources rate an **asset**. Separately, **element properties** in the DFD (e.g.
+Three sources rate an **asset** (the Hazard Item from two sides: cause and, from 0.21,
+barrier). Separately, **element properties** in the DFD (e.g.
 `safetyRelevant` on an interface) drive threat generation (section 9).
 
 ---
@@ -159,17 +160,26 @@ that mitigate it).
 `resolveAssetPhysicalImpact` (`src/app/utils/resolve-asset-physical-impact.ts`):
 
 1. **manual** — the override in the asset dialog, with rationale, always wins.
-2. Otherwise the **worse** of
+2. Otherwise the **worst** of
    - `hazard`: worst severity of the Hazard Items the asset `contributes_to` (cause side),
+   - `barrier` (from 0.21): for a **safety function** — a function asset that `mitigates`
+     a Hazard Item — the worst severity of the hazards it mitigates: corrupting it removes
+     the barrier (barrier design M4). A physical guard that mitigates a hazard is a barrier
+     but not a safety function a cyber attack removes (S5) — it takes no rating from it,
    - `annotation`: worst safety annotation on the asset's DFD relations.
-3. Tie → `hazard` (richer audit trail). If either source is `direct`, the impact counts
-   as direct.
+3. Tie → `hazard`, then `barrier` (richer audit trail). If the cause or the annotation is
+   `direct`, the impact counts as direct. **A barrier alone is indirect:** losing it harms
+   only when the cause acts as well (the arm has to move) — so a safety function reaches
+   HIGH+ for `irreversible_major` / `fatal`, not the CRITICAL override (section 7). Stored
+   as `physicalImpactSource: "hazard"` with the edge in the rationale ("mitigates
+   "Collision" (fatal) — corrupting the safety function removes the barrier"); the asset
+   table names the barrier as the source, the asset dialog shows the rationale.
 
 A **pure protection target** (only `endangers`, no `contributes_to`) is **not** rated by
 the Hazard Item: a person is a consequence, not an attack surface.
 
 **Double modeling raises a warning.** If an asset has an annotation **and** takes part
-in a Hazard Item (as cause or protection target), asset validation reports
+in a Hazard Item (as cause, barrier or protection target), asset validation reports
 `safetyDoubleModelling`. The asset table tooltip shows the conflict.
 
 **Why worst-of instead of a warning alone:** a warning can be ignored; the tool still

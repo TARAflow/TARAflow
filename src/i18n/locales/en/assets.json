@@ -277,7 +277,8 @@
       "tooltips": {
         "hazards": {
           "endangeredBy": "Endangered by",
-          "contributesTo": "Contributes to"
+          "contributesTo": "Contributes to",
+          "mitigates": "Mitigates (safety function)"
         },
         "safetyImpact": {
           "title": "Safety / Physical Impact",
@@ -285,6 +286,7 @@
           "manual": "Manual (Override)",
           "description": "Derived from DFD SafetyAnnotation via graph traversal. Manual override requires rationale.",
           "hazard": "Derived from hazard",
+          "barrier": "Derived from the hazard it mitigates (safety function)",
           "conflict": "Hazard item and safety annotation both rate this asset — the worse one applies."
         },
         "overallImpact": {

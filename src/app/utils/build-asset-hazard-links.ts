@@ -9,6 +9,7 @@
 // Edge directions (verified against fixtures):
 //   endangers:      from = hazardId → to = assetId   (asset is target)
 //   contributes_to: from = assetId  → to = hazardId  (asset is cause)
+//   mitigates:      from = assetId  → to = hazardId  (asset is barrier, 0.21)
 //
 // A person edge rated "none" (no injury, S0 — ISO plan decision 13 C) is a
 // rating, not harm: the link shows it, but it enters no aggregation and does
@@ -110,6 +111,22 @@ export function buildAssetHazardLinks(
       };
       const summary = ensure(rel.from);
       summary.contributesTo.push(link);
+      summary.worstSeverity = worse(summary.worstSeverity, inherited);
+    } else if (rel.type === "mitigates") {
+      // Barrier (0.21, barrier design M4): the asset prevents the hazard or
+      // limits its harm — corrupting it removes the barrier, so it inherits
+      // the hazard's worst severity like a cause, on its own side.
+      const item = itemsById.get(rel.to);
+      const inherited = hazardWorstSeverity[rel.to];
+      const summary = ensure(rel.from);
+      (summary.mitigates ??= []).push({
+        hazardId: rel.to,
+        externalRef: item?.externalRef,
+        label: item?.label ?? rel.to,
+        role: "barrier",
+        severity: inherited,
+      });
+      summary.barrierSeverity = worse(summary.barrierSeverity, inherited);
       summary.worstSeverity = worse(summary.worstSeverity, inherited);
     }
   }

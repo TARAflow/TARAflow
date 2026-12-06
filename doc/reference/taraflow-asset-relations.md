@@ -195,12 +195,14 @@ Combinatorial hazards need a Hazard Item.
 
 1. `manual` — the analyst's override with rationale always wins.
 2. Otherwise **worst-of** `hazard` (worst severity of the Hazard Item chain,
-   cause side) and `annotation` (worst safety annotation). On a tie,
-   `hazard` applies (richer audit trail); if either source is `direct`, the
-   impact counts as direct.
+   cause side), `barrier` (from 0.21: a function asset that `mitigates` a hazard —
+   a safety function — takes the hazard's worst severity; a barrier alone is
+   indirect) and `annotation` (worst safety annotation). On a tie, `hazard`
+   applies, then `barrier` (richer audit trail); if the cause or the annotation is
+   `direct`, the impact counts as direct.
 
 **Double modeling raises a warning.** If an asset has a safety annotation *and*
-takes part in a Hazard Item (as cause or protection target), asset validation
+takes part in a Hazard Item (as cause, barrier or protection target), asset validation
 reports a warning ("use only one of the two"). Until it is resolved,
 the worse rating applies — ignoring the warning never leads to an
 under-rating. The asset table tooltip shows the origin (`hazard` / `annotation`).

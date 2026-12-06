@@ -277,7 +277,8 @@
       "tooltips": {
         "hazards": {
           "endangeredBy": "Gefährdet durch",
-          "contributesTo": "Trägt bei zu"
+          "contributesTo": "Trägt bei zu",
+          "mitigates": "Mindert (Sicherheitsfunktion)"
         },
         "safetyImpact": {
           "title": "Safety / Physischer Impact",
@@ -285,6 +286,7 @@
           "manual": "Manuell (Override)",
           "description": "Abgeleitet aus DFD SafetyAnnotation via Graph-Traversierung. Manueller Override erfordert Rationale.",
           "hazard": "Aus Gefährdung abgeleitet",
+          "barrier": "Abgeleitet aus der geminderten Gefährdung (Sicherheitsfunktion)",
           "conflict": "Hazard Item und Safety-Annotation bewerten dieses Asset beide — die schlechtere Bewertung gilt."
         },
         "overallImpact": {

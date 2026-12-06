@@ -996,6 +996,19 @@ export const AssetDialog: React.FC<AssetDialogProps> = ({
                   />
                 )}
               </Stack>
+              {/* Provenance of a hazard-chain value (cause or barrier, FR-S2) */}
+              {!isPhysicalManual &&
+                editedAsset.physicalImpactSource === "hazard" &&
+                editedAsset.physicalImpactRationale && (
+                  <Typography
+                    variant="caption"
+                    color="text.secondary"
+                    display="block"
+                    data-testid="physical-impact-provenance"
+                  >
+                    {editedAsset.physicalImpactRationale}
+                  </Typography>
+                )}
             </Box>
 
             {/* Overall Impact — compact summary bar above factors */}

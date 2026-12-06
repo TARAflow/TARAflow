@@ -18,14 +18,17 @@ export interface AssetHazardLink {
   externalRef?: string;
   label: string;
   /** endangers → "endangered" (asset is a protection target);
-   *  contributes_to → "cause" (asset contributes to the hazard). */
-  role: "endangered" | "cause";
+   *  contributes_to → "cause" (asset contributes to the hazard);
+   *  mitigates → "barrier" (asset prevents the hazard or limits its harm). */
+  role: "endangered" | "cause" | "barrier";
   /**
    * Worst-case harm severity (canonical SafetyImpact vocabulary).
    * - role "endangered": the severity on the endangers edge.
    * - role "cause": the worst severity the contributed hazard endangers with
    *   (bowtie propagation — e.g. a robot arm causing a fatal collision
    *   inherits "fatal").
+   * - role "barrier": the worst severity the mitigated hazard endangers with
+   *   (corrupting the barrier removes it — barrier design M4).
    */
   severity?: SafetyImpact;
   /** Causal relevance on the contributes_to edge ("direct" | "indirect").
@@ -40,6 +43,8 @@ export interface AssetHazardSummary {
   endangeredBy: AssetHazardLink[];
   /** Hazards this asset contributes to (asset is cause). */
   contributesTo: AssetHazardLink[];
+  /** Hazards this asset mitigates (asset is a barrier, 0.21). Absent = none. */
+  mitigates?: AssetHazardLink[];
   /** Worst severity across BOTH roles — the asset's overall hazard severity (display). */
   worstSeverity?: SafetyImpact;
   /**
@@ -48,6 +53,12 @@ export interface AssetHazardSummary {
    * Undefined for pure protection targets (endangered but not a cause).
    */
   causeSeverity?: SafetyImpact;
+  /**
+   * Worst severity over the hazards this asset mitigates (barrier design M4):
+   * the physical impact of a safety function — its corruption removes the
+   * barrier. Undefined without a mitigates edge.
+   */
+  barrierSeverity?: SafetyImpact;
   /** A direct contribution reaches causeSeverity → triggers the Safety Override. */
   causeDirect?: boolean;
   /** Convenience flag: endangeredBy.length > 0. */

@@ -1,7 +1,8 @@
 // app/utils/commit-hazard-safety.ts
 //
 // Stored committer for the HazardItem safety chain. For every CAUSE asset
-// (it contributes_to a hazard) it writes:
+// (it contributes_to a hazard) and every SAFETY FUNCTION (a function asset
+// that mitigates one — barrier side, 0.21) it writes:
 //   physicalImpact       = worst severity inherited from its hazards (cause side)
 //   physicalImpactSource = "hazard"
 //   physicalImpactRationale = audit trail (which hazard, relevance)
@@ -32,12 +33,16 @@ import {
 import type { AssetHazardSummary } from "shared/models/asset-hazard-reference-types";
 import { resolveAssetPhysicalImpact } from "./resolve-asset-physical-impact";
 
-/** Audit rationale: the contributes_to edge(s) at the worst cause severity. */
-function hazardRationale(summary: AssetHazardSummary): string {
-  const sev = summary.causeSeverity;
-  const parts = summary.contributesTo
-    .filter((l) => l.severity === sev)
-    .map((l) => `contributes [${l.relevance ?? "?"}] to "${l.label}" (${sev})`);
+/** Audit rationale: the hazard edge(s) at the resolved level — causes, then barriers. */
+function hazardRationale(summary: AssetHazardSummary, level: string): string {
+  const parts = [
+    ...summary.contributesTo
+      .filter((l) => l.severity === level)
+      .map((l) => `contributes [${l.relevance ?? "?"}] to "${l.label}" (${level})`),
+    ...(summary.mitigates ?? [])
+      .filter((l) => l.severity === level)
+      .map((l) => `mitigates "${l.label}" (${level}) — corrupting the safety function removes the barrier`),
+  ];
   return `Derived from HazardItem chain: ${parts.join("; ")}`;
 }
 
@@ -53,13 +58,20 @@ export function applyHazardSafetyToAsset(
   // the hazard chain, see resolveAssetPhysicalImpact).
   const resolved = resolveAssetPhysicalImpact(asset, summary);
 
-  // ── Hazard governs this asset (cause side only) ─────────────────────────
-  if (resolved.source === "hazard" && resolved.level && summary?.causeSeverity) {
+  // ── Hazard chain governs this asset (cause or barrier side) ────────────
+  // Stored as source "hazard" for both: the value comes from the HazardItem
+  // chain; the rationale names the edge (no new stored source value).
+  const governing =
+    (resolved.source === "hazard" && summary?.causeSeverity) ||
+    (resolved.source === "barrier" && summary?.barrierSeverity);
+  if (governing && resolved.level && summary) {
     const level = resolved.level as PhysicalImpactLevel;
     // Tie with an annotation at the same level: either path being direct
-    // makes the impact direct (conservative).
+    // makes the impact direct (conservative). A barrier alone is indirect:
+    // losing it harms only when the cause acts as well (barrier design M4) —
+    // directness comes from a direct cause at the same level.
     const physicalDirect =
-      !!summary.causeDirect ||
+      (!!summary.causeDirect && summary.causeSeverity === level) ||
       (!!resolved.conflict &&
         isPhysicalImpactDirect(level, "derived", asset.linkedDFDElements));
     const businessLevel = overallImpactToBusinessLevel(asset.overallImpact);
@@ -70,7 +82,7 @@ export function applyHazardSafetyToAsset(
       asset.properties?.isHighValueAsset,
       asset.properties?.assetDestructionImpact,
     );
-    const rationale = hazardRationale(summary);
+    const rationale = hazardRationale(summary, level);
 
     if (
       asset.physicalImpact === level &&

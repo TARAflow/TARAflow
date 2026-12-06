@@ -367,6 +367,11 @@ Designs: `doc/design/Open/Threat/transducer-threat-catalogue-design.md` (phase 0
   to add them to existing projects. A threat on an actuator, or on a command flow into one,
   now also links the assets of what the actuator moves (assets on its physical output and on
   the world element it reaches), in both methods.
+- Release note (safety function rated from the hazard it mitigates, patch 38): a function
+  asset linked to a hazard with *mitigates* (a safety function) takes the hazard's worst
+  harm as its safety impact — corrupting it removes the barrier. It is not raised to the
+  critical override by this alone (the cause has to act too). The asset table shows the
+  source and the mitigated hazards, the asset dialog the derivation.
 - Release note (EMB3D hardware threats, patch 37): three new hardware threats with their
   countermeasures — a microarchitectural side channel (cache timing, speculative execution)
   on a system-on-module, fault injection (voltage / clock / EM glitching) on a chip whose
