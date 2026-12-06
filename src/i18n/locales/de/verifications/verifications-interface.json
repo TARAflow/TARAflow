@@ -28,5 +28,8 @@
   },
   "V-IF-MON-001": {
     "verification": "Schnittstellenüberwachung verifizieren — Protokollierung von Zugriffsereignissen und Alarmgenerierung bei Anomalien bestätigen"
+  },
+  "V-IF-D-002": {
+    "verification": "Überlastungstest des Ports — Surge (IEC 61000-4-5) und Überspannung auf Daten- und Versorgungsleitungen; bestätigen, dass das Gerät überlebt oder sicher ausfällt"
   }
 }

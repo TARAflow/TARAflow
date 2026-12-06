@@ -5,7 +5,7 @@ weight, so the progress after each patch is a count, not an estimate (user 2026-
 is ticked in the patch that finishes it. The weights are rough on purpose: a transducer phase-0
 fix counts like a dialog. Changes of scope (a cut, a new item) are written here and in §3.2.
 
-**Status:** 2026-12-06 · 24 of 49 done (49 %) · row 1: 10 of 10 (complete) · row 2: 14 of 19
+**Status:** 2026-12-06 · 25 of 49 done (51 %) · row 1: 10 of 10 (complete) · row 2: 15 of 19
 
 ## Row 1 — fence-bound (cannot move)
 
@@ -27,7 +27,7 @@ fix counts like a dialog. Changes of scope (a cut, a new item) are written here 
 - [x] 13. Transducer phase 3 — per-element templates (28)
 - [x] 14. Transducer phase 4 — per-interaction (with 13 in the same release) — templates + stimulus edge (34); Variant B, impact anchor (35)
 - [x] 15. Generator source for flows crossing a physical boundary (R-4) (36)
-- [ ] 16. EMB3D hardware templates (EMB-2a)
+- [x] 16. EMB3D hardware templates (EMB-2a) (37)
 - [x] 17. ChipBoundary F-1 — `chipType` "se" (22)
 - [x] 18. ChipBoundary F-2 — `sideChannelProtection` marks countermeasures implemented, drops no threat (23)
 - [x] 19. ChipBoundary F-3 — checked, no duplicate (golden test 21); the unreachable side-channel templates it missed → 47

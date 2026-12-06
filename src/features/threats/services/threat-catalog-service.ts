@@ -98,7 +98,7 @@ const ALL_VERIFICATIONS: VerificationEntry[] = [
  */
 export const MATCHED_CONTEXT_KEYS = [
   "systemClass", "chipType", "technology", "protocol", "entityType", "interfaceType", "regulation", "platform", "domain",
-  "boundaryType", "serviceAccessPolicy", "physicalMobility", "accessibility", "monitoringType", "debugInterfaceAccessible",
+  "boundaryType", "serviceAccessPolicy", "physicalMobility", "accessibility", "monitoringType", "debugInterfaceAccessible", "debugInterfaceLocked",
   "removableMediaAccessible", "failSafeOutputState", "processSemantic", "accountManagement", "updateMechanism",
   "authenticatorStorage", "backupMechanism", "cryptoStandard", "location", "redundancy",
   "safetyFunction", "accessMode", "storeAccessModel", "physicalPathProtection", "encryptionInTransit",
@@ -239,6 +239,7 @@ export function contextMatch(
     accessibility,
     monitoringType,
     debugInterfaceAccessible,
+    debugInterfaceLocked,
     removableMediaAccessible,
     failSafeOutputState,
     processSemantic,
@@ -356,6 +357,12 @@ export function contextMatch(
 
   if (removableMediaAccessible === true) {
     if (elementProps?.["removableMediaAccessible"] !== true) return no;
+  }
+
+  // A fact, not a control with a weak value: the locked debug port is what
+  // leaves fault injection as the way in (EMB3D TID-105, 0.21 item 16)
+  if (debugInterfaceLocked === true) {
+    if (elementProps?.["debugInterfaceLocked"] !== true) return no;
   }
 
   // ── Process / Multiprocess context ───────────────────────────────────────

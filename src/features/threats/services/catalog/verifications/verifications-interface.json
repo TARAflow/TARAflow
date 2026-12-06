@@ -61,6 +61,12 @@
       "strideCategory": "S",
       "context": {},
       "isCustom": false
+    },
+    {
+      "id": "V-IF-D-002",
+      "strideCategory": "D",
+      "context": {},
+      "isCustom": false
     }
   ]
 }

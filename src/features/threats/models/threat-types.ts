@@ -751,6 +751,13 @@ export interface TemplateContext {
   debugInterfaceAccessible?: boolean;
 
   /**
+   * Element-level boolean flag: matches ChipBoundary.debugInterfaceLocked.
+   * When true in context: template only matches a chip whose debug port is
+   * locked (fault injection, EMB3D TID-105 — 0.21 item 16).
+   */
+  debugInterfaceLocked?: boolean;
+
+  /**
    * Element-level boolean flag: matches PhysicalBoundary.removableMediaAccessible.
    * When true in context: template only matches elements where this flag is true.
    */

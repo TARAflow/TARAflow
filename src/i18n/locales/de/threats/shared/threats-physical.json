@@ -84,6 +84,16 @@
       "threat": "On-Board-Bus-Abhören — Klartextdaten von freiliegenden Leiterplatten-Leiterbahnen erfasst",
       "cause": "Datenfluss läuft auf freiliegenden On-Board-Leiterbahnen ohne physischen Schutz oder Verschlüsselung — ein $30-Logikanalysator reicht zur Erfassung",
       "attack": "Angreifer öffnet das Gerätegehäuse, schliesst einen Logikanalysator an die zugänglichen Bus-Leiterbahnen an und erfasst alle Klartextdaten zwischen den angebundenen Komponenten"
+    },
+    "E-012": {
+      "threat": "Fehlerinjektion am Chip — ein Spannungs-, Takt- oder elektromagnetischer Glitch überspringt die Prüfung, die den gesperrten Debug-Port, Secure Boot oder eine Schlüsseloperation schützt",
+      "cause": "Der Debug-Port ist gesperrt, aber Chip und Firmware haben keinen Schutz gegen Fehlerinjektion — eine einzige übersprungene oder verfälschte Instruktion macht aus einer fehlgeschlagenen Prüfung eine bestandene",
+      "attack": "Angreifer mit physischem Zugang stört Versorgungsspannung, Takt oder Chip (EM-Puls, Laser) im Moment der Sperr- oder Signaturprüfung, schaltet den Debug-Port wieder frei oder bootet unsignierten Code und übernimmt die volle Kontrolle über den Chip"
+    },
+    "I-018": {
+      "threat": "Mikroarchitektonischer Seitenkanal auf dem Applikationsprozessor — Schlüssel oder Daten eines Prozesses werden von einem anderen über Cache-Timing oder spekulative Ausführung gelesen",
+      "cause": "Das System-on-Module führt nicht vertrauenswürdigen oder fremden Code neben Geheimnissen auf Kernen aus, die Caches teilen und spekulieren; Schlüsseloperationen sind nicht isoliert",
+      "attack": "Angreifer führt Code auf dem Modul aus (eine App, ein kompromittierter Dienst, ein Container) und misst Cache-Zugriffszeiten oder löst spekulative Ausführung aus (Spectre-/Meltdown-Klasse), um Speicher des Prozesses mit den Schlüsseln zu lesen"
     }
   }
 }

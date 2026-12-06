@@ -28,9 +28,9 @@ const PINNED = {
   version: 2,
   hashes: {
     "SmokeDetector.tara.json": "cb102dae733c",
-    "Simple_Test_Project.tara.json": "8d70a5b61244",
+    "Simple_Test_Project.tara.json": "f46fbc70e098",
     "cnc-ref.tara.json": "d3939580a01e",
-    "examples/simple-controller.base.tara.json": "9f043ee80ef9",
+    "examples/simple-controller.base.tara.json": "16ae6c54b0ef",
   } as Record<string, string>,
 };
 

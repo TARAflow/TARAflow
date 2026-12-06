@@ -237,11 +237,11 @@ Ein Strich in **Bezeichnung** heisst: Das Feld hat keine eigene Formularbezeichn
 | `chipType` | Chip-Typ | `hsm` HSM (Hardware-Sicherheitsmodul)<br>`mcu` MCU (Mikrocontroller)<br>`som` SOM (System-on-Module)<br>`fpga` FPGA<br>`se` SE (Sicheres Element)<br>`dsp` DSP (Digitaler Signalprozessor) | Berechnung (stride-modifier, threat-catalog-service) |  |
 | `defaultExposureLevel` | Expositionsniveau | `EL0` Intern<br>`EL1` Physisch<br>`EL2` Lokal<br>`EL3` Angrenzend<br>`EL4` Öffentlich | Berechnung (dfd-graph-builder) |  |
 | `debugInterfacePresent` | Debug-Schnittstelle | `none` Keine<br>`custom` Benutzerdefiniert<br>`jtag` JTAG<br>`swd` SWD<br>`swd_swo` SWD + SWO (ITM)<br>`jtag_trace` JTAG + Trace Port (ETM) | Berechnung (stride-modifier, evidence-rules) |  |
-| `debugInterfaceLocked` | Debug-Schnittstelle in Produktion gesperrt / deaktiviert (Sicherung / OTP) | ja / nein | Berechnung (stride-modifier, evidence-rules) |  |
+| `debugInterfaceLocked` | Debug-Schnittstelle in Produktion gesperrt / deaktiviert (Sicherung / OTP) | ja / nein | Berechnung (stride-modifier, evidence-rules, threat-catalog-service) |  |
 | `secureBootEnabled` | Secure Boot aktiviert | ja / nein | Berechnung (stride-modifier, evidence-rules) |  |
 | `firmwareProtection` | Firmware-Schutz | `none` Keine<br>`rdp_level1` RDP Level 1<br>`rdp_level2` RDP Level 2<br>`locked` Locked<br>`encrypted` Encrypted | Berechnung (stride-modifier, evidence-rules) |  |
 | `bitstreamEncryption` | Bitstream-Verschlüsselung aktiviert | ja / nein | Berechnung (stride-modifier) |  |
-| `tamperProtection` | Manipulationsschutz | `none` Keine<br>`basic` Basis<br>`active` Aktiv | Berechnung (evidence-rules) |  |
+| `tamperProtection` | Manipulationsschutz | `none` Keine<br>`basic` Basis<br>`active` Aktiv | Berechnung (evidence-rules, implemented-controls-mapper) |  |
 | `sideChannelProtection` | Seitenkanal-Schutz | `none` Keiner<br>`basic` Basis<br>`certified` Zertifiziert | Berechnung (implemented-controls-mapper) |  |
 | `supplyChainTrust` | Lieferketten-Vertrauen | `verified` Verifiziert<br>`unverified` Nicht verifiziert<br>`unknown` Unbekannt | Berechnung (stride-modifier) |  |
 | `authenticatorStorage` | Authenticator-Speicherung | `custom` Benutzerdefiniert<br>`software_only` Software (extrahierbar)<br>`tpm` TPM (Trusted Platform Module)<br>`secure_element` Secure Element (ATECC608 etc.)<br>`hsm` Hardware Security Module | Berechnung (threat-catalog-service) |  |

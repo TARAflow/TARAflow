@@ -28,5 +28,8 @@
   },
   "V-IF-MON-001": {
     "verification": "Verify interface monitoring is active — confirm access events are logged and alerts are generated on anomalies"
+  },
+  "V-IF-D-002": {
+    "verification": "Electrical overstress test of the port — surge (IEC 61000-4-5) and overvoltage on the data and power lines; confirm the device survives or fails safe"
   }
 }

@@ -237,11 +237,11 @@ A dash in **Label** means the field has no form label of its own: TARAflow sets 
 | `chipType` | Chip Type | `hsm` HSM (Hardware Security Module)<br>`mcu` MCU (Microcontroller)<br>`som` SOM (System-on-Module)<br>`fpga` FPGA<br>`se` SE (Secure Element)<br>`dsp` DSP (Digital Signal Processor) | calculation (stride-modifier, threat-catalog-service) |  |
 | `defaultExposureLevel` | Exposure Level | `EL0` Internal<br>`EL1` Physical<br>`EL2` Local<br>`EL3` Adjacent<br>`EL4` Public | calculation (dfd-graph-builder) |  |
 | `debugInterfacePresent` | Debug Interface | `none` None<br>`custom` Custom<br>`jtag` JTAG<br>`swd` SWD<br>`swd_swo` SWD + SWO (ITM)<br>`jtag_trace` JTAG + Trace Port (ETM) | calculation (stride-modifier, evidence-rules) |  |
-| `debugInterfaceLocked` | Debug interface locked / disabled in production (Fuse / OTP) | yes / no | calculation (stride-modifier, evidence-rules) |  |
+| `debugInterfaceLocked` | Debug interface locked / disabled in production (Fuse / OTP) | yes / no | calculation (stride-modifier, evidence-rules, threat-catalog-service) |  |
 | `secureBootEnabled` | Secure Boot enabled | yes / no | calculation (stride-modifier, evidence-rules) |  |
 | `firmwareProtection` | Firmware Protection | `none` None<br>`rdp_level1` RDP Level 1<br>`rdp_level2` RDP Level 2<br>`locked` Locked<br>`encrypted` Encrypted | calculation (stride-modifier, evidence-rules) |  |
 | `bitstreamEncryption` | Bitstream encryption enabled | yes / no | calculation (stride-modifier) |  |
-| `tamperProtection` | Tamper Protection | `none` None<br>`basic` Basic<br>`active` Active | calculation (evidence-rules) |  |
+| `tamperProtection` | Tamper Protection | `none` None<br>`basic` Basic<br>`active` Active | calculation (evidence-rules, implemented-controls-mapper) |  |
 | `sideChannelProtection` | Side-Channel Protection | `none` None<br>`basic` Basic<br>`certified` Certified | calculation (implemented-controls-mapper) |  |
 | `supplyChainTrust` | Supply Chain Trust | `verified` Verified<br>`unverified` Unverified<br>`unknown` Unknown | calculation (stride-modifier) |  |
 | `authenticatorStorage` | Authenticator Storage | `custom` Custom<br>`software_only` Software Only (extractable)<br>`tpm` TPM (Trusted Platform Module)<br>`secure_element` Secure Element<br>`hsm` Hardware Security Module | calculation (threat-catalog-service) |  |

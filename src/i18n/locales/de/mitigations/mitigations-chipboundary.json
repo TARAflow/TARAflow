@@ -34,5 +34,14 @@
   },
   "M-CB-SCA-004": {
     "mitigation": "Vergussmasse oder Schutzlack auf sicherheitskritische Leiterplattenregionen auftragen — physisches Probing von Bus-Leiterbahnen zwischen Security-Elementen verhindern"
+  },
+  "M-CB-FI-001": {
+    "mitigation": "Fehlerinjektion in Hardware erkennen — Spannungs-, Takt- und Temperatur-Glitch-Detektoren, Brown-out-Erkennung, Licht-/EM-Sensoren auf dem Chip; bei Erkennung zurücksetzen oder Schlüssel löschen"
+  },
+  "M-CB-FI-002": {
+    "mitigation": "Sicherheitskritische Firmware-Entscheidungen gegen übersprungene Instruktionen härten — redundante und komplementäre Prüfungen, nicht-triviale Konstanten für boolesche Ergebnisse, Kontrollfluss-Zähler, zufällige Verzögerungen, sicherer Zustand bei Fehler"
+  },
+  "M-CB-MA-001": {
+    "mitigation": "Geheimnisse auf dem Applikationsprozessor von nicht vertrauenswürdigem Code trennen — Schlüsseloperationen in einer TEE, Secure Enclave oder auf einem eigenen Kern; Microcode- und Kernel-Massnahmen gegen spekulative Ausführung und Cache-Timing aktuell halten; kein Simultaneous Multithreading über Sicherheitsdomänen hinweg"
   }
 }

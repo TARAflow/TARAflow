@@ -61,5 +61,8 @@
   },
   "M-IF-MON-001": {
     "mitigation": "Schnittstellenzugriff überwachen und Alarme bei verdächtiger Aktivität erzeugen — alle Verbindungsversuche protokollieren"
+  },
+  "M-IF-D-005": {
+    "mitigation": "Von aussen zugängliche Ports gegen elektrische Überlastung schützen — Überspannungs- und Surge-Schutz (TVS), Strombegrenzung und galvanische Trennung, damit ein bösartiges Gerät die Platine hinter dem Port nicht zerstören kann"
   }
 }

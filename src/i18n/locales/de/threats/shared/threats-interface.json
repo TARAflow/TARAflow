@@ -34,6 +34,11 @@
       "threat": "Schnittstellen-Rechteausweitung — Angreifer nutzt die Schnittstelle für erhöhten Systemzugriff oder zum Einschleusen nicht autorisierter Firmware",
       "cause": "Schnittstelle bietet Zugang zu privilegierten Funktionen ohne ausreichende Authentifizierung und akzeptiert Firmware-Updates ohne Signaturprüfung",
       "attack": "Angreifer nutzt die Schnittstelle um privilegierte Befehle auszuführen und Zugriffskontrollen zu umgehen, oder lädt unsignierte bösartige Firmware hoch die Sicherheitskontrollen deaktiviert oder eine dauerhafte Hintertür installiert"
+    },
+    "D-010": {
+      "threat": "Elektrische Zerstörung über den USB-Port — ein bösartiges Gerät zerstört die Platine hinter dem Port",
+      "cause": "Der USB-Port hat keinen Schutz gegen elektrische Überlastung — keine Überspannungs-, Surge- oder Isolationsstufe zwischen Stecker und Hauptplatine",
+      "attack": "Angreifer steckt ein Gerät ein, das sich auflädt und Hochspannung auf Daten- und Versorgungsleitungen entlädt («USB-Killer»), und zerstört die Schnittstelle oder den Controller dahinter dauerhaft"
     }
   }
 }

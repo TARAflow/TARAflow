@@ -367,6 +367,13 @@ Designs: `doc/design/Open/Threat/transducer-threat-catalogue-design.md` (phase 0
   to add them to existing projects. A threat on an actuator, or on a command flow into one,
   now also links the assets of what the actuator moves (assets on its physical output and on
   the world element it reaches), in both methods.
+- Release note (EMB3D hardware threats, patch 37): three new hardware threats with their
+  countermeasures — a microarchitectural side channel (cache timing, speculative execution)
+  on a system-on-module, fault injection (voltage / clock / EM glitching) on a chip whose
+  debug port is locked, and electrical damage through a USB port ("USB killer"). On
+  regeneration a USB interface gets the overstress threat instead of the generic interface
+  denial of service; active tamper protection on a chip marks the glitch detection as
+  implemented.
 - Release note (flows out of an enclosure, patch 36): a data flow between a physical
   boundary and the outside (or between two boundaries) whose location is not set is now
   treated as a field cable — on regeneration it gets the cable tampering and cable

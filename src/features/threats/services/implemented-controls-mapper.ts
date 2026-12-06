@@ -187,6 +187,12 @@ export function getImplementedMitigationHints(
     }
   }
 
+  // Active tamper detection (glitch, temperature, mesh) is the hardware
+  // detection of fault injection (EMB3D TID-105, 0.21 item 16); the threat stays.
+  if (elementType === "ChipBoundary" && strideCategory === "E" && props["tamperProtection"] === "active") {
+    hints.push(mark("M-CB-FI-001", "tamperProtection", "active"));
+  }
+
   return hints;
 }
 

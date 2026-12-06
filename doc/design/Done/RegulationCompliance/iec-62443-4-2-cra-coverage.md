@@ -692,7 +692,7 @@ JSON, `MitigationEntry.iec62443`). A chosen mitigation meets the row where the m
 cannot show it (type C) or leaves it undecided; in the achieved run only in a done status
 and never against a model "no" (D-21), and only for risks in the component scope (D-16).
 The assignment is conservative — a reference only where the control clearly implements
-the capability; 80 of 150 mitigations carry one (0.21: the sensor / actuator mitigations `M-TD-…` added). Mitigations whose DFD property mapping
+the capability; 81 of 154 mitigations carry one (0.21: the sensor / actuator mitigations `M-TD-…` added; the fault-injection detection `M-CB-FI-001`, EMB3D TID-105). Mitigations whose DFD property mapping
 already shows the requirement are referenced too (planned vector, D-4). Since D-29 the property mapping also
 derives requirements by itself (bound to the effect's element type); the table lists only
 the hand-kept references. Project
@@ -746,6 +746,7 @@ Compliance tab (IEC-8).
 | M-OPS-002 | Deliver over-the-air updates signed and with anti-rollback protection (monotonic versio… | `cr-3.10`, `cr-3.10-re1`, `cr-3.10-re2` |
 | M-T-007 | Require cryptographically signed firmware updates — reject unsigned or unverifiable images | `cr-3.10-re1` |
 | M-PB-T-001 | Apply tamper-evident seals or microswitches to detect unauthorized physical access | `cr-3.11` |
+| M-CB-FI-001 | Detect fault injection in hardware — voltage, clock and temperature glitch detec… | `cr-3.11` |
 | M-PB-T-002 | Apply active tamper protection (conductive mesh, potting, voltage/light sensor) with au… | `cr-3.11`, `cr-3.11-re1` |
 | M-IF-T-002 | Epoxy encapsulation and tamper-evident seals | `cr-3.11` |
 | M-T-015 | Tamper-evident sensor housing or seal | `cr-3.11` |

@@ -201,6 +201,30 @@
       "verifications": ["V-CB-SCA-004", "V-IF-I-001", "V-I-001", "V-I-002"],
       "isCustom": false,
       "domain": "physical"
+    },
+    {
+      "id": "E-012",
+      "strideCategory": "E",
+      "elementTypes": ["ChipBoundary"],
+      "context": {
+        "debugInterfaceLocked": true
+      },
+      "mitigations": ["M-CB-FI-001", "M-CB-FI-002", "M-CB-E-002", "M-CB-T-001", "M-CB-E-001"],
+      "verifications": ["V-CB-FI-001", "V-CB-FI-002", "V-CB-E-002", "V-CB-T-001", "V-CB-E-001"],
+      "isCustom": false,
+      "domain": "physical"
+    },
+    {
+      "id": "I-018",
+      "strideCategory": "I",
+      "elementTypes": ["ChipBoundary"],
+      "context": {
+        "chipType": ["som"]
+      },
+      "mitigations": ["M-CB-MA-001", "M-CB-SCA-003", "M-CB-I-002", "M-CB-I-001", "M-CB-E-001", "M-CB-T-002"],
+      "verifications": ["V-CB-MA-001", "V-CB-SCA-003", "V-CB-I-002", "V-CB-I-001", "V-CB-T-002"],
+      "isCustom": false,
+      "domain": "physical"
     }
   ]
 }

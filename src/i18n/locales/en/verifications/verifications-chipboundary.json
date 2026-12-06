@@ -31,5 +31,14 @@
   },
   "V-CB-SCA-004": {
     "verification": "PCB inspection — verify security-critical bus traces (CPU↔TPM, CPU↔Secure Element, CPU↔Flash) are covered by potting or conformal coating; no test points accessible"
+  },
+  "V-CB-FI-001": {
+    "verification": "Fault-injection test — voltage, clock and EM glitching against the debug lock, secure boot and key checks; confirm detection and the response"
+  },
+  "V-CB-FI-002": {
+    "verification": "Review security-critical firmware checks for single points of fault — redundant checks present, fault simulation of the compiled image"
+  },
+  "V-CB-MA-001": {
+    "verification": "Verify microarchitectural isolation — key operations in a TEE or separate core, speculative-execution mitigations active (kernel and microcode status), multithreading policy"
   }
 }

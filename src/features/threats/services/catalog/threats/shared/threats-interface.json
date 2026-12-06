@@ -73,6 +73,18 @@
       "verifications": ["V-E-004", "V-IF-E-001", "V-IF-E-002"],
       "isCustom": false,
       "domain": "interface"
+    },
+    {
+      "id": "D-010",
+      "strideCategory": "D",
+      "elementTypes": ["PhysicalInterface", "Interface"],
+      "context": {
+        "interfaceType": ["usb"]
+      },
+      "mitigations": ["M-IF-D-005", "M-IF-D-001", "M-IF-D-002"],
+      "verifications": ["V-IF-D-002", "V-IF-D-001"],
+      "isCustom": false,
+      "domain": "interface"
     }
   ]
 }

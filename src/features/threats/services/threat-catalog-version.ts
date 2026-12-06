@@ -43,7 +43,9 @@ import type { ThreatData } from "../models/threat-types";
  *       templates merged into their winners (item 48), a winner proposes the
  *       measures of the more general templates it displaces (item 49),
  *       transducer phases 2 – 4, a flow out of a physical boundary counts as
- *       a field cable while its location is unset (R-4)
+ *       a field cable while its location is unset (R-4), the EMB3D hardware
+ *       templates (microarchitectural side channel, fault injection, USB
+ *       electrical overstress — EMB-2a)
  *
  * One bump per release, at its first change of the generation: later changes
  * in the same (unreleased) release update the pinned hashes of the guard test

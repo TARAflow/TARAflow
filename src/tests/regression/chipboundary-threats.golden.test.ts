@@ -28,6 +28,10 @@
 // I-016 is gone. The secure-element threat lists no constant-time or EM
 // measure, as before (the old I-014 / I-015 did not name it).
 //
+// Item 16 (0.21 patch 37, EMB3D TID-103): the SoM (CB-4) gets the
+// microarchitectural side channel I-018 instead of the generic embedded
+// I-001, whose measures it keeps (displacement rule, item 49).
+//
 // Item 48 (patch 30): the measures of the unreachable embedded E-004 and I-002
 // are in the winners E-003 (+ secure boot) and I-001 (+ debug lock, readback
 // protection; CB-4, a SoM, has no side-channel template of its own).
@@ -102,7 +106,7 @@ const PER_ELEMENT = [
   "CB-3|I||I-014|M-CB-I-001,M-CB-SCA-001,M-CB-SCA-002,M-CB-SCA-004,M-IF-I-002,M-CB-E-001,M-CB-T-002",
   "CB-3|E||E-003|M-CB-E-001,M-CB-E-002,M-CB-T-001",
   "CB-4|T||T-005|M-T-012,M-CB-T-001,M-CB-E-001,M-CB-T-002,M-CB-T-003,M-CB-T-004",
-  "CB-4|I||I-001|M-CB-I-001,M-CB-E-001,M-CB-T-002",
+  "CB-4|I||I-018|M-CB-MA-001,M-CB-SCA-003,M-CB-I-002,M-CB-I-001,M-CB-E-001,M-CB-T-002",
   "CB-4|E||E-003|M-CB-E-001,M-CB-E-002,M-CB-T-001",
   "CB-5|T||T-005|M-T-012,M-CB-T-001,M-CB-E-001,M-CB-T-002,M-CB-T-003,M-CB-T-004",
   "CB-5|I||I-015|M-CB-I-001,M-CB-SCA-001,M-CB-SCA-002,M-CB-SCA-003,M-CB-SCA-004,M-IF-I-002,M-CB-E-001,M-CB-T-002", // F-2: the threat stays, its countermeasures implemented (below)

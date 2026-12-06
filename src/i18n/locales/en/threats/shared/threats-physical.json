@@ -84,6 +84,16 @@
       "threat": "On-board bus eavesdropping — plaintext data captured from exposed PCB traces",
       "cause": "Data flow runs on exposed on-board traces without physical protection or encryption",
       "attack": "Attacker opens the device enclosure and attaches a logic analyzer to bus traces"
+    },
+    "E-012": {
+      "threat": "Fault injection on the chip — a voltage, clock or electromagnetic glitch skips the check that guards the locked debug port, secure boot or a key operation",
+      "cause": "The debug port is locked, but the chip and its firmware have no defence against fault injection — a single skipped or corrupted instruction turns a failed check into a pass",
+      "attack": "Attacker with physical access glitches the supply voltage, the clock or the die (EM pulse, laser) at the moment of the lock or signature check, re-enables the debug port or boots unsigned code, and gains full control of the chip"
+    },
+    "I-018": {
+      "threat": "Microarchitectural side channel on the application processor — keys or data of one process read by another through cache timing or speculative execution",
+      "cause": "The system-on-module runs untrusted or third-party code next to secrets on cores that share caches and speculate; key operations are not isolated",
+      "attack": "Attacker runs code on the module (an app, a compromised service, a container) and measures cache access times or triggers speculative execution (Spectre / Meltdown class) to read memory of the process that holds the keys"
     }
   }
 }

@@ -91,6 +91,30 @@
       "strideCategory": "I",
       "context": {},
       "isCustom": false
+    },
+    {
+      "id": "V-CB-FI-001",
+      "strideCategory": "E",
+      "context": {
+        "platform": ["Embedded"]
+      },
+      "isCustom": false
+    },
+    {
+      "id": "V-CB-FI-002",
+      "strideCategory": "E",
+      "context": {
+        "platform": ["Embedded"]
+      },
+      "isCustom": false
+    },
+    {
+      "id": "V-CB-MA-001",
+      "strideCategory": "I",
+      "context": {
+        "platform": ["Embedded"]
+      },
+      "isCustom": false
     }
   ]
 }
