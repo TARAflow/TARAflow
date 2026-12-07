@@ -175,6 +175,8 @@ describe("SRSL precondition and header", () => {
     );
     expect(summary).toEqual({
       windowOfOpportunity: "limited",
+      // no source in the view = built before 0.21 → the fallback (barrier step 4)
+      safetyFunctionSource: "physicalImpact",
       safetyFunctions: [
         { id: "sf1", name: "Emergency stop", srsl: 3, interfaces: ["if1"] },
         { id: "sf2", name: "Guard door", srsl: 3, interfaces: [] },

@@ -307,7 +307,7 @@ export const ComplianceTab: React.FC<ComplianceTabProps> = ({
           })
         : en50742Scope.mode === "path"
           ? t("scopePath", "Scope: the interfaces and flows on the paths to the safety functions")
-          : t("scopeUnknown", "Scope not known yet — mark a safety zone or give an asset a physical impact")
+          : t("scopeUnknown", "Scope not known yet — mark a safety zone or link a safety function to the hazard it mitigates")
       : t("wholeMachine", "Scope: the whole machine");
   // D-31: one statement per requirement, shared by the editions of the family.
   // EN 50742 B: the IEC 62443-4-2 rows read and write the statements of their own family (K-6).
@@ -511,9 +511,17 @@ export const ComplianceTab: React.FC<ComplianceTabProps> = ({
                 <Typography variant="body2" sx={{ mb: 0.5 }}>
                   {t("woo", "Window of opportunity")}: {wooLabel(srsl.windowOfOpportunity) ?? t("notSet", "not set")}
                 </Typography>
+                {srsl.safetyFunctionSource === "physicalImpact" && srsl.safetyFunctions.length > 0 && (
+                  <Alert severity="warning" sx={{ my: 1 }} data-testid="compliance-srsl-fallback">
+                    {t(
+                      "safetyFunctionsFallback",
+                      "Safety functions derived from physical impact — link the hazards they mitigate. Until a project has a mitigates edge, every asset with a physical impact counts as a safety function; this fallback is removed before 1.0.",
+                    )}
+                  </Alert>
+                )}
                 {srsl.safetyFunctions.length === 0 ? (
                   <Typography variant="body2" color="text.secondary">
-                    {t("noSafetyFunctions", "No safety function yet — mark the safety functions as assets with a physical impact.")}
+                    {t("noSafetyFunctions", "No safety function yet — in the hazards tab, link each safety function (a function asset) to the hazard it mitigates.")}
                   </Typography>
                 ) : (
                   <Table size="small">

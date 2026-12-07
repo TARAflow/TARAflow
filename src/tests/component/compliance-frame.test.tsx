@@ -143,6 +143,24 @@ describe("Compliance frame", () => {
     expect(screen.getByTestId("compliance-todo-project").textContent).toContain("operational environment");
   });
 
+  it("EN 50742 A: safety functions from the S6 fallback carry a warning; from mitigates edges none (barrier step 4)", () => {
+    const view = (source?: "mitigates" | "physicalImpact") => ({
+      windowOfOpportunity: "limited",
+      systemDefinition: { boundary: true, environment: true },
+      hazards: { total: 1, unlinked: [] },
+      safetyFunctions: [{ id: "sf1", name: "Emergency stop", linked: true, interfaces: [] }],
+      ...(source ? { safetyFunctionSource: source } : {}),
+      interfaces: { exposed: [], unrated: [] },
+      anchorThreats: new Map(),
+      risks: [],
+    });
+    renderFrame(activeStandards({ regulation: [TAG_EN_50742_A] }), view("physicalImpact"));
+    expect(screen.getByTestId("compliance-srsl-fallback").textContent).toContain("Safety functions derived from physical impact — link the hazards they mitigate");
+    cleanup();
+    renderFrame(activeStandards({ regulation: [TAG_EN_50742_A] }), view("mitigates"));
+    expect(screen.queryByTestId("compliance-srsl-fallback")).toBeNull();
+  });
+
   it("one standard: no sub-tab bar", () => {
     renderFrame(activeStandards({ regulation: [TAG_IEC_62443] }));
     expect(screen.queryByRole("tablist")).toBeNull();

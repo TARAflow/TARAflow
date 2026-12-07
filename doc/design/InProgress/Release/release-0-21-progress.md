@@ -5,7 +5,7 @@ weight, so the progress after each patch is a count, not an estimate (user 2026-
 is ticked in the patch that finishes it. The weights are rough on purpose: a transducer phase-0
 fix counts like a dialog. Changes of scope (a cut, a new item) are written here and in §3.2.
 
-**Status:** 2026-12-06 · 26 of 49 done (53 %) · row 1: 10 of 10 (complete) · row 2: 16 of 19
+**Status:** 2026-12-06 · 27 of 49 done (55 %) · row 1: 10 of 10 (complete) · row 2: 17 of 19
 
 ## Row 1 — fence-bound (cannot move)
 
@@ -32,7 +32,7 @@ fix counts like a dialog. Changes of scope (a cut, a new item) are written here 
 - [x] 18. ChipBoundary F-2 — `sideChannelProtection` marks countermeasures implemented, drops no threat (23)
 - [x] 19. ChipBoundary F-3 — checked, no duplicate (golden test 21); the unreachable side-channel templates it missed → 47
 - [x] 20. Barrier step 3 — resolver source "barrier" (M4) (38)
-- [ ] 21. Barrier step 4 — EN 50742 scope from safety functions, S6 fallback
+- [x] 21. Barrier step 4 — EN 50742 scope from safety functions, S6 fallback (39)
 - [ ] 22. Barrier step 7 — safety-function context in threat generation (FR-S10, FR-S11)
 - [x] 23. R-11 `authenticatorStorage: none` (dismissal step 7, D5) (19)
 - [x] 24. Catalogue fix of gap template I-001 + consistency test (dismissal step 1) (18)

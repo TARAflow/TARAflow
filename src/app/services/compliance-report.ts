@@ -71,6 +71,7 @@ import { attackPathControlTargets } from "../utils/attack-path-control-targets";
 import { buildComplianceMitigationEvidence } from "../utils/build-compliance-mitigation-evidence";
 import { buildEn50742View } from "../utils/build-en50742-view";
 import type { SafetyPathInput } from "../utils/safety-function-paths";
+import { selectSafetyFunctions } from "../utils/safety-functions";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -304,8 +305,7 @@ export function prepareProjectCompliance(input: Project): ProjectComplianceConte
         const flow = graph.dataFlowAnalysis.get(id);
         return flow ? { from: flow.fromTrustBoundaryIds ?? [], to: flow.toTrustBoundaryIds ?? [] } : undefined;
       },
-      safetyFunctions: ((project.assets?.assets ?? []) as Any[])
-        .filter((a) => !!a.physicalImpact)
+      safetyFunctions: selectSafetyFunctions(project).assets
         .map((a) => ({
           id: a.id as string,
           linkedIds: ((a.linkedDFDElements ?? []) as Any[]).map((l) => l.elementId as string).filter(Boolean),
@@ -320,8 +320,7 @@ export function prepareProjectCompliance(input: Project): ProjectComplianceConte
       items.set(e.id, { type: e.type ?? "DataFlow", exposureLevel: e.properties?.exposureLevel });
     }
     isolation = new Map(
-      ((project.assets?.assets ?? []) as Any[])
-        .filter((a) => !!a.physicalImpact)
+      selectSafetyFunctions(project).assets
         .map((a) => [
           a.id as string,
           safetyFunctionIsolation(

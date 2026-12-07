@@ -61,8 +61,18 @@ export interface En50742View {
   systemDefinition: { boundary: boolean; environment: boolean };
   /** Number of hazards and the labels of in-scope ones without a contributes_to input. */
   hazards: { total: number; unlinked: readonly string[] };
-  /** Assets with a physical impact — the safety functions (design §2). */
+  /**
+   * The safety functions: function assets with a `mitigates` edge (barrier
+   * design M2 / M5, 0.21); in a project without any `mitigates` edge the
+   * assets with a physical impact (fallback S6, see safetyFunctionSource).
+   */
   safetyFunctions: readonly En50742SafetyFunction[];
+  /**
+   * Where the safety functions come from (0.21): `mitigates` edges, or the
+   * fallback on the physical impact — the compliance tab then warns "link
+   * the hazards they mitigate". Absent = the fallback (views built before).
+   */
+  safetyFunctionSource?: En50742SafetyFunctionSource;
   /**
    * On a path to a safety function (CM-12b): interfaces and flows with an EL
    * above EL0, and Interfaces whose EL is unset.
@@ -83,6 +93,9 @@ export interface En50742View {
   relevance?: { mode: "zone" | "path" | "none"; count: number };
 }
 
+/** M2 (`mitigates` edges) or the S6 fallback (physical impact), 0.21. */
+export type En50742SafetyFunctionSource = "mitigates" | "physicalImpact";
+
 export interface En50742SafetyFunction {
   id: string;
   name: string;
@@ -95,5 +108,7 @@ export interface En50742SafetyFunction {
 /** The `srsl` header (coverage §9.3): highest SRSL per safety function, its interfaces, WoO. */
 export interface SrslSummary {
   windowOfOpportunity?: string;
+  /** "physicalImpact" = the S6 fallback, shown with a warning (0.21). */
+  safetyFunctionSource?: En50742SafetyFunctionSource;
   safetyFunctions: { id: string; name: string; srsl: SrslLevel | null; interfaces: readonly string[] }[];
 }

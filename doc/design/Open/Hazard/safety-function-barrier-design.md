@@ -273,3 +273,30 @@ older release refuses a 0.21 file instead of mishandling it.
   (step 10) — no change.
 - Test: `safety-function-barrier-source.test.ts` on the robot arm of the safety model
   reference §5 (projection, resolver, commit, revert), mutation-checked.
+
+**Step 4 — the EN 50742 scope from the safety functions (0.21 patch 39, progress item 21, FR-S3):**
+
+- `selectSafetyFunctions` (`src/app/utils/safety-functions.ts`) is the one place:
+  function assets with a `mitigates` edge to a hazard of the project (M2); an edge to an
+  unknown hazard and a guard of another asset group count for nothing. Used by
+  `build-en50742-view.ts` (safety functions, path anchors, the risks' safety-function ids)
+  and `compliance-report.ts` (path relevance, isolation / SRSL0) — path search and SRSL
+  unchanged (M5).
+- S6 fallback, per project: without **any** `mitigates` edge the assets with a physical
+  impact, as before; `En50742View.safetyFunctionSource` / `SrslSummary.safetyFunctionSource`
+  = `"physicalImpact"`, and the compliance tab shows the warning above the SRSL table
+  (`compliance-srsl-fallback`). One edge switches the project: a cause with a physical
+  impact then drops out. **Decision (for review):** a project whose only `mitigates` edge
+  comes from a physical guard is in M2 mode with no safety function (rows "no safety
+  function" — unknown), not in the fallback — it models its barriers, just not a function.
+- `hazards.unlinked` (row "hazards linked") still asks for a `contributes_to` input: a
+  hazard needs a cause; a barrier does not replace it — unchanged.
+- Texts: "no safety function" names the `mitigates` edge (row reason, empty SRSL table,
+  scope unknown).
+- Not yet: the quick action "Convert to `mitigates`" (S6, SHOULD) and the report notice of
+  the fallback → 0.22 unless it fits with step 9 (report, FR-S8).
+- Results dump: no change — no example has a `mitigates` edge, every example is in the
+  fallback (step 10 adds the reference machine).
+- Test: `en50742-safety-function-scope.golden.test.ts` — a model built for the test
+  (barrier vs. cause vs. guard only) and the compliance-report path relevance on a
+  fixture; mutation-checked (fallback always, group check, hazard check).

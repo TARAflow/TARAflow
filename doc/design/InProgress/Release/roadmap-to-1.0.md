@@ -367,6 +367,13 @@ Designs: `doc/design/Open/Threat/transducer-threat-catalogue-design.md` (phase 0
   to add them to existing projects. A threat on an actuator, or on a command flow into one,
   now also links the assets of what the actuator moves (assets on its physical output and on
   the world element it reaches), in both methods.
+- Release note (EN 50742 scope from the safety functions, patch 39): EN 50742 now looks at
+  the safety functions — function assets linked to the hazard they mitigate (*mitigates*) —
+  and the interfaces on a path to them, no longer at every asset with a safety impact. A
+  cause of a hazard (e.g. the robot arm's controller) keeps its safety impact but is no
+  safety function. Projects without any *mitigates* link keep the previous rule; the
+  compliance tab then shows the warning "safety functions derived from physical impact —
+  link the hazards they mitigate". This fallback is removed before 1.0.
 - Release note (safety function rated from the hazard it mitigates, patch 38): a function
   asset linked to a hazard with *mitigates* (a safety function) takes the hazard's worst
   harm as its safety impact — corrupting it removes the barrier. It is not raised to the
@@ -685,6 +692,11 @@ Designs: `doc/design/Open/Threat/transducer-threat-catalogue-design.md` (phase 0
   `on_board` assumed, which is where I-017 / T-009 apply) or drop the flags. A wireless flow out
   of an enclosure with its location unset gets the cable assumption until the location is set —
   intended (FX-7: an unfinished model never looks safer), not a follow-up.
+- **Follow-ups of barrier step 4** (0.21 patch 39; S6 of the barrier design): the quick action
+  "Convert to `mitigates`" on the fallback warning (SHOULD — needs the hazard a safety function
+  mitigates, so it proposes, never creates) and the fallback notice in the report — moved
+  into 0.21 if they fit with step 9 (report, FR-S8), else here. The fallback itself is removed
+  before the RC.
 - **EMB3D update / credential templates** (EMB-2b, user 2026-12-02,
   `embedrisk-input-emb3d-slc-design.md` §4.5): threats for properties that feed no template
   today, or not for this threat (TID-210, TID-217: `updateMechanism` feeds only the

@@ -9,8 +9,10 @@
 //                    the exposure_level rating (the input of the SRSL), the
 //                    clauses mandated at that SRSL and the selected mandated
 //                    controls `en50742-<clause>` with their status
-//   safety functions assets with a physical impact (design §2: a safety
-//                    function is an asset carrying the severity), with the
+//   safety functions function assets with a `mitigates` edge (barrier design
+//                    M2 / M5, 0.21) — in a project without any `mitigates`
+//                    edge still the assets with a physical impact, flagged as
+//                    the fallback (S6, safety-functions.ts) — with the
 //                    interfaces on a path to them (safety-function-paths.ts)
 //   interfaces       on such a path: Interfaces and flows with an EL above
 //                    EL0; an Interface without EL is unrated (flows without
@@ -30,6 +32,7 @@ import { formatRiskLabel } from "shared";
 import { DONE_MITIGATION_STATUSES } from "shared/models/control-instance";
 import type { Project } from "../models/project-types";
 import { pathAnchors, type SafetyPathInput } from "./safety-function-paths";
+import { selectSafetyFunctions } from "./safety-functions";
 import { dfdRefResolver, threatIsolation, threatRelevance, type En50742Relevance, type FunctionIsolation } from "./en50742-relevance";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -73,19 +76,18 @@ export function buildEn50742View(
   const connections = (project.dfd?.connections ?? []) as Any[];
   const typeOf = new Map<string, string>(elements.map((e) => [e.id, e.type]));
   const onPath = new Set<string>();
-  const safetyFunctions = ((project.assets?.assets ?? []) as Any[])
-    .filter((a) => !!a.physicalImpact)
-    .map((a) => {
-      const linked = ((a.linkedDFDElements ?? []) as Any[]).map((l) => l.elementId as string).filter(Boolean);
-      const anchors = pathAnchors(linked, paths);
-      for (const id of anchors) onPath.add(id);
-      return {
-        id: a.id as string,
-        name: (a.name as string) ?? a.id,
-        linked: linked.length > 0,
-        interfaces: [...anchors].filter((id) => typeOf.get(id) === "Interface"),
-      };
-    });
+  const selection = selectSafetyFunctions(project);
+  const safetyFunctions = selection.assets.map((a) => {
+    const linked = ((a.linkedDFDElements ?? []) as Any[]).map((l) => l.elementId as string).filter(Boolean);
+    const anchors = pathAnchors(linked, paths);
+    for (const id of anchors) onPath.add(id);
+    return {
+      id: a.id as string,
+      name: (a.name as string) ?? a.id,
+      linked: linked.length > 0,
+      interfaces: [...anchors].filter((id) => typeOf.get(id) === "Interface"),
+    };
+  });
   // O18: the interfaces and flows EN 50742 assesses — the safety zone's when
   // one is modelled; in path mode the same anchors as above.
   if (relevance) {
@@ -179,6 +181,7 @@ export function buildEn50742View(
       unlinked: hazards.filter((h) => h.systemRelevance !== "out_of_scope" && !contributed.has(h.id)).map((h) => h.label ?? h.id),
     },
     safetyFunctions,
+    safetyFunctionSource: selection.source,
     interfaces: { exposed, unrated },
     anchorThreats,
     risks,
