@@ -23,7 +23,9 @@ describe("DFD element property reference", () => {
   });
 
   it.each(Object.keys(OUTPUT_FILES) as Lang[])("committed %s file is up to date", (lang) => {
-    const committed = readFileSync(join(REPO_ROOT, OUTPUT_FILES[lang]), "utf-8");
+    // line endings as the generator writes them: a Windows checkout
+    // (core.autocrlf) gives CRLF (CI 2026-12-04)
+    const committed = readFileSync(join(REPO_ROOT, OUTPUT_FILES[lang]), "utf-8").replace(/\r\n/g, "\n");
     expect(committed, `run "npm run gen:property-reference"`).toBe(renderPropertyReference(lang));
   });
 });
