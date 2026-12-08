@@ -26,7 +26,7 @@ fix counts like a dialog. Changes of scope (a cut, a new item) are written here 
 - [x] 12. Transducer phase 2 — mitigations / verifications (27)
 - [x] 13. Transducer phase 3 — per-element templates (28)
 - [x] 14. Transducer phase 4 — per-interaction (with 13 in the same release) — templates + stimulus edge (34); Variant B, impact anchor (35)
-- [x] 15. Generator source for flows crossing a physical boundary (R-4) (36)
+- [x] 15. Generator source for flows crossing a physical boundary (R-4) (36; medium from the protocol after review: 40)
 - [x] 16. EMB3D hardware templates (EMB-2a) (37)
 - [x] 17. ChipBoundary F-1 — `chipType` "se" (22)
 - [x] 18. ChipBoundary F-2 — `sideChannelProtection` marks countermeasures implemented, drops no threat (23)

@@ -282,7 +282,9 @@ Designs: `doc/design/Open/Threat/transducer-threat-catalogue-design.md` (phase 0
   after 1.0 would change results. Built in patch 36: a crossing flow with its `location`
   unset counts as a field cable (an assumption, FX-7), so the existing cable templates
   match — per element T-009 / D-004, per interaction T-006 / D-003 (receiver); a set location
-  wins. The PHY-INT01 – 04 templates of `taraflow-physicalboundary-threat-spec.md` §3 are
+  wins. Refined in patch 40 (review of patch 36): the assumed medium follows the protocol —
+  none for `human_input` / `in_process_call` (no transport medium), `wireless_local` for a
+  radio protocol (group wireless), a field cable otherwise and when the protocol is unset. The PHY-INT01 – 04 templates of `taraflow-physicalboundary-threat-spec.md` §3 are
   not built: they would take the same slots as the cable templates (siblings, one threat per
   slot).
 - Sensor / actuator templates: today generic `__generic-<STRIDE>` threats — **authored
@@ -393,6 +395,14 @@ Designs: `doc/design/Open/Threat/transducer-threat-catalogue-design.md` (phase 0
   redundant paths) instead of the generic ones. Setting the flow's location replaces the
   assumption. Also fixed: a flow threat added by the per-element DFD sync ignored the flow's
   properties (location, protocol, …) and could get a different threat than a full generation.
+- Release note (the assumed medium follows the protocol, patch 40): the field-cable
+  assumption of patch 36 no longer applies to operator input (`human_input`) and in-process
+  calls — they have no medium — and a radio link (Bluetooth, ZigBee, WirelessHART, ISA100)
+  is assumed local wireless, not a cable: the cable tampering / plug-pulling threats leave
+  those flows on regeneration. Note: a flow between nested enclosures (a sensor in its own
+  housing to the controller in the cabinet) also counts as crossing and gets the cable
+  assumption, although it stays inside the cabinet — set its location (`in_enclosure`) to
+  remove the plug-pulling threat.
 - Release note (a specific threat keeps the general measures, patch 31): on regeneration
   many threats propose more mitigations / verifications — every project changes, nothing is
   removed. A specific threat (a gap finding such as "no update mechanism" or "crypto
@@ -690,8 +700,14 @@ Designs: `doc/design/Open/Threat/transducer-threat-catalogue-design.md` (phase 0
   flow into a chip) and `terminatesAtPhysicalBoundary` are computed and read by no template,
   as `crossesPhysicalBoundary` was — decide the same way (a flow between chips is on a board,
   `on_board` assumed, which is where I-017 / T-009 apply) or drop the flags. A wireless flow out
-  of an enclosure with its location unset gets the cable assumption until the location is set —
-  intended (FX-7: an unfinished model never looks safer), not a follow-up.
+  of an enclosure with its location unset is assumed `wireless_local` since patch 40 (the
+  protocol is a fact, the medium follows from it — FX-7 asks for the worst case of the right
+  medium, not a wrong one). (c) No flow template matches `wireless_local` yet — jamming /
+  deauthentication of a radio link exists only on the Interface (D-009 by `interfaceType`);
+  a flow-level radio template (D, with a displacement check against D-009) belongs here.
+  (d) Nested physical boundaries: a flow from an inner boundary to the enclosing one counts
+  as crossing (field cable assumed, D-004 plug pulling) although it stays inside the outer
+  one — decide whether "crosses" should mean "leaves the outermost common boundary".
 - **Follow-ups of barrier step 4** (0.21 patch 39; S6 of the barrier design): the quick action
   "Convert to `mitigates`" on the fallback warning (SHOULD — needs the hazard a safety function
   mitigates, so it proposes, never creates) and the fallback notice in the report — moved
@@ -806,7 +822,7 @@ list — users review once instead of twice; the rest changes no values.
 | R-1 | The cut of §3 | 0.20 start | **decided** — v0.4 (user 2026-11-14) |
 | R-2 | EN 50742 text | 0.20 | **solved** — enquiry draft in `Standards/` (2026-11-14) |
 | R-3 | Sensor / actuator: authored templates before 1.0, or generic output frozen as the 1.0 contract? | 0.21 | **decided** — authored templates in 0.21, transducer phases 0 – 4, 3 and 4 together (user 2026-12-04) |
-| R-4 | Flows crossing a physical boundary: build the generator source, or drop the flag? | 0.21 | **decided** — build it in 0.21 (user 2026-12-04); built in patch 36 (crossing + location unset = field cable, assumed) |
+| R-4 | Flows crossing a physical boundary: build the generator source, or drop the flag? | 0.21 | **decided** — build it in 0.21 (user 2026-12-04); built in patch 36 (crossing + location unset = field cable, assumed), refined in patch 40 (medium from the protocol: none for human_input / in_process_call, wireless_local for radio) |
 | R-5 | Model field purpose D2: which fields retire; old values kept as text in the notes? | 0.21 | **decided** — the list in §3.2 (D2, `isSafetyFunction`, the register's other "retire" fields, two element fields); text / enum values as a note, plain booleans without (user 2026-12-04); the element fields keep text values as an element note too (user 2026-12-04, plan RC-3) |
 | R-11 | `authenticatorStorage` unset counts as `software_only` whenever an element authenticates (FX-7, `threat-catalog-service.ts` contextMatch) — it also fires for a process that holds no authenticator. A value `none` ("stores no authenticator"), or a tighter "authenticates" for `logic_module`? The design doc proposes one; implemented as its own commit once decided | 0.21 | **decided** — a new value `none` ("stores no authenticator") for `authenticatorStorage`, so an unset value is no longer read as `software_only` for an element that holds no authenticator; own commit (user 2026-12-04); **done** in 0.21 patch 19 (Process and Multiprocess; I-001 also matches `system_software`, D5) |
 | R-12 | SSH key of a source binding's *Resolve*: (b) say that it uses the user's SSH setup, or (a) a per-host key, machine-local, wired to `CredentialRef.sshKeyPath`? | 0.20.1 | **decided** — (b) in 0.20.1, (a) on demand (user 2026-11-27) |

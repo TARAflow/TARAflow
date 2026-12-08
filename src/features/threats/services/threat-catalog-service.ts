@@ -163,8 +163,9 @@ export interface MatchScope {
   /**
    * A data flow whose ends are in different physical boundaries (R-4): it
    * leaves an enclosure, so its path is physically reachable. With `location`
-   * unset the flow counts as a field cable — an assumption (FX-7), ranked
-   * below a fact; a set location is the analyst's fact and wins.
+   * unset the flow takes the medium its protocol implies
+   * (`assumedCrossingLocation`) — an assumption (FX-7), ranked below a fact;
+   * a set location is the analyst's fact and wins.
    */
   crossesPhysicalBoundary?: boolean;
   edge?: Record<string, unknown> | null;
@@ -173,6 +174,28 @@ export interface MatchScope {
 
 /** The medium a flow out of an enclosure is assumed to take when its location is unset (R-4). */
 export const CROSSING_LOCATION = "field_cable";
+
+/**
+ * Protocols without a transport medium — operator input, an in-process call:
+ * no routing, so no medium to assume (mirror of the DFD's
+ * NO_TRANSPORT_MEDIUM_PROTOCOLS; guard test physical-boundary-crossing).
+ */
+export const CROSSING_NO_MEDIUM_PROTOCOLS: readonly string[] = ["in_process_call", "human_input"];
+/** Radio protocols (the DFD's protocol group "wireless"; same guard test). */
+export const CROSSING_WIRELESS_PROTOCOLS: readonly string[] = ["wireless_hart", "isa100", "zigbee", "bluetooth"];
+
+/**
+ * R-4, refined (review of patch 36): the medium a flow out of an enclosure
+ * is assumed to take while its location is unset — from its protocol, still
+ * the worst case (FX-7) but for the right medium: no medium for operator
+ * input / in-process calls, local wireless for a radio protocol, a field
+ * cable otherwise (also when the protocol is unset).
+ */
+export function assumedCrossingLocation(protocol: unknown): string | undefined {
+  if (typeof protocol === "string" && CROSSING_NO_MEDIUM_PROTOCOLS.includes(protocol)) return undefined;
+  if (typeof protocol === "string" && CROSSING_WIRELESS_PROTOCOLS.includes(protocol)) return "wireless_local";
+  return CROSSING_LOCATION;
+}
 
 const UNSET = (v: unknown) => v === undefined || v === null || v === "" || v === "not_specified";
 
@@ -400,7 +423,8 @@ export function contextMatch(
 
   if (location?.length) {
     const v = elementProps?.["location"] as string | undefined;
-    if (UNSET(v) && scope?.crossesPhysicalBoundary === true && location.includes(CROSSING_LOCATION)) assumed++;
+    const crossing = UNSET(v) && scope?.crossesPhysicalBoundary === true ? assumedCrossingLocation(elementProps?.["protocol"]) : undefined;
+    if (crossing && location.includes(crossing)) assumed++;
     else if (!v || !location.includes(v)) return no;
   }
 
