@@ -281,6 +281,16 @@
         "cancelEdit": "Cancel",
         "customized": "customized",
         "safetyFunctions": "Can defeat safety function: {{list}}",
+        "dismiss": {
+          "action": "Not applicable…",
+          "tooltip": "This proposal does not fit the product — keep it out of the treatment, with a reason",
+          "reason": "Why does it not apply?",
+          "implementedHint": "The DFD says this control is implemented — dismiss it anyway?",
+          "group": "Not applicable ({{count}})",
+          "editReason": "Edit the reason",
+          "restore": "Restore",
+          "reasonLine": "{{reason}} ({{date}})"
+        },
         "proposedMitigations": "Proposed Mitigations",
         "proposedVerifications": "Proposed Verifications",
         "followsMitigations": "follow mitigations automatically",

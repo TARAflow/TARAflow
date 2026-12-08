@@ -98,6 +98,15 @@ import { ReviewBadge, SourceBadge, compareThreatsByLabel } from "../../component
 import { releaseRetainedThreat } from "../../services/threat-generation-drift";
 import { threatSafetyFunctionIds } from "../../utils/threat-asset-utils";
 import { ElementInfoButton } from "shared/components/element-info-button";
+import { canDismiss, dismissProposal, restoreProposal } from "../../services/proposal-dismissal";
+import {
+  DismissProposalButton,
+  DismissReasonEditor,
+  DismissedProposalsGroup,
+  type DismissedEntry,
+  type ProposalKind,
+  type ReasonDraft,
+} from "./proposal-dismissal-controls";
 
 // ==================== PROPS ====================
 
@@ -325,7 +334,9 @@ export const ThreatEvalDialog: React.FC<ThreatEvalDialogProps> = ({
   // ✓ or ✗ ends it (user decision).
   const [threatDraft, setThreatDraft] = useState<string | null>(null);
   const [attackDraft, setAttackDraft] = useState<string | null>(null);
-  const editingText = threatDraft !== null || attackDraft !== null;
+  // "Not applicable" reason (FR-D4): one field at a time, same ✓ / ✗ rule.
+  const [reasonDraft, setReasonDraft] = useState<ReasonDraft | null>(null);
+  const editingText = threatDraft !== null || attackDraft !== null || reasonDraft !== null;
 
   // ── Add-entry forms ───────────────────────────────────────────────────────
   const [addingVerification, setAddingVerification] = useState(false);
@@ -337,6 +348,7 @@ export const ThreatEvalDialog: React.FC<ThreatEvalDialogProps> = ({
       setLocal(toLocalState(currentThreat));
       setThreatDraft(null);
       setAttackDraft(null);
+      setReasonDraft(null);
       setAddingVerification(false);
       setNewVerificationText("");
     }
@@ -423,6 +435,47 @@ export const ThreatEvalDialog: React.FC<ThreatEvalDialogProps> = ({
       ),
     });
   };
+
+  // ── "Not applicable" (dismissal design §4, FR-D4) ─────────────────────────
+  // Catalogue proposals of a generated threat only: a manual threat's
+  // catalogue entries are the analyst's pick and are removed instead, and
+  // custom entries / project mitigations cannot carry the marker (D-M3).
+  const draftsOf = (kind: ProposalKind) =>
+    (kind === "mitigation" ? local?.proposedMitigations : local?.proposedVerifications) ?? [];
+  const mayDismiss = (draft: { id?: string }) =>
+    !readOnly && currentThreat?.source !== "manual" && canDismiss(draft);
+  const openReason = (kind: ProposalKind, index: number) =>
+    setReasonDraft({ kind, index, text: draftsOf(kind)[index]?.dismissed?.reason ?? "" });
+  const applyReason = () => {
+    if (!local || !reasonDraft || !reasonDraft.text.trim()) return;
+    const { kind, index, text } = reasonDraft;
+    const at = new Date().toISOString();
+    const next = draftsOf(kind).map((d, i) => (i === index ? dismissProposal(d, text, at) : d));
+    patch(kind === "mitigation" ? { proposedMitigations: next } : { proposedVerifications: next });
+    setReasonDraft(null);
+  };
+  const restore = (kind: ProposalKind, index: number) => {
+    if (!local) return;
+    const next = draftsOf(kind).map((d, i) => (i === index ? restoreProposal(d) : d));
+    patch(kind === "mitigation" ? { proposedMitigations: next } : { proposedVerifications: next });
+  };
+  const dismissedEntries = (
+    resolved: readonly { id?: string; text: string; dismissed?: import("shared").DismissedMarker }[],
+  ): DismissedEntry[] =>
+    resolved.flatMap((r, index) => (r.dismissed && r.id ? [{ index, id: r.id, text: r.text, dismissed: r.dismissed }] : []));
+  const reasonOn = (kind: ProposalKind, index: number) =>
+    reasonDraft?.kind === kind && reasonDraft.index === index ? reasonDraft : null;
+  const groupProps = (kind: ProposalKind) => ({
+    kind,
+    readOnly,
+    draft: reasonDraft,
+    busy: editingText,
+    onEdit: (index: number) => openReason(kind, index),
+    onDraftChange: (text: string) => setReasonDraft((d) => (d ? { ...d, text } : d)),
+    onApply: applyReason,
+    onCancel: () => setReasonDraft(null),
+    onRestore: (index: number) => restore(kind, index),
+  });
 
   // ── Catalog entries on an analyst-authored threat (CM-1) ──────────────────
   // Stored as { id } so the closed loop sees them. Only manual threats: a
@@ -1265,7 +1318,7 @@ export const ThreatEvalDialog: React.FC<ThreatEvalDialogProps> = ({
               )}
 
               <Stack spacing={1}>
-                {resolvedMitigations.map((m, index) => (
+                {resolvedMitigations.map((m, index) => m.dismissed ? null : (
                   <Box key={index} sx={editableItemBoxSx}>
                     {m.isCustom ? (
                       <Stack direction="row" spacing={1} alignItems="flex-start">
@@ -1356,7 +1409,26 @@ export const ThreatEvalDialog: React.FC<ThreatEvalDialogProps> = ({
                               <DeleteIcon fontSize="small" />
                             </IconButton>
                           )}
+                          {mayDismiss(m) && !reasonOn("mitigation", index) && (
+                            <Box sx={{ ml: "auto" }}>
+                              <DismissProposalButton
+                                testId={m.id!}
+                                disabled={editingText}
+                                onClick={() => openReason("mitigation", index)}
+                              />
+                            </Box>
+                          )}
                         </Box>
+                        {reasonOn("mitigation", index) && (
+                          <DismissReasonEditor
+                            testId={m.id!}
+                            text={reasonDraft!.text}
+                            implemented={local.proposedMitigations[index]?.alreadyImplemented === true}
+                            onChange={(text) => setReasonDraft((d) => (d ? { ...d, text } : d))}
+                            onApply={applyReason}
+                            onCancel={() => setReasonDraft(null)}
+                          />
+                        )}
                         <TextField
                           size="small"
                           fullWidth
@@ -1379,7 +1451,7 @@ export const ThreatEvalDialog: React.FC<ThreatEvalDialogProps> = ({
                   </Box>
                 ))}
 
-                {resolvedMitigations.length === 0 && (
+                {resolvedMitigations.every((m) => m.dismissed) && (
                   <Typography
                     variant="body2"
                     color="text.secondary"
@@ -1389,6 +1461,7 @@ export const ThreatEvalDialog: React.FC<ThreatEvalDialogProps> = ({
                   </Typography>
                 )}
               </Stack>
+              <DismissedProposalsGroup key={`${currentThreat.id}-m`} entries={dismissedEntries(resolvedMitigations)} {...groupProps("mitigation")} />
             </Box>
 
             {/* PROPOSED VERIFICATIONS */}
@@ -1443,7 +1516,7 @@ export const ThreatEvalDialog: React.FC<ThreatEvalDialogProps> = ({
               )}
 
               <Stack spacing={1}>
-                {resolvedVerifications.map((v, index) => (
+                {resolvedVerifications.map((v, index) => v.dismissed ? null : (
                   <Box key={index} sx={editableItemBoxSx}>
                     {v.isCustom ? (
                       <Stack direction="row" spacing={1} alignItems="flex-start">
@@ -1501,7 +1574,23 @@ export const ThreatEvalDialog: React.FC<ThreatEvalDialogProps> = ({
                               <DeleteIcon fontSize="small" />
                             </IconButton>
                           )}
+                          {mayDismiss(v) && !reasonOn("verification", index) && (
+                            <DismissProposalButton
+                              testId={v.id!}
+                              disabled={editingText}
+                              onClick={() => openReason("verification", index)}
+                            />
+                          )}
                         </Stack>
+                        {reasonOn("verification", index) && (
+                          <DismissReasonEditor
+                            testId={v.id!}
+                            text={reasonDraft!.text}
+                            onChange={(text) => setReasonDraft((d) => (d ? { ...d, text } : d))}
+                            onApply={applyReason}
+                            onCancel={() => setReasonDraft(null)}
+                          />
+                        )}
                         <TextField
                           size="small"
                           fullWidth
@@ -1575,7 +1664,7 @@ export const ThreatEvalDialog: React.FC<ThreatEvalDialogProps> = ({
                   </Box>
                 )}
 
-                {resolvedVerifications.length === 0 && !addingVerification && (
+                {resolvedVerifications.every((v) => v.dismissed) && !addingVerification && (
                   <Typography
                     variant="body2"
                     color="text.secondary"
@@ -1585,6 +1674,7 @@ export const ThreatEvalDialog: React.FC<ThreatEvalDialogProps> = ({
                   </Typography>
                 )}
               </Stack>
+              <DismissedProposalsGroup key={`${currentThreat.id}-v`} entries={dismissedEntries(resolvedVerifications)} {...groupProps("verification")} />
             </Box>
 
             {/* EVAL NOTE — read-only (imported threat): the component's

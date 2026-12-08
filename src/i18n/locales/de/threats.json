@@ -275,6 +275,16 @@
         "cancelEdit": "Abbrechen",
         "customized": "angepasst",
         "safetyFunctions": "Kann Sicherheitsfunktion aushebeln: {{list}}",
+        "dismiss": {
+          "action": "Nicht anwendbar…",
+          "tooltip": "Dieser Vorschlag passt nicht zum Produkt — mit Begründung aus der Behandlung nehmen",
+          "reason": "Warum trifft er nicht zu?",
+          "implementedHint": "Laut DFD ist diese Massnahme umgesetzt — trotzdem als nicht anwendbar markieren?",
+          "group": "Nicht anwendbar ({{count}})",
+          "editReason": "Begründung bearbeiten",
+          "restore": "Wiederherstellen",
+          "reasonLine": "{{reason}} ({{date}})"
+        },
         "proposedMitigations": "Vorgeschlagene Gegenmassnahmen",
         "proposedVerifications": "Vorgeschlagene Verifizierungen",
         "followsMitigations": "folgen den Massnahmen automatisch",

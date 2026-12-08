@@ -135,6 +135,7 @@ Mark each row: OK, or a deviation with a note (screenshot, finding text, console
 | THR-10 | Pump Station → open threats. | Each threat has threat, attack and cause text; proposed mitigations and verifications have text right after opening the file. |
 | THR-11 | Pump Station → "New project mitigation". | Section "IEC 62443-4-2 requirements it implements" with search. With an effect that already meets a row: "Met through the effects already: …". |
 | THR-12 | Project without a 62443 tag (for example cnc-ref) → edit a project mitigation. | No requirements field. |
+| THR-13 | A model built for the test (never a customer file) → a generated threat → "Not applicable…" on a catalogue mitigation; ✓ with an empty reason, then with a reason. | ✓ stays disabled until a reason is typed; the proposal moves to "Not applicable (1)" (collapsed) with its reason and date; pen edits the reason, "Restore" brings it back. Project mitigations, custom entries and a manual threat's entries have no "Not applicable…". A proposal the DFD reports as implemented shows a hint first. Regenerate threats: the dismissal stays. |
 
 ## Attack trees
 

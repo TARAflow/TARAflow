@@ -1,7 +1,7 @@
 # TARAflow — Dismiss unsuitable proposed mitigations / verifications
 
 **Status:** v0.4 · 2026-12-05 · in work for 0.21 (roadmap §3.2, cut line: the data model
-in row 1, UI in row 3; R-11 decided) · v0.5: step 7 (R-11) done — §11 · v0.4: step 1 (catalogue fix) done — §11 · v0.3: step 2
+in row 1, UI in row 3; R-11 decided) · v0.6: step 3 (threat dialog) done — §11 · v0.5: step 7 (R-11) done — §11 · v0.4: step 1 (catalogue fix) done — §11 · v0.3: step 2
 (data model) done — §10, §11 · v0.2:
 D1 – D5 decided, each with its check (§8) · v0.1: draft
 **Code baseline:** `main` / `feature/0.21-threat-results` at `d7bd40d9`
@@ -183,7 +183,7 @@ rule 5 — a file without dismissals has the same snapshot hash.
 |---|---|---|
 | 1 | `fix(catalog)`: drop `M-CB-I-001` / `V-CB-I-001` from gap `I-001` + consistency test | 2 — **done** (0.21 patch 18) |
 | 2 | `feat(threats)`: `dismissed` on drafts and shared reference, merge, bridge, risk-sync compare, audit register check — no UI; lands with or before the 0.21 fence | **1** — **done** (0.21 patch 03) |
-| 3 | `feat(threats)`: dismiss / restore in the threat dialog | 3 |
+| 3 | `feat(threats)`: dismiss / restore in the threat dialog | 3 — **done** (0.21 patch 49) |
 | 4 | `feat(risks)`: hidden in the selection, *Show dismissed*, guard finding | 3 |
 | 5 | `feat(audit)`: readable diff lines | 3 |
 | 6 | `feat(report)`: "Not applicable" per threat | 3 |
@@ -194,6 +194,16 @@ with a reason, regenerate, sync — it stays dismissed, is not selectable in the
 the audit commit shows one readable line, the report names the reason.
 
 ## 11. Implementation status
+
+**Step 3 — threat dialog (0.21 patch 49):** `proposal-dismissal-controls.tsx` — "Not applicable…"
+on each catalogue proposal (mitigations and verifications) of a **generated** threat; a manual
+threat's catalogue entries are the analyst's pick and keep their delete button (no regeneration
+brings them back). The reason field has ✓ (disabled without a reason) / ✗ and locks the footer
+like the threat texts; one reason field at a time. Dismissed proposals leave the list for a
+collapsed group "Not applicable (n)" below it — reason and date, a pen to edit the reason in
+place (D3, new `at`), "Restore" (D-M6); read-only for an imported threat. A proposal with
+`alreadyImplemented` shows the hint "the DFD says this control is implemented — dismiss it
+anyway?". Test: `threat-dialog.proposal-dismissal.test.tsx`, mutation-checked.
 
 **Step 2 — data model (0.21 patch 03, after the schema fence 14 → 15 of patch 02):**
 
