@@ -8,18 +8,23 @@
 //                    physical guard with such an edge is a barrier but no
 //                    safety function (S5); a cause (`contributes_to`) alone
 //                    makes nothing a safety function (M6).
-//   physicalImpact   fallback (S6 (b)): a project WITHOUT ANY `mitigates`
-//                    edge keeps the rule before 0.21 — every asset with a
+//   physicalImpact   fallback (S6 (b)): a project without a safety function
+//                    of M2 keeps the rule before 0.21 — every asset with a
 //                    physical impact — and the compliance tab warns
 //                    "safety functions derived from physical impact — link
-//                    the hazards they mitigate". Removed before the RC.
+//                    the hazards they mitigate". Removed before the RC (R-15).
 //
-// The switch is per project, not per asset: once one `mitigates` edge
-// exists, the project models its barriers and the physical-impact rule no
-// longer applies (a cause asset with a physical impact is no safety
-// function). Pure; one place for build-en50742-view.ts and
-// compliance-report.ts (relevance, isolation).
+// The switch is per project, not per asset: once one function asset
+// mitigates a hazard of the project, the project models its safety
+// functions and the physical-impact rule no longer applies (a cause asset
+// with a physical impact is no safety function). A `mitigates` edge that
+// makes no safety function — dangling, or from a physical guard only — does
+// not switch (review of patch 39: the scope would go silently empty); the
+// fallback stays and `ignoredMitigates` lets the tab say why. Pure; one
+// place for build-en50742-view.ts and compliance-report.ts (relevance,
+// isolation).
 
+import { isMitigates, type HazardRelation } from "shared";
 import type { Project } from "../models/project-types";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -31,16 +36,25 @@ export interface SafetyFunctionSelection {
   source: SafetyFunctionSource;
   /** The safety-function assets, in asset order. */
   assets: Any[];
+  /**
+   * Fallback although the project has `mitigates` edges: none of them runs
+   * from a function asset to a hazard of the project (dangling, or physical
+   * guards only) — the compliance tab names that case.
+   */
+  ignoredMitigates?: true;
 }
 
 export function selectSafetyFunctions(project: Pick<Project, "assets" | "hazards">): SafetyFunctionSelection {
   const assets = (project.assets?.assets ?? []) as Any[];
-  const relations = (project.hazards?.relations ?? []) as Any[];
-  const mitigates = relations.filter((r) => r?.type === "mitigates");
-  if (mitigates.length === 0) {
-    return { source: "physicalImpact", assets: assets.filter((a) => !!a.physicalImpact) };
-  }
+  const relations = (project.hazards?.relations ?? []) as HazardRelation[];
+  const mitigates = relations.filter((r) => !!r && isMitigates(r));
   const hazardIds = new Set(((project.hazards?.hazards ?? []) as Any[]).map((h) => h.id as string));
-  const barriers = new Set(mitigates.filter((r) => hazardIds.has(r.to)).map((r) => r.from as string));
-  return { source: "mitigates", assets: assets.filter((a) => a.assetGroup === "function" && barriers.has(a.id)) };
+  const barriers = new Set(mitigates.filter((r) => hazardIds.has(r.to)).map((r) => r.from));
+  const safetyFunctions = assets.filter((a) => a.assetGroup === "function" && barriers.has(a.id));
+  if (safetyFunctions.length > 0) return { source: "mitigates", assets: safetyFunctions };
+  return {
+    source: "physicalImpact",
+    assets: assets.filter((a) => !!a.physicalImpact),
+    ...(mitigates.length > 0 ? { ignoredMitigates: true as const } : {}),
+  };
 }

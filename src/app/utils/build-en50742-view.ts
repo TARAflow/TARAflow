@@ -182,6 +182,7 @@ export function buildEn50742View(
     },
     safetyFunctions,
     safetyFunctionSource: selection.source,
+    ...(selection.ignoredMitigates ? { ignoredMitigates: true } : {}),
     interfaces: { exposed, unrated },
     anchorThreats,
     risks,

@@ -1,8 +1,10 @@
 // Barrier step 4 (0.21 progress item 21; safety-function-barrier-design.md
 // M2 / M5 / S6, FR-S3): the EN 50742 scope comes from the safety functions —
 // function assets with a `mitigates` edge — instead of every asset with a
-// physical impact. A project without any `mitigates` edge keeps the rule
-// before 0.21 (fallback S6) and the SRSL summary says so (warning).
+// physical impact. A project without a safety function of M2 keeps the rule
+// before 0.21 (fallback S6) and the SRSL summary says so (warning) — also
+// when it has `mitigates` edges that make none: dangling, or from a physical
+// guard only (review of patch 39 — the scope must not go silently empty).
 //
 // The model is built for the test, after the robot arm of the safety model
 // reference §5 (doc/images/safety-security-chain-robot-arm.svg):
@@ -18,6 +20,8 @@
 // the barrier from step 3), so the old rule takes both; M2 takes only the
 // barrier. "As cause" = the same project before the barrier was modelled:
 // the safety PLC is a contributes_to input too, there is no mitigates edge.
+// "Guard only" = only the fence mitigates; "dangling only" = the safety
+// PLC's edge points to a hazard the project does not have.
 import { describe, expect, it } from "vitest";
 import { buildEn50742View } from "app/utils/build-en50742-view";
 import { selectSafetyFunctions } from "app/utils/safety-functions";
@@ -51,7 +55,7 @@ const asset = (id: string, assetGroup: string, element: string | undefined, phys
   linkedDFDElements: element ? [{ elementId: element }] : [],
 });
 
-type Variant = "barrier" | "cause" | "guard-only";
+type Variant = "barrier" | "cause" | "guard-only" | "dangling-only";
 
 function project(variant: Variant): Any {
   const relations: Any[] = [
@@ -67,8 +71,10 @@ function project(variant: Variant): Any {
     );
   } else if (variant === "cause") {
     relations.push({ type: "contributes_to", from: "collision-detection", to: "h-collision", relevance: "indirect", hazardDistance: 1 });
-  } else {
+  } else if (variant === "guard-only") {
     relations.push({ type: "mitigates", from: "fence", to: "h-collision", role: "preventive" });
+  } else {
+    relations.push({ type: "mitigates", from: "collision-detection", to: "h-gone", role: "preventive" });
   }
   return {
     info: { windowOfOpportunity: "WoO2" },
@@ -101,6 +107,7 @@ function golden(variant: Variant) {
     safetyFunctions: view.safetyFunctions.map((s) => `${s.id} → ${[...s.interfaces].sort().join(", ") || "—"}`),
     exposed: [...view.interfaces.exposed].sort(),
     summarySource: srslSummary(view).safetyFunctionSource,
+    ignoredMitigates: srslSummary(view).ignoredMitigates ?? false,
     srslRow: externalOutcome({ kind: "project", check: "srsl-complete" } as Any, view, "planned" as Any)?.status,
   };
 }
@@ -112,6 +119,7 @@ describe("EN 50742 scope from the safety functions (barrier step 4)", () => {
       safetyFunctions: ["collision-detection → IF-safe, IF-usb"],
       exposed: ["IF-usb"],
       summarySource: "mitigates",
+      ignoredMitigates: false,
       srslRow: "gap",
     });
   });
@@ -122,18 +130,24 @@ describe("EN 50742 scope from the safety functions (barrier step 4)", () => {
       safetyFunctions: ["arm-control → IF-eth", "collision-detection → IF-safe, IF-usb"],
       exposed: ["IF-eth", "IF-usb"],
       summarySource: "physicalImpact",
+      ignoredMitigates: false,
       srslRow: "gap",
     });
   });
 
-  it("golden: only a physical guard mitigates — the project models barriers, but has no safety function", () => {
+  it("golden: only a physical guard mitigates — no safety function of M2, so the fallback stays, with its own warning", () => {
     expect(golden("guard-only")).toEqual({
-      source: "mitigates",
-      safetyFunctions: [],
-      exposed: [],
-      summarySource: "mitigates",
-      srslRow: "unknown",
+      source: "physicalImpact",
+      safetyFunctions: ["arm-control → IF-eth", "collision-detection → IF-safe, IF-usb"],
+      exposed: ["IF-eth", "IF-usb"],
+      summarySource: "physicalImpact",
+      ignoredMitigates: true,
+      srslRow: "gap",
     });
+  });
+
+  it("golden: only a dangling mitigates edge — the same: fallback, flagged as ignored", () => {
+    expect(golden("dangling-only")).toEqual(golden("guard-only"));
   });
 
   it("the cause asset keeps its physical impact — it is just no safety function once barriers are modelled", () => {

@@ -74,6 +74,12 @@ export interface En50742View {
    */
   safetyFunctionSource?: En50742SafetyFunctionSource;
   /**
+   * The fallback although the project has `mitigates` edges — none runs from
+   * a function asset to a hazard of the project (dangling, or physical
+   * guards only); the compliance tab says so (review of patch 39).
+   */
+  ignoredMitigates?: boolean;
+  /**
    * On a path to a safety function (CM-12b): interfaces and flows with an EL
    * above EL0, and Interfaces whose EL is unset.
    */
@@ -110,5 +116,7 @@ export interface SrslSummary {
   windowOfOpportunity?: string;
   /** "physicalImpact" = the S6 fallback, shown with a warning (0.21). */
   safetyFunctionSource?: En50742SafetyFunctionSource;
+  /** See En50742View.ignoredMitigates. */
+  ignoredMitigates?: boolean;
   safetyFunctions: { id: string; name: string; srsl: SrslLevel | null; interfaces: readonly string[] }[];
 }

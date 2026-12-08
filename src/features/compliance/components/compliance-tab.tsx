@@ -511,12 +511,17 @@ export const ComplianceTab: React.FC<ComplianceTabProps> = ({
                 <Typography variant="body2" sx={{ mb: 0.5 }}>
                   {t("woo", "Window of opportunity")}: {wooLabel(srsl.windowOfOpportunity) ?? t("notSet", "not set")}
                 </Typography>
-                {srsl.safetyFunctionSource === "physicalImpact" && srsl.safetyFunctions.length > 0 && (
+                {srsl.safetyFunctionSource === "physicalImpact" && (srsl.safetyFunctions.length > 0 || srsl.ignoredMitigates) && (
                   <Alert severity="warning" sx={{ my: 1 }} data-testid="compliance-srsl-fallback">
-                    {t(
-                      "safetyFunctionsFallback",
-                      "Safety functions derived from physical impact — link the hazards they mitigate. Until a project has a mitigates edge, every asset with a physical impact counts as a safety function; this fallback is removed before 1.0.",
-                    )}
+                    {srsl.ignoredMitigates
+                      ? t(
+                          "safetyFunctionsIgnoredMitigates",
+                          "Mitigates links found, but none from a function asset to a hazard of the project (dangling links, or physical guards only) — safety functions are still derived from physical impact. Link each safety function (a function asset) to the hazard it mitigates.",
+                        )
+                      : t(
+                          "safetyFunctionsFallback",
+                          "Safety functions derived from physical impact — link the hazards they mitigate. Until a function asset mitigates a hazard, every asset with a physical impact counts as a safety function; this fallback is removed before the 1.0 release candidate.",
+                        )}
                   </Alert>
                 )}
                 {srsl.safetyFunctions.length === 0 ? (

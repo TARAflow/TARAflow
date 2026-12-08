@@ -282,13 +282,15 @@ older release refuses a 0.21 file instead of mishandling it.
   `build-en50742-view.ts` (safety functions, path anchors, the risks' safety-function ids)
   and `compliance-report.ts` (path relevance, isolation / SRSL0) — path search and SRSL
   unchanged (M5).
-- S6 fallback, per project: without **any** `mitigates` edge the assets with a physical
+- S6 fallback, per project: without a safety function of M2 the assets with a physical
   impact, as before; `En50742View.safetyFunctionSource` / `SrslSummary.safetyFunctionSource`
   = `"physicalImpact"`, and the compliance tab shows the warning above the SRSL table
-  (`compliance-srsl-fallback`). One edge switches the project: a cause with a physical
-  impact then drops out. **Decision (for review):** a project whose only `mitigates` edge
-  comes from a physical guard is in M2 mode with no safety function (rows "no safety
-  function" — unknown), not in the fallback — it models its barriers, just not a function.
+  (`compliance-srsl-fallback`). One function asset mitigating a hazard of the project
+  switches it: a cause with a physical impact then drops out. A `mitigates` edge that makes
+  no safety function — dangling, or from a physical guard only — does **not** switch
+  (patch 41, review of patch 39: patch 39 switched on any edge and left the scope silently
+  empty); the fallback stays, `ignoredMitigates` is set and the tab shows a warning of its
+  own. Edges are read with `isMitigates`. Removing the fallback: R-15 (0.22, before the RC).
 - `hazards.unlinked` (row "hazards linked") still asks for a `contributes_to` input: a
   hazard needs a cause; a barrier does not replace it — unchanged.
 - Texts: "no safety function" names the `mitigates` edge (row reason, empty SRSL table,
@@ -298,5 +300,5 @@ older release refuses a 0.21 file instead of mishandling it.
 - Results dump: no change — no example has a `mitigates` edge, every example is in the
   fallback (step 10 adds the reference machine).
 - Test: `en50742-safety-function-scope.golden.test.ts` — a model built for the test
-  (barrier vs. cause vs. guard only) and the compliance-report path relevance on a
+  (barrier vs. cause vs. guard only vs. dangling only) and the compliance-report path relevance on a
   fixture; mutation-checked (fallback always, group check, hazard check).

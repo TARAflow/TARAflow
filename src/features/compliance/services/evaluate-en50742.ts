@@ -186,6 +186,7 @@ export function srslSummary(view: En50742View): SrslSummary {
   return {
     windowOfOpportunity: view.windowOfOpportunity,
     safetyFunctionSource: view.safetyFunctionSource ?? "physicalImpact",
+    ...(view.ignoredMitigates ? { ignoredMitigates: true } : {}),
     safetyFunctions: view.safetyFunctions.map((sf) => {
       const levels = inPlay(view)
         .filter((r) => r.safetyFunctionIds.includes(sf.id) && typeof r.srsl === "number")

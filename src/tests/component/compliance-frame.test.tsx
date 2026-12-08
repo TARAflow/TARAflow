@@ -144,12 +144,13 @@ describe("Compliance frame", () => {
   });
 
   it("EN 50742 A: safety functions from the S6 fallback carry a warning; from mitigates edges none (barrier step 4)", () => {
-    const view = (source?: "mitigates" | "physicalImpact") => ({
+    const view = (source?: "mitigates" | "physicalImpact", ignoredMitigates = false) => ({
       windowOfOpportunity: "limited",
       systemDefinition: { boundary: true, environment: true },
       hazards: { total: 1, unlinked: [] },
       safetyFunctions: [{ id: "sf1", name: "Emergency stop", linked: true, interfaces: [] }],
       ...(source ? { safetyFunctionSource: source } : {}),
+      ...(ignoredMitigates ? { ignoredMitigates } : {}),
       interfaces: { exposed: [], unrated: [] },
       anchorThreats: new Map(),
       risks: [],
@@ -159,6 +160,10 @@ describe("Compliance frame", () => {
     cleanup();
     renderFrame(activeStandards({ regulation: [TAG_EN_50742_A] }), view("mitigates"));
     expect(screen.queryByTestId("compliance-srsl-fallback")).toBeNull();
+    cleanup();
+    // mitigates edges that make no safety function (dangling, guards only): its own warning
+    renderFrame(activeStandards({ regulation: [TAG_EN_50742_A] }), view("physicalImpact", true));
+    expect(screen.getByTestId("compliance-srsl-fallback").textContent).toContain("Mitigates links found, but none from a function asset");
   });
 
   it("one standard: no sub-tab bar", () => {

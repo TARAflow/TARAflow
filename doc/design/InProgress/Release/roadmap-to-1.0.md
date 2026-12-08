@@ -1,6 +1,6 @@
 # TARAflow — roadmap to 1.0.0
 
-**Status:** v0.23 · 2026-12-05 · v0.23: R-14 (per-interaction scope of processes / data stores outside every boundary, review of patch 11) · v0.22 · 2026-12-04 · v0.22: plan of the retirement commit, the fence and the one re-base of the snapshot hash test (`field-retirement-0-21-plan.md`); element fields keep text values as notes (user 2026-12-04) · v0.21: 0.21 cut line — all of 0.21 in one release with one schema fence; what depends on the fence comes first (user 2026-12-04) · v0.20 · 2026-12-04 · v0.20: 0.21 decisions R-3, R-4, R-5, R-11, R-13 and the list of retired fields (user 2026-12-04) · v0.19 · 2026-12-04 · v0.19: the safety context changes priority, not the STRIDE set (verification 2026-12-04) · v0.18 · 2026-12-04 · v0.18: safety functions — marker in the asset graph, effect on threat generation, configuration data in the scope, schema fence (review 2026-12-04) · v0.17 · 2026-12-03 · v0.17: safety functions as barriers (`mitigates`) in 0.21, `isSafetyFunction` retired in the 0.21 batch (user 2026-12-03) · v0.16 · 2026-12-02 · v0.16: EN 40000-1-2 profile in 0.22 next to EN 40000-1-4 — same series (user 2026-12-02) · v0.15: EMB-2b wording — TID-210 / TID-217 vs. the unsigned-update gap T-004 (review 2026-12-02); EN 40000-1-2 profile after 1.0 (user 2026-12-02) · v0.14: EmbedRisk input — catalogue fixes F-1 – F-3 and the EMB3D hardware templates in 0.21, the EMB3D update / credential templates in 0.22, EMB3D references and the SL-T check after 1.0 (user 2026-12-02) · v0.13 · 2026-11-27 · v0.13: SSH key handling — the key path checked, no hanging ssh prompts, where Resolve takes its credentials from, in 0.21 (user 2026-11-27) · v0.12: open-work findings that click through to the implementation dialog, and an implementation status filter in the risks tab, in 0.21 (user 2026-11-27) · v0.11: dismiss unsuitable proposed mitigations / verifications per threat, and the catalogue leak of gap template I-001, in 0.21 (user 2026-11-27) · v0.10 · 2026-11-21 · v0.10: EN 50742 B done (0.20 patches 09 – 19), tag rules (one base method, A as an overlay — user 2026-11-21) · v0.9: results dump of 0.19 done (0.20 patch 01); four small
+**Status:** v0.24 · 2026-12-08 · v0.24: R-15 (removing the S6 fallback of the EN 50742 scope, 0.22 — review of patch 39); R-4 refined by the protocol (patch 40) · v0.23 · 2026-12-05 · v0.23: R-14 (per-interaction scope of processes / data stores outside every boundary, review of patch 11) · v0.22 · 2026-12-04 · v0.22: plan of the retirement commit, the fence and the one re-base of the snapshot hash test (`field-retirement-0-21-plan.md`); element fields keep text values as notes (user 2026-12-04) · v0.21: 0.21 cut line — all of 0.21 in one release with one schema fence; what depends on the fence comes first (user 2026-12-04) · v0.20 · 2026-12-04 · v0.20: 0.21 decisions R-3, R-4, R-5, R-11, R-13 and the list of retired fields (user 2026-12-04) · v0.19 · 2026-12-04 · v0.19: the safety context changes priority, not the STRIDE set (verification 2026-12-04) · v0.18 · 2026-12-04 · v0.18: safety functions — marker in the asset graph, effect on threat generation, configuration data in the scope, schema fence (review 2026-12-04) · v0.17 · 2026-12-03 · v0.17: safety functions as barriers (`mitigates`) in 0.21, `isSafetyFunction` retired in the 0.21 batch (user 2026-12-03) · v0.16 · 2026-12-02 · v0.16: EN 40000-1-2 profile in 0.22 next to EN 40000-1-4 — same series (user 2026-12-02) · v0.15: EMB-2b wording — TID-210 / TID-217 vs. the unsigned-update gap T-004 (review 2026-12-02); EN 40000-1-2 profile after 1.0 (user 2026-12-02) · v0.14: EmbedRisk input — catalogue fixes F-1 – F-3 and the EMB3D hardware templates in 0.21, the EMB3D update / credential templates in 0.22, EMB3D references and the SL-T check after 1.0 (user 2026-12-02) · v0.13 · 2026-11-27 · v0.13: SSH key handling — the key path checked, no hanging ssh prompts, where Resolve takes its credentials from, in 0.21 (user 2026-11-27) · v0.12: open-work findings that click through to the implementation dialog, and an implementation status filter in the risks tab, in 0.21 (user 2026-11-27) · v0.11: dismiss unsuitable proposed mitigations / verifications per threat, and the catalogue leak of gap template I-001, in 0.21 (user 2026-11-27) · v0.10 · 2026-11-21 · v0.10: EN 50742 B done (0.20 patches 09 – 19), tag rules (one base method, A as an overlay — user 2026-11-21) · v0.9: results dump of 0.19 done (0.20 patch 01); four small
 items from the 0.19 manual test and review in 0.20; EN 40000-1-4 with EN 18031 in 0.22 (user
 2026-11-20) · v0.8: the Audit SSH key field without effect (review 2026-11-20) · v0.7: 0.20 also hardens git:rawInDir and shows a component's boundary interfaces (review / user 2026-11-19/20) · v0.6: acknowledged audit findings in 0.20 (user 2026-11-17) · v0.5: snapshot hash test from 0.20 (reference 0.19, re-based in 0.21); where R-6 / R-7 go if decided for 1.0; the deliberate exception of 0.23 to rule 2 (review of cb0eabe5, second instance) · v0.4: review of the order against the design documents and
 the code (second instance, user 2026-11-14) — guard rails first in 0.20 (results dump,
@@ -373,9 +373,12 @@ Designs: `doc/design/Open/Threat/transducer-threat-catalogue-design.md` (phase 0
   the safety functions — function assets linked to the hazard they mitigate (*mitigates*) —
   and the interfaces on a path to them, no longer at every asset with a safety impact. A
   cause of a hazard (e.g. the robot arm's controller) keeps its safety impact but is no
-  safety function. Projects without any *mitigates* link keep the previous rule; the
-  compliance tab then shows the warning "safety functions derived from physical impact —
-  link the hazards they mitigate". This fallback is removed before 1.0.
+  safety function. Projects in which no function asset mitigates a hazard keep the previous
+  rule; the compliance tab then shows the warning "safety functions derived from physical
+  impact — link the hazards they mitigate" — with a warning of its own when *mitigates*
+  links exist but make no safety function (they point to a deleted hazard, or only a fence
+  or another physical guard mitigates). This fallback is removed before the release
+  candidate (R-15).
 - Release note (safety function rated from the hazard it mitigates, patch 38): a function
   asset linked to a hazard with *mitigates* (a safety function) takes the hazard's worst
   harm as its safety impact — corrupting it removes the barrier. It is not raised to the
@@ -402,7 +405,10 @@ Designs: `doc/design/Open/Threat/transducer-threat-catalogue-design.md` (phase 0
   those flows on regeneration. Note: a flow between nested enclosures (a sensor in its own
   housing to the controller in the cabinet) also counts as crossing and gets the cable
   assumption, although it stays inside the cabinet — set its location (`in_enclosure`) to
-  remove the plug-pulling threat.
+  remove the plug-pulling threat. Limit: an application protocol (MQTT, HTTPS, OPC UA, …)
+  says nothing about the medium — such a flow out of an enclosure with its location unset
+  still counts as a field cable, also when it runs over WLAN; set its location
+  (`wireless_local`) and the fact wins.
 - Release note (a specific threat keeps the general measures, patch 31): on regeneration
   many threats propose more mitigations / verifications — every project changes, nothing is
   removed. A specific threat (a gap finding such as "no update mechanism" or "crypto
@@ -712,7 +718,7 @@ Designs: `doc/design/Open/Threat/transducer-threat-catalogue-design.md` (phase 0
   "Convert to `mitigates`" on the fallback warning (SHOULD — needs the hazard a safety function
   mitigates, so it proposes, never creates) and the fallback notice in the report — moved
   into 0.21 if they fit with step 9 (report, FR-S8), else here. The fallback itself is removed
-  before the RC.
+  before the RC (R-15).
 - **EMB3D update / credential templates** (EMB-2b, user 2026-12-02,
   `embedrisk-input-emb3d-slc-design.md` §4.5): threats for properties that feed no template
   today, or not for this threat (TID-210, TID-217: `updateMechanism` feeds only the
@@ -828,6 +834,7 @@ list — users review once instead of twice; the rest changes no values.
 | R-12 | SSH key of a source binding's *Resolve*: (b) say that it uses the user's SSH setup, or (a) a per-host key, machine-local, wired to `CredentialRef.sshKeyPath`? | 0.20.1 | **decided** — (b) in 0.20.1, (a) on demand (user 2026-11-27) |
 | R-13 | Safety functions as barriers: S1–S11 of `safety-function-barrier-design.md`, first S1 (edge vs. object), S2 (`isSafetyFunction` retired in the 0.21 batch), S6 (fallback for existing EN 50742 projects), S8 (`implemented_by` to physical devices) and S11 (hand-set safety marks vs. the derived context) | 0.21 | **decided** — the recommended option of each of S1 – S11 in `safety-function-barrier-design.md` §5 (user 2026-12-04) |
 | R-14 | Per interaction, flows with no trust boundary at either end: since 0.21 (transducer F5) in scope when an end is a sensor or actuator; processes, multiprocesses and data stores outside every boundary have the same asymmetry (per element "Unbounded Elements", per interaction nothing). Widen the rule to them, or keep it? Changes results of ordinary models — before the RC (rule 1); `transducer-threat-catalogue-design.md` §12 | 0.22 (before the RC) | open |
+| R-15 | Remove the S6 fallback of the EN 50742 scope (`selectSafetyFunctions`: a project in which no function asset mitigates a hazard takes every asset with a physical impact, with a warning — 0.21 patches 39, 41). Removing it changes results of projects that never linked their safety functions (their EN 50742 scope goes empty), so before the RC (rule 1), after one release with the warning; with it the "Convert to `mitigates`" quick action should exist | 0.22 | open |
 | R-5b | Model field purpose D3–D8 (`model-field-purpose-and-rating-context-design.md` §9) | 0.24 | open |
 | R-6 | Measure ownership (one status per measure): before 1.0, or 2.x? It changes the structure of measures — **if before 1.0, then as a release of its own before 0.23** (the later numbers move up), never inside the ISO release | before 0.23 | open |
 | R-7 | Safety profiles (`hazard-safety-profiles-design.md`): before 1.0, or after? It brings a schema plan of its own — **if before 1.0, then as a release of its own before 0.23** (the later numbers move up), never inside the ISO release; else 1.x / 2.x | before 0.23 | open |
