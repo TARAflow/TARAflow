@@ -248,6 +248,8 @@ Infrastructure ← Umgebung / Arena (Wo läuft alles?)
 | | `consumed_by` | Tampering |
 | Data → Function | `required_by` | Tampering, DoS |
 | | `configures` | Tampering (**direct** wenn Function safety-kritisch) |
+| Data → System | `configures` | Tampering (**direct** wenn System safety-kritisch) |
+| | `held_by` | InfoDisc, Tampering, DoS — System verwahrt die Daten (invers *holds*) |
 | Data → Human | `affects_privacy` | InfoDisc |
 | | `exposes` | InfoDisc |
 | Function → Process | `implemented_by` | Tampering |

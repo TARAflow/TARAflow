@@ -28,7 +28,7 @@ export const ALLOWED_A2A_RELATIONS: Record<AssetGroup, A2ARelMatrix> = {
     data: ["derives_from", "aggregates", "supersedes"],
     process: ["required_by", "consumed_by", "configures"],
     function: ["required_by", "configures"],
-    system: ["configures"],
+    system: ["configures", "held_by"],
     human: ["affects_privacy", "exposes"],
   },
   function: {
@@ -343,6 +343,7 @@ export const A2A_INVERSE_NAMES: Readonly<Record<A2ARelationType, string>> = {
   enables: "enabled_by",
   endangers: "endangered_by",
   exposes: "exposed_by",
+  held_by: "holds",
   hosted_on: "hosts",
   hosts: "hosted_on",
   houses: "located_in",

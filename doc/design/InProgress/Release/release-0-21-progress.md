@@ -5,7 +5,7 @@ weight, so the progress after each patch is a count, not an estimate (user 2026-
 is ticked in the patch that finishes it. The weights are rough on purpose: a transducer phase-0
 fix counts like a dialog. Changes of scope (a cut, a new item) are written here and in §3.2.
 
-**Status:** 2026-12-08 · 29 of 50 done (58 %) · row 1: 10 of 10 (complete) · row 2: 19 of 21
+**Status:** 2026-12-08 · 30 of 50 done (60 %) · row 1: 10 of 10 (complete) · row 2: 20 of 20 (complete)
 
 ## Row 1 — fence-bound (cannot move)
 
@@ -36,7 +36,7 @@ fix counts like a dialog. Changes of scope (a cut, a new item) are written here 
 - [x] 22. Barrier step 7 — safety-function context in threat generation (FR-S10, FR-S11) (42; safety vs. cable in one slot after reviews: 43, 44)
 - [x] 23. R-11 `authenticatorStorage: none` (dismissal step 7, D5) (19)
 - [x] 24. Catalogue fix of gap template I-001 + consistency test (dismissal step 1) (18)
-- [ ] 25. `held_by` (additive A2A type)
+- [x] 25. `held_by` (additive A2A type, data → system, inverse *holds*; FR-G5) (46)
 - [x] 46. Interface EL from a physical boundary derived in every save, not only the property-only one (found in item 8; changes results of such interfaces) (20)
 - [x] 47. Unreachable ChipBoundary side-channel templates I-014 – I-016 (review of patch 21): one template per chip type, SCA-001 – 004 by chip type; guard test for templates that can never win (33 older ones frozen as known → 48); side-channel protection marks without SCA-004 (certified) and SCA-003 (basic) (29)
 - [x] 48. The 33 unreachable templates (review of patch 29): manual alternatives in the create-threat dialog, not retired; the 7 that lost measures merged into their winners; guard fails on a lost measure; side-channel protection tooltips (30)

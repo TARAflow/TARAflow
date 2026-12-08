@@ -1,6 +1,6 @@
 # TARAflow — Asset tab grouped by system asset
 
-**Status:** draft v0.2 · 2026-11-26 · planned for 0.21 · v0.2: G2 decided — `held_by`,
+**Status:** draft v0.3 · 2026-12-08 · planned for 0.21 · v0.3: FR-G5 done (0.21 patch 46) — `held_by` in the rules, not KERN, inverse *holds*, InfoDisc / Tampering / DoS, dependency direction *source depends on target* (process view D10) · v0.2: G2 decided — `held_by`,
 not `belongs_to` (user 2026-11-26) · v0.1: idea Juergen (2026-11-26), first cut from the
 discussion of the same day · the open decisions in §5 must be settled before any code.
 
@@ -109,7 +109,8 @@ D20 sections and only name each section by the system asset linked to its multip
    systems, a function without a system, `integrates` one level, imported assets without
    relations (R8), relations that point to deleted assets.
 3. Asset tab: switch, sections, indented rows, *Not assigned* with its hints.
-4. `held_by` (FR-G5) — rules, i18n, documents; validator test for older files.
+4. ~~`held_by` (FR-G5) — rules, i18n, documents; validator test for older files.~~ Done in
+   0.21 patch 46.
 5. Example project: one of the TARAflow_Examples gets system assets and relations, so the
    view has a reference (no change of threat results).
 6. Results dump of all examples: SAME; component tests for the switch and the sections.

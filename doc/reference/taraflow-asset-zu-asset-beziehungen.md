@@ -242,6 +242,21 @@ Stufe 2: Domain Extensions
 | `required_by` **[KERN]** | Daten werden für Funktionsausführung benötigt | Tampering, DoS | transitiv via Function |
 | `configures` **[KERN]** | Daten konfigurieren das Verhalten einer Function | Tampering | direct wenn Function safety-kritisch |
 
+**Data → System:**
+
+| Beziehung | Semantik | STRIDE-Relevanz | Safety-Relevanz |
+|---|---|---|---|
+| `configures` **[KERN]** | Daten konfigurieren das Verhalten eines Systems | Tampering | direct wenn System safety-kritisch |
+| `held_by` | Das System hält die Daten und ist für ihren Schutz zuständig (Speicher, Schlüssel, auf dem System abgelegte Konfiguration); vom System aus gelesen: *holds* | InfoDisc, Tampering, DoS — was das System kompromittiert, erreicht die Daten | transitiv via System |
+
+> `held_by` sagt, *wer* die Daten verwahrt — nicht, wer sie nutzt (`required_by`,
+> `configures`), und nicht, wem sie im Sinn einer Person oder Organisation gehören (nicht
+> modelliert). Abhängigkeitsrichtung: die Daten hängen vom System ab (Quelle hängt vom Ziel
+> ab, wie `hosted_on`). Die Gruppierung des Asset-Tabs nach System ordnet damit Daten zu,
+> die keine Function erzeugt oder ändert (`asset-tab-system-grouping-design.md`, R5). In
+> 0.21 ohne Schema-Version ergänzt: ältere Versionen behalten die Kante und melden sie als
+> unzulässig.
+
 **Data → Human:**
 
 | Beziehung | Semantik | STRIDE-Relevanz | Safety-Relevanz |

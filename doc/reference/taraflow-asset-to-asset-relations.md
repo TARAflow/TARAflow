@@ -242,6 +242,20 @@ Tier 2: Domain Extensions
 | `required_by` **[CORE]** | Data is needed for function execution | Tampering, DoS | transitive via function |
 | `configures` **[CORE]** | Data configures the behavior of a function | Tampering | direct if the function is safety-critical |
 
+**Data → System:**
+
+| Relationship | Semantics | STRIDE relevance | Safety relevance |
+|---|---|---|---|
+| `configures` **[CORE]** | Data configures the behavior of a system | Tampering | direct if the system is safety-critical |
+| `held_by` | The system holds the data and is in charge of protecting it (store, key, configuration kept on the system); read from the system: *holds* | InfoDisc, Tampering, DoS — what compromises the system reaches the data | transitive via system |
+
+> `held_by` says *who keeps* the data, not who uses it (`required_by`, `configures`) or
+> who owns it in the sense of a person or organisation (not modelled). Dependency
+> direction: the data depends on the system (source depends on target, like `hosted_on`).
+> The Asset tab grouping by system uses it to place data no function creates or modifies
+> (`asset-tab-system-grouping-design.md`, R5). Added in 0.21 without a schema version:
+> older versions keep the edge and report it as not allowed.
+
 **Data → Human:**
 
 | Relationship | Semantics | STRIDE relevance | Safety relevance |

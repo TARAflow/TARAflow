@@ -207,3 +207,26 @@ describe("step order types", () => {
     expect(a2aTypeHasStep("required_by")).toBe(false);
   });
 });
+
+describe("A2A rules — held_by (asset-tab-system-grouping-design.md G2, FR-G5)", () => {
+  it("is allowed from data to system only", () => {
+    for (const s of GROUPS) {
+      for (const t of GROUPS) {
+        const allowed = getAllowedA2ARelations(s, t).includes("held_by");
+        expect(allowed, `${s} → ${t}`).toBe(s === "data" && t === "system");
+      }
+    }
+  });
+
+  it("is not a KERN relation and reads as holds from the system", () => {
+    expect(isKernA2ARelation("data", "system", "held_by")).toBe(false);
+    expect(getA2ARelationOptions("data", "system")).toEqual([
+      { relationType: "configures", kern: true },
+      { relationType: "held_by", kern: false },
+    ]);
+    expect(a2aRelationName("held_by", "out")).toBe("held_by");
+    expect(a2aRelationName("held_by", "in")).toBe("holds");
+    // holds is a name for the target's side, not a second stored type
+    expect(Object.keys(A2A_INVERSE_NAMES)).not.toContain("holds");
+  });
+});

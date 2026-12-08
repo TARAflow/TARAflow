@@ -373,8 +373,13 @@ Designs: `doc/design/Open/Threat/transducer-threat-catalogue-design.md` (phase 0
   safety-signal threats now cover every safety function a data flow can name — fire & gas
   detection, limit switches, motor protection and "custom" were left out before (two values
   the catalogue tested did not exist). On regeneration such flows get the safety-signal
-  integrity threat, and fire & gas / custom flows the disruption threat (the SmokeDetector
-  and Headlamp examples: 49 threats).
+  integrity threat, and fire & gas / custom flows the disruption threat (the SmokeDetector,
+  SmokeDetector-leveled, ESE laser cell and Headlamp examples: 49 threats).
+- Release note (relation `held_by`, patch 46): a data asset can name the system asset that
+  holds it and is in charge of protecting it (data → system `held_by`, read from the
+  system as *holds*). No threat or risk changes; the Asset tab grouping by system will use
+  it. A file with this relation opened in an older version keeps the edge and shows it as
+  a relation not allowed for data → system — no schema version.
 - Release note (safety-signal measures, patches 43 / 44): a data flow carrying or feeding a
   safety function keeps the measures for the safety signal's integrity whatever else its
   threat is about — for example a light-curtain cable out of an enclosure proposes both the
