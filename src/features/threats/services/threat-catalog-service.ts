@@ -551,17 +551,20 @@ function bySpecificity<T extends { context: TemplateContext }>(
 
 /**
  * The winner of a slot (findElementTemplate / findInteractionTemplate). As
- * bySpecificity, with one rule for matches the model leaves undecided
- * (review of patch 42): when several templates tie with the first on facts
- * and each of them needed an assumption (FX-7 — an unset location, an unset
- * safety function), the model does not say which one applies. Then
- *   - a template asking for `safetyFunction` wins — suppressing or forging a
- *     safety signal is the weightier consequence (barrier design §4a);
- *   - the winner proposes the measures of the other undecided templates too
- *     (a flow from a light curtain out of its enclosure: the safety integrity
- *     measures of T-010 and the cable protection of T-009 on one threat).
- * Ties on facts alone stay as they are (catalogue order, siblings not merged
- * — roadmap, item 49): only an assumption makes a match undecided.
+ * bySpecificity, with one narrow rule (reviews of patches 42 and 43): a
+ * template asking for `safetyFunction` (T-010 / D-005, per interaction
+ * T-007 / D-004) never loses its measures to a sibling — suppressing or
+ * forging a safety signal is the weightier consequence (barrier design §4a),
+ * whether the safety function is set or assumed:
+ *   - when it matches, the winner proposes its measures (a set location
+ *     makes T-009 win on a fact; it proposes M-T-011 of T-010 too);
+ *   - when it ties with the first on facts, it wins and proposes the
+ *     measures of the templates it ties with (a light-curtain cable out of
+ *     its enclosure: T-010 with the cable protection of T-009 — location
+ *     and safety function both assumed, or both set).
+ * Every other tie stays as it is (catalogue order, siblings not merged —
+ * roadmap "several threats per slot"); a fact still ranks above an
+ * assumption for the choice of the template.
  */
 function slotWinner<T extends { id: string; context: TemplateContext; mitigations: string[]; verifications?: string[] }>(
   templates: readonly T[],
@@ -571,14 +574,20 @@ function slotWinner<T extends { id: string; context: TemplateContext; mitigation
 ): T | undefined {
   const ranked = bySpecificity(templates, project, elementProps, scope);
   if (!project || ranked.length < 2) return ranked[0];
+  const isSafety = (t: T) => (t.context?.safetyFunction?.length ?? 0) > 0;
   const matched = ranked.map((t) => ({ t, m: contextMatch(t.context, project, elementProps, scope) }));
   const facts = (x: (typeof matched)[number]) => contextSpecificity(x.t.context) - x.m.assumed;
   const top = facts(matched[0]);
-  const undecided = matched.filter((x) => facts(x) === top && x.m.assumed > 0).map((x) => x.t);
-  if (undecided.length < 2 || !undecided.includes(ranked[0])) return ranked[0];
-  const winner = undecided.find((t) => (t.context?.safetyFunction?.length ?? 0) > 0) ?? ranked[0];
+  const tied = matched.filter((x) => facts(x) === top);
+  const tiedSafety = tied.map((x) => x.t).find(isSafety);
+  const winner = tiedSafety ?? ranked[0];
+  const carried = new Set<T>();
+  if (tiedSafety) tied.forEach((x) => carried.add(x.t));
+  ranked.filter(isSafety).forEach((t) => carried.add(t));
+  carried.delete(winner);
+  if (carried.size === 0) return winner;
   const union = (pick: (t: T) => readonly string[] | undefined) => [
-    ...new Set([winner, ...undecided.filter((t) => t !== winner)].flatMap((t) => pick(t) ?? [])),
+    ...new Set([winner, ...ranked.filter((t) => carried.has(t))].flatMap((t) => pick(t) ?? [])),
   ];
   return { ...winner, mitigations: union((t) => t.mitigations), verifications: union((t) => t.verifications) };
 }

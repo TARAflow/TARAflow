@@ -371,3 +371,22 @@ templates too. Ties on facts alone stay as before (catalogue order, siblings not
 item 49); a fact still beats an assumption (a location set to `field_cable` makes T-009 win
 alone). Results dump: no change (no example has such a slot). Test: two more cases in
 `safety-function-context.golden.test.ts` (both methods), mutation-checked.
+
+**Step 7 follow-up 2 — safety measures never lost to a sibling (0.21 patch 44, review of
+patch 43):** patch 43 tied the safety rule to "undecided" (both templates matched only
+through assumptions), so who modelled more precisely lost the safety measure: with the
+location set, T-009 won on a fact and M-T-011 was gone; with location and
+`safetyFunction: emergency_stop` both set, the tie on facts went to T-009 by catalogue order.
+The reasoning ("suppressing or forging a safety signal is the weightier consequence") holds
+whether the value is set or assumed. Now `slotWinner` has one rule: when a
+`safetyFunction` template (T-010 / D-005, per interaction T-007 / D-004) matches — fact or
+assumption — the slot's winner proposes its measures; when it ties with the first on facts,
+it wins and proposes the measures of the templates it ties with. The general "undecided"
+merge of patch 43 is dropped: with this rule it had no case left in the catalogue (and no
+test could tell it apart). Every other tie stays as before; a fact still ranks above an
+assumption for the choice of the template. Results dump: no change — the examples' safety
+flows say `fire_gas`, which no `safetyFunction` template lists (item 50); the guard fixture
+SmokeDetector (`emergency_stop` and `field_cable` on DF-27 / DF-19) changes as intended —
+T-010 / T-007 with the cable or bus measures — pinned hash updated, version stays 2. Test: the two
+assertions of patch 43 reversed (location set: T-009 with M-T-011; both set: T-010 with the
+cable measures) and a non-safety tie that merges nothing; mutation-checked.

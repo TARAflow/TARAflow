@@ -224,20 +224,34 @@ describe("safety-function context in threat generation (barrier step 7)", () => 
     expect(threat(perInteraction(false), "DF-1", "T").templateId).toBe("T-006");
   });
 
-  it("a fact still decides: a location set on the flow is no assumption, the slot is not undecided", () => {
+  it("safety measures are never lost to a sibling (review of patch 43): set location, and both values set", () => {
     const g = toReferenceGraph(graph);
     const conn = g.connectionsById.get("df1")!;
-    g.connectionsById.set("df1", { ...conn, properties: { ...(conn.properties ?? {}), location: "field_cable" } });
-    const tables = elementThreatGenerator.generateThreatsForProject(project(true, g), config);
-    // T-009 matches on a fact now (facts 1) — T-010 only on an assumption (facts 0): the cable template wins alone
-    const t = all(tables).find((x) => anchor(x) === "DF-1" && x.strideCategory === "T")!;
-    expect(t.templateId).toBe("T-009");
-    expect((t.proposedMitigations ?? []).map((m) => m.id)).not.toContain("M-T-011");
-    // both set by the analyst: a tie on facts alone is not undecided — catalogue order, no
-    // merge (siblings, roadmap "several threats per slot")
-    g.connectionsById.set("df1", { ...conn, properties: { ...(conn.properties ?? {}), location: "field_cable", safetyFunction: "emergency_stop" } });
-    const both = all(elementThreatGenerator.generateThreatsForProject(project(true, g), config)).find((x) => anchor(x) === "DF-1" && x.strideCategory === "T")!;
-    expect(both.templateId).toBe("T-009");
-    expect((both.proposedMitigations ?? []).map((m) => m.id)).not.toContain("M-T-011");
+    const tOf = (props: Record<string, unknown>) => {
+      g.connectionsById.set("df1", { ...conn, properties: { ...(conn.properties ?? {}), ...props } });
+      return all(elementThreatGenerator.generateThreatsForProject(project(true, g), config)).find((x) => anchor(x) === "DF-1" && x.strideCategory === "T")!;
+    };
+    const ids = (t: Threat) => (t.proposedMitigations ?? []).map((m) => m.id);
+    // location set: T-009 matches on a fact, T-010 on an assumption — T-009 wins, proposes M-T-011 too
+    const located = tOf({ location: "field_cable" });
+    expect(located.templateId).toBe("T-009");
+    expect(ids(located)).toEqual(expect.arrayContaining(["M-T-008", "M-T-009", "M-T-011"]));
+    expect((located.proposedVerifications ?? []).map((v) => v.id)).toContain("V-T-007");
+    // both set by the analyst: a tie on facts — the safety template wins, with the cable measures
+    const both = tOf({ location: "field_cable", safetyFunction: "emergency_stop" });
+    expect(both.templateId).toBe("T-010");
+    expect(ids(both)).toEqual(expect.arrayContaining(["M-T-011", "M-T-008", "M-T-009"]));
+  });
+
+  it("other ties stay as they are: a fact and an assumption tied on facts, no safety template — no merge", () => {
+    // DF-4 serves no safety function: location field_cable (T-009, a fact) and protocol
+    // modbus_tcp (T-011: protocol a fact, accessMode unset an assumption) tie on facts; the
+    // template with the assumption ranks first (as before) and carries nothing of T-009
+    const g = toReferenceGraph(graph);
+    const conn = g.connectionsById.get("df4")!;
+    g.connectionsById.set("df4", { ...conn, properties: { ...(conn.properties ?? {}), location: "field_cable", protocol: "modbus_tcp" } });
+    const t = all(elementThreatGenerator.generateThreatsForProject(project(false, g), config)).find((x) => anchor(x) === "DF-4" && x.strideCategory === "T")!;
+    expect(t.templateId).toBe("T-011");
+    expect((t.proposedMitigations ?? []).map((m) => m.id)).not.toContain("M-T-009");
   });
 });

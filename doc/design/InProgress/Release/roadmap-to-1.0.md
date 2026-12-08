@@ -369,11 +369,11 @@ Designs: `doc/design/Open/Threat/transducer-threat-catalogue-design.md` (phase 0
   to add them to existing projects. A threat on an actuator, or on a command flow into one,
   now also links the assets of what the actuator moves (assets on its physical output and on
   the world element it reaches), in both methods.
-- Release note (undecided threats, patch 43): when a flow's threat could be two different
-  catalogue threats and the model decides neither — for example a light-curtain cable that
-  leaves an enclosure without a location and feeds a safety function — the safety threat is
-  chosen and it also proposes the measures of the other one (cable protection next to
-  safety-signal integrity).
+- Release note (safety-signal measures, patches 43 / 44): a data flow carrying or feeding a
+  safety function keeps the measures for the safety signal's integrity whatever else its
+  threat is about — for example a light-curtain cable out of an enclosure proposes both the
+  cable protection and the safety-signal integrity; when the flow's safety function is set
+  (or assumed) and the model gives no stronger fact, the threat is the safety-signal threat.
 - Release note (safety functions in threat generation, patch 42): the assets serving a
   safety function — the ones implementing it and the data configuring it — now rank
   threats like the safety function itself, and data flows linked to them or delivering to them get the threats
@@ -871,11 +871,10 @@ list — users review once instead of twice; the rest changes no values.
   displacement rule of 0.21 item 49 keeps the measures of the more general templates.
   First concrete case (review of 0.21 patch 42): the light-curtain cable into a safety PLC —
   cable tampering (T-009) and suppressing the safety signal (T-010) are two threats, not
-  one. 0.21 patch 43 covers the case where both are assumptions (the safety template wins
-  and carries the cable measures); still open: both set by the analyst (`location:
-  field_cable` and `safetyFunction: emergency_stop`) — a tie on facts, catalogue order gives
-  T-009, the safety measures stay in the create-threat dialog; and a set location against an
-  assumed safety context (the fact wins alone).
+  one. 0.21 patches 43 / 44 keep the safety measures on that flow whatever is set or assumed
+  (a matching `safetyFunction` template's measures go to the winner; on a tie on facts the
+  safety template wins and carries the others' measures) — one threat with both sets of
+  measures, not two threats; the threat text still names one of them.
 - **Rating suggestions** (model field purpose phase 3: suggestions from a validated hint
   table, starting with the window of opportunity; report "rating basis") — additive, they
   change values only of new ratings and need the hint table (D6).
