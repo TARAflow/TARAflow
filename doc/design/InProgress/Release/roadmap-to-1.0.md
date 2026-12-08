@@ -369,6 +369,12 @@ Designs: `doc/design/Open/Threat/transducer-threat-catalogue-design.md` (phase 0
   to add them to existing projects. A threat on an actuator, or on a command flow into one,
   now also links the assets of what the actuator moves (assets on its physical output and on
   the world element it reaches), in both methods.
+- Release note (all safety functions reach the safety threats, patch 45): the catalogue's
+  safety-signal threats now cover every safety function a data flow can name — fire & gas
+  detection, limit switches, motor protection and "custom" were left out before (two values
+  the catalogue tested did not exist). On regeneration such flows get the safety-signal
+  integrity threat, and fire & gas / custom flows the disruption threat (the SmokeDetector
+  and Headlamp examples: 49 threats).
 - Release note (safety-signal measures, patches 43 / 44): a data flow carrying or feeding a
   safety function keeps the measures for the safety signal's integrity whatever else its
   threat is about — for example a light-curtain cable out of an enclosure proposes both the
@@ -664,7 +670,11 @@ Designs: `doc/design/Open/Threat/transducer-threat-catalogue-design.md` (phase 0
     T-010 / T-007 list `overspeed_protection` and `fire_suppression`, values the flow's
     `safetyFunction` enum does not have; `limit_switch`, `fire_gas` and `motor_protection`
     match no template. Align the lists with the enum (results change only for flows with
-    those values).
+    those values). Done in patch 45: integrity (T-010 / T-007) for every safety function,
+    disruption (D-005 / D-004) for emergency stop, safety gate, fire & gas (as the flow's
+    documentation says) and `custom` (worst case); guard `catalog-safety-function-values.test.ts`.
+    Not done: a spoofing template for fire & gas (false alarm — the flow's documentation names
+    S + D) → 0.22 with the other catalogue additions.
 - **EMB3D hardware templates** (EMB-2a, same doc §4.5): TID-103 microarchitectural side
   channels (`chipType: som`), TID-105 fault injection (ChipBoundary, `tamperProtection`),
   TID-118 electrical damage through a peripheral port (Interface `usb`). Physical attacks —

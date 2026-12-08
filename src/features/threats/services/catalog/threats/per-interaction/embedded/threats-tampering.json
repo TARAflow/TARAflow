@@ -98,13 +98,7 @@
       "strideCategory": "T",
       "perspective": "receiver",
       "context": {
-        "safetyFunction": [
-          "emergency_stop",
-          "safety_gate",
-          "pressure_relief",
-          "overspeed_protection",
-          "fire_suppression"
-        ]
+        "safetyFunction": ["emergency_stop", "safety_gate", "pressure_relief", "limit_switch", "fire_gas", "motor_protection", "custom"]
       },
       "mitigations": ["M-T-011", "M-T-001", "M-T-002"],
       "verifications": ["V-T-007", "V-T-001", "V-T-002"],
