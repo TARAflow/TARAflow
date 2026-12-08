@@ -63,5 +63,5 @@ fix counts like a dialog. Changes of scope (a cut, a new item) are written here 
 - [ ] 41. Missing DFD image rendered once the DFD tab is shown; Doc tab says why (0.20 manual test)
 - [ ] 42. Two files with the same project id — notice (0.20 manual test)
 - [ ] 43. Audit tab: discard the changes of the project file (0.20 manual test)
-- [ ] 44. Asset tab grouped by system asset (design decisions G1, G3 – G7, then the view)
+- [ ] 44. Asset tab grouped by system asset (design decisions G1, G3 – G7, then the view) — decisions and `systemGroupsOf` done (47); open: the view, the ESE laser cell as reference, G1 check
 - [ ] 45. Release: notes, examples saved again, manual test, tag

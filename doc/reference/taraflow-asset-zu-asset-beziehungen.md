@@ -252,8 +252,9 @@ Stufe 2: Domain Extensions
 > `held_by` sagt, *wer* die Daten verwahrt — nicht, wer sie nutzt (`required_by`,
 > `configures`), und nicht, wem sie im Sinn einer Person oder Organisation gehören (nicht
 > modelliert). Abhängigkeitsrichtung: die Daten hängen vom System ab (Quelle hängt vom Ziel
-> ab, wie `hosted_on`). Die Gruppierung des Asset-Tabs nach System ordnet damit Daten zu,
-> die keine Function erzeugt oder ändert (`asset-tab-system-grouping-design.md`, R5). In
+> ab, wie `hosted_on`). Die Gruppierung des Asset-Tabs nach System ordnet Daten nur über
+> `held_by` zu; Daten ohne diese Beziehung erscheinen als *nicht zugeordnet*
+> (`asset-tab-system-grouping-design.md`, R5). In
 > 0.21 ohne Schema-Version ergänzt: ältere Versionen behalten die Kante und melden sie als
 > unzulässig.
 

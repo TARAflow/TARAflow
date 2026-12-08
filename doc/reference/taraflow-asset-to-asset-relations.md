@@ -252,8 +252,8 @@ Tier 2: Domain Extensions
 > `held_by` says *who keeps* the data, not who uses it (`required_by`, `configures`) or
 > who owns it in the sense of a person or organisation (not modelled). Dependency
 > direction: the data depends on the system (source depends on target, like `hosted_on`).
-> The Asset tab grouping by system uses it to place data no function creates or modifies
-> (`asset-tab-system-grouping-design.md`, R5). Added in 0.21 without a schema version:
+> The Asset tab grouping by system places data only by `held_by`; data without it is shown
+> as *not assigned* (`asset-tab-system-grouping-design.md`, R5). Added in 0.21 without a schema version:
 > older versions keep the edge and report it as not allowed.
 
 **Data → Human:**

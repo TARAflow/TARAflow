@@ -1,6 +1,6 @@
 # TARAflow — Asset tab grouped by system asset
 
-**Status:** draft v0.3 · 2026-12-08 · planned for 0.21 · v0.3: FR-G5 done (0.21 patch 46) — `held_by` in the rules, not KERN, inverse *holds*, InfoDisc / Tampering / DoS, dependency direction *source depends on target* (process view D10) · v0.2: G2 decided — `held_by`,
+**Status:** v0.4 · 2026-12-08 · planned for 0.21 · v0.4: G1, G3 – G7 decided, R4 dropped — data only by `held_by` (user 2026-12-08); FR-G1 `systemGroupsOf` done (0.21 patch 47) · v0.3: FR-G5 done (0.21 patch 46) — `held_by` in the rules, not KERN, inverse *holds*, InfoDisc / Tampering / DoS, dependency direction *source depends on target* (process view D10) · v0.2: G2 decided — `held_by`,
 not `belongs_to` (user 2026-11-26) · v0.1: idea Juergen (2026-11-26), first cut from the
 discussion of the same day · the open decisions in §5 must be settled before any code.
 
@@ -70,8 +70,8 @@ D20 sections and only name each section by the system asset linked to its multip
 | R1 | A **system asset with no system asset above it** (no incoming `integrates`) is a group. A system integrated by another is a sub-group of it (one level deep in the first cut — G5). |
 | R2 | A **function** belongs to the system that `implements` it (or that it is `implemented_by`). |
 | R3 | A **process** belongs to the system it `runs_on`. |
-| R4 | A **data asset** belongs to the system of the functions that `create` or `modify` it (R2). Reading alone does not assign it. |
-| R5 | An **explicit data → system relation** `held_by` (G2) overrides R4. |
+| R4 | ~~A **data asset** belongs to the system of the functions that `create` or `modify` it (R2). Reading alone does not assign it.~~ **Dropped (user 2026-12-08):** no assignment from the functions that use a data asset — not even `creates` / `modifies`; the examples model data with `required_by` / `configures` only, and a guess would put shared configuration into one system. |
+| R5 | A **data asset** belongs to the system it is `held_by` (G2) — the only rule for data. Data without `held_by` goes to *Not assigned* (R7). |
 | R6 | An asset that R2–R5 give to **several systems** appears in each of them, marked *shared*, and once in a *Shared* section (as D20 does) — G3. |
 | R7 | An asset that no rule assigns goes to **Not assigned**. This section is also a modelling hint: it shows the relations that are missing. |
 | R8 | **Imported assets without relations** fall back to their component instance (`importedFrom`) as the group. |
@@ -82,13 +82,13 @@ D20 sections and only name each section by the system asset linked to its multip
 
 | ID | Question | Options | Recommendation |
 |---|---|---|---|
-| G1 | Relation to the D20 grouping | (a) a second grouping mode next to D20 (switch *by diagram* / *by system*); (b) no new mode: D20 sections named by a system asset linked to the multiprocess / component instance; (c) replace D20 | (a) for leveled and classic DFDs alike, D20 stays the default where it applies today. Decide after looking at one real machine TARA in both views — if (b) answers the question, take (b). |
+| G1 | Relation to the D20 grouping | (a) a second grouping mode next to D20 (switch *by diagram* / *by system*); (b) no new mode: D20 sections named by a system asset linked to the multiprocess / component instance; (c) replace D20 | **Decided (user 2026-12-08): (a)**, the pure function with tests first, then the view. The switch is built for more than two modes, so a later mode *by process* (process assets, orthogonal to the system) needs no change of the toolbar. Checked at the end on a real machine TARA; where projects with one page per subsystem need it, (b) is added on top (D20 sections named by their system). |
 | G2 | Explicit data → system assignment | **Decided (user 2026-11-26): a new relation type `held_by`** (data → system: the system holds the data and is in charge of protecting it; inverse name *holds*). Additive type, no schema version — as D12 of the process view. Not taken: `belongs_to` (already means ownership / data subject, data → human); `owns_by` / `owned_by` (not idiomatic, or reads as ownership by a person or organisation, the concept kept out in §9, and clashes with `owns` of human → physical); `configures` only (wrong for most data); a new field on the asset (contradicts D1, needs a field-purpose register entry). | — |
-| G3 | An asset in several systems | (a) in each system, marked *shared*, plus a *Shared* section; (b) only in *Shared*; (c) in the first system only | (a) — hiding it in one place hides a dependency between subsystems. |
-| G4 | Presentation inside a group | (a) indented rows in the existing table (system, then functions, then data); (b) a sub-accordion per system; (c) a tree column | (a): one table, sorting and filters keep working. |
-| G5 | Depth of `integrates` | (a) one level (system → subsystem); (b) any depth | (a) in the first cut; deeper nesting when a reference project needs it. |
-| G6 | Where the setting lives | (a) a switch in the Asset tab toolbar, remembered per viewer; (b) a project setting in the file | (a) — a view setting does not belong in the file (no audit noise). |
-| G7 | Component import | (a) no change — R8 groups by instance; (b) the import creates or links a system asset for the instance and relates the component's functions to it | (a) first. (b) changes the import (and the snapshot) and is a component-TARA decision of its own. |
+| G3 | An asset in several systems | (a) in each system, marked *shared*, plus a *Shared* section; (b) only in *Shared*; (c) in the first system only | **Decided (user 2026-12-08): (a)** — hiding it in one place hides a dependency between subsystems. |
+| G4 | Presentation inside a group | (a) indented rows in the existing table (system, then functions, then data); (b) a sub-accordion per system; (c) a tree column | **Decided (user 2026-12-08): (a)** — one table, sorting and filters keep working. |
+| G5 | Depth of `integrates` | (a) one level (system → subsystem); (b) any depth | **Decided (user 2026-12-08): (a)** — deeper nesting when a reference project needs it; until then deeper systems sit under their topmost system. |
+| G6 | Where the setting lives | (a) a switch in the Asset tab toolbar, remembered per viewer; (b) a project setting in the file | **Decided (user 2026-12-08): (a)** — a view setting does not belong in the file (no audit noise). |
+| G7 | Component import | (a) no change — R8 groups by instance; (b) the import creates or links a system asset for the instance and relates the component's functions to it | **Decided (user 2026-12-08): (a)** — (b) changes the import (and the snapshot) and is a component-TARA decision of its own. |
 
 ## 6. Requirements
 
@@ -104,15 +104,21 @@ D20 sections and only name each section by the system asset linked to its multip
 
 ## 7. Steps
 
-1. Settle G1 and G3–G7 (G1 with one real machine TARA in front of us); G2 is decided.
-2. `systemGroupsOf` with unit tests: system with functions and data, data shared by two
+1. ~~Settle G1 and G3–G7; G2 is decided.~~ Done 2026-12-08 (§5); G1 is checked once more on a
+   real machine TARA at the end.
+2. ~~`systemGroupsOf` with unit tests: system with functions and data, data shared by two
    systems, a function without a system, `integrates` one level, imported assets without
-   relations (R8), relations that point to deleted assets.
+   relations (R8), relations that point to deleted assets.~~ Done in 0.21 patch 47
+   (`features/assets/utils/asset-system-groups.ts`): deeper `integrates` placed under the
+   topmost system, a sub-system integrated by two systems is shared, an `integrates` cycle
+   stays visible; *shared* rows stay in their systems and appear once more in *Shared*.
 3. Asset tab: switch, sections, indented rows, *Not assigned* with its hints.
 4. ~~`held_by` (FR-G5) — rules, i18n, documents; validator test for older files.~~ Done in
    0.21 patch 46.
 5. Example project: one of the TARAflow_Examples gets system assets and relations, so the
-   view has a reference (no change of threat results).
+   view has a reference (no change of threat results). **Decided (user 2026-12-08):** a
+   project with several systems on one page — the ESE laser cell (today one system asset,
+   SY-001; it needs the cell's other systems and `held_by` for its data).
 6. Results dump of all examples: SAME; component tests for the switch and the sections.
 
 ## 8. Definition of done
