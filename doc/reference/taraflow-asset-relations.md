@@ -1315,18 +1315,20 @@ System "Safety Controller"
 
 ### Threat derivation
 
-> **Not implemented (corrected 2026-11-14, 0.19):** no code reads `isSafetyFunction`;
-> setting it changes nothing. Threats on safety functions are ordered through the
-> safety chain instead — a hazard target / physical impact of the linked asset
-> (`getThreatPriority`, safety model v9). The intent below is kept as design, see
-> `doc/design/Open/Risk/model-field-purpose-and-rating-context-design.md`.
+Since 0.21 (barrier design §4a, S10) a safety function is a Function Asset that
+**`mitigates`** a hazard — not a flag (`isSafetyFunction` is retired). It changes **no
+STRIDE category**: no T / D / S set is forced onto it or its elements. Instead the app
+layer marks it and the assets serving it (`AssetReference.safetyFunction`,
+`servesSafetyFunctionIds`: the assets it is `implemented_by` and the data that
+`configures` it or is `required_by` it, one hop), and threat generation reads that:
 
-Intended for Function Assets with `isSafetyFunction: true` (not implemented):
-the following threats prioritized automatically:
-
-- **Tampering (integrity):** manipulation of the function logic or parameters
-- **Denial of service (availability):** deactivation or interruption of the function
-- **Spoofing:** faking a validated safety function
+- **Priority:** a threat on an asset serving a safety function of irreversible or fatal
+  severity is in the safety tier (`getThreatPriority`), like one on the safety function.
+- **Catalogue context:** a data flow linked to such an asset — or delivering to an element
+  linked to one — matches the templates for safety-function flows (`safetyFunction`: T-010
+  / D-005 per element, T-007 / D-004 per interaction) as an assumption while its own
+  `safetyFunction` is unset; a value set on the flow wins, `none` included.
+- **Trace:** the threat dialog names the safety functions a threat can defeat.
 
 ### Note on the hierarchy
 

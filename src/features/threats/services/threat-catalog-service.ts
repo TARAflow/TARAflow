@@ -168,6 +168,14 @@ export interface MatchScope {
    * a set location is the analyst's fact and wins.
    */
   crossesPhysicalBoundary?: boolean;
+  /**
+   * Derived safety context (barrier design §4a, FR-S11): the element is
+   * linked to a safety function or an asset serving one. A template asking
+   * for `safetyFunction` matches it while the flow's own `safetyFunction` is
+   * unset — an assumption (FX-7), ranked below a fact; a hand-set value wins
+   * in both directions, "none" included (S11 (a)).
+   */
+  safetyContext?: boolean;
   edge?: Record<string, unknown> | null;
   peer?: { elementType?: string; props: Record<string, unknown> | null } | null;
 }
@@ -434,7 +442,8 @@ export function contextMatch(
 
   if (safetyFunction?.length) {
     const v = elementProps?.["safetyFunction"] as string | undefined;
-    if (!v || !safetyFunction.includes(v)) return no;
+    if (UNSET(v) && scope?.safetyContext === true) assumed++;
+    else if (!v || !safetyFunction.includes(v)) return no;
   }
 
   if (accessMode?.length) {

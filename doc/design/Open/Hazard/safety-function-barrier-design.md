@@ -302,3 +302,45 @@ older release refuses a 0.21 file instead of mishandling it.
 - Test: `en50742-safety-function-scope.golden.test.ts` — a model built for the test
   (barrier vs. cause vs. guard only vs. dangling only) and the compliance-report path relevance on a
   fixture; mutation-checked (fallback always, group check, hazard check).
+
+**Step 7 — the safety-function context in threat generation (0.21 patch 42, progress item 22, FR-S10 / FR-S11):**
+
+- FR-S10, app layer: `buildAssetDataReference` takes the asset relations and marks
+  `AssetReference.safetyFunction` (`mitigatedHazardIds`, `severity` = barrier severity, M4)
+  on a function asset that mitigates a hazard of the project, and `servesSafetyFunctionIds`
+  on the assets serving one — M3: the target of `implemented_by` / the source of
+  `implements`; M3b: data that `configures` it or is `required_by` it. One hop, no closure;
+  no S6 fallback (that one is the EN 50742 scope's). Derived, never stored. A dangling
+  `mitigates` edge is dropped in `buildAssetHazardLinks` (no barrier, no raw id in the
+  hazard column).
+- S10 — no STRIDE change: the generators' category sets are untouched; the golden test
+  compares them with and without the barrier, per element and per interaction.
+- Context match (FR-S11): `MatchScope.safetyContext`. A template asking for
+  `safetyFunction` matches a flow without its own value as an **assumption** (FX-7, ranked
+  below a fact): per element T-010 / D-005, per interaction (receiver) T-007 / D-004. S11
+  (a): a value set on the flow wins in both directions, `none` included. **Decision (for
+  review):** a flow has the context when the flow itself **or the element it delivers to**
+  is linked to a safety function or an asset serving one — in both methods
+  (`safetyFunctionsOfFlow`); commands and parameters into a safety function's element can
+  defeat it, the direction of the EN 50742 path search. The assumed kind is "any" — the
+  model does not say which kind of safety function it is, so every `safetyFunction`
+  template may match (worst case).
+- Priority: `getThreatPriority` puts a threat on an asset serving a safety function in the
+  safety tier when the served function's severity is irreversible or worse. **Decision
+  (for review):** the served function's severity, not always "irreversible" as §4a says —
+  an asset serving a minor-severity safety function would otherwise rank above the safety
+  function itself.
+- Trace: `threatSafetyFunctionIds` (derived from the threat's linked assets); the threat
+  dialog shows "Can defeat safety function: …" (`threat-safety-functions`). The report
+  chain (FR-S8) follows with step 9.
+- Not in this step: the S11 finding "linked to a safety function, but marked not
+  safety-relevant" (hand-set `none` vs. derived context) → with step 6 (graph marker) or
+  0.22; the element marks `safetyRelevant` on interfaces / boundaries are not read by the
+  context yet.
+- Found: T-010 / T-007 list `overspeed_protection` and `fire_suppression`, which the flow's
+  `safetyFunction` enum does not have; `limit_switch`, `fire_gas` and `motor_protection`
+  match no template → progress item 50.
+- Results dump: no change — no example has a `mitigates` edge (step 10).
+- Test: `safety-function-context.golden.test.ts` — a machine with a safety function, its
+  implementing process and its configuration data; mutation-checked (assumption, `none`,
+  priority, `implemented_by`, `configures`, the flow's target, dangling edge).

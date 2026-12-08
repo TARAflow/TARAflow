@@ -55,6 +55,7 @@ import { shouldEliminateThreat } from "../threat-elimination-filter";
 import { isPhysicalCoupling, isPhysicalWorld } from "../physical-coupling-scope";
 import { buildTransducerContext, impactAnchorIds, isVariantBSensor, SENSOR_SURFACE_STRIDE, strideBaseFor } from "../transducer/transducer-context";
 import type { MatchScope } from "../threat-catalog-service";
+import { safetyFunctionsOfElement, safetyFunctionsOfFlow } from "../../utils/threat-asset-utils";
 import {
   getImplementedMitigationHints,
   mergeMitigationHints,
@@ -98,14 +99,29 @@ export function isEeToEeFlow(
  */
 export function elementMatchScope(
   element: { id: string; type: string },
-  project: Pick<ThreatProjectData, "dfdGraph">,
+  project: Pick<ThreatProjectData, "dfdGraph"> & Partial<Pick<ThreatProjectData, "assetDataRef">>,
 ): MatchScope | undefined {
+  // §4a (FR-S11): linked to a safety function or an asset serving one; a
+  // flow also through the element it delivers to (safetyFunctionsOfFlow)
+  const served =
+    element.type === "DataFlow"
+      ? safetyFunctionsOfFlow(element.id, project.dfdGraph?.connectionsById?.get(element.id)?.to, project.assetDataRef)
+      : safetyFunctionsOfElement(element.id, project.assetDataRef);
+  const safety = served.length > 0 ? { safetyContext: true } : {};
   // R-4: a flow out of an enclosure — the same fact per interaction sees
-  if (element.type === "DataFlow")
-    return project.dfdGraph?.dataFlowAnalysis?.get(element.id)?.crossesPhysicalBoundary ? { crossesPhysicalBoundary: true } : undefined;
-  if ((element.type !== "Sensor" && element.type !== "Actuator") || !project.dfdGraph) return undefined;
-  const edge = buildTransducerContext(project.dfdGraph, element.id)?.inboundEdge;
-  return edge ? { edge } : undefined;
+  if (element.type === "DataFlow") {
+    const scope = {
+      ...(project.dfdGraph?.dataFlowAnalysis?.get(element.id)?.crossesPhysicalBoundary ? { crossesPhysicalBoundary: true } : {}),
+      ...safety,
+    };
+    return Object.keys(scope).length > 0 ? scope : undefined;
+  }
+  const edge =
+    (element.type === "Sensor" || element.type === "Actuator") && project.dfdGraph
+      ? buildTransducerContext(project.dfdGraph, element.id)?.inboundEdge
+      : undefined;
+  const scope = { ...(edge ? { edge } : {}), ...safety };
+  return Object.keys(scope).length > 0 ? scope : undefined;
 }
 
 export function buildElementToAssetsIndex(

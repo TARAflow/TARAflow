@@ -5,7 +5,7 @@ weight, so the progress after each patch is a count, not an estimate (user 2026-
 is ticked in the patch that finishes it. The weights are rough on purpose: a transducer phase-0
 fix counts like a dialog. Changes of scope (a cut, a new item) are written here and in §3.2.
 
-**Status:** 2026-12-08 · 27 of 49 done (55 %) · row 1: 10 of 10 (complete) · row 2: 17 of 19
+**Status:** 2026-12-08 · 28 of 50 done (56 %) · row 1: 10 of 10 (complete) · row 2: 18 of 21
 
 ## Row 1 — fence-bound (cannot move)
 
@@ -33,7 +33,7 @@ fix counts like a dialog. Changes of scope (a cut, a new item) are written here 
 - [x] 19. ChipBoundary F-3 — checked, no duplicate (golden test 21); the unreachable side-channel templates it missed → 47
 - [x] 20. Barrier step 3 — resolver source "barrier" (M4) (38)
 - [x] 21. Barrier step 4 — EN 50742 scope from safety functions, S6 fallback (39; switch only on a real safety function after review: 41)
-- [ ] 22. Barrier step 7 — safety-function context in threat generation (FR-S10, FR-S11)
+- [x] 22. Barrier step 7 — safety-function context in threat generation (FR-S10, FR-S11) (42)
 - [x] 23. R-11 `authenticatorStorage: none` (dismissal step 7, D5) (19)
 - [x] 24. Catalogue fix of gap template I-001 + consistency test (dismissal step 1) (18)
 - [ ] 25. `held_by` (additive A2A type)
@@ -41,6 +41,7 @@ fix counts like a dialog. Changes of scope (a cut, a new item) are written here 
 - [x] 47. Unreachable ChipBoundary side-channel templates I-014 – I-016 (review of patch 21): one template per chip type, SCA-001 – 004 by chip type; guard test for templates that can never win (33 older ones frozen as known → 48); side-channel protection marks without SCA-004 (certified) and SCA-003 (basic) (29)
 - [x] 48. The 33 unreachable templates (review of patch 29): manual alternatives in the create-threat dialog, not retired; the 7 that lost measures merged into their winners; guard fails on a lost measure; side-channel protection tooltips (30)
 - [x] 49. Displacement rule (review of patch 30): a template that wins a slot proposes the measures of every more general template it displaces — gap templates (T-005 on chip boundaries first) and specific templates; guard with the real matcher, seven measures not inherited with reasons; replaces the same-keys check of 48 (31)
+- [ ] 50. `safetyFunction` values of T-010 / T-007 against the flow enum: `overspeed_protection` / `fire_suppression` do not exist, `limit_switch` / `fire_gas` / `motor_protection` match no template (found in patch 42)
 
 ## Row 3 — UI / workflow
 

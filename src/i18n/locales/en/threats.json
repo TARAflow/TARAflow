@@ -280,6 +280,7 @@
         "applyEdit": "Apply",
         "cancelEdit": "Cancel",
         "customized": "customized",
+        "safetyFunctions": "Can defeat safety function: {{list}}",
         "proposedMitigations": "Proposed Mitigations",
         "proposedVerifications": "Proposed Verifications",
         "followsMitigations": "follow mitigations automatically",

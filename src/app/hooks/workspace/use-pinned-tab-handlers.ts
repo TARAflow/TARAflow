@@ -240,6 +240,8 @@ export function usePinnedTabHandlers({
             purged.assets.assets,
             buildAssetHazardLinks(purged.hazards ?? null),
             purged.assets.configuration?.impactScale ?? "4-level",
+            undefined,
+            purged.assets.relations,
           )
         : undefined;
       // The purged DFD is saved: a graph built here brings its derived

@@ -96,6 +96,7 @@ import {
 import { computeAllMitigationCoverage } from "shared/utils/mitigation-coverage";
 import { ReviewBadge, SourceBadge, compareThreatsByLabel } from "../../components/shared/threat-table-utils";
 import { releaseRetainedThreat } from "../../services/threat-generation-drift";
+import { threatSafetyFunctionIds } from "../../utils/threat-asset-utils";
 import { ElementInfoButton } from "shared/components/element-info-button";
 
 // ==================== PROPS ====================
@@ -1199,6 +1200,21 @@ export const ThreatEvalDialog: React.FC<ThreatEvalDialogProps> = ({
                         );
                       })}
                     </Stack>
+                    {(() => {
+                      // FR-S11 trace: the safety functions this threat can defeat
+                      const sfNames = threatSafetyFunctionIds(currentThreat, assetDataRef)
+                        .map((id) => assetDataRef.assets.find((a) => a.id === id))
+                        .filter((a): a is AssetReference => Boolean(a))
+                        .map(formatAssetLabel);
+                      return sfNames.length > 0 ? (
+                        <Typography variant="caption" color="warning.dark" sx={{ display: "block", mt: 0.75 }} data-testid="threat-safety-functions">
+                          {t("tabs.threats.dialog.safetyFunctions", {
+                            defaultValue: "Can defeat safety function: {{list}}",
+                            list: sfNames.join(", "),
+                          })}
+                        </Typography>
+                      ) : null;
+                    })()}
                   </Box>
                 );
               })()}

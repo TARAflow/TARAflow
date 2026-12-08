@@ -1316,18 +1316,24 @@ System "Safety Controller"
 
 ### Threat-Ableitung
 
-> **Nicht umgesetzt (korrigiert 2026-11-14, 0.19):** kein Code liest `isSafetyFunction`;
-> das Häkchen bewirkt nichts. Threats auf Safety-Funktionen werden stattdessen über
-> die Safety-Kette sortiert — Hazard-Ziel / physischer Impact des verknüpften Assets
-> (`getThreatPriority`, Safety-Modell v9). Die Absicht unten bleibt als Entwurf, siehe
-> `doc/design/Open/Risk/model-field-purpose-and-rating-context-design.md`.
+Seit 0.21 (Barrier-Design §4a, S10) ist eine Safety-Funktion ein Function Asset, das eine
+Gefährdung **`mitigates`** — kein Häkchen (`isSafetyFunction` ist stillgelegt). Sie ändert
+**keine STRIDE-Kategorie**: Ihr und ihren Elementen wird kein T-/D-/S-Satz aufgezwungen.
+Stattdessen markiert die App-Schicht sie und die Assets, die ihr dienen
+(`AssetReference.safetyFunction`, `servesSafetyFunctionIds`: die Assets, durch die sie
+`implemented_by` ist, und die Daten, die sie `configures` oder von ihr `required_by` sind,
+ein Schritt), und die Threat-Generierung liest das:
 
-Vorgesehen für Function Assets mit `isSafetyFunction: true` (nicht umgesetzt):
-folgende Threats automatisch priorisieren:
-
-- **Tampering (Integrity):** Manipulation der Funktionslogik oder -parameter
-- **Denial of Service (Availability):** Deaktivierung oder Unterbrechung der Funktion
-- **Spoofing:** Vortäuschen einer validierten Safety Function
+- **Priorität:** Ein Threat auf einem Asset, das einer Safety-Funktion mit irreversibler
+  oder tödlicher Schwere dient, steht in der Safety-Stufe (`getThreatPriority`), wie einer
+  auf der Safety-Funktion selbst.
+- **Katalog-Kontext:** Ein Datenfluss, der mit so einem Asset verknüpft ist — oder an ein
+  damit verknüpftes Element liefert —, trifft die Templates für Safety-Funktions-Flüsse
+  (`safetyFunction`: T-010 / D-005 per Element, T-007 / D-004 per Interaktion) als
+  Annahme, solange sein eigenes `safetyFunction` leer ist; ein am Fluss gesetzter Wert
+  gewinnt, `none` eingeschlossen.
+- **Rückverfolgung:** Der Threat-Dialog nennt die Safety-Funktionen, die ein Threat
+  aushebeln kann.
 
 ### Hinweis zur Hierarchie
 

@@ -129,6 +129,7 @@ function threatProjectOf(project: Project): {
         buildAssetHazardLinks(project.hazards ?? null),
         project.assets?.configuration?.impactScale ?? "4-level",
         project.assets?.configuration?.impactCriteria,
+        project.assets?.relations,
       )
     : undefined;
   // use-dfd-derived-data.ts: dfdReference
@@ -234,6 +235,7 @@ function dumpRisks(project: Project) {
         buildAssetHazardLinks(project.hazards ?? null),
         project.assets?.configuration?.impactScale ?? "4-level",
         project.assets?.configuration?.impactCriteria,
+        project.assets?.relations,
       )
     : undefined;
   const iso = isIsoProject(project) ? computeIsoRisks(project).risks?.risks : undefined;

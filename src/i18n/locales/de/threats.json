@@ -274,6 +274,7 @@
         "applyEdit": "Übernehmen",
         "cancelEdit": "Abbrechen",
         "customized": "angepasst",
+        "safetyFunctions": "Kann Sicherheitsfunktion aushebeln: {{list}}",
         "proposedMitigations": "Vorgeschlagene Gegenmassnahmen",
         "proposedVerifications": "Vorgeschlagene Verifizierungen",
         "followsMitigations": "folgen den Massnahmen automatisch",

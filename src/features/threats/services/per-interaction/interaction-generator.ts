@@ -57,6 +57,7 @@ import {
 import { isPhysicalCoupling } from "../physical-coupling-scope";
 import { classifyTransducerInteraction, physicalStimulusStride } from "../transducer/transducer-interaction";
 import { impactAnchorIds } from "../transducer/transducer-context";
+import { safetyFunctionsOfFlow } from "../../utils/threat-asset-utils";
 
 // ==================== TYPES ====================
 
@@ -668,6 +669,9 @@ export class InteractionThreatGenerator {
       {
         elementType: self.type,
         ...(dataFlow.crossesPhysicalBoundary ? { crossesPhysicalBoundary: true } : {}),
+        // §4a (FR-S11): the flow or the element it delivers to is linked to a
+        // safety function or an asset serving one — as per element
+        ...(safetyFunctionsOfFlow(dataFlow.connectionId, target.id, project.assetDataRef).length > 0 ? { safetyContext: true } : {}),
         edge: flowProps,
         peer: { elementType: other.type, props: ((other as { properties?: unknown }).properties ?? null) as Record<string, unknown> | null },
       },

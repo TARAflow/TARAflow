@@ -93,10 +93,11 @@ export function useAssetDerivedData(activeProject: Project | undefined) {
 
   const impactScale = assetStore?.configuration?.impactScale;
   const impactCriteria = assetStore?.configuration?.impactCriteria;
+  const assetRelations = assetStore?.relations;
   const assetDataRef = useMemo((): AssetDataReference | undefined => {
     if (!assets || assets.length === 0) return undefined;
-    return buildAssetDataReference(assets, hazardRef, impactScale ?? "4-level", impactCriteria);
-  }, [assets, impactScale, impactCriteria, hazardRef]);
+    return buildAssetDataReference(assets, hazardRef, impactScale ?? "4-level", impactCriteria, assetRelations);
+  }, [assets, impactScale, impactCriteria, hazardRef, assetRelations]);
 
   return { graphHazards, graphRegistry, hazardRef, riskAttachments, threatGoalLinks, assetDataRef };
 }

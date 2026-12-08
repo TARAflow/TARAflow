@@ -544,6 +544,7 @@ export function useComponentImport({
                   buildAssetHazardLinks(current.hazards ?? null),
                   store.configuration?.impactScale ?? "4-level",
                   store.configuration?.impactCriteria,
+                  store.relations,
                 )
               : undefined;
           const result = copyInstanceRatings(current, sourceId, instance.id, options, (risk) =>

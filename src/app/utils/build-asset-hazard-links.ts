@@ -112,10 +112,12 @@ export function buildAssetHazardLinks(
       const summary = ensure(rel.from);
       summary.contributesTo.push(link);
       summary.worstSeverity = worse(summary.worstSeverity, inherited);
-    } else if (rel.type === "mitigates") {
+    } else if (rel.type === "mitigates" && itemsById.has(rel.to)) {
       // Barrier (0.21, barrier design M4): the asset prevents the hazard or
       // limits its harm — corrupting it removes the barrier, so it inherits
-      // the hazard's worst severity like a cause, on its own side.
+      // the hazard's worst severity like a cause, on its own side. A dangling
+      // edge (unknown hazard — a validator error) is no barrier: it makes no
+      // safety function (M2, step 7) and lists no raw id.
       const item = itemsById.get(rel.to);
       const inherited = hazardWorstSeverity[rel.to];
       const summary = ensure(rel.from);

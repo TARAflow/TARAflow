@@ -175,6 +175,8 @@ export function buildDfdUpdate(
         assets.assets,
         buildAssetHazardLinks(hazards ?? null),
         assets.configuration?.impactScale ?? "4-level",
+        undefined,
+        assets.relations,
       )
     : undefined;
 
