@@ -1,6 +1,6 @@
 # TARAflow — Asset tab grouped by system asset
 
-**Status:** v0.4 · 2026-12-08 · planned for 0.21 · v0.4: G1, G3 – G7 decided, R4 dropped — data only by `held_by` (user 2026-12-08); FR-G1 `systemGroupsOf` done (0.21 patch 47) · v0.3: FR-G5 done (0.21 patch 46) — `held_by` in the rules, not KERN, inverse *holds*, InfoDisc / Tampering / DoS, dependency direction *source depends on target* (process view D10) · v0.2: G2 decided — `held_by`,
+**Status:** v0.4 · 2026-12-08 · planned for 0.21 · v0.4: G1, G3 – G7 decided, R4 dropped — data only by `held_by` (user 2026-12-08); FR-G1 `systemGroupsOf` done (0.21 patch 47); FR-G2 / FR-G4 the view (patch 48) · v0.3: FR-G5 done (0.21 patch 46) — `held_by` in the rules, not KERN, inverse *holds*, InfoDisc / Tampering / DoS, dependency direction *source depends on target* (process view D10) · v0.2: G2 decided — `held_by`,
 not `belongs_to` (user 2026-11-26) · v0.1: idea Juergen (2026-11-26), first cut from the
 discussion of the same day · the open decisions in §5 must be settled before any code.
 
@@ -112,7 +112,15 @@ D20 sections and only name each section by the system asset linked to its multip
    (`features/assets/utils/asset-system-groups.ts`): deeper `integrates` placed under the
    topmost system, a sub-system integrated by two systems is shared, an `integrates` cycle
    stays visible; *shared* rows stay in their systems and appear once more in *Shared*.
-3. Asset tab: switch, sections, indented rows, *Not assigned* with its hints.
+3. ~~Asset tab: switch, sections, indented rows, *Not assigned* with its hints.~~ Done in 0.21
+   patch 48: the switch *By diagram / By system* in the table toolbar (`ASSET_GROUPINGS` — a
+   mode *by process* is one more entry), kept per project for the session like the filter
+   (G6); one accordion per section, the table inside indented by depth and in hierarchy order
+   (no initial sort; sorting by a column still works), the mark *shared*; the sections are
+   built from all assets and then cut by the filter, so a filter never moves an asset;
+   "Show in table" opens the asset's section. *Not assigned* names the missing relations in
+   its heading — the per-asset hint with a link into the asset graph (FR-G3, SHOULD) is left
+   for after the reference example.
 4. ~~`held_by` (FR-G5) — rules, i18n, documents; validator test for older files.~~ Done in
    0.21 patch 46.
 5. Example project: one of the TARAflow_Examples gets system assets and relations, so the

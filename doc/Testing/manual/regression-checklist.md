@@ -105,6 +105,9 @@ Mark each row: OK, or a deviation with a note (screenshot, finding text, console
 | AST-12 | Pan the asset graph far to the right. | Category labels stay visible at the left edge, not hidden by nodes. |
 | AST-13 | Asset graph → "Relations" menu. | Ticks "DFD element", "Asset", "Hazard", all set. Unticking one hides the assets and hazards that have that kind of relation; button shows "Relations: filtered (n)". "Show all" resets. Project without hazards: no "Hazard" tick. |
 | AST-14 | SmokeDetector-leveled copy: set one hazard to "Out of scope" in the Hazard tab, then open the asset graph with hazards shown. | Counter "… of 4 hazards"; the out-of-scope hazard is not shown. |
+| AST-15 | SmokeDetector → Assets → "Grouping": "By system". | Sections SY-001 Controller unit (FU-002, FU-003 indented under it) and SY-002 Optical sensor head (FU-001); then "Not assigned" (processes and data — no `held_by` / `runs_on` yet) and the other asset groups. "By diagram" brings the old view back. |
+| AST-16 | Same project: give a data asset `held_by` SY-001 in the asset graph, then a second `held_by` SY-002. | First it moves under SY-001 (indented); with the second it shows in both systems with the mark "shared" and once more under "Shared". No threat or risk changes. |
+| AST-17 | "By system" set, switch tabs, open another project and back. | The grouping stays for the project during the session; the other project starts "By diagram"; the file is not marked as changed. |
 
 ## Hazards
 

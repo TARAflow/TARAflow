@@ -380,6 +380,12 @@ Designs: `doc/design/Open/Threat/transducer-threat-catalogue-design.md` (phase 0
   system as *holds*). No threat or risk changes; the Asset tab grouping by system will use
   it. A file with this relation opened in an older version keeps the edge and shows it as
   a relation not allowed for data → system — no schema version.
+- Release note (Asset tab grouped by system, patch 48): the asset table toolbar has a switch
+  *By diagram / By system*. *By system* shows one section per system asset with its
+  functions (`implements`), processes (`runs_on`) and data (`held_by`) indented under it,
+  assets in several systems marked *shared* and listed once more under *Shared*, imported
+  assets without a system under their component, the rest under *Not assigned*. A view
+  only: nothing in the file changes, no threat or risk result.
 - Release note (safety-signal measures, patches 43 / 44): a data flow carrying or feeding a
   safety function keeps the measures for the safety signal's integrity whatever else its
   threat is about — for example a light-curtain cable out of an enclosure proposes both the

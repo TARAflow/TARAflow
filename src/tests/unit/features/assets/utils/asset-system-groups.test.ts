@@ -112,6 +112,19 @@ describe("systemGroupsOf", () => {
     });
   });
 
+  it("an asset of a system and of its sub-system appears once in the section", () => {
+    const assets = [asset("SY-001", "system"), asset("SY-002", "system"), asset("FU-001", "function")];
+    const relations = [
+      rel("SY-001", "integrates", "SY-002"),
+      rel("SY-001", "implements", "FU-001"),
+      rel("SY-002", "implements", "FU-001"),
+    ];
+    expect(picture(systemGroupsOf(assets, relations))).toEqual({
+      "system:SY-001": ["SY-001@0", "FU-001@1*", "SY-002@1"],
+      shared: ["FU-001@0*"],
+    });
+  });
+
   it("a sub-system integrated by two systems is shared; an integrates cycle stays visible", () => {
     const shared = systemGroupsOf(
       [asset("SY-001", "system"), asset("SY-002", "system"), asset("SY-003", "system")],

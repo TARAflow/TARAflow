@@ -21,7 +21,8 @@
 //
 // Rows inside a section are indented (G4): the system at depth 0, its own
 // functions, processes and data at depth 1, a sub-system at depth 1 with its
-// members at depth 2. Relations to deleted assets are ignored.
+// members at depth 2. An asset appears at most once per section. Relations
+// to deleted assets are ignored.
 
 import { compareDisplayIds, type A2ARelation, type AssetGroup } from "shared";
 
@@ -191,7 +192,11 @@ export function systemGroupsOf<A extends SystemGroupAsset>(
       rows.push(row(sub, 1));
       for (const m of membersOf.get(sub.id) ?? []) rows.push(row(m, 2));
     }
-    sections.push({ key: `system:${top.id}`, kind: "system", systemId: top.id, rows });
+    // an asset of the system and of one of its sub-systems: once, at the
+    // first place (one table row per asset — the table keys rows by id)
+    const seen = new Set<string>();
+    const unique = rows.filter((r) => !seen.has(r.asset.id) && !!seen.add(r.asset.id));
+    sections.push({ key: `system:${top.id}`, kind: "system", systemId: top.id, rows: unique });
   }
 
   const shared = assets.filter((a) => sharedIds.has(a.id)).sort(byMemberOrder);

@@ -125,7 +125,8 @@ interface AssetTabView {
 }
 
 const DEFAULT_VIEW: AssetTabView = {
-  table: { factorsVisible: false, reviewOnly: false },
+  // grouping: by diagram until the analyst switches (G1, G6 — never in the file)
+  table: { factorsVisible: false, reviewOnly: false, grouping: "diagram" },
   filter: NO_ASSET_FILTER,
 };
 
@@ -974,7 +975,10 @@ export const AssetsTab: React.FC<AssetTabProps> = ({
               groups={project.dfdTableGroups}
               assets={shownAssets}
               highlightRequest={tableHighlightRequest}
-              renderTable={(groupAssets, groupKey) => (
+              grouping={tableView.grouping}
+              allAssets={assetData.assets}
+              relations={assetData.relations}
+              renderTable={(groupAssets, groupKey, layout) => (
                 <AssetTable
                   assets={groupAssets}
                   configuration={assetData.configuration}
@@ -988,6 +992,7 @@ export const AssetsTab: React.FC<AssetTabProps> = ({
                   highlightRequest={tableHighlightRequest}
                   autoHeight={groupKey !== ""}
                   view={tableView}
+                  rowLayout={layout}
                 />
               )}
             />
