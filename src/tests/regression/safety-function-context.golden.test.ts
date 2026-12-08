@@ -13,6 +13,9 @@
 //   DF-2 DS-1 → P-1  read parameters    → into the implementing element
 //   DF-3 EE-2 → DS-1 write parameters   → into the configuration data
 //   DF-4 EE-2 → P-2  jog command        → no safety function
+//   PB-1 Safety PLC enclosure around P-1: DF-1 and DF-2 leave it, their
+//   location unset — a field cable is assumed (R-4) next to the assumed
+//   safety context (review of patch 42: two undecided templates per slot)
 //   "Guard stop" (function) mitigates Crush (endangers the operator, fatal).
 //
 // "Without" = the same model before the barrier was modelled (no mitigates).
@@ -37,6 +40,7 @@ const box = (id: string, type: string, label: string, width: number) =>
   `<object label="${label}" type="${type}" id="${id}"><mxCell vertex="1" parent="1" style="rounded=0;dashed=1;"><mxGeometry x="0" y="0" width="${width}" height="900" as="geometry"/></mxCell></object>`;
 const xml = mxfile(page("top", "Machine",
   box("tb", "trustboundary", "Machine", 2000) +
+  box("pb", "physicalboundary", "Safety PLC enclosure", 250) +
   node("p1", "process", "Safety Logic", "P-1", 100) +
   node("p2", "process", "Drive Control", "P-2", 300) +
   node("ds1", "datastore", "Safety Parameters", "DS-1", 500) +
@@ -49,6 +53,7 @@ const xml = mxfile(page("top", "Machine",
 const el = (id: string, displayId: string, name: string, type: string, x: number) => ({ id, displayId, name, type, position: { x, y: 10 }, size: { width: 120, height: 60 }, properties: {} });
 const elements = [
   { ...el("tb", "TB-1", "Machine", "TrustBoundary", 0), size: { width: 2000, height: 900 } },
+  { ...el("pb", "PB-1", "Safety PLC enclosure", "PhysicalBoundary", 0), properties: { boundaryType: "device_enclosure" }, size: { width: 250, height: 900 } },
   el("p1", "P-1", "Safety Logic", "Process", 100),
   el("p2", "P-2", "Drive Control", "Process", 300),
   el("ds1", "DS-1", "Safety Parameters", "DataStore", 500),
@@ -190,5 +195,49 @@ describe("safety-function context in threat generation (barrier step 7)", () => 
     expect(threatSafetyFunctionIds(onStore, assetRef(false))).toEqual([]);
     const onDrive = all(tables).find((t) => anchor(t) === "P-2")!;
     expect(threatSafetyFunctionIds(onDrive, assetRef(true))).toEqual([]);
+  });
+
+  it("undecided slot (review of patch 42): a flow out of the enclosure into the safety function — the safety template wins and carries the cable measures", () => {
+    const crosses = (id: string) => project(true).dfdGraph!.dataFlowAnalysis.get(id)?.crossesPhysicalBoundary;
+    expect([crosses("df1"), crosses("df2"), crosses("df3"), crosses("df4")]).toEqual([true, true, false, false]);
+    const threat = (tables: ThreatTable[], id: string, cat: string) =>
+      all(tables).find((t) => anchor(t) === id && t.strideCategory === cat && (t.interactionContext?.victimRole ?? "target") === "target")!;
+    const ids = (xs: readonly { id?: string }[] | undefined) => (xs ?? []).map((x) => x.id);
+    // per element: T-010 (safety) wins over T-009 (cable), D-005 over D-004 — each with both sets
+    const withSf = perElement(true);
+    const t = threat(withSf, "DF-1", "T");
+    expect(t.templateId).toBe("T-010");
+    expect(ids(t.proposedMitigations)).toEqual(expect.arrayContaining(["M-T-011", "M-T-008", "M-T-009", "M-T-001", "M-T-002"]));
+    expect(ids(t.proposedVerifications)).toEqual(["V-T-007", "V-T-001", "V-T-002", "V-T-006"]);
+    const d = threat(withSf, "DF-1", "D");
+    expect(d.templateId).toBe("D-005");
+    expect(ids(d.proposedVerifications)).toEqual(["V-D-007", "V-D-006", "V-D-001", "V-D-003"]);
+    // without the barrier the cable assumption decides alone, as before
+    expect(threat(perElement(false), "DF-1", "T").templateId).toBe("T-009");
+    expect(ids(threat(perElement(false), "DF-1", "T").proposedMitigations)).not.toContain("M-T-011");
+    expect(threat(perElement(false), "DF-1", "D").templateId).toBe("D-004");
+    // per interaction (receiver): the same — T-007 over T-006, D-004 over D-003
+    const it = threat(perInteraction(true), "DF-1", "T");
+    expect(it.templateId).toBe("T-007");
+    expect(ids(it.proposedMitigations)).toEqual(expect.arrayContaining(["M-T-011", "M-T-008", "M-T-009"]));
+    expect(threat(perInteraction(true), "DF-1", "D").templateId).toBe("D-004");
+    expect(threat(perInteraction(false), "DF-1", "T").templateId).toBe("T-006");
+  });
+
+  it("a fact still decides: a location set on the flow is no assumption, the slot is not undecided", () => {
+    const g = toReferenceGraph(graph);
+    const conn = g.connectionsById.get("df1")!;
+    g.connectionsById.set("df1", { ...conn, properties: { ...(conn.properties ?? {}), location: "field_cable" } });
+    const tables = elementThreatGenerator.generateThreatsForProject(project(true, g), config);
+    // T-009 matches on a fact now (facts 1) — T-010 only on an assumption (facts 0): the cable template wins alone
+    const t = all(tables).find((x) => anchor(x) === "DF-1" && x.strideCategory === "T")!;
+    expect(t.templateId).toBe("T-009");
+    expect((t.proposedMitigations ?? []).map((m) => m.id)).not.toContain("M-T-011");
+    // both set by the analyst: a tie on facts alone is not undecided — catalogue order, no
+    // merge (siblings, roadmap "several threats per slot")
+    g.connectionsById.set("df1", { ...conn, properties: { ...(conn.properties ?? {}), location: "field_cable", safetyFunction: "emergency_stop" } });
+    const both = all(elementThreatGenerator.generateThreatsForProject(project(true, g), config)).find((x) => anchor(x) === "DF-1" && x.strideCategory === "T")!;
+    expect(both.templateId).toBe("T-009");
+    expect((both.proposedMitigations ?? []).map((m) => m.id)).not.toContain("M-T-011");
   });
 });

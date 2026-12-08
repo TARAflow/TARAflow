@@ -139,6 +139,17 @@ safety function (function asset) ---mitigates-----┘
 - **Priority:** the safety function itself already reaches the safety tier through M4
   (`AssetReference.physicalImpact` is the resolved level, `build-asset-data-reference.ts`),
   so the new part is the serving assets: `getThreatPriority` treats an asset serving one like an irreversible physical impact — the safety-direct tier.
+  **Changed in the implementation (0.21 patch 42, agreed in review):** not always
+  "irreversible" but the severity of the served safety function — a serving asset never
+  ranks above the function it serves. Consequence, accepted: when the mitigated hazard has
+  no `endangers` severity, the serving asset does not reach the safety tier.
+- **Which flows get the context (patch 42, agreed in review):** a flow linked to a safety
+  function or a serving asset, or delivering to an element linked to one — the direction of
+  the EN 50742 path search. Not the source side: otherwise every diagnostic flow from the
+  safety PLC to the HMI would get the safety templates. Consequence: the **output** of a
+  safety function (the stop command from the safety PLC to the drive) gets the context only
+  when the drive (or its contactor) is modelled as a serving asset (`implemented_by`, M3 —
+  physical devices with S8 / step 8).
 - **Traceability:** a threat on such an element names the safety function(s) it can
   defeat — for the EN 50742 view, the risk dialog and the report chain of FR-S8
   (hazard → safety function → asset → interface → threat → requirement).
@@ -344,3 +355,19 @@ older release refuses a 0.21 file instead of mishandling it.
 - Test: `safety-function-context.golden.test.ts` — a machine with a safety function, its
   implementing process and its configuration data; mutation-checked (assumption, `none`,
   priority, `implemented_by`, `configures`, the flow's target, dangling edge).
+
+**Step 7 follow-up — the undecided slot (0.21 patch 43, review of patch 42):** the most
+important flow of a machine — the cable from the light curtain into the safety PLC — has
+both assumptions: it leaves an enclosure with its location unset (R-4, field cable) and
+delivers to a safety function's element (safety context). Two sibling templates then tie on
+facts, each matched only through an assumption: T-009 (cable) / T-010 (safety signal), D-004
+/ D-005 (per interaction T-006 / T-007, D-003 / D-004). Before: D went to the cable template
+(more assumptions), T to the cable template (catalogue order) — the safety integrity measure
+M-T-011 (cr-3.1) and V-T-007 were lost on exactly that flow. Now `slotWinner`
+(`threat-catalog-service.ts`): among templates that tie with the first on facts and each
+needed an assumption — the model leaves them undecided — a `safetyFunction` template wins
+(the weightier consequence) and the winner proposes the measures of the other undecided
+templates too. Ties on facts alone stay as before (catalogue order, siblings not merged,
+item 49); a fact still beats an assumption (a location set to `field_cable` makes T-009 win
+alone). Results dump: no change (no example has such a slot). Test: two more cases in
+`safety-function-context.golden.test.ts` (both methods), mutation-checked.

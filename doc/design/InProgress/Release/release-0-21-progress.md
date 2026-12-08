@@ -33,7 +33,7 @@ fix counts like a dialog. Changes of scope (a cut, a new item) are written here 
 - [x] 19. ChipBoundary F-3 — checked, no duplicate (golden test 21); the unreachable side-channel templates it missed → 47
 - [x] 20. Barrier step 3 — resolver source "barrier" (M4) (38)
 - [x] 21. Barrier step 4 — EN 50742 scope from safety functions, S6 fallback (39; switch only on a real safety function after review: 41)
-- [x] 22. Barrier step 7 — safety-function context in threat generation (FR-S10, FR-S11) (42)
+- [x] 22. Barrier step 7 — safety-function context in threat generation (FR-S10, FR-S11) (42; undecided slot safety vs. cable after review: 43)
 - [x] 23. R-11 `authenticatorStorage: none` (dismissal step 7, D5) (19)
 - [x] 24. Catalogue fix of gap template I-001 + consistency test (dismissal step 1) (18)
 - [ ] 25. `held_by` (additive A2A type)

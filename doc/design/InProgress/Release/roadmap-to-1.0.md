@@ -369,6 +369,11 @@ Designs: `doc/design/Open/Threat/transducer-threat-catalogue-design.md` (phase 0
   to add them to existing projects. A threat on an actuator, or on a command flow into one,
   now also links the assets of what the actuator moves (assets on its physical output and on
   the world element it reaches), in both methods.
+- Release note (undecided threats, patch 43): when a flow's threat could be two different
+  catalogue threats and the model decides neither — for example a light-curtain cable that
+  leaves an enclosure without a location and feeds a safety function — the safety threat is
+  chosen and it also proposes the measures of the other one (cable protection next to
+  safety-signal integrity).
 - Release note (safety functions in threat generation, patch 42): the assets serving a
   safety function — the ones implementing it and the data configuring it — now rank
   threats like the safety function itself, and data flows linked to them or delivering to them get the threats
@@ -864,6 +869,13 @@ list — users review once instead of twice; the rest changes no values.
   the T slot from the cable template T-006, 0.21 patch 34). Several threats per slot changes the threat identity (element +
   STRIDE) — a schema and reconciliation question, with a release note. Until then the
   displacement rule of 0.21 item 49 keeps the measures of the more general templates.
+  First concrete case (review of 0.21 patch 42): the light-curtain cable into a safety PLC —
+  cable tampering (T-009) and suppressing the safety signal (T-010) are two threats, not
+  one. 0.21 patch 43 covers the case where both are assumptions (the safety template wins
+  and carries the cable measures); still open: both set by the analyst (`location:
+  field_cable` and `safetyFunction: emergency_stop`) — a tie on facts, catalogue order gives
+  T-009, the safety measures stay in the create-threat dialog; and a set location against an
+  assumed safety context (the fact wins alone).
 - **Rating suggestions** (model field purpose phase 3: suggestions from a validated hint
   table, starting with the window of opportunity; report "rating basis") — additive, they
   change values only of new ratings and need the hint table (D6).

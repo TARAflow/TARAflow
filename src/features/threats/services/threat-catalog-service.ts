@@ -549,6 +549,40 @@ function bySpecificity<T extends { context: TemplateContext }>(
     .map((x) => x.t);
 }
 
+/**
+ * The winner of a slot (findElementTemplate / findInteractionTemplate). As
+ * bySpecificity, with one rule for matches the model leaves undecided
+ * (review of patch 42): when several templates tie with the first on facts
+ * and each of them needed an assumption (FX-7 — an unset location, an unset
+ * safety function), the model does not say which one applies. Then
+ *   - a template asking for `safetyFunction` wins — suppressing or forging a
+ *     safety signal is the weightier consequence (barrier design §4a);
+ *   - the winner proposes the measures of the other undecided templates too
+ *     (a flow from a light curtain out of its enclosure: the safety integrity
+ *     measures of T-010 and the cable protection of T-009 on one threat).
+ * Ties on facts alone stay as they are (catalogue order, siblings not merged
+ * — roadmap, item 49): only an assumption makes a match undecided.
+ */
+function slotWinner<T extends { id: string; context: TemplateContext; mitigations: string[]; verifications?: string[] }>(
+  templates: readonly T[],
+  project: ThreatProjectData | undefined,
+  elementProps: Record<string, unknown> | null,
+  scope?: MatchScope,
+): T | undefined {
+  const ranked = bySpecificity(templates, project, elementProps, scope);
+  if (!project || ranked.length < 2) return ranked[0];
+  const matched = ranked.map((t) => ({ t, m: contextMatch(t.context, project, elementProps, scope) }));
+  const facts = (x: (typeof matched)[number]) => contextSpecificity(x.t.context) - x.m.assumed;
+  const top = facts(matched[0]);
+  const undecided = matched.filter((x) => facts(x) === top && x.m.assumed > 0).map((x) => x.t);
+  if (undecided.length < 2 || !undecided.includes(ranked[0])) return ranked[0];
+  const winner = undecided.find((t) => (t.context?.safetyFunction?.length ?? 0) > 0) ?? ranked[0];
+  const union = (pick: (t: T) => readonly string[] | undefined) => [
+    ...new Set([winner, ...undecided.filter((t) => t !== winner)].flatMap((t) => pick(t) ?? [])),
+  ];
+  return { ...winner, mitigations: union((t) => t.mitigations), verifications: union((t) => t.verifications) };
+}
+
 /** Number of non-empty context constraints on a template. */
 function contextSpecificity(ctx: TemplateContext): number {
   return (
@@ -565,13 +599,12 @@ export function findElementTemplate(
   elementProps?: Record<string, unknown>,
   scope?: MatchScope,
 ): ElementTemplate | undefined {
-  return getApplicableElementTemplates(
-    strideCategory,
-    elementType,
+  return slotWinner(
+    ALL_ELEMENT_TEMPLATES.filter((t) => t.strideCategory === strideCategory && t.elementTypes.includes(elementType)),
     project,
-    elementProps,
-    scope,
-  )[0];
+    elementProps ?? null,
+    { elementType, ...scope },
+  );
 }
 
 // ==================== INTERACTION TEMPLATE ACCESS ====================
@@ -702,13 +735,12 @@ export function findInteractionTemplate(
   elementProps: Record<string, unknown> | null = null,
   scope?: MatchScope,
 ): InteractionTemplate | undefined {
-  return getApplicableInteractionTemplates(
-    strideCategory,
-    perspective,
+  return slotWinner(
+    ALL_INTERACTION_TEMPLATES.filter((t) => t.strideCategory === strideCategory && t.perspective === perspective),
     threatData,
     elementProps,
     scope,
-  )[0];
+  );
 }
 
 // ==================== LOCALIZATION ====================
