@@ -166,6 +166,7 @@ Mark each row: OK, or a deviation with a note (screenshot, finding text, console
 | RSK-14 | Simple_Test_Project: Risk configuration → set own thresholds. | One risk has the same level and colour in matrix cell, matrix tooltip, table chip and tooltip, the list in the risk dialog, the risk score panel and the report. Impact and Likelihood chips show the colour of their own level. |
 | RSK-15 | Save after RSK-14 without changing a value. | The display does not change the file. |
 | RSK-16 | Project with open risk items (unrated risk, "Won't" without justification, Reduce without mitigation). | Toolbar chip and phase tooltip use singular and plural correctly ("1 risk has not been rated" / "3 risks have not been rated") and list the IDs. |
+| RSK-17 | After THR-13: sync the risks, open the risk of that threat → Mitigations. | The dismissed proposal is not in the list; "Show not applicable (1)" lists it without a checkbox, with its reason. Select a measure first, then dismiss it on the threat and sync: it stays selected with "not applicable on the threat", and the Risks findings show one warning "… select a measure the threat marks not applicable"; deselecting it hides it and the warning goes. Its linked verification marked not applicable is not ticked when the measure is selected. |
 
 ## Compliance (IEC 62443 / CRA / EN 50742 A)
 

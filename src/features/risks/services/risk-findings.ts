@@ -18,7 +18,8 @@ export type RiskFindingCode =
   | "reduceUnmitigated"
   | "residualMissing"
   | "uncertainThreats"
-  | "doneWithoutEvidence";
+  | "doneWithoutEvidence"
+  | "selectedDismissed";
 
 export interface RiskFinding {
   code: RiskFindingCode;
@@ -45,6 +46,8 @@ export const RISK_FINDING_TEXT: Record<RiskFindingCode, string> = {
   residualMissing: "{{count}} risk(s) to reduce have no residual risk rating ({{list}})",
   uncertainThreats: "{{count}} risk(s) based on uncertain threats — confirm relevance in Threat Eval",
   doneWithoutEvidence: "{{count}} risk(s) with a mitigation done without ticket or evidence ({{list}})",
+  selectedDismissed:
+    "{{count}} risk(s) with a selected measure the threat marks not applicable ({{list}}) — deselect it or restore the proposal",
 };
 
 const LIST_MAX = 5;
@@ -74,6 +77,7 @@ export const RISK_FINDING_TAB: Record<RiskFindingCode, "before" | "mitigations" 
   transferToReview: "mitigations",
   reduceUnmitigated: "mitigations",
   doneWithoutEvidence: "mitigations",
+  selectedDismissed: "mitigations",
   residualMissing: "after",
 };
 
@@ -162,6 +166,10 @@ export function riskFindings(
     "warning",
     risks.filter((r) => (options.currentRelevance?.get(r.threatId) ?? r.threatRelevance) === "uncertain"),
   );
+  // Dismissal design D1: a measure selected on the risk that the threat marks
+  // "Not applicable" is a contradiction — reported, never deselected silently.
+  // Read from the risk's copy of the proposals (the flag reaches it by sync).
+  add("selectedDismissed", "warning", risks.filter(selectsDismissed), true);
   if (options.trackerConnected) {
     add(
       "doneWithoutEvidence",
@@ -171,6 +179,18 @@ export function riskFindings(
     );
   }
   return out;
+}
+
+/** Whether the risk selects a mitigation or verification its proposals mark "Not applicable". */
+export function selectsDismissed(risk: RiskData["risks"][number]): boolean {
+  const dismissed = (drafts: readonly { id?: string; dismissed?: unknown }[] | undefined) =>
+    new Set((drafts ?? []).flatMap((d) => (d.id && d.dismissed ? [d.id] : [])));
+  const mits = dismissed(risk.proposedMitigations);
+  const vers = dismissed(risk.proposedVerifications);
+  return (
+    risk.selectedMitigations.some((m) => !!m.id && mits.has(m.id)) ||
+    (risk.selectedVerifications ?? []).some((id) => vers.has(id))
+  );
 }
 
 type Translate = (key: string, options?: Record<string, unknown>) => string;

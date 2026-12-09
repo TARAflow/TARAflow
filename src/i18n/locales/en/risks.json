@@ -337,6 +337,10 @@
         "factorOverrideRationale": "Why this differs from the component's rating (required)",
         "rationaleExpand": "Edit rationale",
         "reliesOn": "relies on {{list}}",
+        "showDismissed": "Show not applicable ({{count}})",
+        "dismissedReason": "Not applicable: {{reason}}",
+        "selectedDismissed": "not applicable on the threat",
+        "selectedDismissedHint": "Marked not applicable on the threat: {{reason}}. Deselect it here or restore the proposal in the threat dialog.",
         "rationaleCollapse": "Collapse",
         "apLabel": "Attack Potential (AP)",
         "apNotDetermined": "Not yet determined",
@@ -515,7 +519,9 @@
         "uncertainThreats_one": "{{count}} risk is based on an uncertain threat — confirm relevance in Threat Eval",
         "uncertainThreats_other": "{{count}} risks are based on uncertain threats — confirm relevance in Threat Eval",
         "doneWithoutEvidence_one": "{{count}} risk has a mitigation done without ticket or evidence ({{list}})",
-        "doneWithoutEvidence_other": "{{count}} risks have a mitigation done without ticket or evidence ({{list}})"
+        "doneWithoutEvidence_other": "{{count}} risks have a mitigation done without ticket or evidence ({{list}})",
+        "selectedDismissed_one": "{{count}} risk selects a measure the threat marks not applicable ({{list}}) — deselect it or restore the proposal",
+        "selectedDismissed_other": "{{count}} risks select a measure the threat marks not applicable ({{list}}) — deselect it or restore the proposal"
       },
       "validation": {
         "required": "Required"

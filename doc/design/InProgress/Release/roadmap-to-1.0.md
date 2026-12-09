@@ -389,7 +389,12 @@ Designs: `doc/design/Open/Threat/transducer-threat-catalogue-design.md` (phase 0
 - Release note (not applicable proposals, patch 49): in the threat dialog a catalogue
   mitigation or verification of a generated threat can be marked *Not applicable* with a
   reason; it moves to a collapsed group with its reason, can be restored, and stays marked
-  when the threats are regenerated. (Risk dialog, audit lines and report follow.)
+  when the threats are regenerated.
+- Release note (not applicable proposals in the risk dialog, patch 50): after a risk sync
+  such proposals are hidden in the risk dialog and cannot be selected; *Show not applicable
+  (n)* lists them with their reason. A measure that was already selected stays selected and
+  is flagged, and the Risks findings warn about it until it is deselected or the proposal
+  restored. (Audit lines and report follow.)
 - Release note (safety-signal measures, patches 43 / 44): a data flow carrying or feeding a
   safety function keeps the measures for the safety signal's integrity whatever else its
   threat is about — for example a light-curtain cable out of an enclosure proposes both the

@@ -5,7 +5,7 @@ weight, so the progress after each patch is a count, not an estimate (user 2026-
 is ticked in the patch that finishes it. The weights are rough on purpose: a transducer phase-0
 fix counts like a dialog. Changes of scope (a cut, a new item) are written here and in §3.2.
 
-**Status:** 2026-12-08 · 31 of 50 done (62 %) · row 1: 10 of 10 (complete) · row 2: 20 of 20 (complete) · row 3: 1 of 20
+**Status:** 2026-12-09 · 32 of 50 done (64 %) · row 1: 10 of 10 (complete) · row 2: 20 of 20 (complete) · row 3: 2 of 20
 
 ## Row 1 — fence-bound (cannot move)
 
@@ -46,7 +46,7 @@ fix counts like a dialog. Changes of scope (a cut, a new item) are written here 
 ## Row 3 — UI / workflow
 
 - [x] 26. Dismiss / restore in the threat dialog (dismissal step 3) (49)
-- [ ] 27. Risk dialog: dismissed hidden, "Show dismissed", guard finding (step 4; attack-path top-up)
+- [x] 27. Risk dialog: dismissed hidden, "Show dismissed", guard finding (step 4; attack-path top-up — does not arise, §11) (50)
 - [ ] 28. Audit diff lines for dismissals (step 5)
 - [ ] 29. Report: "Not applicable" per threat (step 6)
 - [ ] 30. Open-work findings with click-through and implementation dialog navigation
