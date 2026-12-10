@@ -1327,7 +1327,9 @@ layer marks it and the assets serving it (`AssetReference.safetyFunction`,
 > is drawn green with a bar end; Delete or *Remove barrier* in its card removes it. Only
 > function, physical and infrastructure assets can be a barrier (a guard is a barrier, but
 > only a function asset is a safety function). Causes and protection targets are still set
-> in the Hazard tab.
+> in the Hazard tab. A safety function carries a green shield on its node (tooltip: SF-ID and
+> the hazards); *Safety functions only* shows them with their implementing assets, their
+> data and their hazards.
 
 - **Priority:** a threat on an asset serving a safety function of irreversible or fatal
   severity is in the safety tier (`getThreatPriority`), like one on the safety function.

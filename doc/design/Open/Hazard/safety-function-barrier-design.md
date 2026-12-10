@@ -289,6 +289,26 @@ older release refuses a 0.21 file instead of mishandling it.
 - Tests: `build-asset-graph.mitigates.test.ts`, `asset-graph-barrier.test.tsx`,
   `graph-hazard-linking.test.ts`; mutation-checked.
 
+**Step 6 — the safety-function marker and filter (0.21 patch 56, progress item 32, FR-S9, M8):**
+
+- `safetyFunctionMarks` (`asset-graph-query.ts`): function assets with a `mitigates` edge to a
+  hazard of the project — the rule of `selectSafetyFunctions`, read from the whole source
+  (an out-of-scope hazard still makes its barrier a safety function, as for EN 50742), with
+  the mitigated hazards and the SF-IDs (`externalRefs`, S3). Derived, never stored. The app
+  layer passes `externalRefs` of registry assets to the graph source.
+- Node: a green shield (the colour of the barrier edge) at the lower left, its tooltip
+  "Safety function SF-01 — mitigates: HZ-01 Crushing"; a legend line when one exists.
+- Filter "Safety functions only" (offered only with a safety function): `onlySafetyFunctions`
+  keeps the safety functions, the assets implementing them (M3), the data they depend on
+  (M3b), the hazards they mitigate and — so the bowtie stays readable — those hazards'
+  protection targets; one hop, as the threat context. Applied after the page filter,
+  before the relation filter; in both views.
+- Not here (→ 0.22 unless it fits with steps 8 / 9, roadmap §3.3): the marker in the asset
+  table and the DFD asset panel (M8), the S11 finding.
+- Results dump: no change (no example has a `mitigates` edge).
+- Tests: `safety-function-marks.test.ts`, `asset-graph-safety-function.test.tsx`;
+  mutation-checked.
+
 **Step 3 — the resolver source "barrier" (0.21 patch 38, progress item 20, FR-S2):**
 
 - `buildAssetHazardLinks` projects `mitigates` as a third role (`AssetHazardSummary.mitigates`,

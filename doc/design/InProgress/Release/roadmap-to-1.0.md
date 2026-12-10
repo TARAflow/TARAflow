@@ -401,6 +401,10 @@ Designs: `doc/design/Open/Threat/transducer-threat-catalogue-design.md` (phase 0
 - Release note (not applicable proposals in the report, patch 52): the report (every format,
   also the CLI report) lists a threat's remaining proposals and below them "Not applicable:
   <measure> — <reason>" for each dismissed one.
+- Release note (safety functions marked in the asset graph, patch 56): a function asset that
+  mitigates a hazard carries a green shield in the asset graph, its tooltip names the SF-ID
+  and the hazards; "Safety functions only" shows them with the assets implementing them,
+  their data, their hazards and those hazards' protection targets.
 - Release note (German UI and the Asset tab grouping, patch 55): texts of the Threats
   toolbar, the strategy indicator and the attack tree table that showed in English in the
   German UI are translated; the grouping *By diagram / By system* of the Asset tab is
@@ -793,6 +797,12 @@ Designs: `doc/design/Open/Threat/transducer-threat-catalogue-design.md` (phase 0
   mitigates, so it proposes, never creates) and the fallback notice in the report — moved
   into 0.21 if they fit with step 9 (report, FR-S8), else here. The fallback itself is removed
   before the RC (R-15).
+- **Follow-ups of barrier steps 2 and 6** (0.21 patches 54, 56): a `mitigates` editor in the
+  Hazard tab (a barrier column in the Bowtie — today only the asset graph draws the edge),
+  the safety-function marker in the asset table and the DFD asset panel (M8 names them after
+  the graph), and the S11 finding "linked to a safety function, but marked not
+  safety-relevant" (hand-set `none` / `safetyRelevant: false` against the derived context) —
+  moved into 0.21 if they fit with steps 8 / 9, else here.
 - **EMB3D update / credential templates** (EMB-2b, user 2026-12-02,
   `embedrisk-input-emb3d-slc-design.md` §4.5): threats for properties that feed no template
   today, or not for this threat (TID-210, TID-217: `updateMechanism` feeds only the

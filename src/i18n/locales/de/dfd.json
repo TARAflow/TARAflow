@@ -160,6 +160,13 @@
           "elementNotAllowed": "Ein DFD-Element kann keine Gefährdung mindern — die Gefährdung mit einem Asset verknüpfen.",
           "groupNotAllowed": "Nur ein Funktions-Asset (Sicherheitsfunktion), ein physisches oder ein Infrastruktur-Asset (Schutzeinrichtung) kann eine Gefährdung mindern ({{asset}} ist {{group}}).",
           "exists": "{{asset}} mindert {{hazard}} bereits."
+        },
+        "safetyFunction": {
+          "only": "Nur Sicherheitsfunktionen",
+          "onlyTooltip": "Die Sicherheitsfunktionen mit den Assets, die sie ausführen, den Daten, von denen sie abhängen, den Gefährdungen, die sie mindern, und deren Schutzzielen",
+          "title": "Sicherheitsfunktion — mindert: {{hazards}}",
+          "titleWithId": "Sicherheitsfunktion {{ids}} — mindert: {{hazards}}",
+          "legend": "Grünes Schild: Sicherheitsfunktion — ein Funktions-Asset, das eine Gefährdung mindert (die ausführenden Assets und Daten sind mit ihm verknüpft)"
         }
       },
       "importErrors": {

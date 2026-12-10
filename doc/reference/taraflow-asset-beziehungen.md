@@ -1329,7 +1329,10 @@ ein Schritt), und die Threat-Generierung liest das:
 > Kante wird grün mit Balkenende gezeichnet; Entf oder *Barriere entfernen* in ihrer Karte
 > entfernt sie. Nur Funktions-, physische und Infrastruktur-Assets können Barriere sein (eine
 > Schutzeinrichtung ist eine Barriere, aber nur ein Funktions-Asset ist eine
-> Safety-Funktion). Ursachen und Schutzziele werden weiterhin im Hazard-Tab gesetzt.
+> Safety-Funktion). Ursachen und Schutzziele werden weiterhin im Hazard-Tab gesetzt. Eine
+> Safety-Funktion trägt ein grünes Schild am Knoten (Tooltip: SF-ID und Gefährdungen);
+> *Nur Sicherheitsfunktionen* zeigt sie mit den ausführenden Assets, ihren Daten und ihren
+> Gefährdungen.
 
 - **Priorität:** Ein Threat auf einem Asset, das einer Safety-Funktion mit irreversibler
   oder tödlicher Schwere dient, steht in der Safety-Stufe (`getThreatPriority`), wie einer

@@ -9,6 +9,7 @@ import {
   hazardRelationAssetId,
   hazardRelationHazardId,
   isEndangers,
+  isMitigates,
   validateA2ARelations,
   type AssetGroup,
   type HazardRelation,
@@ -53,6 +54,82 @@ export function onlyRelevantHazards(source: AssetGraphSource): AssetGraphSource 
   // every hazard edge — cause, barrier (mitigates, 0.21) and consequence
   const relations = source.hazards.relations.filter((r) => kept.has(hazardRelationHazardId(r)));
   return { ...source, hazards: { items, relations } };
+}
+
+// ==================== SAFETY FUNCTIONS (barrier design step 6, FR-S9) ====================
+
+export interface SafetyFunctionMark {
+  /** The hazards it mitigates (hazard item ids, in edge order). */
+  readonly hazardIds: readonly string[];
+  /** Its SF-IDs (externalRefs, S3) — empty when none is recorded. */
+  readonly sfIds: readonly string[];
+}
+
+/**
+ * The safety functions of the source (M2, M8 — derived, never stored): FUNCTION
+ * assets with a `mitigates` edge to a hazard of the project. The rule of the
+ * app layer's selectSafetyFunctions; a physical guard is a barrier but no
+ * safety function (S5), a cause alone makes nothing one (M6). Read from the
+ * whole source — a hazard out of scope still makes its barrier a safety
+ * function, as for EN 50742.
+ */
+export function safetyFunctionMarks(source: AssetGraphSource): ReadonlyMap<string, SafetyFunctionMark> {
+  const hazardIds = new Set((source.hazards?.items ?? []).map((h) => h.id as string));
+  const functions = new Map(source.assets.filter((a) => a.assetGroup === "function").map((a) => [a.id, a]));
+  const marks = new Map<string, { hazardIds: string[]; sfIds: string[] }>();
+  for (const r of source.hazards?.relations ?? []) {
+    if (!isMitigates(r) || !hazardIds.has(r.to)) continue;
+    const asset = functions.get(r.from);
+    if (!asset) continue;
+    const mark =
+      marks.get(asset.id) ??
+      marks
+        .set(asset.id, {
+          hazardIds: [],
+          sfIds: (asset.properties?.externalRefs ?? []).map((x) => x.id?.trim() ?? "").filter((id) => id.length > 0),
+        })
+        .get(asset.id)!;
+    if (!mark.hazardIds.includes(r.to)) mark.hazardIds.push(r.to);
+  }
+  return marks;
+}
+
+/**
+ * Filter "safety functions only" (FR-S9, SHOULD): the safety functions with
+ * what belongs to them — the assets implementing them (M3: target of
+ * `implemented_by`, source of `implements`), the data they depend on (M3b:
+ * source of `configures` / `required_by`), the hazards they mitigate and,
+ * so the bowtie stays readable, those hazards' protection targets. One hop,
+ * as the threat context (FR-S10).
+ */
+export function onlySafetyFunctions(
+  source: AssetGraphSource,
+  marks: ReadonlyMap<string, SafetyFunctionMark>,
+): AssetGraphSource {
+  const sf = new Set(marks.keys());
+  const kept = new Set(sf);
+  for (const r of source.relations) {
+    if (sf.has(r.sourceAssetId) && r.relationType === "implemented_by") kept.add(r.targetAssetId);
+    if (sf.has(r.targetAssetId) && ["implements", "configures", "required_by"].includes(r.relationType)) {
+      kept.add(r.sourceAssetId);
+    }
+  }
+  const hazards = new Set([...marks.values()].flatMap((m) => m.hazardIds));
+  const hazardRelations = (source.hazards?.relations ?? []).filter((r) => hazards.has(hazardRelationHazardId(r)));
+  for (const r of hazardRelations) if (isEndangers(r)) kept.add(r.to);
+  const filtered: AssetGraphSource = {
+    ...source,
+    assets: source.assets.filter((a) => kept.has(a.id)),
+    relations: source.relations.filter((r) => kept.has(r.sourceAssetId) && kept.has(r.targetAssetId)),
+  };
+  if (!source.hazards) return filtered;
+  return {
+    ...filtered,
+    hazards: {
+      items: source.hazards.items.filter((h) => hazards.has(h.id as string)),
+      relations: hazardRelations.filter((r) => kept.has(hazardRelationAssetId(r))),
+    },
+  };
 }
 
 /**

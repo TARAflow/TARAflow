@@ -42,6 +42,8 @@ export function useAssetDerivedData(activeProject: Project | undefined) {
               displayId: a.displayId,
               name: a.name,
               assetGroup: a.assetGroup,
+              // the SF-ID of a safety function for the asset graph's marker (barrier design step 6)
+              ...(a.properties?.externalRefs?.length ? { properties: { externalRefs: a.properties.externalRefs } } : {}),
             })),
             relations: assetStore.relations ?? [],
           }

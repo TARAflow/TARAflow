@@ -13,6 +13,8 @@ export interface GraphAssetInput {
   readonly displayId?: string;
   readonly name?: string;
   readonly assetGroup: AssetGroup | string;
+  /** The SF-ID of a safety function (FunctionAsset.externalRefs, S3) — its marker's tooltip. */
+  readonly properties?: { readonly externalRefs?: readonly { readonly id?: string }[] };
 }
 
 /** A DFD element or data flow with its element-to-asset relations. */

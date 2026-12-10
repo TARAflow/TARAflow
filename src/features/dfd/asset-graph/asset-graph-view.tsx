@@ -141,7 +141,9 @@ import {
   relationTypesIn,
   filterByRelations,
   onlyRelevantHazards,
+  onlySafetyFunctions,
   relationIndex,
+  safetyFunctionMarks,
   RELATION_KINDS,
   type RelationKind,
   searchAssets,
@@ -223,6 +225,8 @@ interface ViewState {
   relationTypes: string[] | null;
   /** Layer view: the kinds of relation whose nodes are shown — all by default (user 2026-11-06). */
   relationKinds: RelationKind[];
+  /** Only the safety functions with their implementing assets, data and hazards (FR-S9). */
+  safetyOnly: boolean;
 }
 
 // Start (and "Reset"): preset "All" with the Hazard Items — everything is
@@ -237,6 +241,7 @@ const DEFAULT_STATE: ViewState = {
   showHazards: true,
   relationTypes: null,
   relationKinds: [...RELATION_KINDS],
+  safetyOnly: false,
 };
 
 /** Approximate width of a 12 px label. */
@@ -420,6 +425,15 @@ export const AssetGraphView: React.FC<AssetGraphViewProps> = ({
     [shownSource, source],
   );
 
+  // Safety functions (barrier design step 6, M8 / FR-S9): marked on their
+  // node, derived from the hazard edges of the whole model — never stored.
+  const safetyMarks = useMemo(() => safetyFunctionMarks(rawSource), [rawSource]);
+  const safetyOnly = state.safetyOnly && safetyMarks.size > 0;
+  const safetySource = useMemo(
+    () => (safetyOnly ? onlySafetyFunctions(shownSource, safetyMarks) : shownSource),
+    [safetyOnly, shownSource, safetyMarks],
+  );
+
   // Relation filter — relations over the whole model, applied to the shown page.
   const relations = useMemo(() => relationIndex(source), [source]);
   const hasHazards = (source.hazards?.items.length ?? 0) > 0;
@@ -428,9 +442,9 @@ export const AssetGraphView: React.FC<AssetGraphViewProps> = ({
   const ticked = state.relationKinds.concat(hasHazards ? [] : ["hazard"]);
   const filterOn = state.view === "layers" && RELATION_KINDS.some((k) => !ticked.includes(k));
   const graphSource = useMemo(
-    () => (filterOn ? filterByRelations(shownSource, relations, ticked) : shownSource),
+    () => (filterOn ? filterByRelations(safetySource, relations, ticked) : safetySource),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [filterOn, shownSource, relations, ticked.join()],
+    [filterOn, safetySource, relations, ticked.join()],
   );
   const filteredCount = filterOn
     ? graphSource.assets.filter((a) => state.layers.includes(a.assetGroup as AssetGroup)).length
@@ -1345,6 +1359,21 @@ export const AssetGraphView: React.FC<AssetGraphViewProps> = ({
   // The barrier (mitigates): its own colour and a bar end (⊣, "inhibits") —
   // cause (orange dashed arrow) and barrier differ at a glance (design §4).
   const barrierStroke = darkMode ? "#81c784" : "#2e7d32";
+  const hazardName = (id: string) => {
+    const h = rawSource.hazards?.items.find((x) => x.id === id);
+    return h ? [h.externalRef?.trim(), h.label].filter(Boolean).join(" ") : id;
+  };
+  const safetyFunctionTitle = (mark: { hazardIds: readonly string[]; sfIds: readonly string[] }) =>
+    mark.sfIds.length > 0
+      ? t("tabs.dfd.assetGraph.safetyFunction.titleWithId", {
+          defaultValue: "Safety function {{ids}} — mitigates: {{hazards}}",
+          ids: mark.sfIds.join(", "),
+          hazards: mark.hazardIds.map(hazardName).join("; "),
+        })
+      : t("tabs.dfd.assetGraph.safetyFunction.title", {
+          defaultValue: "Safety function — mitigates: {{hazards}}",
+          hazards: mark.hazardIds.map(hazardName).join("; "),
+        });
 
   const fg = darkMode ? "#eee" : "#222";
   /** FR-V4: a node's links into hidden layers, as clickable counters. */
@@ -1595,6 +1624,33 @@ export const AssetGraphView: React.FC<AssetGraphViewProps> = ({
               />
             }
             label={<Typography variant="body2">{t("tabs.dfd.assetGraph.hazard.toggle", { defaultValue: "Hazards" })}</Typography>}
+          />
+        )}
+        {safetyMarks.size > 0 && (
+          <FormControlLabel
+            control={
+              <Checkbox
+                size="small"
+                checked={state.safetyOnly}
+                onChange={(e) => setState((s) => ({ ...s, safetyOnly: e.target.checked }))}
+                inputProps={{
+                  "aria-label": t("tabs.dfd.assetGraph.safetyFunction.only", { defaultValue: "Safety functions only" }),
+                }}
+                data-testid="asset-graph-safety-only"
+              />
+            }
+            label={
+              <Tooltip
+                title={t("tabs.dfd.assetGraph.safetyFunction.onlyTooltip", {
+                  defaultValue:
+                    "The safety functions with the assets implementing them, the data they depend on, the hazards they mitigate and those hazards' protection targets",
+                })}
+              >
+                <Typography variant="body2">
+                  {t("tabs.dfd.assetGraph.safetyFunction.only", { defaultValue: "Safety functions only" })}
+                </Typography>
+              </Tooltip>
+            }
           />
         )}
 
@@ -2262,6 +2318,22 @@ export const AssetGraphView: React.FC<AssetGraphViewProps> = ({
                       <text fontSize={11} textAnchor="middle" dy={4} fill="#ed6c02">!</text>
                     </g>
                   )}
+                  {safetyMarks.has(n.id) && (
+                    // M8: a safety function — a green shield, the colour of its barrier edge
+                    <g
+                      transform={`translate(${-(hw - NODE_RADIUS) - NODE_RADIUS * 0.75},${NODE_RADIUS * 0.75})`}
+                      data-testid={`asset-graph-safety-function-${n.id}`}
+                    >
+                      <title>{safetyFunctionTitle(safetyMarks.get(n.id)!)}</title>
+                      <path
+                        d="M0,-8 L7,-5 L7,0 C7,4 4,7 0,9 C-4,7 -7,4 -7,0 L-7,-5 Z"
+                        fill={darkMode ? "#2a2a2a" : "#fff"}
+                        stroke={barrierStroke}
+                        strokeWidth={1.5}
+                      />
+                      <path d="M-3,0 L-1,3 L3,-3" fill="none" stroke={barrierStroke} strokeWidth={1.6} />
+                    </g>
+                  )}
                   {stubBadges(n.id, NODE_RADIUS + 6, -NODE_RADIUS + 4)}
                 </g>
               );
@@ -2480,6 +2552,14 @@ export const AssetGraphView: React.FC<AssetGraphViewProps> = ({
                 defaultValue: "Solid: asset link · dashed: DFD element → asset · arrow: direction · number: step order",
               })}
             </Typography>
+            {safetyMarks.size > 0 && (
+              <Typography variant="caption" sx={{ display: "block", mt: 0.5 }} data-testid="asset-graph-legend-safety-functions">
+                {t("tabs.dfd.assetGraph.safetyFunction.legend", {
+                  defaultValue:
+                    "Green shield: safety function — a function asset that mitigates a hazard (its implementing assets and data are linked to it)",
+                })}
+              </Typography>
+            )}
             {c.hazardsTotal > 0 && (
               <Typography variant="caption" sx={{ display: "block", mt: 0.5 }} data-testid="asset-graph-legend-hazards">
                 {t("tabs.dfd.assetGraph.hazard.legend", {

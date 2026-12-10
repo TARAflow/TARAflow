@@ -160,6 +160,13 @@
           "elementNotAllowed": "A DFD element cannot mitigate a hazard — link the hazard to an asset.",
           "groupNotAllowed": "Only a function (safety function), physical or infrastructure asset (guard) can mitigate a hazard ({{asset}} is {{group}}).",
           "exists": "{{asset}} already mitigates {{hazard}}."
+        },
+        "safetyFunction": {
+          "only": "Safety functions only",
+          "onlyTooltip": "The safety functions with the assets implementing them, the data they depend on, the hazards they mitigate and those hazards' protection targets",
+          "title": "Safety function — mitigates: {{hazards}}",
+          "titleWithId": "Safety function {{ids}} — mitigates: {{hazards}}",
+          "legend": "Green shield: safety function — a function asset that mitigates a hazard (its implementing assets and data are linked to it)"
         }
       },
       "importErrors": {
