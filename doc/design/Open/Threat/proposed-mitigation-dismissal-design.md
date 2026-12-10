@@ -1,7 +1,7 @@
 # TARAflow — Dismiss unsuitable proposed mitigations / verifications
 
 **Status:** v0.4 · 2026-12-05 · in work for 0.21 (roadmap §3.2, cut line: the data model
-in row 1, UI in row 3; R-11 decided) · v0.7: step 4 (risk dialog, guard finding) done — §11 · v0.6: step 3 (threat dialog) done — §11 · v0.5: step 7 (R-11) done — §11 · v0.4: step 1 (catalogue fix) done — §11 · v0.3: step 2
+in row 1, UI in row 3; R-11 decided) · v0.8: step 5 (audit lines) done — §11 · v0.7: step 4 (risk dialog, guard finding) done — §11 · v0.6: step 3 (threat dialog) done — §11 · v0.5: step 7 (R-11) done — §11 · v0.4: step 1 (catalogue fix) done — §11 · v0.3: step 2
 (data model) done — §10, §11 · v0.2:
 D1 – D5 decided, each with its check (§8) · v0.1: draft
 **Code baseline:** `main` / `feature/0.21-threat-results` at `d7bd40d9`
@@ -185,7 +185,7 @@ rule 5 — a file without dismissals has the same snapshot hash.
 | 2 | `feat(threats)`: `dismissed` on drafts and shared reference, merge, bridge, risk-sync compare, audit register check — no UI; lands with or before the 0.21 fence | **1** — **done** (0.21 patch 03) |
 | 3 | `feat(threats)`: dismiss / restore in the threat dialog | 3 — **done** (0.21 patch 49) |
 | 4 | `feat(risks)`: hidden in the selection, *Show dismissed*, guard finding | 3 — **done** (0.21 patch 50) |
-| 5 | `feat(audit)`: readable diff lines | 3 |
+| 5 | `feat(audit)`: readable diff lines | 3 — **done** (0.21 patch 51) |
 | 6 | `feat(report)`: "Not applicable" per threat | 3 |
 | 7 | `feat(dfd)`: `authenticatorStorage: none` for Process and Multiprocess, `I-001` and `system_software` (R-11, D5) | 2 — **done** (0.21 patch 19) |
 
@@ -194,6 +194,16 @@ with a reason, regenerate, sync — it stays dismissed, is not selectable in the
 the audit commit shows one readable line, the report names the reason.
 
 ## 11. Implementation status
+
+**Step 5 — audit lines (0.21 patch 51):** `proposalDetails` in `diff-service.ts`, used for both
+lists of a threat: per catalogue id one line "Mitigation M-T-001: proposed → not applicable:
+<reason>", "not applicable: <reason> → proposed (restored)" or, after an edit, "not applicable:
+<old> → not applicable: <new>" (D3; a new time with the same reason shows the same text on both
+sides). Any other change of the list (an entry added or removed, a note) keeps its JSON line of
+before, written without the markers; a new entry that arrives with a marker gets its line as
+well ("(new) → not applicable: …"). The labels stay English like every audit detail (the diff
+records the file, not the UI). The risk copy is `derived` and gets no lines of its own. Test:
+`diff-service.dismissal-lines.test.ts`, also on SmokeDetector; mutation-checked.
 
 **Step 4 — risk dialog (0.21 patch 50):** a proposal whose risk copy carries the marker is hidden
 from the mitigation and verification lists; "Show not applicable (n)" lists the hidden ones

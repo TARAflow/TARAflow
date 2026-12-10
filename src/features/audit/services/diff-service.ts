@@ -141,6 +141,74 @@ function plainDetails<T extends object>(current: T, previous: T, fields: Readonl
 
 // ==================== DIFF SERVICE ====================
 
+// ==================== PROPOSALS AND "NOT APPLICABLE" ====================
+// Dismissal design §4 (FR-D6): a dismissal, a restore or an edited reason is
+// one readable line per entry ("Mitigation M-T-001: proposed → not
+// applicable: <reason>") instead of the whole list as JSON. Every other
+// change of the list (an entry added or removed, a note) keeps the JSON line
+// of before — without the markers, which have their own lines.
+
+interface ProposalDraft {
+  id?: string;
+  notes?: string;
+  dismissed?: { reason: string; at: string };
+}
+
+const withoutMarker = (list: readonly ProposalDraft[]) =>
+  list.map((d) => {
+    if (!("dismissed" in d)) return d;
+    const { dismissed: _dismissed, ...rest } = d;
+    return rest;
+  });
+
+const markerText = (d: ProposalDraft["dismissed"]) => `not applicable: ${d!.reason}`;
+
+export function proposalDetails(
+  field: "proposedMitigations" | "proposedVerifications",
+  listLabel: string,
+  entryLabel: string,
+  previousList: readonly ProposalDraft[] | undefined,
+  currentList: readonly ProposalDraft[] | undefined,
+): ChangeDetail[] {
+  const prev = previousList ?? [];
+  const curr = currentList ?? [];
+  if (sameValue(prev, curr)) return [];
+  const details: ChangeDetail[] = [];
+  const prevPlain = withoutMarker(prev);
+  const currPlain = withoutMarker(curr);
+  if (!sameValue(prevPlain, currPlain)) {
+    details.push({
+      field,
+      fieldLabel: listLabel,
+      oldValue: JSON.stringify(prevPlain),
+      newValue: JSON.stringify(currPlain),
+      valueType: "string",
+    });
+  }
+  const byId = (list: readonly ProposalDraft[]) => {
+    const map = new Map<string, ProposalDraft>();
+    for (const d of list) if (d.id && !map.has(d.id)) map.set(d.id, d);
+    return map;
+  };
+  const before = byId(prev);
+  for (const [id, now] of byId(curr)) {
+    const was = before.get(id);
+    const a = was?.dismissed;
+    const b = now.dismissed;
+    if (!a && !b) continue;
+    if (a && b && a.reason === b.reason && a.at === b.at) continue;
+    // a new entry that already carries the marker: its dismissal line too
+    details.push({
+      field: `${field}.dismissed`,
+      fieldLabel: `${entryLabel} ${id}`,
+      oldValue: a ? markerText(a) : was ? "proposed" : "(new)",
+      newValue: b ? markerText(b) : "proposed (restored)",
+      valueType: "string",
+    });
+  }
+  return details;
+}
+
 export class DiffService {
   /**
    * Detect all changes between current and previous project state
@@ -906,29 +974,10 @@ export class DiffService {
       });
     }
 
-    const prevMit = JSON.stringify(previous.proposedMitigations ?? []);
-    const currMit = JSON.stringify(current.proposedMitigations ?? []);
-    if (!sameValue(previous.proposedMitigations ?? [], current.proposedMitigations ?? [])) {
-      details.push({
-        field: "proposedMitigations",
-        fieldLabel: "Mitigations",
-        oldValue: prevMit,
-        newValue: currMit,
-        valueType: "string",
-      });
-    }
-
-    const prevVer = JSON.stringify(previous.proposedVerifications ?? []);
-    const currVer = JSON.stringify(current.proposedVerifications ?? []);
-    if (!sameValue(previous.proposedVerifications ?? [], current.proposedVerifications ?? [])) {
-      details.push({
-        field: "proposedVerifications",
-        fieldLabel: "Verifications",
-        oldValue: prevVer,
-        newValue: currVer,
-        valueType: "string",
-      });
-    }
+    details.push(
+      ...proposalDetails("proposedMitigations", "Mitigations", "Mitigation", previous.proposedMitigations, current.proposedMitigations),
+      ...proposalDetails("proposedVerifications", "Verifications", "Verification", previous.proposedVerifications, current.proposedVerifications),
+    );
 
     return details;
   }

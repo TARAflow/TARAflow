@@ -244,6 +244,7 @@ Mark each row: OK, or a deviation with a note (screenshot, finding text, console
 | AUD-16 | Change a threat's relevance and a risk's MoSCoW priority, save, open the Audit tab. | The risk change in "Risks"; the relevance below "Changes the audit diff does not list" as `threats.perElement[<id>].relevance: … → …`. Commit: the list sits before the trailers, the commit is accepted. |
 | AUD-17 | Change only the report language and move an element, save. | "Derived values" with "layout or report setting" — no "does not list". |
 | AUD-15 | A signed commit. | Trailer `Author:` is the entered author, never "Unknown". Label "Sign commit (SSH)" or "(GPG)" by format. |
+| AUD-18 | After THR-13 (dismiss, edit the reason, restore — each followed by a save) → Audit tab, the threat's details. | One line per step: "Mitigation M-…: proposed → not applicable: <reason>", then "not applicable: <old> → not applicable: <new>", then "… → proposed (restored)" — no JSON of the whole list. A changed note on the same threat still shows the list line, without the markers. |
 
 ## Integration / Trackers
 

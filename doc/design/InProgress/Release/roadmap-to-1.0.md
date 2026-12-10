@@ -394,7 +394,10 @@ Designs: `doc/design/Open/Threat/transducer-threat-catalogue-design.md` (phase 0
   such proposals are hidden in the risk dialog and cannot be selected; *Show not applicable
   (n)* lists them with their reason. A measure that was already selected stays selected and
   is flagged, and the Risks findings warn about it until it is deselected or the proposal
-  restored. (Audit lines and report follow.)
+  restored.
+- Release note (audit lines for not applicable proposals, patch 51): the audit diff shows a
+  dismissal, a restore and an edited reason as one line per measure ("Mitigation M-…:
+  proposed → not applicable: <reason>") instead of the whole list. (Report follows.)
 - Release note (safety-signal measures, patches 43 / 44): a data flow carrying or feeding a
   safety function keeps the measures for the safety signal's integrity whatever else its
   threat is about — for example a light-curtain cable out of an enclosure proposes both the
