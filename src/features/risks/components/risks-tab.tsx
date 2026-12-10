@@ -49,7 +49,7 @@ import {
 } from "../models/risk-assessment-types";
 
 import { RiskConfiguration, RiskValidation } from "../models/risk-config-types";
-import { RISK_FINDING_TAB, riskFindingLines, riskFindingText, riskFindings } from "../services/risk-findings";
+import { RISK_FINDING_TARGET, riskFindingLines, riskFindingText, riskFindings, type RiskFindingTarget } from "../services/risk-findings";
 import type { RiskDialogTab } from "./risk-dialog/types";
 import type { StrideMethod } from "shared";
 import { riskService } from "../services/risk-service";
@@ -91,7 +91,7 @@ import {
   DEFAULT_TOP_HEIGHT,
   MainView,
 } from "../utils/risks-tab-helpers";
-import { calculateProgress, openRiskReasonLines, openRiskReasons } from "../utils/risk-progress";
+import { calculateProgress } from "../utils/risk-progress";
 
 // ==================== COMPONENT ====================
 
@@ -193,8 +193,14 @@ const RisksTabView: React.FC<RiskTabProps> = ({
     tab?: RiskDialogTab;
   } | null>(null);
   const [showRiskDialog, setShowRiskDialog] = useState(false);
-  const [selectedImplementationRisk, setSelectedImplementationRisk] =
-    useState<Risk | null>(null);
+  // The implementation dialog: one risk from the table, or a finding's risks
+  // to browse with a focus target (0.21 item 30). Ids — the dialog shows the
+  // risks as they are now, also after a change saved while browsing.
+  const [implementationInfo, setImplementationInfo] = useState<{
+    riskIds: string[];
+    index: number;
+    focus?: "firstOpen" | "firstWithoutEvidence";
+  } | null>(null);
   const [showConfigDialog, setShowConfigDialog] = useState(false);
   const [showSyncConfirm, setShowSyncConfirm] = useState(false);
 
@@ -379,11 +385,6 @@ const RisksTabView: React.FC<RiskTabProps> = ({
     [toolbarRisks, project.en50742SrslOpenRiskIds],
   );
 
-  // Why the risks not done are open (0.20 item 14) — the status chip's tooltip.
-  const openReasonLinesOfTab = useMemo(
-    () => openRiskReasonLines(openRiskReasons(toolbarRisks, project.en50742SrslOpenRiskIds), (k, o) => t(k, o)),
-    [toolbarRisks, project.en50742SrslOpenRiskIds, t],
-  );
 
   // EN 50742 (patch 29): what the register marks — the threats whose risk is
   // safety-relevant (A and B; undefined outside an EN 50742 project) and the
@@ -446,35 +447,43 @@ const RisksTabView: React.FC<RiskTabProps> = ({
   // The tab's own findings and those about its risks from elsewhere
   // (imported components); a click opens the risks concerned in the dialog,
   // browsing only them, in the order of the table.
-  const { panelFindings, findingRisks, findingTab } = useMemo(() => {
+  const { panelFindings, findingRisks, findingTarget } = useMemo(() => {
     const byThreat = new Map(riskData.risks.map((r) => [r.threatId, r]));
     const byId = new Map(riskData.risks.map((r) => [r.id, r]));
     const findingRisks = new Map<string, Risk[]>();
-    const findingTab = new Map<string, RiskDialogTab>();
+    const findingTarget = new Map<string, RiskFindingTarget>();
     const panelFindings: PanelFinding[] = [];
     currentFindings.forEach((f, i) => {
       const id = `risk-${f.code}-${i}`;
       const risks = (f.riskIds ?? []).map((x) => byId.get(x)).filter((r): r is Risk => !!r);
       findingRisks.set(id, risks);
-      findingTab.set(id, RISK_FINDING_TAB[f.code]);
+      findingTarget.set(id, RISK_FINDING_TARGET[f.code]);
       panelFindings.push({ id, severity: f.severity, text: riskFindingText(f, t), clickable: risks.length > 0 });
     });
     for (const f of project.externalFindings ?? []) {
       const risks = f.threatIds.map((x) => byThreat.get(x)).filter((r): r is Risk => !!r);
       findingRisks.set(f.id, risks);
-      if (f.tab) findingTab.set(f.id, f.tab);
+      if (f.tab) findingTarget.set(f.id, { kind: "riskDialog", tab: f.tab });
       panelFindings.push({ id: f.id, severity: f.severity, text: f.text, clickable: risks.length > 0 });
     }
-    return { panelFindings, findingRisks, findingTab };
+    return { panelFindings, findingRisks, findingTarget };
   }, [currentFindings, project.externalFindings, riskData.risks, t]);
   const openFinding = useCallback(
     (id: string) => {
+      const target = findingTarget.get(id) ?? { kind: "riskDialog", tab: "before" };
+      if (target.kind === "implementation") {
+        // Open work: in the finding's order (MoSCoW, then threat id).
+        const risks = findingRisks.get(id) ?? [];
+        if (risks.length === 0) return;
+        setImplementationInfo({ riskIds: risks.map((r) => r.id), index: 0, focus: target.focus });
+        return;
+      }
       const risks = sortRisksByThreatId(findingRisks.get(id) ?? []);
       if (risks.length === 0) return;
-      setSelectedRiskInfo({ risks, index: 0, tab: findingTab.get(id) ?? "before" });
+      setSelectedRiskInfo({ risks, index: 0, tab: target.tab });
       setShowRiskDialog(true);
     },
-    [findingRisks, findingTab],
+    [findingRisks, findingTarget],
   );
   // The method buttons show risks, not threats (user 2026-10-30).
   const risksOfMethod = (method: "per-element" | "per-interaction") =>
@@ -805,11 +814,16 @@ const RisksTabView: React.FC<RiskTabProps> = ({
   }, []);
 
   const handleImplementationClick = useCallback((risk: Risk) => {
-    setSelectedImplementationRisk(risk);
+    setImplementationInfo({ riskIds: [risk.id], index: 0 });
   }, []);
 
+  const implementationRisks = useMemo(() => {
+    const byId = new Map(riskData.risks.map((r) => [r.id, r]));
+    return (implementationInfo?.riskIds ?? []).map((id) => byId.get(id)).filter((r): r is Risk => !!r);
+  }, [implementationInfo, riskData.risks]);
+
   const handleCloseImplementationDialog = useCallback(() => {
-    setSelectedImplementationRisk(null);
+    setImplementationInfo(null);
   }, []);
 
   const handleSaveImplementation = useCallback(
@@ -823,8 +837,6 @@ const RisksTabView: React.FC<RiskTabProps> = ({
       setRiskData(updatedData);
       setValidation(riskService.validate(updatedData));
       markDirty();
-      const updated = updatedData.risks.find((r) => r.id === riskId);
-      if (updated) setSelectedImplementationRisk(updated);
     },
     [riskData, markDirty],
   );
@@ -984,7 +996,6 @@ const RisksTabView: React.FC<RiskTabProps> = ({
         riskCount={toolbarRisks.length}
         assessedRiskCount={assessedRiskCount}
         completedRiskCount={completedRiskCount}
-        openReasonLines={openReasonLinesOfTab}
         wontCount={wontRisks.length}
         perElementCount={perElementCount}
         perInteractionCount={perInteractionCount}
@@ -1342,10 +1353,13 @@ const RisksTabView: React.FC<RiskTabProps> = ({
         />
       )}
 
-      {selectedImplementationRisk && (
+      {implementationRisks.length > 0 && (
         <RiskMitigationStatusDialog
-          open={!!selectedImplementationRisk}
-          risk={selectedImplementationRisk}
+          key={implementationInfo?.riskIds.join(" ")}
+          open
+          risks={implementationRisks}
+          initialIndex={implementationInfo?.index ?? 0}
+          focus={implementationInfo?.focus}
           integrationConnection={project.integration?.connection ?? null}
           ticketPort={ticketsConnected ? ticketPort : null}
           issueTypes={ticketIssueTypes}

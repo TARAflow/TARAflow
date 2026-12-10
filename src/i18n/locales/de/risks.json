@@ -72,7 +72,7 @@
       "progressTooltip": "{{done}} von {{total}} Risiken erledigt: Behandlung ohne eigene Umsetzung (akzeptieren, übertragen / teilen, won't) oder alle ausgewählten Mitigations umgesetzt, verifiziert oder abgelehnt.",
       "progressSrslOpen": "{{count}} bleiben offen: ihre SRSL-Maßnahmen fehlen (EN 50742).",
       "openReasons": {
-        "summary": "{{done}} von {{total}} Risiken erledigt. Offen:",
+        "counts": "{{done}}/{{total}} erledigt, {{open}} offen",
         "srslOpen": "SRSL-Maßnahmen fehlen (EN 50742) ({{count}}): {{list}}",
         "noMitigation": "zu reduzieren, noch keine Mitigation gewählt ({{count}}): {{list}}",
         "mitigationsOpen": "Mitigations noch nicht umgesetzt ({{count}}): {{list}}"
@@ -521,7 +521,11 @@
         "doneWithoutEvidence_one": "{{count}} Risiko hat eine Massnahme, die ohne Ticket oder Nachweis als erledigt gilt ({{list}})",
         "doneWithoutEvidence_other": "{{count}} Risiken haben eine Massnahme, die ohne Ticket oder Nachweis als erledigt gilt ({{list}})",
         "selectedDismissed_one": "{{count}} Risiko wählt eine Massnahme, die der Threat als nicht anwendbar markiert ({{list}}) — abwählen oder den Vorschlag wiederherstellen",
-        "selectedDismissed_other": "{{count}} Risiken wählen eine Massnahme, die der Threat als nicht anwendbar markiert ({{list}}) — abwählen oder den Vorschlag wiederherstellen"
+        "selectedDismissed_other": "{{count}} Risiken wählen eine Massnahme, die der Threat als nicht anwendbar markiert ({{list}}) — abwählen oder den Vorschlag wiederherstellen",
+        "mitigationsOpen_one": "{{count}} Risiko hat noch nicht umgesetzte Massnahmen ({{list}})",
+        "mitigationsOpen_other": "{{count}} Risiken haben noch nicht umgesetzte Massnahmen ({{list}})",
+        "doneWithoutEvidenceOffline_one": "{{count}} Risiko hat eine Massnahme, die ohne Ticket, Nachweis oder Referenz als erledigt gilt ({{list}})",
+        "doneWithoutEvidenceOffline_other": "{{count}} Risiken haben eine Massnahme, die ohne Ticket, Nachweis oder Referenz als erledigt gilt ({{list}})"
       },
       "validation": {
         "required": "Pflichtfeld"

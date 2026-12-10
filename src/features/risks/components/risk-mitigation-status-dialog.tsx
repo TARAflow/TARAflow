@@ -13,10 +13,14 @@
 //   Tracker — per mitigation one ticket row (mitigation-ticket-row.tsx):
 //             link / create in their own dialog
 //
-// Opens from: clickable Implementation chip in risk table.
+// Opens from: clickable Implementation chip in risk table (one risk), and the
+// open-work findings (0.21 item 30): their risks to browse with previous /
+// next, each opened on the first open mitigation or the first done without
+// evidence. Browsing saves a changed risk first, as the risk dialog does; it
+// waits while a done status lacks its evidence (Save waits too).
 // Integration: JiraCredentials + project from IntegrationConnection via prop.
 
-import React, { useState, useCallback, useEffect } from "react";
+import React, { useState, useCallback, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import {
   Dialog,
@@ -40,6 +44,8 @@ import {
   Close as CloseIcon,
   OpenInNew as OpenInNewIcon,
   ConfirmationNumber as TicketIcon,
+  NavigateBefore as PrevIcon,
+  NavigateNext as NextIcon,
 } from "@mui/icons-material";
 
 import type { Risk } from "../models/risk-assessment-types";
@@ -77,11 +83,22 @@ const MITIGATION_STATUS_OPTIONS: {
   { value: "rejected", label: "Rejected", color: "#ef4444" },
 ];
 
+const RESOLVED_STATUSES = new Set<MitigationStatus | undefined>(["implemented", "verified", "rejected"]);
+
 // ==================== PROPS ====================
+
+/** Where the dialog puts the focus on each risk (0.21 item 30). */
+export type ImplementationFocus = "firstOpen" | "firstWithoutEvidence";
 
 export interface RiskMitigationStatusDialogProps {
   open: boolean;
-  risk: Risk;
+  /** One risk (the table's Implementation chip) … */
+  risk?: Risk;
+  /** … or several to browse, as they are now (a finding's risks, in its order). */
+  risks?: readonly Risk[];
+  initialIndex?: number;
+  /** Scrolled to and focused on each risk: its first open mitigation's status, or its first done without evidence. */
+  focus?: ImplementationFocus;
   /** The stored connection (project key) — tickets need it and a port. */
   integrationConnection?: RiskIntegrationConnection | null;
   /** The issue tracker, through its adapter (adapters design §4.3). */
@@ -98,8 +115,12 @@ export interface RiskMitigationStatusDialogProps {
 
 export const RiskMitigationStatusDialog: React.FC<
   RiskMitigationStatusDialogProps
-> = ({ open, risk, integrationConnection, ticketPort, issueTypes: projectIssueTypes, ticketLinks, onSave, onClose }) => {
+> = ({ open, risk: singleRisk, risks: riskList, initialIndex = 0, focus, integrationConnection, ticketPort, issueTypes: projectIssueTypes, ticketLinks, onSave, onClose }) => {
   const { t } = useTranslation();
+  const risks: readonly Risk[] = riskList ?? (singleRisk ? [singleRisk] : []);
+  const [index, setIndex] = useState(initialIndex);
+  const currentIndex = Math.min(Math.max(0, index), Math.max(0, risks.length - 1));
+  const risk = risks[currentIndex]!;
 
   // Local copy of mitigations for editing
   const [mitigations, setMitigations] = useState<SelectedMitigation[]>(() =>
@@ -153,6 +174,46 @@ export const RiskMitigationStatusDialog: React.FC<
     );
     onClose();
   }, [risk, onClose]);
+
+  // Browse: a changed risk is saved first (as the risk dialog does).
+  const navigateTo = useCallback(
+    (next: number) => {
+      if (JSON.stringify(mitigations) !== JSON.stringify(risk.selectedMitigations)) {
+        onSave(risk.id, { selectedMitigations: mitigations });
+      }
+      setIndex(next);
+    },
+    [mitigations, risk, onSave],
+  );
+
+  // The focus target on this risk: the first open mitigation (not implemented,
+  // verified or rejected — "in review" is open work, as for the risk's
+  // progress) or the first done without ticket, evidence or reference.
+  const focusKey = (() => {
+    if (!focus) return undefined;
+    const hit = risk.selectedMitigations.find((m) =>
+      focus === "firstOpen"
+        ? !RESOLVED_STATUSES.has(m.status)
+        : needsStatusEvidence(m, true),
+    );
+    return hit ? mitigationSelectionKey(hit) : undefined;
+  })();
+  const focusRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    if (!open || !focusKey) return;
+    // after the dialog's own focus handling on open
+    const timer = setTimeout(() => {
+      const box = focusRef.current;
+      if (!box) return;
+      box.scrollIntoView?.({ block: "center" });
+      const field =
+        focus === "firstWithoutEvidence"
+          ? box.querySelector<HTMLElement>('[data-testid="status-evidence"]')
+          : box.querySelector<HTMLElement>('[role="combobox"]');
+      field?.focus();
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [open, focusKey, focus, risk.id]);
 
   const impl = deriveImplementationProgress(mitigations);
   const implConfig = MITIGATION_STATUS_CONFIGS.find(
@@ -274,8 +335,15 @@ export const RiskMitigationStatusDialog: React.FC<
                     ? `${m.id}: ${draft.text}`
                     : (m.id ?? m.notes ?? "Custom mitigation");
 
+                const isFocusTarget = !!focusKey && mitigationSelectionKey(m) === focusKey;
                 return (
-                  <Paper key={id || idx} variant="outlined" sx={{ p: 1.5 }}>
+                  <Paper
+                    key={id || idx}
+                    variant="outlined"
+                    ref={isFocusTarget ? focusRef : undefined}
+                    data-focus-target={isFocusTarget ? "true" : undefined}
+                    sx={{ p: 1.5, ...(isFocusTarget && { borderColor: "primary.main", borderWidth: 2 }) }}
+                  >
                     {/* Mitigation title — no divider below */}
                     <Typography
                       variant="body2"
@@ -622,6 +690,31 @@ export const RiskMitigationStatusDialog: React.FC<
       <DialogActions
         sx={{ px: 3, py: 1.5, borderTop: "1px solid", borderColor: "divider" }}
       >
+        {risks.length > 1 && (
+          <Stack direction="row" spacing={1} alignItems="center" sx={{ mr: "auto" }}>
+            <IconButton
+              size="small"
+              onClick={() => navigateTo(currentIndex - 1)}
+              disabled={currentIndex === 0 || missingEvidence}
+              aria-label={t("tabs.risks.mitigationStatusDialog.previous", { defaultValue: "Previous risk" })}
+              data-testid="implementation-prev"
+            >
+              <PrevIcon />
+            </IconButton>
+            <Typography variant="body2" color="text.secondary" data-testid="implementation-position">
+              {currentIndex + 1}/{risks.length}
+            </Typography>
+            <IconButton
+              size="small"
+              onClick={() => navigateTo(currentIndex + 1)}
+              disabled={currentIndex === risks.length - 1 || missingEvidence}
+              aria-label={t("tabs.risks.mitigationStatusDialog.next", { defaultValue: "Next risk" })}
+              data-testid="implementation-next"
+            >
+              <NextIcon />
+            </IconButton>
+          </Stack>
+        )}
         <Button onClick={handleCancel} size="small">
           {t("common.cancel", { defaultValue: "Cancel" })}
         </Button>

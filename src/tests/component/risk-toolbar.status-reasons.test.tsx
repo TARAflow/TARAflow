@@ -1,8 +1,9 @@
 // src/tests/component/risk-toolbar.status-reasons.test.tsx
 //
 // 0.20 item 14 (user 2026-11-20, self-analysis): the toolbar chip said
-// "In Progress" with no reason once the findings were empty. Its tooltip now
-// names why the risks not done are open.
+// "In Progress" with no reason once the findings were empty. Its tooltip named
+// why the risks not done are open; since 0.21 item 30 it gives the numbers
+// only — the findings panel lists the risks, clickable (one place, not two).
 import React from "react";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
@@ -30,16 +31,15 @@ const props = (extra: Record<string, unknown>): Any => ({
 });
 
 describe("risk toolbar — status chip reasons", () => {
-  it("In Progress: the tooltip names the reasons", async () => {
-    render(<RiskToolbar {...props({ openReasonLines: ["mitigations not implemented yet (33): P9-T-1, P9-T-2 …"] })} />);
+  it("In Progress: the tooltip gives the numbers only", async () => {
+    render(<RiskToolbar {...props({})} />);
     fireEvent.mouseOver(screen.getByTestId("risk-status-chip"));
     const tip = await screen.findByTestId("risk-status-reasons");
-    expect(tip.textContent).toContain("73 of 106 risks done. Open:");
-    expect(tip.textContent).toContain("mitigations not implemented yet (33): P9-T-1");
+    expect(tip.textContent).toBe("73/106 done, 33 open");
   });
 
   it("Complete: no tooltip", async () => {
-    render(<RiskToolbar {...props({ completedRiskCount: 106, openReasonLines: [] })} />);
+    render(<RiskToolbar {...props({ completedRiskCount: 106 })} />);
     fireEvent.mouseOver(screen.getByTestId("risk-status-chip"));
     await new Promise((r) => setTimeout(r, 50));
     expect(screen.queryByTestId("risk-status-reasons")).toBeNull();

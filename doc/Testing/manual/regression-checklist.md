@@ -167,6 +167,7 @@ Mark each row: OK, or a deviation with a note (screenshot, finding text, console
 | RSK-15 | Save after RSK-14 without changing a value. | The display does not change the file. |
 | RSK-16 | Project with open risk items (unrated risk, "Won't" without justification, Reduce without mitigation). | Toolbar chip and phase tooltip use singular and plural correctly ("1 risk has not been rated" / "3 risks have not been rated") and list the IDs. |
 | RSK-17 | After THR-13: sync the risks, open the risk of that threat → Mitigations. | The dismissed proposal is not in the list; "Show not applicable (1)" lists it without a checkbox, with its reason. Select a measure first, then dismiss it on the threat and sync: it stays selected with "not applicable on the threat", and the Risks findings show one warning "… select a measure the threat marks not applicable"; deselecting it hides it and the warning goes. Its linked verification marked not applicable is not ticked when the measure is selected. |
+| RSK-18 | Project with reduce risks: one with an open mitigation, one with a mitigation "implemented" without ticket, evidence or reference; no tracker. Risks tab → findings panel → info chip. | Two info rows: "… mitigations not implemented yet (…)" and "… done without ticket, evidence or reference (…)", must before should. A click opens *Implementation Status* (not the risk dialog) with "1/n" and previous / next; the first open mitigation (or the one lacking evidence) is framed and its status (or evidence) field has the focus. Change the evidence, press next, press previous: the change is still there. The status chip's tooltip reads "x/y done, z open" without lists. |
 
 ## Compliance (IEC 62443 / CRA / EN 50742 A)
 
@@ -265,7 +266,7 @@ Mark each row: OK, or a deviation with a note (screenshot, finding text, console
 | INT-12 | Close the ticket as Won't Fix → sync. Reopen → sync. | Status Rejected with "Ticket KEY closed as Won't Fix" under the reason; no required-field error. After reopen the reason disappears. |
 | INT-13 | Set Rejected by hand without a ticket. | Reason is required: "Required for audit trail". |
 | INT-14 | Tracker connected: mitigation without ticket set to Implemented with empty evidence. | "set by hand"; evidence field red with "Without a linked ticket this status needs evidence or a reference"; Save disabled. Evidence or reference → Save works. Open / in progress need nothing. |
-| INT-15 | Copy of a file: remove `evidenceNote` from an implemented mitigation without ticket, open with a tracker connected; then disconnect. | Warning "1 risk has a mitigation done without ticket or evidence (…)", also in the phase badge. Disconnected: no warning. |
+| INT-15 | Copy of a file: remove `evidenceNote` from an implemented mitigation without ticket, open with a tracker connected; then disconnect. | Warning "1 risk has a mitigation done without ticket or evidence (…)", also in the phase badge. Disconnected: no warning — an info "… done without ticket, evidence or reference" instead (RSK-18). |
 | INT-16 | Risk with two mitigations: implemented + verified; both verified; verified + rejected. | Risk status: Implemented; Verified; Verified. |
 | INT-17 | Project file: change the tracker URL to another host, open, sync. | No sync and no request (no token for that host). |
 

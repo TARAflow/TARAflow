@@ -4,7 +4,9 @@
 // value … without a rationale" was shown in the DFD tab. The Risks tab has a
 // findings panel like the DFD, Asset and Hazard tabs now: its own findings
 // and those about its risks from imported components; a click opens the
-// risks concerned in the risk dialog, browsing only them.
+// risks concerned in the risk dialog, browsing only them. 0.21 item 30: the
+// open-work findings open the implementation dialog instead, on the
+// finding's risks (MoSCoW, then threat id) with a focus target.
 import React from "react";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -30,12 +32,19 @@ vi.mock("features/risks/components/risk-table-view", () => ({ RiskTableView: () 
 vi.mock("features/risks/components/risk-matrix", () => ({ RiskMatrix: () => null }));
 vi.mock("features/risks/components/wont-risk-table", () => ({ WontRiskTable: () => null }));
 vi.mock("features/risks/components/risk-config-dialog", () => ({ RiskConfigDialog: () => null }));
-vi.mock("features/risks/components/risk-mitigation-status-dialog", () => ({ RiskMitigationStatusDialog: () => null }));
+const statusDialogProps: { risks?: { id: string }[]; initialIndex?: number; focus?: string }[] = [];
+vi.mock("features/risks/components/risk-mitigation-status-dialog", () => ({
+  RiskMitigationStatusDialog: (props: { risks: { id: string }[]; initialIndex: number; focus?: string }) => {
+    statusDialogProps.push(props);
+    return <div data-testid="implementation-dialog" />;
+  },
+}));
 vi.mock("features/risks/components/goals-claims-dialog", () => ({ GoalsClaimsDialog: () => null }));
 
 afterEach(() => {
   cleanup();
   dialogProps.length = 0;
+  statusDialogProps.length = 0;
 });
 
 const ratings = () => DEFAULT_CONFIGURATION.activeFactors.map((af) => ({ factorId: af.factorId, value: 2, weight: af.weight }));
@@ -129,6 +138,41 @@ describe("RisksTab — findings panel", () => {
     render(<RisksTab project={project} onUpdate={vi.fn()} />);
     fireEvent.click(row("have not been rated"));
     expect(dialogProps.at(-1)!.risks!.map((r) => r.id)).toEqual(["r-a", "r-b"]);
+  });
+
+  it("open work (info) opens the implementation dialog on its risks, MoSCoW first, with the focus target", () => {
+    const reduce = (id: string, threatDisplayId: string, moscowPriority: string, status: string) => ({
+      ...risk(id, threatDisplayId, 3),
+      treatment: "reduce",
+      moscowPriority,
+      calculatedRiskAfterMitigation: 2,
+      selectedMitigations: [{ id: "M-1", status }],
+    });
+    const open = {
+      ...project,
+      externalFindings: [],
+      risks: {
+        ...project.risks!,
+        risks: [reduce("r-x", "P-1-T-1", "should", "open"), reduce("r-y", "P-2-T-1", "must", "in_progress"), reduce("r-z", "P-3-T-1", "must", "implemented")],
+      },
+    } as unknown as RiskProjectData;
+    render(<RisksTab project={open} onUpdate={vi.fn()} />);
+    // infos are behind the panel's info chip
+    fireEvent.click(screen.getByTestId("risk-notification-info-toggle"));
+    fireEvent.click(row("mitigations not implemented yet"));
+    expect(screen.getByTestId("implementation-dialog")).toBeTruthy();
+    expect(screen.queryByTestId("risk-dialog")).toBeNull();
+    const last = statusDialogProps.at(-1)!;
+    expect(last.risks!.map((r) => r.id)).toEqual(["r-y", "r-x"]);
+    expect(last.initialIndex).toBe(0);
+    expect(last.focus).toBe("firstOpen");
+    cleanup();
+    statusDialogProps.length = 0;
+    render(<RisksTab project={open} onUpdate={vi.fn()} />);
+    fireEvent.click(screen.getByTestId("risk-notification-info-toggle"));
+    fireEvent.click(row("done without ticket, evidence or reference"));
+    expect(statusDialogProps.at(-1)!.risks!.map((r) => r.id)).toEqual(["r-z"]);
+    expect(statusDialogProps.at(-1)!.focus).toBe("firstWithoutEvidence");
   });
 
   it("nothing to report: no rows", () => {

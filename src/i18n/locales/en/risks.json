@@ -72,7 +72,7 @@
       "progressTooltip": "{{done}} of {{total}} risks done: a treatment without implementation of its own (accept, transfer / share, won't) or every selected mitigation implemented, verified or rejected.",
       "progressSrslOpen": "{{count}} stay open: their SRSL controls are missing (EN 50742).",
       "openReasons": {
-        "summary": "{{done}} of {{total}} risks done. Open:",
+        "counts": "{{done}}/{{total}} done, {{open}} open",
         "srslOpen": "SRSL controls missing (EN 50742) ({{count}}): {{list}}",
         "noMitigation": "to reduce, no mitigation selected yet ({{count}}): {{list}}",
         "mitigationsOpen": "mitigations not implemented yet ({{count}}): {{list}}"
@@ -521,7 +521,11 @@
         "doneWithoutEvidence_one": "{{count}} risk has a mitigation done without ticket or evidence ({{list}})",
         "doneWithoutEvidence_other": "{{count}} risks have a mitigation done without ticket or evidence ({{list}})",
         "selectedDismissed_one": "{{count}} risk selects a measure the threat marks not applicable ({{list}}) — deselect it or restore the proposal",
-        "selectedDismissed_other": "{{count}} risks select a measure the threat marks not applicable ({{list}}) — deselect it or restore the proposal"
+        "selectedDismissed_other": "{{count}} risks select a measure the threat marks not applicable ({{list}}) — deselect it or restore the proposal",
+        "mitigationsOpen_one": "{{count}} risk has mitigations not implemented yet ({{list}})",
+        "mitigationsOpen_other": "{{count}} risks have mitigations not implemented yet ({{list}})",
+        "doneWithoutEvidenceOffline_one": "{{count}} risk has a mitigation done without ticket, evidence or reference ({{list}})",
+        "doneWithoutEvidenceOffline_other": "{{count}} risks have a mitigation done without ticket, evidence or reference ({{list}})"
       },
       "validation": {
         "required": "Required"

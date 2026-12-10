@@ -5,7 +5,7 @@
 // when the measure is deselected or the proposal restored.
 
 import { describe, expect, it } from "vitest";
-import { riskFindings, RISK_FINDING_TAB, selectsDismissed } from "features/risks/services/risk-findings";
+import { riskFindings, RISK_FINDING_TARGET, selectsDismissed } from "features/risks/services/risk-findings";
 import { DEFAULT_CONFIGURATION } from "features/risks/models/risk-config-types";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -39,7 +39,7 @@ describe("risk finding — selected, but not applicable on the threat (D1)", () 
     expect(findings(r)).toEqual([
       { code: "selectedDismissed", severity: "warning", count: 1, ids: ["P1-S-1"], riskIds: ["r1"] },
     ]);
-    expect(RISK_FINDING_TAB.selectedDismissed).toBe("mitigations");
+    expect(RISK_FINDING_TARGET.selectedDismissed).toEqual({ kind: "riskDialog", tab: "mitigations" });
   });
 
   it("a selected dismissed verification counts too; still one finding per risk", () => {

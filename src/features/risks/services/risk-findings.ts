@@ -8,7 +8,10 @@
 
 import type { RiskData } from "../models/risk-assessment-types";
 import { isTreatmentToReview, treatmentVocabulary } from "../models/risk-treatment-vocabulary";
+import type { MoSCoWPriority } from "../models/risk-scale-types";
 import { needsStatusEvidence } from "./mitigation-evidence";
+import { openRiskReason } from "../utils/risk-progress";
+import { compareDisplayIds } from "shared";
 
 export type RiskFindingCode =
   | "unrated"
@@ -19,11 +22,14 @@ export type RiskFindingCode =
   | "residualMissing"
   | "uncertainThreats"
   | "doneWithoutEvidence"
-  | "selectedDismissed";
+  | "selectedDismissed"
+  | "mitigationsOpen"
+  | "doneWithoutEvidenceOffline";
 
 export interface RiskFinding {
   code: RiskFindingCode;
-  severity: "error" | "warning";
+  /** "info": open work, not a defect — shown in the panel, never stored (0.21 item 30). */
+  severity: "error" | "warning" | "info";
   /** Number of risks concerned. */
   count: number;
   /** Their display ids where the message names them (first five, then "…"). */
@@ -48,6 +54,8 @@ export const RISK_FINDING_TEXT: Record<RiskFindingCode, string> = {
   doneWithoutEvidence: "{{count}} risk(s) with a mitigation done without ticket or evidence ({{list}})",
   selectedDismissed:
     "{{count}} risk(s) with a selected measure the threat marks not applicable ({{list}}) — deselect it or restore the proposal",
+  mitigationsOpen: "{{count}} risk(s) with mitigations not implemented yet ({{list}})",
+  doneWithoutEvidenceOffline: "{{count}} risk(s) with a mitigation done without ticket, evidence or reference ({{list}})",
 };
 
 const LIST_MAX = 5;
@@ -69,17 +77,43 @@ function idList(ids: readonly string[] | undefined): string {
  * treatment, its justification and the mitigations on "Mitigations", the
  * residual rating on "Risk After".
  */
-export const RISK_FINDING_TAB: Record<RiskFindingCode, "before" | "mitigations" | "after"> = {
-  unrated: "before",
-  uncertainThreats: "before",
-  wontNoJustification: "mitigations",
-  treatmentNoJustification: "mitigations",
-  transferToReview: "mitigations",
-  reduceUnmitigated: "mitigations",
-  doneWithoutEvidence: "mitigations",
-  selectedDismissed: "mitigations",
-  residualMissing: "after",
+export type RiskFindingTarget =
+  | { kind: "riskDialog"; tab: "before" | "mitigations" | "after" }
+  /**
+   * The implementation dialog (status, ticket, evidence — 0.21 item 30): the
+   * finding's risks to browse, on each the first open mitigation or the first
+   * done without evidence.
+   */
+  | { kind: "implementation"; focus: "firstOpen" | "firstWithoutEvidence" };
+
+const dialogTab = (tab: "before" | "mitigations" | "after"): RiskFindingTarget => ({ kind: "riskDialog", tab });
+
+export const RISK_FINDING_TARGET: Record<RiskFindingCode, RiskFindingTarget> = {
+  unrated: dialogTab("before"),
+  uncertainThreats: dialogTab("before"),
+  wontNoJustification: dialogTab("mitigations"),
+  treatmentNoJustification: dialogTab("mitigations"),
+  transferToReview: dialogTab("mitigations"),
+  reduceUnmitigated: dialogTab("mitigations"),
+  selectedDismissed: dialogTab("mitigations"),
+  residualMissing: dialogTab("after"),
+  // Evidence is set in the implementation dialog only — the risk dialog has
+  // no field for it, so the tracker warning goes there too (0.21 item 30).
+  doneWithoutEvidence: { kind: "implementation", focus: "firstWithoutEvidence" },
+  mitigationsOpen: { kind: "implementation", focus: "firstOpen" },
+  doneWithoutEvidenceOffline: { kind: "implementation", focus: "firstWithoutEvidence" },
 };
+
+const MOSCOW_ORDER: Record<MoSCoWPriority, number> = { must: 0, should: 1, could: 2, wont: 3 };
+
+/** Open work in the order it is done: MoSCoW first (must → should → could), then threat id. */
+function byMoscowThenThreat<R extends { moscowPriority: MoSCoWPriority; threatDisplayId: string }>(risks: readonly R[]): R[] {
+  return [...risks].sort(
+    (a, b) =>
+      (MOSCOW_ORDER[a.moscowPriority] ?? 9) - (MOSCOW_ORDER[b.moscowPriority] ?? 9) ||
+      compareDisplayIds(a.threatDisplayId, b.threatDisplayId),
+  );
+}
 
 export function riskFindings(
   riskData: RiskData,
@@ -170,14 +204,18 @@ export function riskFindings(
   // "Not applicable" is a contradiction — reported, never deselected silently.
   // Read from the risk's copy of the proposals (the flag reaches it by sync).
   add("selectedDismissed", "warning", risks.filter(selectsDismissed), true);
-  if (options.trackerConnected) {
-    add(
-      "doneWithoutEvidence",
-      "warning",
-      risks.filter((r) => r.selectedMitigations.some((m) => needsStatusEvidence(m, true))),
-      true,
-    );
-  }
+  // A done status without ticket, evidence note or reference: with a tracker
+  // a warning (user 2026-11-10), without one open work to see (0.21 item 30)
+  // — offline a status set from an assumption stayed invisible.
+  const withoutEvidence = byMoscowThenThreat(
+    risks.filter((r) => r.selectedMitigations.some((m) => needsStatusEvidence(m, true))),
+  );
+  if (options.trackerConnected) add("doneWithoutEvidence", "warning", withoutEvidence, true);
+
+  // Open work (0.21 item 30): selected mitigations not done yet — the rule of
+  // the status tooltip (openRiskReasons). "No mitigation" stays reduceUnmitigated.
+  add("mitigationsOpen", "info", byMoscowThenThreat(risks.filter((r) => openRiskReason(r) === "mitigationsOpen")), true);
+  if (!options.trackerConnected) add("doneWithoutEvidenceOffline", "info", withoutEvidence, true);
   return out;
 }
 
@@ -203,7 +241,7 @@ export function riskFindingText(finding: RiskFinding, t?: Translate): string {
   return english.replace(/\{\{(\w+)\}\}/g, (_m, name: keyof typeof params) => String(params[name]));
 }
 
-/** Errors and warnings as sentences — for the toolbar chip and the phase indicators. */
+/** Errors and warnings as sentences — for the toolbar chip and the phase indicators (open work, "info", is not among them). */
 export function riskFindingLines(
   findings: readonly RiskFinding[],
   t?: Translate,

@@ -47,8 +47,6 @@ export interface RisksToolbarProps {
   riskCount: number;
   assessedRiskCount: number;
   completedRiskCount: number;
-  /** Why the risks not done are open (0.20 item 14) — the status chip's tooltip. */
-  openReasonLines?: readonly string[];
   wontCount: number;
   /** Threats of the method — whether there is anything to switch to. */
   perElementCount: number;
@@ -116,7 +114,6 @@ export const RisksToolbar: React.FC<RisksToolbarProps> = ({
   riskCount,
   assessedRiskCount,
   completedRiskCount,
-  openReasonLines = [],
   wontCount,
   perElementCount,
   perInteractionCount,
@@ -490,15 +487,15 @@ export const RisksToolbar: React.FC<RisksToolbarProps> = ({
         <Tooltip
           title={
             riskCount > 0 && completedRiskCount < riskCount ? (
-              <Box sx={{ whiteSpace: "pre-line" }} data-testid="risk-status-reasons">
-                {[
-                  t("tabs.risks.openReasons.summary", {
-                    done: completedRiskCount,
-                    total: riskCount,
-                    defaultValue: "{{done}} of {{total}} risks done. Open:",
-                  }),
-                  ...openReasonLines,
-                ].join("\n")}
+              // Numbers only (0.21 item 30): which risks are open, and why,
+              // the findings panel lists — clickable, in one place.
+              <Box data-testid="risk-status-reasons">
+                {t("tabs.risks.openReasons.counts", {
+                  done: completedRiskCount,
+                  total: riskCount,
+                  open: riskCount - completedRiskCount,
+                  defaultValue: "{{done}}/{{total}} done, {{open}} open",
+                })}
               </Box>
             ) : (
               ""

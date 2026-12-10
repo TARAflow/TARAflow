@@ -401,6 +401,13 @@ Designs: `doc/design/Open/Threat/transducer-threat-catalogue-design.md` (phase 0
 - Release note (not applicable proposals in the report, patch 52): the report (every format,
   also the CLI report) lists a threat's remaining proposals and below them "Not applicable:
   <measure> — <reason>" for each dismissed one.
+- Release note (open work in the findings, patch 53): the Risks findings list open work as
+  info (behind the panel's info chip) — risks with mitigations not implemented yet, and,
+  without a tracker, risks with a mitigation done without ticket, evidence or reference. A
+  click opens the implementation dialog on those risks (MoSCoW first, then threat id) with
+  previous / next, on each the first open mitigation or the one lacking evidence; browsing
+  saves a changed risk. With a tracker, the warning "done without ticket or evidence" opens
+  there too. The status chip's tooltip gives the numbers only ("23/59 done, 36 open").
 - Release note (safety-signal measures, patches 43 / 44): a data flow carrying or feeding a
   safety function keeps the measures for the safety signal's integrity whatever else its
   threat is about — for example a light-curtain cable out of an enclosure proposes both the
@@ -541,7 +548,14 @@ Designs: `doc/design/Open/Threat/transducer-threat-catalogue-design.md` (phase 0
   customer file): dismiss, regenerate, sync — stays dismissed, not selectable, one
   readable audit change, the reason in the report. Open: R-11.
 - **Open-work findings that click through to the right place** (user 2026-11-27; independent
-  of the dismissal above). The toolbar tooltip "23 of 59 risks done. Open: …"
+  of the dismissal above). **Done in 0.21 (patch 53)**, one commit; decisions taken there:
+  the tracker warning `doneWithoutEvidence` opens the implementation dialog too (the risk
+  dialog has no evidence field); the dialog browses in the finding's order (MoSCoW, then
+  threat id), the risk-dialog findings keep the table order; browsing waits, as Save does,
+  while a done status lacks its evidence (tracker only); `mitigationsOpen` follows the
+  progress rule, so an accepted or "won't" risk with open mitigations is not open work —
+  the 0.20.1 filter value "Mitigations not done" still lists it (left as it is: it filters by
+  status, not by progress; to be aligned if the manual test finds it confusing). The toolbar tooltip "23 of 59 risks done. Open: …"
   (`openRiskReasonLines`, `risk-progress.ts`) lists at most 8 ids and cannot be clicked; the
   findings panel opens the risk dialog — right for choosing mitigations, but status and
   evidence are set in `RiskMitigationStatusDialog`. And "done without evidence" is only a
