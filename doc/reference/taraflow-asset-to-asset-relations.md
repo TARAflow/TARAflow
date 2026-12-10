@@ -286,6 +286,14 @@ Tier 2: Domain Extensions
 | `implemented_by` | Function is provided by a system | Tampering | direct if the function is safety-critical |
 | `depends_on` | Function needs the system to execute | DoS | transitive |
 
+**Function → Physical:** *(0.21)*
+
+| Relationship | Semantics | STRIDE relevance | Safety relevance |
+|---|---|---|---|
+| `implemented_by` | A device of the function's chain realizes it — the input or output device of a safety function (light curtain, door switch, contactor, e-stop button) | Tampering, DoS | direct if the function is a safety function |
+
+> **`implemented_by` vs. `enables`:** `implemented_by` names a device that is *part of* the function's sensor → logic → actuator chain; its failure or manipulation is the function's failure. `enables` (Physical → Function) names a passive precondition. One direction only — a physical asset executes nothing, so there is no `implements` from Physical. The barrier context reaches the device through this edge: a threat to the light curtain carries the safety function it implements (safety-function barrier design S8).
+
 **Function → Human:**
 
 | Relationship | Semantics | STRIDE relevance | Safety relevance |
@@ -364,7 +372,7 @@ Tier 2: Domain Extensions
 | `enables` | Physical asset enables the execution of the function | Tampering | **direct** |
 | `triggers` | Physical event triggers the function | Spoofing | direct if the function is safety-critical |
 
-> **`enables` instead of `executes`:** A purely passive Physical Asset executes nothing — it *enables* a function through its physical presence or state. A hydraulic brake actuator enables the braking function; a mechanical key enables the access function. `executes` is reserved for DFD elements and Process Assets.
+> **`enables` instead of `executes`:** A purely passive Physical Asset executes nothing — it *enables* a function through its physical presence or state. A hydraulic brake actuator enables the braking function; a mechanical key enables the access function. `executes` is reserved for DFD elements and Process Assets. A device that is part of a safety function's chain is modelled from the function: Function ─implemented_by─► Physical (see Function → Physical).
 
 **Physical → System:**
 

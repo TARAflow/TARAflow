@@ -18,6 +18,7 @@ import type { Project } from "../../models/project-types";
 import { buildAssetHazardLinks } from "../../utils/build-asset-hazard-links";
 import { buildAssetDataReference } from "../../utils/build-asset-data-reference";
 import { buildThreatGoalLinks } from "../../utils/build-threat-goal-links";
+import { buildBarrierCandidates } from "../../utils/barrier-candidates";
 import { withComponentThreats } from "../../utils/component-threats";
 
 export function useAssetDerivedData(activeProject: Project | undefined) {
@@ -101,5 +102,9 @@ export function useAssetDerivedData(activeProject: Project | undefined) {
     return buildAssetDataReference(assets, hazardRef, impactScale ?? "4-level", impactCriteria, assetRelations);
   }, [assets, impactScale, impactCriteria, hazardRef, assetRelations]);
 
-  return { graphHazards, graphRegistry, hazardRef, riskAttachments, threatGoalLinks, assetDataRef };
+  // The function assets and their SF-IDs for the Hazard tab's barrier
+  // proposals from the imported "Safety function" column (barrier design S7 (b)).
+  const barrierCandidates = useMemo(() => buildBarrierCandidates(assetStore?.assets), [assetStore]);
+
+  return { graphHazards, graphRegistry, hazardRef, riskAttachments, threatGoalLinks, assetDataRef, barrierCandidates };
 }

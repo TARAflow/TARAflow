@@ -18,7 +18,7 @@ import React, {
   useRef,
 } from "react";
 import { useTranslation } from "react-i18next";
-import { Box } from "@mui/material";
+import { Alert, Box, Button } from "@mui/material";
 
 import type {
   AssetReference,
@@ -40,6 +40,9 @@ import { recordProfileUse, saveProfile } from "../services/import-profile-store"
 import { findMatchingProfile, trackProfileColumns } from "../services/import-profile-tracking";
 import { applyReimport, planReimport, type ReimportPlan } from "../services/hazard-reimport";
 import { HazardReimportDialog, type ReimportMode } from "./hazard-reimport-dialog";
+import { proposeBarriersFromImport, type BarrierProposal } from "../services/barrier-import-proposals";
+import { hazardRelationService } from "../services/hazard-relation-service";
+import { BarrierProposalDialog, proposalKey } from "./barrier-proposal-dialog";
 
 import { HazardToolbar } from "./hazard-toolbar";
 import { HazardTable } from "./hazard-table";
@@ -430,6 +433,57 @@ const HazardsTabView: React.FC<HazardTabProps> = ({
     }
   }, [importHazards, hazardData, finishImport]);
 
+  // ── Barrier proposals from the import (barrier design S7 (b), FR-S12) ─────
+  // The imported "Safety function" cells matched against the function assets.
+  // Shown as a notice while there is something to decide; "Not now" hides
+  // this set until it changes (a new import, a new function asset) — for the
+  // session, nothing is stored.
+  const barrierProposals = useMemo(
+    () => proposeBarriersFromImport(hazardData, project.barrierCandidates ?? []),
+    [hazardData, project.barrierCandidates],
+  );
+  const barrierSignature = useMemo(
+    () =>
+      [
+        ...barrierProposals.proposals.map(proposalKey),
+        ...barrierProposals.unmatched.map((u) => `?${u.hazardId}|${u.token}`),
+      ].join(","),
+    [barrierProposals],
+  );
+  const [dismissedBarrierSignature, setDismissedBarrierSignature] = useState<string | null>(null);
+  const [showBarrierDialog, setShowBarrierDialog] = useState(false);
+  const showBarrierNotice = barrierSignature !== "" && barrierSignature !== dismissedBarrierSignature;
+
+  const hazardName = useCallback(
+    (id: string) => {
+      const h = hazardData.hazards.find((x) => x.id === id);
+      return h ? [h.externalRef, h.label].filter(Boolean).join(" ") : id;
+    },
+    [hazardData.hazards],
+  );
+  const candidateName = useCallback(
+    (id: string) => {
+      const a = project.barrierCandidates?.find((x) => x.id === id);
+      return a ? [a.displayId, a.name].filter(Boolean).join(" ") : id;
+    },
+    [project.barrierCandidates],
+  );
+
+  const handleConfirmBarriers = useCallback(
+    (accepted: readonly BarrierProposal[]) => {
+      // provenance "derived": proposed by the tool from the import, confirmed here
+      const updated = accepted.reduce(
+        (d, p) => hazardRelationService.addMitigates(d, { assetId: p.assetId, hazardId: p.hazardId, provenance: "derived" }),
+        hazardData,
+      );
+      setShowBarrierDialog(false);
+      setHazardData(updated);
+      setValidation(hazardValidator.validate(updated, assets));
+      markDirty();
+    },
+    [hazardData, assets, markDirty],
+  );
+
   // ── Findings panel (FX-1) ─────────────────────────────────────────────────
   // The validation's findings in the UI language below the table; a click
   // opens the hazard in its dialog.
@@ -474,6 +528,34 @@ const HazardsTabView: React.FC<HazardTabProps> = ({
         onImport={handleImport}
       />
 
+      {showBarrierNotice && (
+        <Alert
+          severity="info"
+          sx={{ mx: 2, mt: 1 }}
+          data-testid="barrier-proposal-notice"
+          action={
+            <>
+              <Button color="inherit" size="small" onClick={() => setShowBarrierDialog(true)} data-testid="barrier-proposal-review">
+                {t("tabs.hazards.barrierProposals.review", { defaultValue: "Review" })}
+              </Button>
+              <Button color="inherit" size="small" onClick={() => setDismissedBarrierSignature(barrierSignature)}>
+                {t("tabs.hazards.barrierProposals.cancel", { defaultValue: "Not now" })}
+              </Button>
+            </>
+          }
+        >
+          {barrierProposals.proposals.length > 0
+            ? t("tabs.hazards.barrierProposals.notice", {
+                count: barrierProposals.proposals.length,
+                defaultValue: "{{count}} barrier proposal(s) from the imported column “Safety function”.",
+              })
+            : t("tabs.hazards.barrierProposals.noticeUnmatched", {
+                count: barrierProposals.unmatched.length,
+                defaultValue: "{{count}} safety function(s) named in the import have no function asset yet.",
+              })}
+        </Alert>
+      )}
+
       <Box sx={{ flexGrow: 1, overflow: "auto", p: 2, minHeight: 0 }}>
         <HazardTable
           data={hazardData}
@@ -510,6 +592,17 @@ const HazardsTabView: React.FC<HazardTabProps> = ({
           onSave={handleSaveHazard}
           onClose={handleCloseDialog}
           labelVocabulary={project.labelVocabulary}
+        />
+      )}
+
+      {showBarrierDialog && (
+        <BarrierProposalDialog
+          open
+          result={barrierProposals}
+          hazardName={hazardName}
+          assetName={candidateName}
+          onConfirm={handleConfirmBarriers}
+          onCancel={() => setShowBarrierDialog(false)}
         />
       )}
 

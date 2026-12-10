@@ -181,6 +181,28 @@
           "removed": "removed from source"
         }
       },
+      "barrierProposals": {
+        "title": "Barriers from the column “Safety function”",
+        "intro": "The imported hazards name these safety functions. Each checked line becomes a mitigates edge: the function asset is a barrier of the hazard.",
+        "line": "{{asset}} ⊣ {{hazard}}",
+        "matchedBy": {
+          "sfId": "SF-ID “{{token}}”",
+          "displayId": "ID “{{token}}”",
+          "name": "name “{{token}}”"
+        },
+        "ambiguous": "fits several assets",
+        "unmatchedTitle_one": "No function asset with this SF-ID, ID or name ({{count}})",
+        "unmatchedTitle_other": "No function asset with these SF-IDs, IDs or names ({{count}})",
+        "unmatchedHint": "Create the function asset with this SF-ID (Asset tab, external safety reference) — the proposal follows.",
+        "notice_one": "{{count}} barrier proposal from the imported column “Safety function”.",
+        "notice_other": "{{count}} barrier proposals from the imported column “Safety function”.",
+        "noticeUnmatched_one": "{{count}} safety function named in the import has no function asset yet.",
+        "noticeUnmatched_other": "{{count}} safety functions named in the import have no function asset yet.",
+        "review": "Review",
+        "cancel": "Not now",
+        "confirm_one": "Create {{count}} barrier",
+        "confirm_other": "Create {{count}} barriers"
+      },
       "reimport": {
         "title": "Re-import “{{file}}”",
         "intro": "Hazards were imported earlier with the profile “{{profile}}”. Compared with them, this file has:",

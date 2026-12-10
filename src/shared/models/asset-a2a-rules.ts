@@ -36,6 +36,10 @@ export const ALLOWED_A2A_RELATIONS: Record<AssetGroup, A2ARelMatrix> = {
     data: ["creates", "reads", "modifies", "deletes"],
     process: ["implemented_by", "triggers"],
     system: ["implemented_by", "depends_on"],
+    // 0.21 (safety-function barrier design S8 b): a safety function's input /
+    // output devices — light curtain, contactor, e-stop button. One direction
+    // only: a passive physical asset executes nothing, so no `implements`.
+    physical: ["implemented_by"],
     human: ["endangers", "operated_by"],
   },
   process: {

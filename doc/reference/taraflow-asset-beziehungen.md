@@ -2050,6 +2050,7 @@ Alle Beziehungen zu Physical Assets sind in
 - `Infrastructure → Physical` (`houses`)
 - `Physical → Infrastructure` (`located_in`)
 - `Physical → Function` (`enables`, `triggers`)
+- `Function → Physical` (`implemented_by` — Ein-/Ausgabegerät einer Sicherheitsfunktion, 0.21)
 - `Physical → System` (`hosts`, `controlled_by`)
 - `Physical → Human` (`endangers`, `exposes`)
 

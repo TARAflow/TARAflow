@@ -180,6 +180,28 @@
           "removed": "aus Quelle entfernt"
         }
       },
+      "barrierProposals": {
+        "title": "Barrieren aus der Spalte „Sicherheitsfunktion“",
+        "intro": "Die importierten Gefährdungen nennen diese Sicherheitsfunktionen. Jede angehakte Zeile wird eine mitigates-Kante: das Function-Asset ist eine Barriere der Gefährdung.",
+        "line": "{{asset}} ⊣ {{hazard}}",
+        "matchedBy": {
+          "sfId": "SF-ID „{{token}}“",
+          "displayId": "ID „{{token}}“",
+          "name": "Name „{{token}}“"
+        },
+        "ambiguous": "passt zu mehreren Assets",
+        "unmatchedTitle_one": "Kein Function-Asset mit dieser SF-ID, ID oder diesem Namen ({{count}})",
+        "unmatchedTitle_other": "Kein Function-Asset mit diesen SF-IDs, IDs oder Namen ({{count}})",
+        "unmatchedHint": "Function-Asset mit dieser SF-ID anlegen (Asset-Tab, externe Safety-Referenz) — der Vorschlag folgt.",
+        "notice_one": "{{count}} Barrieren-Vorschlag aus der importierten Spalte „Sicherheitsfunktion“.",
+        "notice_other": "{{count}} Barrieren-Vorschläge aus der importierten Spalte „Sicherheitsfunktion“.",
+        "noticeUnmatched_one": "{{count}} im Import genannte Sicherheitsfunktion hat noch kein Function-Asset.",
+        "noticeUnmatched_other": "{{count}} im Import genannte Sicherheitsfunktionen haben noch kein Function-Asset.",
+        "review": "Prüfen",
+        "cancel": "Nicht jetzt",
+        "confirm_one": "{{count}} Barriere anlegen",
+        "confirm_other": "{{count}} Barrieren anlegen"
+      },
       "reimport": {
         "title": "Erneuter Import „{{file}}“",
         "intro": "Mit dem Profil „{{profile}}“ wurden schon Gefährdungen importiert. Im Vergleich dazu enthält diese Datei:",

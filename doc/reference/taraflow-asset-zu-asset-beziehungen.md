@@ -288,6 +288,14 @@ Stufe 2: Domain Extensions
 | `implemented_by` | Function wird durch System bereitgestellt | Tampering | direct wenn Function safety-kritisch |
 | `depends_on` | Function benötigt System zur Ausführung | DoS | transitiv |
 
+**Function → Physical:** *(0.21)*
+
+| Beziehung | Semantik | STRIDE-Relevanz | Safety-Relevanz |
+|---|---|---|---|
+| `implemented_by` | Ein Gerät der Funktionskette realisiert die Function — Ein- oder Ausgabegerät einer Sicherheitsfunktion (Lichtgitter, Türschalter, Schütz, Not-Halt-Taster) | Tampering, DoS | direct wenn die Function eine Sicherheitsfunktion ist |
+
+> **`implemented_by` vs. `enables`:** `implemented_by` benennt ein Gerät, das *Teil* der Kette Sensor → Logik → Aktor der Function ist; sein Ausfall oder seine Manipulation ist der Ausfall der Function. `enables` (Physical → Function) benennt eine passive Voraussetzung. Nur eine Richtung — ein Physical Asset führt nichts aus, deshalb gibt es kein `implements` von Physical. Über diese Kante erreicht der Barrier-Kontext das Gerät: eine Bedrohung des Lichtgitters trägt die Sicherheitsfunktion, die es realisiert (Safety-Function-Barrier-Design S8).
+
 **Function → Human:**
 
 | Beziehung | Semantik | STRIDE-Relevanz | Safety-Relevanz |
@@ -366,7 +374,7 @@ Stufe 2: Domain Extensions
 | `enables` | Physisches Asset ermöglicht die Ausführung der Function | Tampering | **direct** |
 | `triggers` | Physisches Event löst Function aus | Spoofing | direct wenn Function safety-kritisch |
 
-> **`enables` statt `executes`:** Ein rein passives Physical Asset führt nichts aus — es *ermöglicht* eine Funktion durch seine physische Präsenz oder seinen Zustand. Ein hydraulischer Bremsaktuator ermöglicht die Bremsfunktion; ein mechanischer Schlüssel ermöglicht die Zutrittsfunktion. `executes` bleibt DFD-Elementen und Process Assets vorbehalten.
+> **`enables` statt `executes`:** Ein rein passives Physical Asset führt nichts aus — es *ermöglicht* eine Funktion durch seine physische Präsenz oder seinen Zustand. Ein hydraulischer Bremsaktuator ermöglicht die Bremsfunktion; ein mechanischer Schlüssel ermöglicht die Zutrittsfunktion. `executes` bleibt DFD-Elementen und Process Assets vorbehalten. Ein Gerät, das Teil der Kette einer Sicherheitsfunktion ist, wird von der Function aus modelliert: Function ─implemented_by─► Physical (siehe Function → Physical).
 
 **Physical → System:**
 

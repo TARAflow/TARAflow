@@ -2043,6 +2043,7 @@ All relationships to Physical Assets are defined in
 - `Infrastructure → Physical` (`houses`)
 - `Physical → Infrastructure` (`located_in`)
 - `Physical → Function` (`enables`, `triggers`)
+- `Function → Physical` (`implemented_by` — a safety function's input / output device, 0.21)
 - `Physical → System` (`hosts`, `controlled_by`)
 - `Physical → Human` (`endangers`, `exposes`)
 

@@ -461,6 +461,7 @@ export const WorkspaceLayout: React.FC = () => {
                 assetDataRef: assetData.assetDataRef,
                 lastModified: activeProject.info?.lastModified || "",
                 labelVocabulary,
+                barrierCandidates: assetData.barrierCandidates,
               }}
               onUpdate={handlers.handleHazardsUpdate}
               openRequest={navigation.hazardOpenRequest}

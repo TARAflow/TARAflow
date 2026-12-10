@@ -13,6 +13,18 @@
 import type { AssetDataReference, CreatedAsset, PhaseStatusMap } from "shared";
 import type { HazardData } from "./hazard-data-types";
 
+/**
+ * A function asset that the imported "Safety function" column may name
+ * (barrier design S7 (b)). Built by the app layer from the asset registry.
+ */
+export interface BarrierCandidate {
+  readonly id: string;
+  readonly name: string;
+  readonly displayId?: string;
+  /** Its SF-IDs (externalRefs[].id). */
+  readonly sfIds: readonly string[];
+}
+
 /** Narrowed project view passed into the HazardsTab. */
 export interface HazardProjectData {
   id: string;
@@ -31,6 +43,12 @@ export interface HazardProjectData {
    * show their ISO 26262 class (S0–S3, RQ-15-06, conformance plan 1H-S).
    */
   labelVocabulary?: "default" | "iso-21434";
+  /**
+   * The project's function assets with their SF-IDs, for the barrier
+   * proposals of the imported "Safety function" column (barrier design
+   * S7 (b)). Built by the app layer; none → no proposals, only unmatched names.
+   */
+  barrierCandidates?: readonly BarrierCandidate[];
 }
 
 /**

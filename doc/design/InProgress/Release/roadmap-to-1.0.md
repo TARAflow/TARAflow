@@ -401,6 +401,13 @@ Designs: `doc/design/Open/Threat/transducer-threat-catalogue-design.md` (phase 0
 - Release note (not applicable proposals in the report, patch 52): the report (every format,
   also the CLI report) lists a threat's remaining proposals and below them "Not applicable:
   <measure> — <reason>" for each dismissed one.
+- Release note (safety-function devices and barriers from the hazard import, patch 57): a
+  function asset may now be `implemented_by` a physical asset — the light curtain, door
+  switch or contactor of a safety function — and that device gets the safety function's
+  context in threat generation. Hazards imported with the column "Safety function" offer
+  `mitigates` proposals in the Hazard tab (matched by SF-ID, ID or name of the function
+  assets); nothing is created before *Create n barriers*, names without a function asset are
+  listed.
 - Release note (safety functions marked in the asset graph, patch 56): a function asset that
   mitigates a hazard carries a green shield in the asset graph, its tooltip names the SF-ID
   and the hazards; "Safety functions only" shows them with the assets implementing them,
@@ -802,7 +809,13 @@ Designs: `doc/design/Open/Threat/transducer-threat-catalogue-design.md` (phase 0
   the safety-function marker in the asset table and the DFD asset panel (M8 names them after
   the graph), and the S11 finding "linked to a safety function, but marked not
   safety-relevant" (hand-set `none` / `safetyRelevant: false` against the derived context) —
-  moved into 0.21 if they fit with steps 8 / 9, else here.
+  moved into 0.21 if they fit with step 9, else here. Step 8 (patch 57) took none of them:
+  the import proposals need no editor, the Bowtie barrier column stays an editor task.
+- **FR-S4 info "safety function implemented by no asset"** (barrier design §6, noted with
+  0.21 patch 57): a hazard finding of severity info — needs an info severity in the hazard
+  findings and the distinction implementer (`implemented_by` / `implements`) vs. data
+  (`configures`, `required_by`); since patch 57 a physical device counts as implementer, so
+  the finding no longer fires wrongly for light curtains and contactors.
 - **EMB3D update / credential templates** (EMB-2b, user 2026-12-02,
   `embedrisk-input-emb3d-slc-design.md` §4.5): threats for properties that feed no template
   today, or not for this threat (TID-210, TID-217: `updateMechanism` feeds only the

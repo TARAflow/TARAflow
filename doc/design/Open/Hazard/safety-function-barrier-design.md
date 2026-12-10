@@ -438,3 +438,43 @@ SmokeDetector (`emergency_stop` and `field_cable` on DF-27 / DF-19) changes as i
 T-010 / T-007 with the cable or bus measures — pinned hash updated, version stays 2. Test: the two
 assertions of patch 43 reversed (location set: T-009 with M-T-011; both set: T-010 with the
 cable measures) and a non-safety tie that merges nothing; mutation-checked.
+
+**Step 8 — `implemented_by` to physical devices and the import proposals (0.21 patch 57,
+progress item 33, FR-S13 / FR-S12):**
+
+- A2A rule (S8 (b), `shared/models/asset-a2a-rules.ts`): `function → physical:
+  implemented_by` — the input and output devices of a safety function (light curtain, door
+  switch, contactor, e-stop button). One direction only: a physical asset executes nothing,
+  so there is no `implements` from Physical and no mirror pair; `enables` / `triggers`
+  (Physical → Function) stay for a passive precondition. Not KERN. The safety context of
+  step 7 already follows `implemented_by` to a target of any group
+  (`buildAssetDataReference`), so a device linked this way serves the safety function from
+  now on; `systemGroupsOf` is unaffected (its target must be a system). Results change only
+  where the new edge is drawn — no example has one (step 10).
+- Import proposals (S7 (b)): `proposeBarriersFromImport` (`features/hazards`) reads the
+  imported cell `importMeta.safetyFunction` of every hazard and matches it — the whole cell
+  first (a name may contain a separator), then its parts split on `, ; / newline` — against
+  the function assets: SF-ID (externalRefs, S3) before display id before name, case and
+  spaces ignored. An existing `mitigates` edge is not proposed again; a token fitting several
+  assets is offered unchecked ("fits several assets"); a name no function asset carries is
+  listed, never created (S7 (c) rejected). The app layer builds the candidates
+  (`app/utils/barrier-candidates.ts`) from the asset registry and hands them to the Hazard
+  tab — the hazards feature reads no assets.
+- Hazard tab: a notice above the table while there is something to decide ("4 barrier
+  proposals from the imported column “Safety function”", or only the unmatched count);
+  *Review* opens the dialog with one check box per proposal, *Create n barriers* writes the
+  checked ones through `hazardRelationService.addMitigates` with `provenance: "derived"`
+  (proposed by the tool, confirmed by the analyst). *Not now* hides the notice for this set
+  until it changes (a new import, a new function asset, a declined proposal stays) — for the
+  session, nothing is stored. It serves existing projects as well (S6): every project whose
+  hazards came with the column gets the notice, not only a fresh import.
+- Not in this step: a `mitigates` editor in the Hazard tab / a Bowtie barrier column (stays
+  0.22 — it is an editor, not an import); FR-S4's info "safety function implemented by no
+  asset" (0.22 — needs an info severity in the hazard findings and the distinction implementer
+  vs. data; with this step's rule it would no longer fire wrongly for devices).
+- Results dump: no change.
+- Tests: `asset-a2a-rules.test.ts` (the pair, one direction, not KERN, no mirror),
+  `barrier-import-proposals.test.ts` (match order, split, ambiguous, existing edge, cause is
+  no barrier, unmatched), `barrier-candidates.test.ts`, `hazard-tab.barrier-proposals.test.tsx`
+  (notice, preselection, nothing before confirmation, provenance, *Not now* until the set
+  changes, unmatched only); mutation-checked.

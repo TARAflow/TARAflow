@@ -256,6 +256,7 @@ Infrastructure ← Umgebung / Arena (Wo läuft alles?)
 | | `triggers` | Tampering, Spoofing |
 | Function → System | `implemented_by` | Tampering |
 | | `depends_on` | DoS |
+| Function → Physical | `implemented_by` | Tampering, DoS (**direct** wenn Sicherheitsfunktion) — Ein-/Ausgabegerät der Function (Lichtgitter, Schütz); kein `implements` zurück (0.21) |
 | Function → Human | `affects_safety` | Tampering, DoS (**direct**) |
 | | `operated_by` | Spoofing, Repudiation |
 | Process → Function | `implements` | Tampering |
