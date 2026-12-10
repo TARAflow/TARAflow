@@ -243,6 +243,8 @@
         "defaultPersonsPlaceholder": "e.g. Operator, Setter",
         "listSeparator": "List separator",
         "noPersons": "No affected person: map a column or set a default — without one no severity is imported.",
+        "affectedPersons": "Affected persons",
+        "physicalHazardPotential": "Physical hazard potential",
         "fields": {
           "id": "ID",
           "description": "Description",

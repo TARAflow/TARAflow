@@ -394,7 +394,8 @@
         "hvaRationalePlaceholder": "Warum ist dieses Asset schwer ersetzbar?",
         "securityGoalRequirements": "Schutzanforderungen",
         "securityGoalRequirementsDescription": "Formuliere für jedes aktive Schutzziel eine verbindliche Anforderung (Audit-relevant).",
-        "selectDamageCause": "Wähle mindestens eine Schadensursache oben aus."
+        "selectDamageCause": "Wähle mindestens eine Schadensursache oben aus.",
+        "tooManyCriteria": "Sie haben mehr als 6 Kriterien ausgewählt..."
       },
       "safetyScale": {
         "1": {
@@ -427,7 +428,6 @@
         "impactCriteria": "Impact-Kriterien",
         "businessCriteria": "Geschäftlich / Organisatorisch",
         "physicalCriteria": "Physisch",
-        "tooManyCriteria": "Sie haben mehr als 6 Kriterien ausgewählt...",
         "roundingMethod": "Schwellenwert-Berechnung",
         "roundingRound": "Standard",
         "roundingRoundTitle": "Standard-Rundung (Math.round)",

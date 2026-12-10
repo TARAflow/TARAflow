@@ -850,6 +850,7 @@
             "runsAs": {
               "label": "Runs as",
               "options": {
+                "not_specified": "Not specified",
                 "user": "User Context",
                 "admin_user": "Admin User",
                 "root": "Root",
@@ -863,6 +864,7 @@
             "privilegeLevel": {
               "label": "Privilege Level",
               "options": {
+                "not_specified": "Not specified",
                 "low": "Low (User)",
                 "medium": "Medium (Service)",
                 "high": "High (Admin)",
@@ -907,6 +909,7 @@
             "authorizationModel": {
               "label": "Authorization Model",
               "options": {
+                "not_specified": "Not specified",
                 "none": "None",
                 "rbac": "RBAC (Role-Based)",
                 "abac": "ABAC (Attribute-Based)",
@@ -917,6 +920,7 @@
             "inputValidation": {
               "label": "Input Validation",
               "options": {
+                "not_specified": "Not specified",
                 "none": "None",
                 "basic": "Basic (Type checking)",
                 "strict": "Strict (Whitelist + Sanitization)",
@@ -926,6 +930,7 @@
             "errorHandling": {
               "label": "Error Handling",
               "options": {
+                "not_specified": "Not specified",
                 "silent": "Silent (No details)",
                 "verbose": "Verbose (Stack traces)",
                 "sanitized": "Sanitized (User-friendly)"

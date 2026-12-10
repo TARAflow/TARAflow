@@ -170,15 +170,16 @@
         "hideFilters": "Filter ausblenden",
         "primary": "Primär",
         "primaryPathHint": "Dieser Pfad speist die Likelihood des Anker-Threats.",
-        "setPrimaryPathHint": "Diesen Pfad zum Primär-Pfad machen, der die Likelihood des Anker-Threats speist. Jeder andere Pfad zum selben Effekt kann dann, sobald bestätigt, zu einem eigenen Threat werden."
+        "setPrimaryPathHint": "Diesen Pfad zum Primär-Pfad machen, der die Likelihood des Anker-Threats speist. Jeder andere Pfad zum selben Effekt kann dann, sobald bestätigt, zu einem eigenen Threat werden.",
+        "suggestedPrimaryPathHint": "Vorschlag: der am leichtesten umsetzbare Pfad zu dieser Auswirkung. Klicken, um ihn zum Hauptpfad zu machen."
       },
       "config": {
         "title": "Attack Tree Configuration",
-        "evaluationMethod Risk": "Evaluation Method",
         "editorSettings": "Editor Settings",
         "autoSave": "Auto-Save",
         "lineNumbers": "Show Line Numbers",
-        "fontSize": "Font Size"
+        "fontSize": "Font Size",
+        "evaluationMethod": "Risiko-Bewertungsmethode"
       },
       "feasibility": {
         "factor": {

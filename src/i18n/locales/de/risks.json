@@ -496,11 +496,11 @@
         "eliminated": {
           "label": "Eliminiert"
         },
-        "partially_mitigated": {
-          "label": "Teilweise reduziert"
-        },
         "transferred": {
           "label": "Übertragen"
+        },
+        "partially-mitigated": {
+          "label": "Teilweise reduziert"
         }
       },
       "findings": {
@@ -799,6 +799,12 @@
       },
       "rejected": {
         "label": "Abgelehnt"
+      },
+      "planned": {
+        "label": "Geplant"
+      },
+      "selected": {
+        "label": "Ausgewählt"
       }
     },
     "implementation": {

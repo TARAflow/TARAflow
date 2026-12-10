@@ -2586,11 +2586,11 @@
             },
             "requiresToolAccess": {
               "label": "Werkzeugzugang zum Öffnen erforderlich (Schraubenzieher, Inbusschlüssel)",
-              "options": { "ja": "Ja", "no": "Nein" }
+              "options": { "yes": "Ja", "no": "Nein" }
             },
             "safetyRelevant": {
               "label": "Schützt Safety-relevante Hardware oder Funktionen",
-              "options": { "ja": "Ja", "no": "Nein" }
+              "options": { "yes": "Ja", "no": "Nein" }
             },
             "safetyRationale": {
               "label": "Safety-Begründung",
@@ -2622,11 +2622,11 @@
             },
             "debugInterfaceAccessible": {
               "label": "Debug-/Programmierport physisch zugänglich (JTAG, SWD, UART)",
-              "options": { "ja": "Ja", "no": "Nein" }
+              "options": { "yes": "Ja", "no": "Nein" }
             },
             "removableMediaAccessible": {
               "label": "Wechselmedien physisch zugänglich (USB, SD-Karte)",
-              "options": { "ja": "Ja", "no": "Nein" }
+              "options": { "yes": "Ja", "no": "Nein" }
             }
           }
         },

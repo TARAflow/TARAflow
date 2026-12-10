@@ -401,6 +401,10 @@ Designs: `doc/design/Open/Threat/transducer-threat-catalogue-design.md` (phase 0
 - Release note (not applicable proposals in the report, patch 52): the report (every format,
   also the CLI report) lists a threat's remaining proposals and below them "Not applicable:
   <measure> — <reason>" for each dismissed one.
+- Release note (German UI and the Asset tab grouping, patch 55): texts of the Threats
+  toolbar, the strategy indicator and the attack tree table that showed in English in the
+  German UI are translated; the grouping *By diagram / By system* of the Asset tab is
+  remembered per viewer across projects and sessions (never in the file).
 - Release note (barriers in the asset graph, patch 54): the asset graph draws a
   `mitigates` edge (safety function or guard → hazard) green with a bar end (⊣), and in edit
   mode an asset dragged onto a hazard can be set as its barrier; Delete removes it.

@@ -114,8 +114,10 @@ D20 sections and only name each section by the system asset linked to its multip
    stays visible; *shared* rows stay in their systems and appear once more in *Shared*.
 3. ~~Asset tab: switch, sections, indented rows, *Not assigned* with its hints.~~ Done in 0.21
    patch 48: the switch *By diagram / By system* in the table toolbar (`ASSET_GROUPINGS` — a
-   mode *by process* is one more entry), kept per project for the session like the filter
-   (G6); one accordion per section, the table inside indented by depth and in hierarchy order
+   mode *by process* is one more entry), kept per project for the session like the filter;
+   since patch 55 the grouping itself is remembered per viewer in the browser storage (G6:
+   every project starts with the viewer's last choice, also in the next session; never in
+   the file); one accordion per section, the table inside indented by depth and in hierarchy order
    (no initial sort; sorting by a column still works), the mark *shared*; the sections are
    built from all assets and then cut by the filter, so a filter never moves an asset;
    "Show in table" opens the asset's section. *Not assigned* names the missing relations in

@@ -9,7 +9,7 @@
 import React from "react";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { AssetsTab, resetAssetTabViewMemory } from "features/assets/components/assets-tab";
+import { ASSET_GROUPING_STORAGE_KEY, AssetsTab, resetAssetTabViewMemory } from "features/assets/components/assets-tab";
 import { DEFAULT_ASSET_CONFIGURATION } from "features/assets/models/asset-types";
 import { SAFETY_CRITERION_ID } from "features/assets/models/asset-impact-types";
 import type { Asset, AssetProjectData } from "features/assets/models/asset-types";
@@ -187,7 +187,7 @@ describe("Asset tab — grouping by system", () => {
     expect(sectionKeys()[0]).toBe("system:sy-001");
   });
 
-  it("kept per project for the session, never written to the file", () => {
+  it("remembered per viewer (G6): kept on remount, for another project and the next session; never in the file", () => {
     const onUpdate = vi.fn();
     const first = renderTab(project(), onUpdate);
     toSystem();
@@ -195,9 +195,23 @@ describe("Asset tab — grouping by system", () => {
     renderTab();
     expect(screen.getByTestId("asset-grouping-system")).toHaveAttribute("aria-pressed", "true");
     cleanup();
+    // another project starts with the viewer's choice
     renderTab(project("p-2"));
-    expect(screen.getByTestId("asset-grouping-diagram")).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByTestId("asset-grouping-system")).toHaveAttribute("aria-pressed", "true");
+    cleanup();
+    // the next session: the in-memory views are gone, the browser storage is not
+    const stored = localStorage.getItem(ASSET_GROUPING_STORAGE_KEY);
+    resetAssetTabViewMemory();
+    localStorage.setItem(ASSET_GROUPING_STORAGE_KEY, stored!);
+    renderTab(project("p-3"));
+    expect(screen.getByTestId("asset-grouping-system")).toHaveAttribute("aria-pressed", "true");
     expect(onUpdate).not.toHaveBeenCalled();
+  });
+
+  it("an unknown stored value falls back to by diagram", () => {
+    localStorage.setItem(ASSET_GROUPING_STORAGE_KEY, "by-moon-phase");
+    renderTab();
+    expect(screen.getByTestId("asset-grouping-diagram")).toHaveAttribute("aria-pressed", "true");
   });
 });
 

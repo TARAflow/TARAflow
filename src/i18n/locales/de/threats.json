@@ -357,17 +357,12 @@
         "progress": "{{reviewed}} / {{total}} bewertet"
       },
       "strategy": {
-        "relation": "RelationStrategie",
-        "hybrid": "HybridStrategie",
-        "classic": "KlassischeStrategie",
-        "override": "Manuell",
         "tooltip": "Aktive Threat-Generierungsstrategie",
-        "overrideTooltip": "Strategie wurde manuell gesetzt — automatische Erkennung deaktiviert",
-        "reasonRelation": "Alle {{count}} Elemente haben verknüpfte Assets mit CIANAAA-Bewertung → STRIDE aus Schutzzielen abgeleitet",
-        "reasonHybridAssets": "{{covered}}/{{total}} Elemente mit Assets ({{pct}}%)",
-        "reasonHybridTags": "Projekt-Tags gesetzt",
-        "reasonClassic": "Keine Assets verknüpft, keine Projekt-Tags → generisches STRIDE pro Element-Typ",
-        "reasonOverride": "Manuelle Überschreibung — automatische Erkennung deaktiviert"
+        "classicMode": "Klassischer Modus",
+        "unified": "UnifiedStrategy",
+        "reasonClassicForced": "Erzwungen — jede STRIDE-Modulation deaktiviert",
+        "reasonUnified": "Additive Pipeline — Element-Eigenschaften + CIANAAA-Schutzziele der Assets",
+        "sourceHint": "Quelle je Threat als Badge in der ID-Spalte sichtbar"
       },
       "sourceBadge": {
         "auto": "Automatisch generiert (veraltet)",
@@ -434,6 +429,12 @@
         "from": "von",
         "to": "nach",
         "assets": "Assets"
+      },
+      "syncConfirmTitle": "Threats synchronisieren",
+      "toolbar": {
+        "classicMode": "Klassischer Modus",
+        "hideStrategy": "Strategie-Anzeige ausblenden",
+        "showStrategy": "Strategie-Anzeige einblenden"
       }
     }
   }
