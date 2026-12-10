@@ -497,6 +497,7 @@ export const WorkspaceLayout: React.FC = () => {
               elementFocusRequest={navigation.elementFocusRequest}
               componentRunRequest={navigation.componentRunRequest}
               hazards={assetData.graphHazards}
+              hazardLinking={activeProject.info?.safetyRelevant ? handlers.graphHazardLinking : undefined}
               assetRegistry={assetData.graphRegistry}
               labelVocabulary={labelVocabulary}
               assumptions={activeProject.itemDefinition?.assumptions}

@@ -108,6 +108,7 @@ Mark each row: OK, or a deviation with a note (screenshot, finding text, console
 | AST-15 | SmokeDetector → Assets → "Grouping": "By system". | Sections SY-001 Controller unit (FU-002, FU-003 indented under it) and SY-002 Optical sensor head (FU-001); then "Not assigned" (processes and data — no `held_by` / `runs_on` yet) and the other asset groups. "By diagram" brings the old view back. |
 | AST-16 | Same project: give a data asset `held_by` SY-001 in the asset graph, then a second `held_by` SY-002. | First it moves under SY-001 (indented); with the second it shows in both systems with the mark "shared" and once more under "Shared". No threat or risk changes. |
 | AST-17 | "By system" set, switch tabs, open another project and back. | The grouping stays for the project during the session; the other project starts "By diagram"; the file is not marked as changed. |
+| AST-18 | Safety-relevant project with a hazard in scope (e.g. EN50742-A-SafetyZone copy) → asset graph → Edit. Drag a function asset's handle onto the hazard diamond; then a data asset's; then the function asset again. | First: menu "mitigates (barrier ⊣)" → a green edge with a bar end, legend names it; the Hazard tab shows the hazard unchanged otherwise, the asset table lists the barrier (⊣). Data asset: notice "Only a function …, physical or infrastructure asset …". Again: "… already mitigates …". Click the edge → card "Asset mitigates hazard (barrier)" with "Remove barrier"; Delete removes it too. Survives save and reopen. |
 
 ## Hazards
 

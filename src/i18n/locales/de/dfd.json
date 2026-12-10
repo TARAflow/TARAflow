@@ -137,6 +137,7 @@
           "open": "Im Hazard-Tab öffnen",
           "contributesTo": "Asset trägt zur Gefährdung bei",
           "endangers": "Gefährdung gefährdet Schutzziel",
+          "mitigates": "Asset mindert Gefährdung (Barriere)",
           "relevance": "Relevanz",
           "relevanceValue": {
             "direct": "direkt",
@@ -145,7 +146,20 @@
           },
           "severity": "Schwere",
           "systemRelevance": "Systemrelevanz",
-          "legend": "Raute: Gefährdung, eingefärbt nach der schlimmsten Schwere, mit der sie gefährdet · orange gestrichelt: Asset trägt zur Gefährdung bei (dicker: direkt) · orange durchgezogen: Gefährdung gefährdet, mit der Schwere"
+          "legend": "Raute: Gefährdung, eingefärbt nach der schlimmsten Schwere, mit der sie gefährdet · orange gestrichelt: Asset trägt zur Gefährdung bei (dicker: direkt) · orange durchgezogen: Gefährdung gefährdet, mit der Schwere · grün mit Balken (⊣): Asset mindert die Gefährdung (Sicherheitsfunktion oder Schutzeinrichtung; Bearbeiten: Asset auf eine Gefährdung ziehen)",
+          "role": "Rolle",
+          "roleValue": {
+            "preventive": "verhindernd",
+            "mitigative": "mindernd"
+          }
+        },
+        "barrier": {
+          "choose": "mindert (Barriere ⊣)",
+          "sentence": "{{asset}} mindert {{hazard}}",
+          "remove": "Barriere entfernen",
+          "elementNotAllowed": "Ein DFD-Element kann keine Gefährdung mindern — die Gefährdung mit einem Asset verknüpfen.",
+          "groupNotAllowed": "Nur ein Funktions-Asset (Sicherheitsfunktion), ein physisches oder ein Infrastruktur-Asset (Schutzeinrichtung) kann eine Gefährdung mindern ({{asset}} ist {{group}}).",
+          "exists": "{{asset}} mindert {{hazard}} bereits."
         }
       },
       "importErrors": {

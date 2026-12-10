@@ -261,6 +261,34 @@ older release refuses a 0.21 file instead of mishandling it.
   `to`" anywhere in `src/` (it found `asset-graph-view.tsx` as a third place);
   mutation-checked.
 
+**Step 2 — the graph (0.21 patch 54, progress item 31, FR-S5):**
+
+- `build-asset-graph.ts`: edge kind `mitigates` (asset → hazard, id `<asset>-|hz:<hazard>`,
+  the role when given); the focus walk crosses it. The same asset as cause and barrier of
+  one hazard gives two edges (M6 warns). A barrier alone does not make a hazard "linked"
+  (FR-V11e: a cause or a protection target).
+- Hazard filters read every edge through the endpoint helpers: `onlyRelevantHazards` keeps
+  the barrier of an in-scope hazard, the relation filter counts it as a hazard relation.
+- View: its own colour (green) and a bar end marker `ag-bar-barrier` (⊣) instead of an
+  arrowhead; the legend names it; the card ("Asset mitigates hazard (barrier)", role,
+  rationale).
+- Connect: the hazard diamond is a drop target in edit mode. An asset dropped on it offers
+  *mitigates (barrier ⊣)* — only for `HAZARD_BARRIER_GROUPS` (now in `shared`, the
+  validator's rule), not twice, not for a DFD element anchor or a component's asset (each
+  with a notice). No reverse-direction hint: a hazard has no handle, so the edge cannot be
+  dragged the wrong way. Delete on the edge or *Remove barrier* in the card removes it.
+  Causes and protection targets stay edited in the Hazard tab.
+- Write path: `AssetGraphHazardLinking` (DFD feature) — the app layer
+  (`graphHazardLinking`, `use-pinned-tab-handlers.ts`) writes through
+  `hazardRelationService.addMitigates` / `removeMitigates` and the Hazard tab's update
+  path; only in a safety-relevant project. Not in the asset graph's undo history (that one
+  holds asset links only) — noted for the manual test.
+- The Hazard tab has no `mitigates` editor yet; the asset graph is the first place to draw
+  one. A Bowtie barrier column → 0.22 unless it fits with step 8 (import proposals).
+- Results dump: no change (no example has a `mitigates` edge).
+- Tests: `build-asset-graph.mitigates.test.ts`, `asset-graph-barrier.test.tsx`,
+  `graph-hazard-linking.test.ts`; mutation-checked.
+
 **Step 3 — the resolver source "barrier" (0.21 patch 38, progress item 20, FR-S2):**
 
 - `buildAssetHazardLinks` projects `mitigates` as a third role (`AssetHazardSummary.mitigates`,

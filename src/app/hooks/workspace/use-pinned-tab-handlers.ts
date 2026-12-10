@@ -19,8 +19,9 @@ import {
   EMPTY_PROJECT_TAGS,
   type useToast,
   type VerificationEntry,
+  type HazardItemId,
 } from "shared";
-import { hazardService, type HazardUpdateResult } from "features/hazards";
+import { hazardRelationService, hazardService, type HazardUpdateResult } from "features/hazards";
 import { addCreatedAssets } from "features/dfd";
 import type { AssetUpdateResult } from "features/assets";
 import { syncThreatsWithGraph } from "features/threats";
@@ -190,6 +191,24 @@ export function usePinnedTabHandlers({
     () => makeHazardsUpdateHandler(projectId),
     [projectId, makeHazardsUpdateHandler],
   );
+
+  // A barrier drawn in the asset graph (barrier design step 2, 0.21): the
+  // mitigates edge goes into the hazard data through the Hazard tab's update
+  // path — phase status and everything derived from the hazards follow.
+  const graphHazardLinking = useMemo(() => {
+    const write = (change: (data: NonNullable<Project["hazards"]>) => NonNullable<Project["hazards"]>) => {
+      const current = findProject(projectId);
+      if (!current?.hazards) return;
+      const hazards = change(current.hazards);
+      void handleHazardsUpdate({ hazards, lastModified: hazards.lastModified });
+    };
+    return {
+      addMitigates: (assetId: string, hazardId: string) =>
+        write((data) => hazardRelationService.addMitigates(data, { assetId, hazardId: hazardId as HazardItemId })),
+      removeMitigates: (assetId: string, hazardId: string) =>
+        write((data) => hazardRelationService.removeMitigates(data, assetId, hazardId as HazardItemId)),
+    };
+  }, [findProject, projectId, handleHazardsUpdate]);
 
   // ── Assets tab ────────────────────────────────────────────────────────────
   // AssetsTab is keyed by project id, so each mounted instance owns a handler
@@ -379,6 +398,7 @@ export function usePinnedTabHandlers({
     ...shared,
     handleGeneralTabUpdate,
     handleHazardsUpdate,
+    graphHazardLinking,
     makeAssetsUpdateHandler,
     makeAssetDeleteHandler,
     handleRisksUpdate,

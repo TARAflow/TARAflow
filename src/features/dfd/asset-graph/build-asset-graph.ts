@@ -109,8 +109,6 @@ export function buildAssetGraph(
       // FR-V11b: hazard edges link an asset of a visible layer and a hazard.
       if (hazardsOn) {
         for (const r of hazardRelations) {
-          // mitigates (0.21): no neighbour until barrier design step 2 draws the edge
-          if (isMitigates(r)) continue;
           const asset = assetsById.get(hazardRelationAssetId(r));
           const hz = HAZARD_PREFIX + hazardRelationHazardId(r);
           if (!asset || !hazardIds.has(hz) || !inVisibleLayer(asset)) continue;
@@ -206,13 +204,12 @@ export function buildAssetGraph(
       let linked = false;
       for (const r of hazardRelations) {
         if (hazardRelationHazardId(r) !== item.id) continue;
-        // mitigates (0.21): drawn with its bar marker in barrier design step 2
-        if (isMitigates(r)) continue;
         const contributes = isContributesTo(r);
         const assetId = hazardRelationAssetId(r);
         const asset = assetsById.get(assetId);
         if (!asset) continue; // dangling: nothing is invented
-        linked = true;
+        // "linked" = a cause or a protection target (FR-V11e); a barrier alone is neither
+        if (!isMitigates(r)) linked = true;
         if (!shown.has(assetId)) {
           if (visibleLayers.has(asset.assetGroup)) continue;
           const perLayer = stubCounts.get(nodeId) ?? stubCounts.set(nodeId, new Map()).get(nodeId)!;
@@ -227,6 +224,17 @@ export function buildAssetGraph(
             target: nodeId,
             relationType: "contributes_to",
             relevance: r.relevance,
+          });
+        } else if (isMitigates(r)) {
+          // the barrier (barrier design step 2): its own id — the same asset
+          // may also cause the hazard (M6 warns, the graph shows both)
+          pushEdge({
+            id: `${assetId}-|${nodeId}`,
+            kind: "mitigates",
+            source: assetId,
+            target: nodeId,
+            relationType: "mitigates",
+            ...(r.role ? { role: r.role } : {}),
           });
         } else if (isEndangers(r)) {
           const severity =

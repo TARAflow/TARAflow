@@ -137,6 +137,7 @@
           "open": "Open in Hazard tab",
           "contributesTo": "Asset contributes to hazard",
           "endangers": "Hazard endangers protection target",
+          "mitigates": "Asset mitigates hazard (barrier)",
           "relevance": "Relevance",
           "relevanceValue": {
             "direct": "direct",
@@ -145,7 +146,20 @@
           },
           "severity": "Severity",
           "systemRelevance": "System relevance",
-          "legend": "Diamond: hazard, coloured by the worst severity it endangers with · orange dashed: asset contributes to hazard (thicker: direct) · orange solid: hazard endangers, with the severity"
+          "legend": "Diamond: hazard, coloured by the worst severity it endangers with · orange dashed: asset contributes to hazard (thicker: direct) · orange solid: hazard endangers, with the severity · green with a bar (⊣): asset mitigates hazard (safety function or guard; edit mode: drag an asset onto a hazard)",
+          "role": "Role",
+          "roleValue": {
+            "preventive": "preventive",
+            "mitigative": "mitigative"
+          }
+        },
+        "barrier": {
+          "choose": "mitigates (barrier ⊣)",
+          "sentence": "{{asset}} mitigates {{hazard}}",
+          "remove": "Remove barrier",
+          "elementNotAllowed": "A DFD element cannot mitigate a hazard — link the hazard to an asset.",
+          "groupNotAllowed": "Only a function (safety function), physical or infrastructure asset (guard) can mitigate a hazard ({{asset}} is {{group}}).",
+          "exists": "{{asset}} already mitigates {{hazard}}."
         }
       },
       "importErrors": {

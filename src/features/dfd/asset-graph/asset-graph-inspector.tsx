@@ -14,7 +14,7 @@ import { Accordion, AccordionDetails, AccordionSummary } from "@mui/material";
 import { AssetDescriptionForm } from "../components/forms/asset-description-form";
 import type { DFDAsset } from "../models/dfd-asset-types";
 import type { DFDConnection, DFDElement } from "../models/dfd-types";
-import { a2aRelationName, compareDisplayIds, isContributesTo, isEndangers, type A2ARelationType } from "shared";
+import { a2aRelationName, compareDisplayIds, isContributesTo, isEndangers, isMitigates, type A2ARelationType } from "shared";
 import type { AssetGraphEdge, AssetGraphSource } from "./asset-graph-types";
 import { HAZARD_PREFIX } from "./build-asset-graph";
 import { relationsOfAssetGrouped } from "./asset-graph-query";
@@ -52,6 +52,8 @@ export interface AssetGraphInspectorProps {
   readonly rightInset?: number;
   /** Edit mode: remove an asset link (FR-E8). */
   readonly onDeleteLink?: (relationId: string) => void;
+  /** Edit mode: remove a barrier (mitigates, barrier design step 2). */
+  readonly onRemoveBarrier?: (assetId: string, hazardId: string) => void;
   /** Edit mode: delete the asset (the caller confirms, FR-E8). */
   readonly onDeleteAsset?: (assetId: string) => void;
   /**
@@ -110,6 +112,7 @@ export const AssetGraphInspector: React.FC<AssetGraphInspectorProps> = ({
   onClose,
   rightInset = 0,
   onDeleteLink,
+  onRemoveBarrier,
   onDeleteAsset,
   onUpdateLink,
   assetEditing,
@@ -135,20 +138,26 @@ export const AssetGraphInspector: React.FC<AssetGraphInspectorProps> = ({
   };
 
   let body: React.ReactNode = null;
-  if (edge && (edge.kind === "contributes_to" || edge.kind === "endangers")) {
-    // A hazard edge: read-only, edited in the Hazard tab (G2).
-    const hzId = (edge.kind === "contributes_to" ? edge.target : edge.source).slice(HAZARD_PREFIX.length);
-    const assetEnd = edge.kind === "contributes_to" ? edge.source : edge.target;
+  if (edge && (edge.kind === "contributes_to" || edge.kind === "endangers" || edge.kind === "mitigates")) {
+    // A hazard edge: read-only, edited in the Hazard tab (G2) — a barrier
+    // (mitigates) can also be removed here in edit mode (barrier design step 2).
+    const assetToHazard = edge.kind !== "endangers";
+    const hzId = (assetToHazard ? edge.target : edge.source).slice(HAZARD_PREFIX.length);
+    const assetEnd = assetToHazard ? edge.source : edge.target;
     const rel = hazards?.relations.find((r) =>
       isContributesTo(r) ? edge.kind === "contributes_to" && r.from === assetEnd && r.to === hzId
+        : isMitigates(r) ? edge.kind === "mitigates" && r.from === assetEnd && r.to === hzId
         : edge.kind === "endangers" && r.from === hzId && r.to === assetEnd,
     );
+    const role = rel && isMitigates(rel) ? rel.role : undefined;
     body = (
       <Box data-testid="asset-graph-inspector-hazard-edge">
         <Typography variant="subtitle2" sx={{ mb: 0.5 }}>
           {edge.kind === "contributes_to"
             ? t("tabs.dfd.assetGraph.hazard.contributesTo", { defaultValue: "Asset contributes to hazard" })
-            : t("tabs.dfd.assetGraph.hazard.endangers", { defaultValue: "Hazard endangers protection target" })}
+            : edge.kind === "mitigates"
+              ? t("tabs.dfd.assetGraph.hazard.mitigates", { defaultValue: "Asset mitigates hazard (barrier)" })
+              : t("tabs.dfd.assetGraph.hazard.endangers", { defaultValue: "Hazard endangers protection target" })}
         </Typography>
         <Row label={t("tabs.dfd.assetGraph.inspector.from", { defaultValue: "From" })}>{name(edge.source)}</Row>
         <Row label={t("tabs.dfd.assetGraph.inspector.to", { defaultValue: "To" })}>{name(edge.target)}</Row>
@@ -162,8 +171,23 @@ export const AssetGraphInspector: React.FC<AssetGraphInspectorProps> = ({
             {severityLabel(edge.severity)}
           </Row>
         )}
+        {role && (
+          <Row label={t("tabs.dfd.assetGraph.hazard.role", { defaultValue: "Role" })}>
+            {t(`tabs.dfd.assetGraph.hazard.roleValue.${role}`, { defaultValue: role })}
+          </Row>
+        )}
         {rel?.rationale && (
           <Row label={t("tabs.dfd.assetGraph.inspector.rationale", { defaultValue: "Rationale" })}>{rel.rationale}</Row>
+        )}
+        {edge.kind === "mitigates" && onRemoveBarrier && (
+          <Button
+            size="small"
+            color="error"
+            onClick={() => onRemoveBarrier(assetEnd, hzId)}
+            data-testid="asset-graph-remove-barrier"
+          >
+            {t("tabs.dfd.assetGraph.barrier.remove", { defaultValue: "Remove barrier" })}
+          </Button>
         )}
         {onOpenHazard && hazardById(hzId) && (
           <>

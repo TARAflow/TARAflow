@@ -401,6 +401,9 @@ Designs: `doc/design/Open/Threat/transducer-threat-catalogue-design.md` (phase 0
 - Release note (not applicable proposals in the report, patch 52): the report (every format,
   also the CLI report) lists a threat's remaining proposals and below them "Not applicable:
   <measure> — <reason>" for each dismissed one.
+- Release note (barriers in the asset graph, patch 54): the asset graph draws a
+  `mitigates` edge (safety function or guard → hazard) green with a bar end (⊣), and in edit
+  mode an asset dragged onto a hazard can be set as its barrier; Delete removes it.
 - Release note (open work in the findings, patch 53): the Risks findings list open work as
   info (behind the panel's info chip) — risks with mitigations not implemented yet, and,
   without a tracker, risks with a mitigation done without ticket, evidence or reference. A

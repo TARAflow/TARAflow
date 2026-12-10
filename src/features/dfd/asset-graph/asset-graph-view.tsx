@@ -58,6 +58,8 @@ import { select, zoom, zoomIdentity, type ZoomBehavior } from "d3";
 import {
   HAZARD_SEVERITY_RANK_COLOR,
   hazardRelationAssetId,
+  HAZARD_BARRIER_GROUPS,
+  isMitigates,
   normalizeLegacySafetyImpact,
   withSeverityClass,
   type AssetGroup,
@@ -89,7 +91,7 @@ import {
   moveNode,
   type Point,
 } from "./layout-asset-graph";
-import type { AssetGraphSource, AssetGraphViewKind } from "./asset-graph-types";
+import type { AssetGraphHazardLinking, AssetGraphSource, AssetGraphViewKind } from "./asset-graph-types";
 import { AssetGraphInspector, CARD_WIDTH } from "./asset-graph-inspector";
 import { ConnectChooser, type ConnectChoice, type ConnectRequest } from "./asset-graph-connect";
 import {
@@ -181,6 +183,8 @@ export interface AssetGraphViewProps {
   readonly assetEditing?: React.ComponentProps<typeof AssetGraphInspector>["assetEditing"];
   /** Edit mode: DFD element → asset relations (FR-E7), see asset-graph-element-link. */
   readonly elementLinking?: ElementLinking;
+  /** Edit mode: an asset dragged onto a hazard mitigates it (barrier design step 2); absent — hazards read-only. */
+  readonly hazardLinking?: AssetGraphHazardLinking;
   /**
    * FR-V15: positions are remembered locally under this project id (browser
    * storage, never the project file). Without it: this session only.
@@ -327,6 +331,7 @@ export const AssetGraphView: React.FC<AssetGraphViewProps> = ({
   assetUsage,
   assetEditing,
   elementLinking,
+  hazardLinking,
   projectId,
   rightInset = 0,
   darkMode = false,
@@ -812,6 +817,8 @@ export const AssetGraphView: React.FC<AssetGraphViewProps> = ({
   const edgeLockedBy = (edge: { kind: string; source: string; target: string }): string | undefined => {
     if (!lockedBy) return undefined;
     if (edge.kind === "a2a") return lockedBy(edge.source) && lockedBy(edge.target) ? lockedBy(edge.source) : undefined;
+    // a barrier of a component's asset is the component's (barrier design step 2)
+    if (edge.kind === "mitigates") return lockedBy(edge.source);
     const el = edge.source.startsWith(ANCHOR_PREFIX) ? edge.source.slice(ANCHOR_PREFIX.length) : undefined;
     return el ? lockedBy(el) : undefined;
   };
@@ -923,6 +930,67 @@ export const AssetGraphView: React.FC<AssetGraphViewProps> = ({
       anchor: { left: e.clientX, top: e.clientY },
     });
   };
+  // Barrier design step 2: an asset dropped on a hazard — the one hazard edge
+  // made here is `mitigates` (causes and protection targets are set in the
+  // Hazard tab). Barrier groups from shared, the rule the validator uses.
+  const [barrierRequest, setBarrierRequest] = useState<{
+    assetId: string;
+    hazardId: string;
+    anchor: { left: number; top: number };
+  } | null>(null);
+  const dropOnHazard = (hazardId: string, e: React.PointerEvent) => {
+    const d = dragRef.current;
+    if (!d || !hazardLinking) return;
+    e.stopPropagation();
+    setDrag(null);
+    const asset = source.assets.find((x) => x.id === d.sourceId);
+    const hazard = source.hazards?.items.find((h) => h.id === hazardId);
+    const hazardName = hazard ? hazard.externalRef?.trim() || hazard.label : hazardId;
+    if (!asset) {
+      // a DFD element anchor: elements are linked to assets, not to hazards
+      setConnectNotice(
+        t("tabs.dfd.assetGraph.barrier.elementNotAllowed", {
+          defaultValue: "A DFD element cannot mitigate a hazard — link the hazard to an asset.",
+        }),
+      );
+      return;
+    }
+    if (lockedBy?.(asset.id)) {
+      setConnectNotice(lockedNotice(lockedBy(asset.id)!));
+      return;
+    }
+    if (!HAZARD_BARRIER_GROUPS.includes(String(asset.assetGroup))) {
+      setConnectNotice(
+        t("tabs.dfd.assetGraph.barrier.groupNotAllowed", {
+          defaultValue:
+            "Only a function (safety function), physical or infrastructure asset (guard) can mitigate a hazard ({{asset}} is {{group}}).",
+          asset: asset.displayId ?? asset.id,
+          group: groupLabel(String(asset.assetGroup)),
+        }),
+      );
+      return;
+    }
+    if ((source.hazards?.relations ?? []).some((r) => isMitigates(r) && r.from === asset.id && r.to === hazardId)) {
+      setConnectNotice(
+        t("tabs.dfd.assetGraph.barrier.exists", {
+          defaultValue: "{{asset}} already mitigates {{hazard}}.",
+          asset: asset.displayId ?? asset.id,
+          hazard: hazardName,
+        }),
+      );
+      return;
+    }
+    setBarrierRequest({ assetId: asset.id, hazardId, anchor: { left: e.clientX, top: e.clientY } });
+  };
+  const chooseBarrier = () => {
+    const req = barrierRequest;
+    setBarrierRequest(null);
+    if (!req || !hazardLinking) return;
+    hazardLinking.addMitigates(req.assetId, req.hazardId);
+    // FR-E11: the focus stays on the source.
+    onSelectAsset(req.assetId);
+  };
+
   // ── Undo / redo of link changes (FR-E9) ───────────────────────────────
   const [history, setHistory] = useState<HistoryState>(EMPTY_HISTORY);
   const [historyNotice, setHistoryNotice] = useState<string | null>(null);
@@ -1096,6 +1164,14 @@ export const AssetGraphView: React.FC<AssetGraphViewProps> = ({
       deleteLink(edge.id);
       return;
     }
+    if (edge.kind === "mitigates") {
+      if (!hazardLinking) return;
+      hazardLinking.removeMitigates(edge.source, edge.target.slice(HAZARD_PREFIX.length));
+      setSelectedEdgeId(null);
+      setInspectorOpen(false);
+      return;
+    }
+    if (edge.kind === "contributes_to" || edge.kind === "endangers") return; // edited in the Hazard tab
     const el = elementOfAnchor(edge.source);
     if (!el || !elementLinking) return;
     writeElementRelations(el.id, withoutElementRelation(el.relations, edge.target, edge.relationType));
@@ -1232,7 +1308,7 @@ export const AssetGraphView: React.FC<AssetGraphViewProps> = ({
         ? e.severity
           ? severityLabel(e.severity)
           : ""
-        : e.kind === "contributes_to"
+        : e.kind === "contributes_to" || e.kind === "mitigates"
           ? ""
           : typeLabel(e.relationType);
 
@@ -1266,6 +1342,9 @@ export const AssetGraphView: React.FC<AssetGraphViewProps> = ({
         })
       : "";
   const hazardStroke = "#ed6c02";
+  // The barrier (mitigates): its own colour and a bar end (⊣, "inhibits") —
+  // cause (orange dashed arrow) and barrier differ at a glance (design §4).
+  const barrierStroke = darkMode ? "#81c784" : "#2e7d32";
 
   const fg = darkMode ? "#eee" : "#222";
   /** FR-V4: a node's links into hidden layers, as clickable counters. */
@@ -1602,7 +1681,7 @@ export const AssetGraphView: React.FC<AssetGraphViewProps> = ({
           <IconButton size="small" onClick={rearrange} data-testid="asset-graph-rearrange"><RearrangeIcon fontSize="small" /></IconButton>
         </Tooltip>
         <Tooltip title={t("tabs.dfd.assetGraph.legend", { defaultValue: "Legend" })}>
-          <IconButton size="small" onClick={() => setShowLegend((v) => !v)}><LegendIcon fontSize="small" /></IconButton>
+          <IconButton size="small" onClick={() => setShowLegend((v) => !v)} data-testid="asset-graph-legend-toggle"><LegendIcon fontSize="small" /></IconButton>
         </Tooltip>
         <Button size="small" startIcon={<ResetIcon />} onClick={reset}>
           {t("tabs.dfd.assetGraph.reset", { defaultValue: "Reset" })}
@@ -1750,6 +1829,9 @@ export const AssetGraphView: React.FC<AssetGraphViewProps> = ({
             <marker id="ag-arrow-hazard" viewBox="0 -5 10 10" refX={10} refY={0} markerWidth={7} markerHeight={7} orient="auto">
               <path d="M0,-5L10,0L0,5" fill={hazardStroke} />
             </marker>
+            <marker id="ag-bar-barrier" viewBox="0 -6 4 12" refX={4} refY={0} markerWidth={4} markerHeight={9} orient="auto">
+              <rect x={1} y={-6} width={3} height={12} fill={barrierStroke} />
+            </marker>
           </defs>
           <g transform={`translate(${transform.x},${transform.y}) scale(${transform.k})`}>
             {/* Lanes */}
@@ -1839,6 +1921,7 @@ export const AssetGraphView: React.FC<AssetGraphViewProps> = ({
               // FR-V11a: hazard edges in the warning colour; a direct
               // contribution is drawn stronger than an indirect one.
               const hazardEdge = e.kind === "contributes_to" || e.kind === "endangers";
+              const barrierEdge = e.kind === "mitigates";
               const hazardWidth = e.kind === "contributes_to" && e.relevance !== "direct" ? 1.2 : 2;
               return (
                 <g
@@ -1875,11 +1958,16 @@ export const AssetGraphView: React.FC<AssetGraphViewProps> = ({
                   <path
                     d={`M${p1.x},${p1.y} Q${cx},${cy} ${p2.x},${p2.y}`}
                     fill="none"
-                    stroke={e.id === selectedEdgeId ? (darkMode ? "#90caf9" : "#1976d2") : hazardEdge ? hazardStroke : muted}
-                    strokeWidth={e.id === selectedEdgeId ? 2.6 : hazardEdge ? hazardWidth : 1.4}
+                    stroke={
+                      e.id === selectedEdgeId
+                        ? darkMode ? "#90caf9" : "#1976d2"
+                        : barrierEdge ? barrierStroke : hazardEdge ? hazardStroke : muted
+                    }
+                    strokeWidth={e.id === selectedEdgeId ? 2.6 : barrierEdge ? 2 : hazardEdge ? hazardWidth : 1.4}
                     data-fresh={freshLinkIds.has(e.id) ? "" : undefined}
                     strokeDasharray={e.kind === "anchor" || e.kind === "contributes_to" ? "5 4" : undefined}
-                    markerEnd={hazardEdge ? "url(#ag-arrow-hazard)" : "url(#ag-arrow)"}
+                    markerEnd={barrierEdge ? "url(#ag-bar-barrier)" : hazardEdge ? "url(#ag-arrow-hazard)" : "url(#ag-arrow)"}
+                    data-marker={barrierEdge ? "bar" : undefined}
                   />
                   <text x={mx} y={my - 4} fontSize={10} fill={fg} textAnchor="middle" paintOrder="stroke" stroke={darkMode ? "#1a1a1a" : "#fafafa"} strokeWidth={3}>
                     {findings.has(e.id) ? "⚠ " : ""}
@@ -1985,7 +2073,8 @@ export const AssetGraphView: React.FC<AssetGraphViewProps> = ({
               }
               if (n.kind === "hazard") {
                 // FR-V11: a diamond in the colour of the worst severity it
-                // endangers with; read-only — no handles, no drop target.
+                // endangers with; read-only — no handles. In edit mode a drop
+                // target for a barrier (mitigates, barrier design step 2).
                 const color = HAZARD_SEVERITY_RANK_COLOR[n.severityRank] ?? HAZARD_SEVERITY_RANK_COLOR[0];
                 const selected = inspectorOpen && !selectedEdgeId && inspectedHazardId === n.hazardId;
                 const r = NODE_RADIUS + 4;
@@ -1998,6 +2087,7 @@ export const AssetGraphView: React.FC<AssetGraphViewProps> = ({
                     onPointerDown={(e) => startMove(n.id, e)}
                     onClick={unlessMoved(() => selectHazardNode(n.hazardId))}
                     onDoubleClick={() => focusOn(n.id)}
+                    onPointerUp={editing && hazardLinking ? (e) => dropOnHazard(n.hazardId, e) : undefined}
                     data-testid={`asset-graph-node-${n.id}`}
                     data-node-id={n.id}
                     data-severity-rank={n.severityRank}
@@ -2276,6 +2366,31 @@ export const AssetGraphView: React.FC<AssetGraphViewProps> = ({
           );
         })()}
 
+        <Menu
+          open={!!barrierRequest}
+          onClose={() => setBarrierRequest(null)}
+          anchorReference="anchorPosition"
+          anchorPosition={barrierRequest?.anchor}
+          data-testid="asset-graph-barrier-menu"
+        >
+          {barrierRequest && (() => {
+            const a = source.assets.find((x) => x.id === barrierRequest.assetId);
+            const h = source.hazards?.items.find((x) => x.id === barrierRequest.hazardId);
+            return (
+              <MenuItem onClick={chooseBarrier} data-testid="asset-graph-barrier-choose">
+                <ListItemText
+                  primary={t("tabs.dfd.assetGraph.barrier.choose", { defaultValue: "mitigates (barrier ⊣)" })}
+                  secondary={t("tabs.dfd.assetGraph.barrier.sentence", {
+                    defaultValue: "{{asset}} mitigates {{hazard}}",
+                    asset: a?.displayId ?? barrierRequest.assetId,
+                    hazard: h ? h.externalRef?.trim() || h.label : barrierRequest.hazardId,
+                  })}
+                />
+              </MenuItem>
+            );
+          })()}
+        </Menu>
+
         <ConnectChooser
           request={connectRequest}
           assets={source.assets}
@@ -2308,6 +2423,15 @@ export const AssetGraphView: React.FC<AssetGraphViewProps> = ({
             rightInset={rightInset}
             lockedBy={selectedEdge ? edgeLockedBy(selectedEdge) : inspectedLock}
             onDeleteLink={editing && !(selectedEdge && edgeLockedBy(selectedEdge)) ? deleteLink : undefined}
+            onRemoveBarrier={
+              editing && hazardLinking && !(selectedEdge && edgeLockedBy(selectedEdge))
+                ? (assetId, hazardId) => {
+                    hazardLinking.removeMitigates(assetId, hazardId);
+                    setSelectedEdgeId(null);
+                    setInspectorOpen(false);
+                  }
+                : undefined
+            }
             onUpdateLink={editing && !(selectedEdge && edgeLockedBy(selectedEdge)) ? updateLink : undefined}
             assetEditing={editing && !inspectedLock ? assetEditing : undefined}
             onLinkElement={
@@ -2360,7 +2484,7 @@ export const AssetGraphView: React.FC<AssetGraphViewProps> = ({
               <Typography variant="caption" sx={{ display: "block", mt: 0.5 }} data-testid="asset-graph-legend-hazards">
                 {t("tabs.dfd.assetGraph.hazard.legend", {
                   defaultValue:
-                    "Diamond: hazard, coloured by the worst severity it endangers with · orange dashed: asset contributes to hazard (thicker: direct) · orange solid: hazard endangers, with the severity",
+                    "Diamond: hazard, coloured by the worst severity it endangers with · orange dashed: asset contributes to hazard (thicker: direct) · orange solid: hazard endangers, with the severity · green with a bar (⊣): asset mitigates hazard (safety function or guard; edit mode: drag an asset onto a hazard)",
                 })}
               </Typography>
             )}

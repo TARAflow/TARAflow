@@ -322,6 +322,7 @@ export {
   isContributesTo,
   isEndangers,
   isMitigates,
+  HAZARD_BARRIER_GROUPS,
   hazardRelationAssetId,
   hazardRelationHazardId,
   type ContributesToRelation,

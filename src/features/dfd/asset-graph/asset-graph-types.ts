@@ -56,6 +56,16 @@ export interface AssetGraphHazards {
   readonly relations: readonly HazardRelation[];
 }
 
+/**
+ * Writing a barrier from the asset graph (barrier design step 2, 0.21): the
+ * app layer adds / removes the `mitigates` edge in the hazard data — the DFD
+ * feature never imports the hazards feature. Absent: hazards stay read-only.
+ */
+export interface AssetGraphHazardLinking {
+  addMitigates(assetId: string, hazardId: string): void;
+  removeMitigates(assetId: string, hazardId: string): void;
+}
+
 export type AssetGraphViewKind = "layers" | "focus";
 
 export interface AssetGraphOptions {
@@ -128,9 +138,10 @@ export interface AssetGraphEdge {
   /**
    * Solid (A2A) vs dashed (element → asset) — UX-3. Hazard edges (FR-V11a):
    * asset → hazard (`contributes_to`), hazard → protection target
-   * (`endangers`); relationType is the same word.
+   * (`endangers`), barrier → hazard (`mitigates`, 0.21 — bar marker ⊣);
+   * relationType is the same word.
    */
-  readonly kind: "a2a" | "anchor" | "contributes_to" | "endangers";
+  readonly kind: "a2a" | "anchor" | "contributes_to" | "endangers" | "mitigates";
   readonly source: string;
   readonly target: string;
   readonly relationType: string;
@@ -139,6 +150,8 @@ export interface AssetGraphEdge {
   readonly relevance?: string;
   /** endangers: the severity, legacy values normalised (edge label). */
   readonly severity?: string;
+  /** mitigates: preventive / mitigative, when given (tooltip). */
+  readonly role?: string;
 }
 
 /** Edges to assets in hidden layers, as a counter at the node (FR-V4). */

@@ -1324,6 +1324,13 @@ Stattdessen markiert die App-Schicht sie und die Assets, die ihr dienen
 `implemented_by` ist, und die Daten, die sie `configures` oder von ihr `required_by` sind,
 ein Schritt), und die Threat-Generierung liest das:
 
+> **Zeichnen (0.21):** Im Asset-Graphen des DFD-Tabs, Bearbeiten-Modus — einen Griff vom
+> Funktions-Asset auf die Raute der Gefährdung ziehen und *mindert (Barriere ⊣)* wählen. Die
+> Kante wird grün mit Balkenende gezeichnet; Entf oder *Barriere entfernen* in ihrer Karte
+> entfernt sie. Nur Funktions-, physische und Infrastruktur-Assets können Barriere sein (eine
+> Schutzeinrichtung ist eine Barriere, aber nur ein Funktions-Asset ist eine
+> Safety-Funktion). Ursachen und Schutzziele werden weiterhin im Hazard-Tab gesetzt.
+
 - **Priorität:** Ein Threat auf einem Asset, das einer Safety-Funktion mit irreversibler
   oder tödlicher Schwere dient, steht in der Safety-Stufe (`getThreatPriority`), wie einer
   auf der Safety-Funktion selbst.

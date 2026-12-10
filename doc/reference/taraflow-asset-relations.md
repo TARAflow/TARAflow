@@ -1322,6 +1322,13 @@ layer marks it and the assets serving it (`AssetReference.safetyFunction`,
 `servesSafetyFunctionIds`: the assets it is `implemented_by` and the data that
 `configures` it or is `required_by` it, one hop), and threat generation reads that:
 
+> **Drawing it (0.21):** in the asset graph of the DFD tab, edit mode — drag a handle from
+> the function asset onto the hazard's diamond and choose *mitigates (barrier ⊣)*. The edge
+> is drawn green with a bar end; Delete or *Remove barrier* in its card removes it. Only
+> function, physical and infrastructure assets can be a barrier (a guard is a barrier, but
+> only a function asset is a safety function). Causes and protection targets are still set
+> in the Hazard tab.
+
 - **Priority:** a threat on an asset serving a safety function of irreversible or fatal
   severity is in the safety tier (`getThreatPriority`), like one on the safety function.
 - **Catalogue context:** a data flow linked to such an asset — or delivering to an element

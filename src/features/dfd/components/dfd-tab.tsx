@@ -55,6 +55,7 @@ import {
   assetGraphSourceFromDfd,
   withRegistryAssets,
   type AssetGraphHazards,
+  type AssetGraphHazardLinking,
   type AssetGraphRegistry,
 } from "../asset-graph";
 import { DFDToolbar } from "./dfd-toolbar";
@@ -118,6 +119,8 @@ export interface DFDTabProps {
    * read-only) — the DFD feature never imports the hazards feature.
    */
   hazards?: AssetGraphHazards | null;
+  /** Writes a barrier (mitigates) drawn in the asset graph — the app layer, into the hazard data (barrier design step 2). */
+  hazardLinking?: AssetGraphHazardLinking;
   /**
    * The canonical asset registry for the asset graph: adds the manual assets
    * (e.g. hazard protection targets) that the dfd.assets mirror lacks.
@@ -204,6 +207,7 @@ export const DFDTab: React.FC<DFDTabProps> = ({
   elementFocusRequest,
   componentRunRequest,
   hazards,
+  hazardLinking,
   assetRegistry,
   labelVocabulary,
   assumptions,
@@ -1070,6 +1074,7 @@ export const DFDTab: React.FC<DFDTabProps> = ({
               onCreateAsset={handleCreateAssetForGroup}
               assetEditing={assetEditingForGraph}
               elementLinking={elementLinkingForGraph}
+              hazardLinking={hazardLinking}
               projectId={project.id}
               onDeleteAsset={handleDeleteAsset}
               assetUsage={assetUsage}

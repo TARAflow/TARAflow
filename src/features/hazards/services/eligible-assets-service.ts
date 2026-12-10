@@ -27,14 +27,8 @@ export const HAZARD_CONTRIBUTOR_GROUPS: readonly string[] = [
   "infrastructure",
 ];
 
-/**
- * Asset groups allowed as a mitigates source (the barrier, 0.21 —
- * safety-function-barrier-design.md M2, S5 (b)): a function asset (a safety
- * function) or a physical guard. S5 leaves open whether a guard is modelled as
- * a physical or an infrastructure asset — both are accepted until it is
- * settled.
- */
-export const HAZARD_BARRIER_GROUPS: readonly string[] = ["function", "physical", "infrastructure"];
+/** Asset groups allowed as a mitigates source — in shared, the asset graph draws the edge too (0.21). */
+export { HAZARD_BARRIER_GROUPS } from "shared";
 
 /** Asset groups allowed as an endangers target (right side of the Bowtie). */
 export const HAZARD_TARGET_GROUPS: readonly string[] = [

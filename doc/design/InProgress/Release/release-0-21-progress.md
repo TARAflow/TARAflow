@@ -5,7 +5,7 @@ weight, so the progress after each patch is a count, not an estimate (user 2026-
 is ticked in the patch that finishes it. The weights are rough on purpose: a transducer phase-0
 fix counts like a dialog. Changes of scope (a cut, a new item) are written here and in §3.2.
 
-**Status:** 2026-12-10 · 35 of 50 done (70 %) · row 1: 10 of 10 (complete) · row 2: 20 of 20 (complete) · row 3: 5 of 20
+**Status:** 2026-12-10 · 36 of 50 done (72 %) · row 1: 10 of 10 (complete) · row 2: 20 of 20 (complete) · row 3: 6 of 20
 
 ## Row 1 — fence-bound (cannot move)
 
@@ -50,7 +50,7 @@ fix counts like a dialog. Changes of scope (a cut, a new item) are written here 
 - [x] 28. Audit diff lines for dismissals (step 5) (51)
 - [x] 29. Report: "Not applicable" per threat (step 6) (52)
 - [x] 30. Open-work findings with click-through and implementation dialog navigation (53)
-- [ ] 31. Barrier step 2 — `mitigates` drawn in the asset graph (bar marker, legend, connect dialog; `onlyRelevantHazards`)
+- [x] 31. Barrier step 2 — `mitigates` drawn in the asset graph (bar marker, legend, connect dialog; `onlyRelevantHazards`) (54)
 - [ ] 32. Barrier step 6 — safety-function marker and filter in the asset graph
 - [ ] 33. Barrier step 8 — A2A rule `implemented_by` + hazard-import proposals
 - [ ] 34. Barrier step 9 — component import and report of safety functions

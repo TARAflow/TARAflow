@@ -8,7 +8,6 @@ import {
   compareDisplayIds,
   hazardRelationAssetId,
   hazardRelationHazardId,
-  isContributesTo,
   isEndangers,
   validateA2ARelations,
   type AssetGroup,
@@ -51,9 +50,8 @@ export function onlyRelevantHazards(source: AssetGraphSource): AssetGraphSource 
   const items = source.hazards.items.filter((h) => h.systemRelevance === "in_scope");
   if (items.length === source.hazards.items.length) return source;
   const kept = new Set(items.map((h) => h.id as string));
-  const relations = source.hazards.relations.filter((r) =>
-    isContributesTo(r) ? kept.has(r.to) : isEndangers(r) ? kept.has(r.from) : false,
-  );
+  // every hazard edge — cause, barrier (mitigates, 0.21) and consequence
+  const relations = source.hazards.relations.filter((r) => kept.has(hazardRelationHazardId(r)));
   return { ...source, hazards: { items, relations } };
 }
 
@@ -92,8 +90,9 @@ export function relationIndex(source: AssetGraphSource): RelationIndex {
   const hazard = new Set<string>();
   const linkedHazards = new Set<string>();
   for (const r of source.hazards?.relations ?? []) {
-    const [assetId, hazardId] = isContributesTo(r) ? [r.from, r.to] : isEndangers(r) ? [r.to, r.from] : [];
-    if (!assetId || !hazardId || !ids.has(assetId) || !hazardIds.has(hazardId)) continue;
+    const assetId = hazardRelationAssetId(r);
+    const hazardId = hazardRelationHazardId(r);
+    if (!ids.has(assetId) || !hazardIds.has(hazardId)) continue;
     hazard.add(assetId);
     linkedHazards.add(hazardId);
   }
@@ -124,12 +123,8 @@ export function filterByRelations(
   const items = source.hazards.items.filter((h) => hazardPassesRelations(index, h.id as string, ticked));
   const keptAssets = new Set(assets.map((a) => a.id));
   const keptHazards = new Set(items.map((h) => h.id as string));
-  const relations = source.hazards.relations.filter((r) =>
-    isContributesTo(r)
-      ? keptAssets.has(r.from) && keptHazards.has(r.to)
-      : isEndangers(r)
-        ? keptHazards.has(r.from) && keptAssets.has(r.to)
-        : false,
+  const relations = source.hazards.relations.filter(
+    (r) => keptAssets.has(hazardRelationAssetId(r)) && keptHazards.has(hazardRelationHazardId(r)),
   );
   return { ...source, assets, hazards: { items, relations } };
 }
