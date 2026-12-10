@@ -222,6 +222,7 @@ Mark each row: OK, or a deviation with a note (screenshot, finding text, console
 | DOC-12 | PDF tables (traceability matrix, asset relations, requirement matrix). | Readable, nothing cut off. |
 | DOC-13 | `npm run build:cli`, then `node dist-cli/taraflow-report.js /tmp/Headlamp_ISO21434_Example.tara.json --format pdf --lang de --out /tmp/hl.pdf` and the same for Pump Station with `--format markdown`. | Exit 0; same chapters as from the app. |
 | DOC-14 | Headlamp report, Markdown and PDF, also from the CLI. | The TARA verification status line is written out, no raw key. |
+| DOC-15 | After THR-13 → Doc tab → report as Markdown, HTML and PDF; CLI report of the same file. | The threat's mitigation cell lists the remaining proposals as bullets and below them "Not applicable: <measure> — <reason>"; the dismissed measure is no bullet any more. German report: "Nicht anwendbar: …". |
 
 ## Audit
 

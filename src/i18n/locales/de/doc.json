@@ -2,6 +2,7 @@
   "tabs": {
     "doc": {
       "title": "Dokumentation",
+      "notApplicable": "Nicht anwendbar: {{measure}} — {{reason}}",
       "description": "Erstelle die komplette Dokumentation für die Einhaltung der Regularien",
       "format": "Format",
       "docLanguage": "Dokumentsprache",

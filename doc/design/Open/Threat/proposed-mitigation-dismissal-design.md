@@ -1,7 +1,7 @@
 # TARAflow — Dismiss unsuitable proposed mitigations / verifications
 
 **Status:** v0.4 · 2026-12-05 · in work for 0.21 (roadmap §3.2, cut line: the data model
-in row 1, UI in row 3; R-11 decided) · v0.8: step 5 (audit lines) done — §11 · v0.7: step 4 (risk dialog, guard finding) done — §11 · v0.6: step 3 (threat dialog) done — §11 · v0.5: step 7 (R-11) done — §11 · v0.4: step 1 (catalogue fix) done — §11 · v0.3: step 2
+in row 1, UI in row 3; R-11 decided) · v0.9: step 6 (report) done — all steps done; moves to Done with the 0.21 release · v0.8: step 5 (audit lines) done — §11 · v0.7: step 4 (risk dialog, guard finding) done — §11 · v0.6: step 3 (threat dialog) done — §11 · v0.5: step 7 (R-11) done — §11 · v0.4: step 1 (catalogue fix) done — §11 · v0.3: step 2
 (data model) done — §10, §11 · v0.2:
 D1 – D5 decided, each with its check (§8) · v0.1: draft
 **Code baseline:** `main` / `feature/0.21-threat-results` at `d7bd40d9`
@@ -186,7 +186,7 @@ rule 5 — a file without dismissals has the same snapshot hash.
 | 3 | `feat(threats)`: dismiss / restore in the threat dialog | 3 — **done** (0.21 patch 49) |
 | 4 | `feat(risks)`: hidden in the selection, *Show dismissed*, guard finding | 3 — **done** (0.21 patch 50) |
 | 5 | `feat(audit)`: readable diff lines | 3 — **done** (0.21 patch 51) |
-| 6 | `feat(report)`: "Not applicable" per threat | 3 |
+| 6 | `feat(report)`: "Not applicable" per threat | 3 — **done** (0.21 patch 52) |
 | 7 | `feat(dfd)`: `authenticatorStorage: none` for Process and Multiprocess, `I-001` and `system_software` (R-11, D5) | 2 — **done** (0.21 patch 19) |
 
 Acceptance with a model built for the test (never a customer file): dismiss a proposal
@@ -194,6 +194,15 @@ with a reason, regenerate, sync — it stays dismissed, is not selectable in the
 the audit commit shows one readable line, the report names the reason.
 
 ## 11. Implementation status
+
+**Step 6 — report (0.21 patch 52):** `documentation/utils/proposal-lines.ts` — the threat's
+mitigation and verification cells list the remaining proposals as before and below them one line
+per dismissed proposal, "Not applicable: <measure> — <reason>" (`tabs.doc.notApplicable`,
+en / de). Used by the template generators (Markdown, AsciiDoc, HTML, StrictDoc — also the CLI
+report, which runs the same generators) for own and imported threats, and by the PDF converter.
+A project without dismissals gives the same report as before (results dump SAME). Test:
+`taraflow-reporter/tests/component/not-applicable-report.test.ts` on SmokeDetector, every
+format; mutation-checked.
 
 **Step 5 — audit lines (0.21 patch 51):** `proposalDetails` in `diff-service.ts`, used for both
 lists of a threat: per catalogue id one line "Mitigation M-T-001: proposed → not applicable:

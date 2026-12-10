@@ -2,6 +2,7 @@
 // Abstract base class for document generators
 // Location: features/documentation/utils/generators/base-generator.ts
 
+import { proposalLines, type ReportProposal } from "../proposal-lines";
 import { isIsoReport, isoRiskLabel } from "../iso-risk-label";
 import { uncreditedNote } from "../residual-note";
 import { itemDefinitionIntro, itemDefinitionReportSections } from "../item-definition-report";
@@ -1220,18 +1221,8 @@ export abstract class BaseDocumentGenerator {
         ),
         // Full resolved text, one entry per line. Escape each entry individually
         // so the <br> separators survive (escapeTableText must not touch them).
-        mitigation: resolveMitigationDrafts(threat.proposedMitigations ?? [])
-          .map((m) => (m.isCustom ? `[custom] ${m.notes ?? ""}` : m.text))
-          .filter(Boolean)
-          .map((s) => `• ${this.escapeTableText(s)}`)
-          .join("<br>"),
-        verification: resolveVerificationDrafts(
-          threat.proposedVerifications ?? [],
-        )
-          .map((v) => (v.isCustom ? `[custom] ${v.notes ?? ""}` : v.text))
-          .filter(Boolean)
-          .map((s) => `• ${this.escapeTableText(s)}`)
-          .join("<br>"),
+        mitigation: this.proposalCell(resolveMitigationDrafts(threat.proposedMitigations ?? [])),
+        verification: this.proposalCell(resolveVerificationDrafts(threat.proposedVerifications ?? [])),
       };
       return replacePlaceholders(this.getThreatRowTemplate(), values);
     };
@@ -1266,6 +1257,19 @@ export abstract class BaseDocumentGenerator {
     };
   }
 
+  /**
+   * A threat's mitigation / verification cell: one bullet per proposal, then
+   * one line per proposal marked "Not applicable" with its reason (FR-D7).
+   * Each entry escaped on its own so the <br> separators survive.
+   */
+  protected proposalCell(proposals: readonly ReportProposal[]): string {
+    const { active, notApplicable } = proposalLines(proposals, this.ctx.t);
+    return [
+      ...active.map((s) => `• ${this.escapeTableText(s)}`),
+      ...notApplicable.map((s) => this.escapeTableText(s)),
+    ].join("<br>");
+  }
+
   // ==================== IMPORTED THREATS (6a-1) ====================
 
   /**
@@ -1294,16 +1298,8 @@ export abstract class BaseDocumentGenerator {
         trustBoundary: this.escapeTableText(threat.trustBoundary || "-"),
         threatDescription: lines.join("<br>"),
         attackDescription: this.escapeTableText(threat.attackDescription),
-        mitigation: resolveMitigationDrafts(threat.proposedMitigations ?? [])
-          .map((m) => (m.isCustom ? `[custom] ${m.notes ?? ""}` : m.text))
-          .filter(Boolean)
-          .map((x) => `• ${this.escapeTableText(x)}`)
-          .join("<br>"),
-        verification: resolveVerificationDrafts(threat.proposedVerifications ?? [])
-          .map((v) => (v.isCustom ? `[custom] ${v.notes ?? ""}` : v.text))
-          .filter(Boolean)
-          .map((x) => `• ${this.escapeTableText(x)}`)
-          .join("<br>"),
+        mitigation: this.proposalCell(resolveMitigationDrafts(threat.proposedMitigations ?? [])),
+        verification: this.proposalCell(resolveVerificationDrafts(threat.proposedVerifications ?? [])),
       };
       return replacePlaceholders(this.getAttackPathThreatRowTemplate(), values);
     };

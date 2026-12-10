@@ -2,6 +2,7 @@
   "tabs": {
     "doc": {
       "title": "Documentation",
+      "notApplicable": "Not applicable: {{measure}} — {{reason}}",
       "description": "Generate the complete documentation for compliance",
       "format": "Format",
       "docLanguage": "Document Language",

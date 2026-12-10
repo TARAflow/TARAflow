@@ -397,7 +397,10 @@ Designs: `doc/design/Open/Threat/transducer-threat-catalogue-design.md` (phase 0
   restored.
 - Release note (audit lines for not applicable proposals, patch 51): the audit diff shows a
   dismissal, a restore and an edited reason as one line per measure ("Mitigation M-…:
-  proposed → not applicable: <reason>") instead of the whole list. (Report follows.)
+  proposed → not applicable: <reason>") instead of the whole list.
+- Release note (not applicable proposals in the report, patch 52): the report (every format,
+  also the CLI report) lists a threat's remaining proposals and below them "Not applicable:
+  <measure> — <reason>" for each dismissed one.
 - Release note (safety-signal measures, patches 43 / 44): a data flow carrying or feeding a
   safety function keeps the measures for the safety signal's integrity whatever else its
   threat is about — for example a light-curtain cable out of an enclosure proposes both the

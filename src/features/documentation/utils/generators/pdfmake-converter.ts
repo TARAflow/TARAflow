@@ -5,6 +5,7 @@
 // This converter transforms our structured data into pdfMake's declarative format
 // pdfMake Documentation: http://pdfmake.org/
 
+import { proposalLines, type ReportProposal } from "../proposal-lines";
 import { isIsoReport, isoRiskLabel } from "../iso-risk-label";
 import { uncreditedNote } from "../residual-note";
 import { isoScenarioSummary, isoScenarioTitle } from "../iso-scenario-text";
@@ -1137,11 +1138,7 @@ export class PdfMakeConverter {
           { text: threat.threatDescription || "-" },
           {
             text:
-              resolveMitigationDrafts(threat.proposedMitigations ?? [])
-                .map((m) => (m.isCustom ? `[custom] ${m.notes ?? ""}` : m.text))
-                .filter(Boolean)
-                .map((s) => `• ${s}`)
-                .join("\n") || "-",
+              this.proposalText(resolveMitigationDrafts(threat.proposedMitigations ?? [])),
           },
         ]);
       }
@@ -1186,11 +1183,7 @@ export class PdfMakeConverter {
           { text: [threat.threatDescription, ...importedThreatDifferenceLines(threat, this.t)].join("\n") },
           {
             text:
-              resolveMitigationDrafts(threat.proposedMitigations ?? [])
-                .map((m) => (m.isCustom ? `[custom] ${m.notes ?? ""}` : m.text))
-                .filter(Boolean)
-                .map((x) => `• ${x}`)
-                .join("\n") || "-",
+              this.proposalText(resolveMitigationDrafts(threat.proposedMitigations ?? [])),
           },
         ]);
       }
@@ -1204,6 +1197,12 @@ export class PdfMakeConverter {
     content.push({ text: "", pageBreak: "after" });
 
     return content;
+  }
+
+  /** A threat's mitigation cell: the proposals, then "Not applicable: …" lines (FR-D7). */
+  private proposalText(proposals: readonly ReportProposal[]): string {
+    const { active, notApplicable } = proposalLines(proposals, this.t);
+    return [...active.map((s) => `• ${s}`), ...notApplicable].join("\n") || "-";
   }
 
   // ==================== RISKS ====================
