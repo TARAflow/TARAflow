@@ -162,6 +162,41 @@ describe("EN 50742 scope from the safety functions (barrier step 4)", () => {
   });
 });
 
+describe("what the report names per safety function (FR-S8, barrier step 9)", () => {
+  it("SF-IDs, the hazards of the project it mitigates, its implementers (implemented_by / implements) — not its data", () => {
+    const p = project("barrier");
+    p.assets.assets[1].properties = { externalRefs: [{ id: " SF-07 ", standard: "ISO 13849" }, { id: "", standard: "x" }] };
+    p.assets.assets.push(
+      { id: "scanner-dev", displayId: "PHY-1", name: "Laser scanner", assetGroup: "physical", linkedDFDElements: [] },
+      { id: "safety-plc-sys", name: "Safety PLC", assetGroup: "system", linkedDFDElements: [] },
+      { id: "sf-params", name: "Safety parameters", assetGroup: "data", linkedDFDElements: [] },
+    );
+    p.assets.relations = [
+      { id: "r1", sourceAssetId: "collision-detection", targetAssetId: "scanner-dev", relationType: "implemented_by" },
+      { id: "r2", sourceAssetId: "safety-plc-sys", targetAssetId: "collision-detection", relationType: "implements" },
+      { id: "r3", sourceAssetId: "sf-params", targetAssetId: "collision-detection", relationType: "configures" },
+      // another function's implementer is not this one's
+      { id: "r4", sourceAssetId: "arm-control", targetAssetId: "sf-params", relationType: "implemented_by" },
+      { id: "r5", sourceAssetId: "collision-detection", targetAssetId: "gone", relationType: "implemented_by" },
+    ];
+    p.hazards.hazards[0].externalRef = "HZ-01";
+    p.hazards.relations.push(
+      { type: "mitigates", from: "collision-detection", to: "h-gone" },
+      { type: "contributes_to", from: "collision-detection", to: "h-collision" },
+    );
+    const view = buildEn50742View(p, paths);
+    const sf = srslSummary(view).safetyFunctions;
+    expect(sf.map(({ id, sfIds, mitigates, implementedBy }) => ({ id, sfIds, mitigates, implementedBy }))).toEqual([
+      { id: "collision-detection", sfIds: ["SF-07"], mitigates: ["HZ-01 Collision"], implementedBy: ["PHY-1 Laser scanner", "Safety PLC"] },
+    ]);
+  });
+
+  it("the S6 fallback: no mitigated hazard; without relations nothing else either", () => {
+    const sf = srslSummary(buildEn50742View(project("cause"), paths)).safetyFunctions;
+    expect(sf.every((s) => s.mitigates === undefined && s.implementedBy === undefined && s.sfIds === undefined)).toBe(true);
+  });
+});
+
 describe("compliance-report takes the same safety functions (relevance, isolation)", () => {
   function fixture(withMitigates: boolean) {
     const p: Any = parseAndRepair(loadProjectFixture("Simple_Test_Project.tara.json"))!;

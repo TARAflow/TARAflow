@@ -172,7 +172,7 @@ describe("EN 50742 A part (CM-13)", () => {
     srsl: {
       windowOfOpportunity: "limited",
       safetyFunctions: [
-        { name: "Emergency stop", srsl: 2, interfaces: ["IF-7 WLAN"] },
+        { name: "Emergency stop", srsl: 2, interfaces: ["IF-7 WLAN"], sfIds: ["SF-01", "SF-01a"], mitigates: ["HZ-01 Crushing"], implementedBy: ["SYS-2 Safety PLC", "PHY-1 E-stop button"] },
         { name: "Guard door", interfaces: [] },
       ],
     },
@@ -194,11 +194,20 @@ describe("EN 50742 A part (CM-13)", () => {
     ]);
   });
 
-  it("SRSL per safety function with the interfaces on its path; unrated as such", () => {
-    expect(byTitle("SRSL per safety function").table!.rows).toEqual([
-      ["Emergency stop", "SRSL2", "IF-7 WLAN"],
-      ["Guard door", "not rated", "—"],
+  it("SRSL per safety function with SF-ID, mitigated hazards, implementing assets and the interfaces on its path; unrated as such (FR-S8)", () => {
+    const table = byTitle("SRSL per safety function").table!;
+    expect(table.headers).toEqual(["Safety function", "Mitigates", "Implemented by", "Highest SRSL", "Interfaces on the path"]);
+    expect(table.rows).toEqual([
+      ["Emergency stop (SF-01, SF-01a)", "HZ-01 Crushing", "SYS-2 Safety PLC, PHY-1 E-stop button", "SRSL2", "IF-7 WLAN"],
+      ["Guard door", "—", "—", "not rated", "—"],
     ]);
+    expect(byTitle("SRSL per safety function").paragraphs).toHaveLength(1);
+  });
+
+  it("the S6 fallback is said in the report (barrier design step 4 follow-up)", () => {
+    const fallback = complianceMatrixSections([en({ srsl: { safetyFunctions: [{ name: "Drive", interfaces: [] }], derivedFromPhysicalImpact: true } })], t);
+    const srsl = fallback.find((x) => x.title === "SRSL per safety function")!;
+    expect(srsl.paragraphs[1]).toMatch(/^No function asset of this model mitigates a hazard yet/);
   });
 
   it("SoA: the group instead of SL-C from, the risks in the notes; open requirements name the risks", () => {

@@ -831,8 +831,10 @@ export const AssetGraphView: React.FC<AssetGraphViewProps> = ({
   const edgeLockedBy = (edge: { kind: string; source: string; target: string }): string | undefined => {
     if (!lockedBy) return undefined;
     if (edge.kind === "a2a") return lockedBy(edge.source) && lockedBy(edge.target) ? lockedBy(edge.source) : undefined;
-    // a barrier of a component's asset is the component's (barrier design step 2)
-    if (edge.kind === "mitigates") return lockedBy(edge.source);
+    // a barrier edge is the machine's even from a component's asset: hazards
+    // never cross into a component, the update inventory keeps the edge as the
+    // machine's decision (hazardLink, barrier design step 9 — corrects step 2)
+    if (edge.kind === "mitigates") return undefined;
     const el = edge.source.startsWith(ANCHOR_PREFIX) ? edge.source.slice(ANCHOR_PREFIX.length) : undefined;
     return el ? lockedBy(el) : undefined;
   };
@@ -969,10 +971,7 @@ export const AssetGraphView: React.FC<AssetGraphViewProps> = ({
       );
       return;
     }
-    if (lockedBy?.(asset.id)) {
-      setConnectNotice(lockedNotice(lockedBy(asset.id)!));
-      return;
-    }
+    // a component's asset may be a barrier of a hazard of this project (step 9)
     if (!HAZARD_BARRIER_GROUPS.includes(String(asset.assetGroup))) {
       setConnectNotice(
         t("tabs.dfd.assetGraph.barrier.groupNotAllowed", {

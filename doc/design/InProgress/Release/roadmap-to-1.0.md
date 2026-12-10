@@ -401,6 +401,12 @@ Designs: `doc/design/Open/Threat/transducer-threat-catalogue-design.md` (phase 0
 - Release note (not applicable proposals in the report, patch 52): the report (every format,
   also the CLI report) lists a threat's remaining proposals and below them "Not applicable:
   <measure> — <reason>" for each dismissed one.
+- Release note (safety functions in the report, patch 58): the EN 50742 A table "SRSL per
+  safety function" names per safety function its SF-ID, the hazards it mitigates and the
+  assets implementing it; a model still in the transitional rule (safety functions from the
+  physical impact) is told so in the report. A component's asset can now be the barrier of a
+  hazard of the machine (asset graph); a component update that removes it says "hazard …
+  loses its barrier …".
 - Release note (safety-function devices and barriers from the hazard import, patch 57): a
   function asset may now be `implemented_by` a physical asset — the light curtain, door
   switch or contactor of a safety function — and that device gets the safety function's
@@ -801,16 +807,17 @@ Designs: `doc/design/Open/Threat/transducer-threat-catalogue-design.md` (phase 0
   one — decide whether "crosses" should mean "leaves the outermost common boundary".
 - **Follow-ups of barrier step 4** (0.21 patch 39; S6 of the barrier design): the quick action
   "Convert to `mitigates`" on the fallback warning (SHOULD — needs the hazard a safety function
-  mitigates, so it proposes, never creates) and the fallback notice in the report — moved
-  into 0.21 if they fit with step 9 (report, FR-S8), else here. The fallback itself is removed
+  mitigates, so it proposes, never creates). The fallback notice in the report came with
+  step 9 (0.21 patch 58). The fallback itself is removed
   before the RC (R-15).
 - **Follow-ups of barrier steps 2 and 6** (0.21 patches 54, 56): a `mitigates` editor in the
   Hazard tab (a barrier column in the Bowtie — today only the asset graph draws the edge),
   the safety-function marker in the asset table and the DFD asset panel (M8 names them after
   the graph), and the S11 finding "linked to a safety function, but marked not
   safety-relevant" (hand-set `none` / `safetyRelevant: false` against the derived context) —
-  moved into 0.21 if they fit with step 9, else here. Step 8 (patch 57) took none of them:
-  the import proposals need no editor, the Bowtie barrier column stays an editor task.
+  here. Steps 8 and 9 (patches 57, 58) took none of them: the import proposals need no
+  editor, the Bowtie barrier column stays an editor task; the Compliance tab's SRSL header
+  could show the step-9 columns (SF-ID, mitigates, implemented by) too.
 - **FR-S4 info "safety function implemented by no asset"** (barrier design §6, noted with
   0.21 patch 57): a hazard finding of severity info — needs an info severity in the hazard
   findings and the distinction implementer (`implemented_by` / `implements`) vs. data

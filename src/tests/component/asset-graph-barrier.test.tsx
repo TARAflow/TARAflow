@@ -124,6 +124,29 @@ describe("AssetGraphView — mitigates (barrier design step 2)", () => {
     expect(screen.queryByTestId("asset-graph-remove-barrier")).toBeNull();
   });
 
+  it("a component's asset may be a barrier of this project's hazard and its barrier can be removed (step 9, FR-S7)", () => {
+    const linking = { addMitigates: vi.fn(), removeMitigates: vi.fn() };
+    render(
+      <A2AOpsProvider commit={vi.fn()}>
+        <AssetGraphView
+          source={source([MITIGATES])}
+          selectedAssetId={null}
+          onSelectAsset={() => {}}
+          hazardLinking={linking}
+          lockedBy={(id) => (id === "sf" ? "SD1 · Smoke Detector" : undefined)}
+        />
+      </A2AOpsProvider>,
+    );
+    fireEvent.click(screen.getByTestId("asset-graph-mode-edit"));
+    drop("sf", "hz:H2");
+    expect(screen.queryByTestId("asset-graph-connect-notice")).toBeNull();
+    fireEvent.click(screen.getByTestId("asset-graph-barrier-choose"));
+    expect(linking.addMitigates).toHaveBeenCalledWith("sf", "H2");
+    fireEvent.click(screen.getByTestId("asset-graph-edge-sf-|hz:H1"));
+    fireEvent.click(screen.getByTestId("asset-graph-remove-barrier"));
+    expect(linking.removeMitigates).toHaveBeenCalledWith("sf", "H1");
+  });
+
   it("without hazardLinking the hazards stay read-only: a drop does nothing", () => {
     render(
       <A2AOpsProvider commit={vi.fn()}>

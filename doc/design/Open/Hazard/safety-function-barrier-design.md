@@ -274,8 +274,8 @@ older release refuses a 0.21 file instead of mishandling it.
   rationale).
 - Connect: the hazard diamond is a drop target in edit mode. An asset dropped on it offers
   *mitigates (barrier ⊣)* — only for `HAZARD_BARRIER_GROUPS` (now in `shared`, the
-  validator's rule), not twice, not for a DFD element anchor or a component's asset (each
-  with a notice). No reverse-direction hint: a hazard has no handle, so the edge cannot be
+  validator's rule), not twice, not for a DFD element anchor (with a notice). *(Patch 54 also
+  refused a component's asset; corrected in step 9 — a hazard edge is always the machine's.)* No reverse-direction hint: a hazard has no handle, so the edge cannot be
   dragged the wrong way. Delete on the edge or *Remove barrier* in the card removes it.
   Causes and protection targets stay edited in the Hazard tab.
 - Write path: `AssetGraphHazardLinking` (DFD feature) — the app layer
@@ -354,8 +354,8 @@ older release refuses a 0.21 file instead of mishandling it.
   hazard needs a cause; a barrier does not replace it — unchanged.
 - Texts: "no safety function" names the `mitigates` edge (row reason, empty SRSL table,
   scope unknown).
-- Not yet: the quick action "Convert to `mitigates`" (S6, SHOULD) and the report notice of
-  the fallback → 0.22 unless it fits with step 9 (report, FR-S8).
+- Not yet: the quick action "Convert to `mitigates`" (S6, SHOULD) → 0.22. The report notice
+  of the fallback came with step 9 (patch 58).
 - Results dump: no change — no example has a `mitigates` edge, every example is in the
   fallback (step 10 adds the reference machine).
 - Test: `en50742-safety-function-scope.golden.test.ts` — a model built for the test
@@ -478,3 +478,42 @@ progress item 33, FR-S13 / FR-S12):**
   no barrier, unmatched), `barrier-candidates.test.ts`, `hazard-tab.barrier-proposals.test.tsx`
   (notice, preselection, nothing before confirmation, provenance, *Not now* until the set
   changes, unmatched only); mutation-checked.
+
+**Step 9 — component import and report (0.21 patch 58, progress item 34, FR-S7 / FR-S8):**
+
+- Component import (FR-S7): already carried since step 1 — the update inventory
+  (`hazardLink`), the purge of a removed asset and the commit lines read every hazard edge
+  through `hazardRelationAssetId` / `hazardRelationHazardId`. Hazards never cross into a
+  component (snapshot rule), so a `mitigates` edge from a component's asset is the machine's
+  decision, like `endangers`: kept while the asset stays, dropped with it ("unlink"). New: the
+  commit line says *"hazard … loses its barrier …"* for a `mitigates` edge instead of the
+  generic link. Tests pin both cases.
+- Correction of step 2: the asset graph refused a component's asset as a barrier and locked
+  its barrier edge ("belongs to the component"). That contradicted the rule above — the hazard
+  is the machine's, the component's TARA has no hazards — and the Hazard tab's import
+  proposals (step 8) could create exactly that edge. Now a component's function / physical
+  asset can be dropped on a hazard and its barrier removed; its A2A links stay locked.
+- Report (FR-S8): the table "SRSL per safety function" of the EN 50742 A part gets the
+  columns *Safety function (SF-IDs) · Mitigates · Implemented by · Highest SRSL · Interfaces
+  on the path*. `buildEn50742View` derives per safety function its SF-IDs (externalRefs), the
+  hazards of the project it mitigates (external id + label) and its implementers (target of
+  `implemented_by`, source of `implements` — physical devices since step 8; data that
+  `configures` it is not an implementer); `srslSummary` and the report's `DocSrslSummary`
+  carry them; every format (also the CLI report) renders the table.
+- Fallback notice (step 4 follow-up): in the S6 fallback the report says "No function asset
+  of this model mitigates a hazard yet — the safety functions are derived from the physical
+  impact of the assets (transitional rule)…"; the table's intro no longer calls a safety
+  function "an asset with a physical impact".
+- Not in this step: the Compliance tab's SRSL header keeps its columns (the report is the
+  deliverable); the quick action "Convert to `mitigates`" and FR-S4 → 0.22.
+- Results dump: one intended, additive change — ESE `SmokeDetector-LaserCell-EN50742A`
+  (fallback, its two function assets implemented by the system `SY-001`): the SRSL summary
+  of `compliance.en-50742-a` now carries `implementedBy` for them; SRSL, interfaces and
+  every other result unchanged. The other 17 examples SAME. In the fallback the implementers
+  are still named — they are modelled facts; mitigated hazards are not (there are none).
+- Tests: `en50742-safety-function-scope.golden.test.ts` (chain: SF-IDs, mitigated hazards of
+  the project only, implementers in both directions, not data, not another function's; the
+  fallback names no mitigated hazard), `compliance-report.test.ts` (SmokeDetector with a safety
+  function, a siren and the system; fallback flag), `compliance-matrix-chapter.test.ts`
+  (columns, fallback paragraph), `component-update.test.ts` (barrier dropped / kept),
+  `asset-graph-barrier.test.tsx` (component's asset); mutation-checked.

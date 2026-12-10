@@ -28,7 +28,7 @@ import {
   type Srsl,
   type SrslAnchorType,
 } from "features/risks";
-import { formatRiskLabel } from "shared";
+import { formatRiskLabel, isMitigates, type HazardRelation } from "shared";
 import { DONE_MITIGATION_STATUSES } from "shared/models/control-instance";
 import type { Project } from "../models/project-types";
 import { pathAnchors, type SafetyPathInput } from "./safety-function-paths";
@@ -41,6 +41,49 @@ type Any = any;
 const SRSL_LEVEL: Record<Srsl, SrslLevel> = { SRSL0: 0, SRSL1: 1, SRSL2: 2, SRSL3: 3 };
 
 const hasText = (text: string | undefined) => !!text && text.trim().length > 0;
+
+/**
+ * FR-S8 (barrier design step 9): what the report names per safety function —
+ * its SF-IDs (externalRefs, S3), the hazards it mitigates (M2) and the assets
+ * implementing it (M3: target of `implemented_by`, source of `implements`;
+ * since 0.21 patch 57 also physical devices). Empty lists are left out.
+ */
+function safetyFunctionChain(project: Project, asset: Any): { sfIds?: string[]; mitigates?: string[]; implementedBy?: string[] } {
+  const id = asset.id as string;
+  const sfIds = ((asset.properties?.externalRefs ?? []) as Any[])
+    .map((r) => (typeof r?.id === "string" ? r.id.trim() : ""))
+    .filter((x) => x.length > 0);
+  const hazardById = new Map(((project.hazards?.hazards ?? []) as Any[]).map((h) => [h.id as string, h]));
+  const mitigates = [
+    ...new Set(
+      ((project.hazards?.relations ?? []) as HazardRelation[])
+        .filter((r) => isMitigates(r) && r.from === id && hazardById.has(r.to))
+        .map((r) => {
+          const h = hazardById.get(r.to as string);
+          return [h.externalRef?.trim(), h.label].filter(Boolean).join(" ") || (r.to as string);
+        }),
+    ),
+  ];
+  const assetById = new Map(((project.assets?.assets ?? []) as Any[]).map((x) => [x.id as string, x]));
+  const implementerIds = new Set(
+    ((project.assets?.relations ?? []) as Any[]).flatMap((r) =>
+      r.relationType === "implemented_by" && r.sourceAssetId === id
+        ? [r.targetAssetId as string]
+        : r.relationType === "implements" && r.targetAssetId === id
+          ? [r.sourceAssetId as string]
+          : [],
+    ),
+  );
+  const implementedBy = [...implementerIds]
+    .map((x) => assetById.get(x))
+    .filter(Boolean)
+    .map((x) => [x.displayId, x.name].filter(Boolean).join(" "));
+  return {
+    ...(sfIds.length > 0 ? { sfIds } : {}),
+    ...(mitigates.length > 0 ? { mitigates } : {}),
+    ...(implementedBy.length > 0 ? { implementedBy } : {}),
+  };
+}
 
 function anchorOf(threat: Any): { id?: string; type?: SrslAnchorType } {
   const linked = threat?.linkedElement;
@@ -86,6 +129,7 @@ export function buildEn50742View(
       name: (a.name as string) ?? a.id,
       linked: linked.length > 0,
       interfaces: [...anchors].filter((id) => typeOf.get(id) === "Interface"),
+      ...safetyFunctionChain(project, a),
     };
   });
   // O18: the interfaces and flows EN 50742 assesses — the safety zone's when

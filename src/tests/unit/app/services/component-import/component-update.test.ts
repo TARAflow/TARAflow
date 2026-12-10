@@ -181,6 +181,52 @@ describe("applyComponentUpdate (phase 5c)", () => {
     expect((r.project.hazards?.relations ?? []).some((x) => (x as { to: string }).to === assetTf)).toBe(false);
   });
 
+  it("a removed asset that was a barrier of a machine hazard (FR-S7): the edge goes, the commit line says barrier", () => {
+    const base = decided();
+    const asset = snap(base).assets[0];
+    const assetTf = instanceAssetId("i1", asset.id);
+    const p = {
+      ...base,
+      assets: {
+        assets: [{ id: assetTf, displayId: "SD1:A-04", name: asset.name, assetGroup: "function", securityGoals: [], impactRatings: [], linkedDFDElements: [], properties: {}, importedFrom: "SD1 · Smoke Detector" }],
+        configuration: { impactCriteria: [] },
+      },
+      hazards: {
+        hazards: [{ id: "H-3", label: "Fire not detected" }, { id: "H-4", label: "Smoke inhaled" }],
+        relations: [
+          { type: "mitigates", from: assetTf, to: "H-3", provenance: "manual" },
+          { type: "endangers", from: "H-4", to: assetTf },
+          // a barrier of a machine asset: untouched, not named
+          { type: "mitigates", from: "m-guard", to: "H-4" },
+        ],
+      },
+    } as unknown as Project;
+    const next = edit(snap(p), (s) => {
+      s.assets = s.assets.filter((a) => a.id !== asset.id);
+      if (s.dfd?.assets) s.dfd.assets = s.dfd.assets.filter((a) => a.id !== asset.id);
+    });
+    const r = update(p, next);
+    expect(r.commitLines).toContain("SD1 · Smoke Detector: hazard Fire not detected loses its barrier SD1:A-04");
+    expect(r.commitLines).toContain("SD1 · Smoke Detector: hazard Smoke inhaled loses its link to SD1:A-04");
+    expect(r.project.hazards?.relations ?? []).toEqual([{ type: "mitigates", from: "m-guard", to: "H-4" }]);
+    expect(r.commitLines.filter((l) => l.includes("loses"))).toHaveLength(2);
+  });
+
+  it("an asset that stays keeps its barrier edge across the update (FR-S7)", () => {
+    const base = decided();
+    const asset = snap(base).assets[0];
+    const assetTf = instanceAssetId("i1", asset.id);
+    const mitigates = { type: "mitigates", from: assetTf, to: "H-3" };
+    const p = { ...base, hazards: { hazards: [{ id: "H-3", label: "Fire not detected" }], relations: [mitigates] } } as unknown as Project;
+    const next = edit(snap(p), (s) => {
+      for (const t of s.threats!.perElementTables) t.threats = t.threats.filter((x) => x.id !== component.reduceThreat);
+      s.risks = s.risks.filter((x) => x.threatId !== component.reduceThreat);
+    });
+    const r = update(p, next);
+    expect(r.project.hazards!.relations).toEqual([mitigates]);
+    expect(r.commitLines.some((l) => l.includes("barrier"))).toBe(false);
+  });
+
   it("the import records the update; the audit diff puts its lines into the commit message", () => {
     const p = decided();
     const next = edit(snap(p), (s) => {

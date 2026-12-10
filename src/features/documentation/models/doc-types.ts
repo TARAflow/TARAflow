@@ -524,7 +524,20 @@ export interface DocMatrixClaim {
 export interface DocSrslSummary {
   /** WoO id (project-global, Overview); absent = not set. */
   windowOfOpportunity?: string;
-  safetyFunctions: { name: string; srsl?: number; interfaces: string[] }[];
+  /**
+   * FR-S8 (0.21): per safety function its SF-IDs, the hazards it mitigates
+   * and the assets implementing it (each absent when empty).
+   */
+  safetyFunctions: {
+    name: string;
+    srsl?: number;
+    interfaces: string[];
+    sfIds?: string[];
+    mitigates?: string[];
+    implementedBy?: string[];
+  }[];
+  /** The S6 fallback: safety functions derived from the physical impact (0.21 step 4). */
+  derivedFromPhysicalImpact?: boolean;
 }
 
 export interface DocCompliance {

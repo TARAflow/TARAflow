@@ -474,10 +474,16 @@ function docComplianceOf(project: Project, language: string, standard: StandardM
       ? {
           srsl: {
             ...(achieved.srsl.windowOfOpportunity ? { windowOfOpportunity: achieved.srsl.windowOfOpportunity } : {}),
+            ...(achieved.srsl.safetyFunctionSource === "physicalImpact" && achieved.srsl.safetyFunctions.length > 0
+              ? { derivedFromPhysicalImpact: true }
+              : {}),
             safetyFunctions: achieved.srsl.safetyFunctions.map((sf) => ({
               name: sf.name,
               ...(sf.srsl !== null ? { srsl: sf.srsl } : {}),
               interfaces: sf.interfaces.map(name),
+              ...(sf.sfIds ? { sfIds: [...sf.sfIds] } : {}),
+              ...(sf.mitigates ? { mitigates: [...sf.mitigates] } : {}),
+              ...(sf.implementedBy ? { implementedBy: [...sf.implementedBy] } : {}),
             })),
           },
         }

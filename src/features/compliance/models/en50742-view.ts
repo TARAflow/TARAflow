@@ -109,6 +109,23 @@ export interface En50742SafetyFunction {
   linked: boolean;
   /** Interface elements on a path to it (backwards along the flows, CM-12b). */
   interfaces: readonly string[];
+  /** FR-S8 (0.21): its SF-IDs (externalRefs) — absent when none is recorded. */
+  sfIds?: readonly string[];
+  /** FR-S8: the hazards it mitigates (label, with the external id) — absent in the S6 fallback. */
+  mitigates?: readonly string[];
+  /** FR-S8: the assets implementing it (M3) — absent when none. */
+  implementedBy?: readonly string[];
+}
+
+/** One line of the `srsl` header. */
+export interface SrslSafetyFunction {
+  id: string;
+  name: string;
+  srsl: SrslLevel | null;
+  interfaces: readonly string[];
+  sfIds?: readonly string[];
+  mitigates?: readonly string[];
+  implementedBy?: readonly string[];
 }
 
 /** The `srsl` header (coverage §9.3): highest SRSL per safety function, its interfaces, WoO. */
@@ -118,5 +135,5 @@ export interface SrslSummary {
   safetyFunctionSource?: En50742SafetyFunctionSource;
   /** See En50742View.ignoredMitigates. */
   ignoredMitigates?: boolean;
-  safetyFunctions: { id: string; name: string; srsl: SrslLevel | null; interfaces: readonly string[] }[];
+  safetyFunctions: SrslSafetyFunction[];
 }

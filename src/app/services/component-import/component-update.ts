@@ -25,7 +25,7 @@
 // Everything DERIVED recomputes from the new snapshot by itself.
 
 import type { ComponentInstance } from "shared";
-import { hazardRelationAssetId, hazardRelationHazardId } from "shared";
+import { hazardRelationAssetId, hazardRelationHazardId, isMitigates } from "shared";
 import { replaceComponentInstance, componentInstanceTfId, instanceAssetId } from "features/dfd";
 import { buildThreatId } from "features/attacktree";
 import { generateRiskId } from "features/risks";
@@ -444,7 +444,13 @@ export function applyComponentUpdate(input: ComponentUpdateInput): ComponentUpda
         const assetId = instanceAssetId(s.instanceId, d.key);
         for (const r of before.hazards?.relations ?? []) {
           const [hazard, asset] = [hazardRelationHazardId(r), hazardRelationAssetId(r)];
-          if (asset === assetId) commitLines.push(`${s.label}: hazard ${hazardLabel(hazard)} loses its link to ${assetLabel(assetId)}`);
+          if (asset !== assetId) continue;
+          // a barrier (FR-S7): the hazard loses a safety function or guard, said as such
+          commitLines.push(
+            isMitigates(r)
+              ? `${s.label}: hazard ${hazardLabel(hazard)} loses its barrier ${assetLabel(assetId)}`
+              : `${s.label}: hazard ${hazardLabel(hazard)} loses its link to ${assetLabel(assetId)}`,
+          );
         }
         continue;
       }
