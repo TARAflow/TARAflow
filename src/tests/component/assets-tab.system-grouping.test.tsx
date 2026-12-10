@@ -187,25 +187,35 @@ describe("Asset tab — grouping by system", () => {
     expect(sectionKeys()[0]).toBe("system:sy-001");
   });
 
-  it("remembered per viewer (G6): kept on remount, for another project and the next session; never in the file", () => {
+  // G6 in three tests, not one: four renders of the tab in one test ran past
+  // the 5 s default timeout on the CI runners (Linux and Windows, 2026-12-10).
+  it("remembered per viewer (G6): stored in the browser on change, kept on remount; never in the file", () => {
     const onUpdate = vi.fn();
     const first = renderTab(project(), onUpdate);
     toSystem();
+    expect(localStorage.getItem(ASSET_GROUPING_STORAGE_KEY)).toBe("system");
     first.unmount();
     renderTab();
     expect(screen.getByTestId("asset-grouping-system")).toHaveAttribute("aria-pressed", "true");
-    cleanup();
-    // another project starts with the viewer's choice
+    expect(onUpdate).not.toHaveBeenCalled();
+  });
+
+  it("remembered per viewer (G6): another project starts with the viewer's choice", () => {
+    localStorage.setItem(ASSET_GROUPING_STORAGE_KEY, "system");
     renderTab(project("p-2"));
     expect(screen.getByTestId("asset-grouping-system")).toHaveAttribute("aria-pressed", "true");
+  });
+
+  it("remembered per viewer (G6): the next session — in-memory views gone, the browser storage is not", () => {
+    renderTab(project());
+    toSystem();
     cleanup();
-    // the next session: the in-memory views are gone, the browser storage is not
     const stored = localStorage.getItem(ASSET_GROUPING_STORAGE_KEY);
-    resetAssetTabViewMemory();
+    resetAssetTabViewMemory(); // also clears the key — the storage of the next session is restored below
+    expect(localStorage.getItem(ASSET_GROUPING_STORAGE_KEY)).toBeNull();
     localStorage.setItem(ASSET_GROUPING_STORAGE_KEY, stored!);
     renderTab(project("p-3"));
     expect(screen.getByTestId("asset-grouping-system")).toHaveAttribute("aria-pressed", "true");
-    expect(onUpdate).not.toHaveBeenCalled();
   });
 
   it("an unknown stored value falls back to by diagram", () => {
