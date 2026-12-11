@@ -591,6 +591,12 @@ Designs: `doc/design/Open/Threat/transducer-threat-catalogue-design.md` (phase 0
     project id as the open project X — opening it replaces it"); whether to offer "open as a
     copy with a new id" is to decide — the project id is also the `componentId` machines
     import a component by.
+    **0.21 patch 69:** done — opening a file whose project id is that of an open project
+    from another file asks first ("Same project as an open one": both paths, the loss of
+    unsaved changes of the open one, the shared local settings); *Cancel* keeps the open
+    project, nothing is converted or registered; *Open and replace* behaves as before. The
+    same file opened again asks nothing (paths compared without case and separator
+    differences). "Open as a copy with a new id" is not offered — noted for 0.22;
   - Audit tab: **discard the changes** of the project file — restore its committed state
     (git checkout of the file, after a confirmation naming what is lost; the project is
     reloaded). For changes one does not want to keep, also when only timestamps differ
@@ -894,6 +900,11 @@ Designs: `doc/design/Open/Threat/transducer-threat-catalogue-design.md` (phase 0
   and the threats read the same properties; EN 18031 asks for the same mechanisms (secure
   update, authentication).
 - **Time source** (F-13 `timeSource`; carried from the CRA coverage P-4).
+- **Open a copied project file as a copy with a new id** (noted with 0.21 patch 69): the
+  same-id notice offers only replace / cancel. A new id must not break what refers to the
+  id — a machine imports a component by its `componentId` (= project id), the local
+  settings and the registry are kept per id; decide whether the copy keeps a reference to
+  its origin.
 - **Doc tab warnings translated** (noted with 0.21 patch 68): `validateProjectForDoc` returns
   English text ("No assets defined", the missing DFD image …) shown as is in a German UI —
   codes + i18n keys, like the risk findings.

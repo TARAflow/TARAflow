@@ -271,6 +271,15 @@
       "failedMessage": "Das Projekt konnte nicht importiert werden.",
       "errors": "Fehler",
       "goToProject": "Zum Projekt"
+    },
+    "sameProjectId": {
+      "title": "Gleiches Projekt wie ein geöffnetes",
+      "intro": "Diese Datei hat dieselbe Projekt-ID wie das geöffnete Projekt \"{{name}}\" — vermutlich eine Kopie. TARAflow erkennt ein Projekt an dieser ID: Das Öffnen ersetzt das geöffnete Projekt in der Liste, und beide Dateien teilen die auf diesem Rechner gespeicherten Einstellungen (Tracker-Status, Audit-Einstellungen).",
+      "openFile": "Geöffnetes Projekt:",
+      "newFile": "Zu öffnende Datei:",
+      "unsaved": "\"{{name}}\" hat ungespeicherte Änderungen — sie gehen verloren, wenn Sie fortfahren.",
+      "hint": "Um an beiden zu arbeiten, geben Sie der Kopie zuerst eine eigene Projekt-ID (die ID ist auch die Komponenten-ID, über die Maschinen eine Komponente importieren).",
+      "confirm": "Öffnen und ersetzen"
     }
   },
   "activity": {

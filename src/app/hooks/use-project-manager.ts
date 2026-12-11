@@ -21,6 +21,7 @@ import {
   settleMigrationOnOpen,
   type ConfirmMigration,
 } from "../services/project-migration-open";
+import { sameIdConflict, type ConfirmSameId } from "../services/same-project-id";
 import { projectRegistry } from "../services/project-registry";
 import storageService from "../services/storage-service";
 import { useProjectPersistence } from "./use-project-persistence";
@@ -64,6 +65,7 @@ export interface UseProjectManagerReturn {
   handleOpenFromFile: (
     filePath: string,
     confirmMigration?: ConfirmMigration,
+    confirmSameId?: ConfirmSameId,
   ) => Promise<void>;
   handleImportFile: (project: any) => Promise<void>;
 
@@ -465,6 +467,7 @@ export function useProjectManager(): UseProjectManagerReturn {
     async (
       filePath: string,
       confirmMigration?: ConfirmMigration,
+      confirmSameId?: ConfirmSameId,
     ): Promise<void> => {
       const result = await projectRepository.loadFromPath(filePath);
 
@@ -472,6 +475,11 @@ export function useProjectManager(): UseProjectManagerReturn {
         toastRef.current.error(`Failed to read file: ${result.error}`);
         return;
       }
+
+      // 0.21 item 42: another file with the id of an open project would
+      // replace it — ask first (before a conversion writes anything).
+      const conflict = sameIdConflict(projectsRef.current, (result.data as { id?: string }).id, filePath);
+      if (conflict && confirmSameId && !(await confirmSameId(conflict))) return;
 
       const settled = await settleMigrationOnOpen(
         result.data,

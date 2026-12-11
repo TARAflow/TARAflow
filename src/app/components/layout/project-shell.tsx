@@ -51,6 +51,8 @@ import {
   type MigrationPrompt,
 } from "../../services/project-migration-open";
 import { MigrateProjectDialog } from "../dialogs/migrate-project-dialog";
+import { SameProjectIdDialog } from "../dialogs/same-project-id-dialog";
+import type { SameIdPrompt } from "../../services/same-project-id";
 
 // ==================== COMPONENT ====================
 
@@ -116,6 +118,23 @@ export const ProjectShell: React.FC = () => {
       setMigrationRequest(null);
     },
     [migrationRequest],
+  );
+  // 0.21 item 42: a file with the id of an open project — same pattern.
+  const [sameIdRequest, setSameIdRequest] = useState<{
+    prompt: SameIdPrompt;
+    resolve: (ok: boolean) => void;
+  } | null>(null);
+  const confirmSameId = useCallback(
+    (prompt: SameIdPrompt) =>
+      new Promise<boolean>((resolve) => setSameIdRequest({ prompt, resolve })),
+    [],
+  );
+  const answerSameId = useCallback(
+    (ok: boolean) => {
+      sameIdRequest?.resolve(ok);
+      setSameIdRequest(null);
+    },
+    [sameIdRequest],
   );
   const [showCloseDialog, setShowCloseDialog] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
@@ -351,7 +370,7 @@ export const ProjectShell: React.FC = () => {
       updateProject,
       switchProject: handleProjectSwitch,
       saveProject,
-      openProjectFile: (filePath: string) => handleOpenFromFile(filePath, confirmMigration),
+      openProjectFile: (filePath: string) => handleOpenFromFile(filePath, confirmMigration, confirmSameId),
     }),
     [
       projects,
@@ -367,6 +386,7 @@ export const ProjectShell: React.FC = () => {
       saveProject,
       handleOpenFromFile,
       confirmMigration,
+      confirmSameId,
     ],
   );
 
@@ -430,7 +450,7 @@ export const ProjectShell: React.FC = () => {
             recentProjects={recentProjectsMetadata}
             onOpen={handleProjectOpen}
             onOpenFile={(path: string) =>
-              handleOpenFromFile(path, confirmMigration)
+              handleOpenFromFile(path, confirmMigration, confirmSameId)
             }
             onImportFile={
               persistence.mode === "localStorage" ? handleImportFile : undefined
@@ -446,6 +466,14 @@ export const ProjectShell: React.FC = () => {
             prompt={migrationRequest.prompt}
             onConfirm={() => answerMigration(true)}
             onCancel={() => answerMigration(false)}
+          />
+        )}
+
+        {sameIdRequest && (
+          <SameProjectIdDialog
+            prompt={sameIdRequest.prompt}
+            onConfirm={() => answerSameId(true)}
+            onCancel={() => answerSameId(false)}
           />
         )}
 

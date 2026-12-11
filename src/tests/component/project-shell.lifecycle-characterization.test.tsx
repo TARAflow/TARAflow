@@ -239,6 +239,7 @@ vi.mock("app/components/dialogs/open-project-dialog", () => {
             onChange={(e: any) => setValue(e.target.value)}
           />
           <button onClick={() => props.onOpen(value)}>open-selected</button>
+          <button onClick={() => props.onOpenFile(value)}>open-file</button>
         </div>
       );
     },
@@ -277,6 +278,7 @@ vi.mock("app/components/dialogs/close-project-dialog", () => ({
 import { ProjectShell } from "app/components/layout/project-shell";
 import { projectService } from "app/services/project-service";
 import { projectRepository } from "app/services/project-repository";
+import { projectRegistry } from "app/services/project-registry";
 import { buildDfdGraphWithRecords } from "features/dfd";
 import { commitAssetSync } from "app/utils/commit-asset-sync";
 import { commitHazardSafety } from "app/utils/commit-hazard-safety";
@@ -1130,5 +1132,52 @@ describe("ProjectShell lifecycle — activeProjectId reassignment characterizati
       const passed = (projectRepository.commitMigration as any).mock.calls[0][1];
       expect(passed).not.toHaveProperty("_originalText");
     });
+  });
+});
+
+// ==================== SAME PROJECT ID (0.21 item 42) ====================
+
+describe("ProjectShell — a file with the id of an open project", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    h.persistence.saveExistingProject.mockResolvedValue({ success: true });
+  });
+
+  async function openCopy() {
+    const orig = makeProject({ id: "A", info: { name: "Orig" } as any, filePath: "/w/orig.tara.json" } as any);
+    await renderShellWith([orig]);
+    await waitFor(() => expect(activeIdShown()).toBe("A"));
+    (projectRepository.loadFromPath as any).mockResolvedValue({
+      success: true,
+      data: makeProject({ id: "A", info: { name: "Copy" } as any, filePath: "/w/copy.tara.json" } as any),
+    });
+    await act(async () => {
+      screen.getByRole("button", { name: "open-dialog" }).click();
+    });
+    fireEvent.change(screen.getByTestId("open-dialog-id-input"), { target: { value: "/w/copy.tara.json" } });
+    await act(async () => {
+      screen.getByRole("button", { name: "open-file" }).click();
+    });
+    await waitFor(() => expect(screen.getByTestId("same-id-new-path")).toBeInTheDocument());
+  }
+
+  it("asks before replacing; cancel keeps the open project", async () => {
+    await openCopy();
+    expect(screen.getByTestId("same-id-open-path").textContent).toBe("/w/orig.tara.json");
+    await act(async () => {
+      fireEvent.click(screen.getByText("common.cancel"));
+    });
+    await waitFor(() => expect(screen.queryByTestId("same-id-new-path")).toBeNull());
+    expect(projectRegistry.upsert).not.toHaveBeenCalledWith(expect.objectContaining({ filePath: "/w/copy.tara.json" }));
+  });
+
+  it("confirm opens the file in place of the open project", async () => {
+    await openCopy();
+    await act(async () => {
+      fireEvent.click(screen.getByText("dialogs.sameProjectId.confirm"));
+    });
+    await waitFor(() =>
+      expect(projectRegistry.upsert).toHaveBeenCalledWith(expect.objectContaining({ filePath: "/w/copy.tara.json" })),
+    );
   });
 });

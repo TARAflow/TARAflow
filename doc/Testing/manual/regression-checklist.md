@@ -54,6 +54,7 @@ Mark each row: OK, or a deviation with a note (screenshot, finding text, console
 | GEN-13 | cnc-ref copy: remove `"safetyRelevant": true` from `info` with a text editor, open the file. | The Hazard tab is shown at once; the Safety Analysis setting shows "Required by EN 50742 — locked on". After saving, `"safetyRelevant": true` is back in the file. |
 | GEN-14 | A project without an EN 50742 tag: switch the Safety Analysis on by hand, save, reopen. | It stays on. |
 | GEN-15 | Two projects open (A and B). In A move or rename a DFD element and switch to B within one second. Repeat with a risk, a hazard, the Overview description, an attack tree DSL edit, "Generate" in Threats, a Compliance statement. | Every change stays in A. B is unchanged. Save both and compare with `git diff` or a diff tool: no data of A in B. |
+| GEN-16 | Copy an example file in the file manager (`SmokeDetector.tara.json` → `SmokeDetector-copy.tara.json`). Open the original, change a value without saving, then open the copy. | Dialog "Same project as an open one" with both paths and the warning that the unsaved changes of the original are lost. *Cancel*: the original stays open with its change. *Open and replace*: the copy takes its place in the list. Opening the original file again while it is open: no dialog. |
 
 ## DFD
 
