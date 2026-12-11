@@ -2,7 +2,8 @@
 // Self-contained "Verify audit trail" panel. Runs the full Audit Verification
 // Engine (via the audit:verify IPC) and renders the findings in plain language.
 //
-//   <AuditVerifyPanel repoRoot={…} anchor={protection.anchor} branch={…} />
+//   <AuditVerifyPanel repoRoot={…} anchor={protection.anchor} branch={…}
+//                     onAcknowledge={…} acknowledgeAs="Name <email>" />
 //
 // UX: lead with a one-line purpose + a Verify button; the engine's technical
 // description lives behind an info tooltip, and the advanced knobs (Strict, ref,
@@ -10,6 +11,10 @@
 // a big plain-language verdict is shown, and each finding is rendered as a
 // human title + an actionable hint (the stable rule code is kept, but secondary,
 // for auditors and the CLI). Plain-language text comes from finding-explanations.
+// AVE v3: a row whose rule can be acknowledged offers "Acknowledge…" — the
+// rationale goes through `onAcknowledge` (the tab writes
+// .tara/audit-acknowledged.json in a signed audit: commit), then the panel
+// verifies again.
 //
 // Lives at: src/features/audit/components/audit-verify-panel.tsx
 
@@ -25,6 +30,10 @@ import {
   Button,
   Checkbox,
   CircularProgress,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
   FormControlLabel,
   IconButton,
   Link,
@@ -32,6 +41,7 @@ import {
   ListItem,
   ListItemText,
   Stack,
+  TextField,
   Tooltip,
   Typography,
 } from "@mui/material";
@@ -46,11 +56,20 @@ import type { Finding, Severity } from "../services/verify/findings";
 import { findingRows, type FindingRow } from "../services/verify/finding-rows";
 import { createGitService } from "../services/git-service-renderer";
 import { explainFinding } from "../services/verify/finding-explanations";
+import { isAcknowledgeable } from "../services/verify/acknowledgements";
 
 interface AuditVerifyPanelProps {
   repoRoot: string | undefined;
   anchor: string | null;
   branch: string;
+  /**
+   * AVE v3: acknowledge the findings of one row with a rationale (the tab
+   * writes the file and makes the signed audit: commit). Resolves to an error
+   * text or null. Without it no row offers "Acknowledge…".
+   */
+  onAcknowledge?: (findings: Finding[], rationale: string) => Promise<string | null>;
+  /** Who the entry names ("Name <email>"), shown in the dialog. */
+  acknowledgeAs?: string;
 }
 
 const SEVERITY_ORDER: Severity[] = ["error", "warning", "info"];
@@ -60,7 +79,7 @@ const CHIP_COLOR: Record<Severity, "error" | "warning" | "info"> = {
   info: "info",
 };
 
-function FindingRowItem({ row }: { row: FindingRow }) {
+function FindingRowItem({ row, onAcknowledge }: { row: FindingRow; onAcknowledge?: () => void }) {
   const { t } = useTranslation();
   const { title, hint } = explainFinding(row.id, (k, d) => t(k, d));
   const [open, setOpen] = useState(false);
@@ -126,10 +145,110 @@ function FindingRowItem({ row }: { row: FindingRow }) {
                   ))}
               </>
             )}
+            {onAcknowledge && (
+              <Link
+                component="button"
+                variant="caption"
+                onClick={onAcknowledge}
+                sx={{ display: "block", mt: 0.25 }}
+                data-testid="audit-verify-acknowledge"
+              >
+                {t("audit.verify.acknowledge.action", "Acknowledge…")}
+              </Link>
+            )}
           </>
         }
       />
     </ListItem>
+  );
+}
+
+/**
+ * The rationale for acknowledging one row. The entry names the rule, the
+ * commit and each file of the row; it reaches the trail only as a signed
+ * audit: commit.
+ */
+function AcknowledgeDialog({
+  findings,
+  as,
+  onCancel,
+  onConfirm,
+}: {
+  findings: Finding[];
+  as?: string;
+  onCancel: () => void;
+  onConfirm: (rationale: string) => Promise<string | null>;
+}) {
+  const { t } = useTranslation();
+  const [rationale, setRationale] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const first = findings[0];
+  const { title } = explainFinding(first.id, (k, d) => t(k, d));
+  const files = findings.map((f) => f.context?.path).filter((p): p is string => typeof p === "string");
+  const confirm = async () => {
+    setBusy(true);
+    setError(null);
+    const err = await onConfirm(rationale.trim());
+    setBusy(false);
+    if (err) setError(err);
+  };
+  return (
+    <Dialog open onClose={busy ? undefined : onCancel} maxWidth="sm" fullWidth data-testid="audit-verify-acknowledge-dialog">
+      <DialogTitle>{t("audit.verify.acknowledge.title", "Acknowledge finding")}</DialogTitle>
+      <DialogContent>
+        <Typography variant="body2" fontWeight={600}>
+          {title}
+        </Typography>
+        <Typography variant="caption" color="text.secondary" sx={{ display: "block", fontFamily: "monospace", mb: 1 }}>
+          {first.id}
+          {first.commit ? ` · ${first.commit.slice(0, 10)}` : ""}
+          {files.length === 1 ? ` · ${files[0]}` : ""}
+          {files.length > 1 ? ` · ${t("audit.verify.acknowledge.files", { count: files.length, defaultValue: "{{count}} files" })}` : ""}
+        </Typography>
+        <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
+          {t(
+            "audit.verify.acknowledge.explain",
+            "The entry goes to .tara/audit-acknowledged.json in a signed audit: commit. The finding then no longer fails the verification (except with Strict); a new finding of the same kind is not covered.",
+          )}
+        </Typography>
+        <TextField
+          autoFocus
+          fullWidth
+          multiline
+          minRows={2}
+          label={t("audit.verify.acknowledge.rationale", "Rationale")}
+          value={rationale}
+          onChange={(e) => setRationale(e.target.value)}
+          disabled={busy}
+          inputProps={{ "data-testid": "audit-verify-acknowledge-rationale" }}
+        />
+        {as && (
+          <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 1 }}>
+            {t("audit.verify.acknowledge.as", { as, defaultValue: "Recorded as {{as}}" })}
+          </Typography>
+        )}
+        {error && (
+          <Alert severity="error" sx={{ mt: 1.5 }}>
+            {error}
+          </Alert>
+        )}
+      </DialogContent>
+      <DialogActions>
+        <Button onClick={onCancel} disabled={busy}>
+          {t("audit.verify.acknowledge.cancel", "Cancel")}
+        </Button>
+        <Button
+          variant="contained"
+          onClick={confirm}
+          disabled={busy || !rationale.trim()}
+          data-testid="audit-verify-acknowledge-confirm"
+          startIcon={busy ? <CircularProgress size={16} color="inherit" /> : undefined}
+        >
+          {t("audit.verify.acknowledge.confirm", "Acknowledge and commit")}
+        </Button>
+      </DialogActions>
+    </Dialog>
   );
 }
 
@@ -198,8 +317,12 @@ export const AuditVerifyPanel: React.FC<AuditVerifyPanelProps> = ({
   repoRoot,
   anchor,
   branch,
+  onAcknowledge,
+  acknowledgeAs,
 }) => {
   const { t } = useTranslation();
+  // The findings of the row being acknowledged (dialog open while set).
+  const [acknowledging, setAcknowledging] = useState<Finding[] | null>(null);
   const { result, loading, error, strict, setStrict, canRun, run, reset } =
     useAuditVerify(repoRoot, anchor, branch);
 
@@ -207,6 +330,9 @@ export const AuditVerifyPanel: React.FC<AuditVerifyPanelProps> = ({
   useEffect(() => {
     reset();
   }, [repoRoot, anchor, reset]);
+  useEffect(() => {
+    setAcknowledging(null);
+  }, [repoRoot, anchor]);
 
   // The commits of the verified branch, newest first — the rows show the
   // newest problems first (manual test 2026-11-17). Without it: engine order.
@@ -346,7 +472,17 @@ export const AuditVerifyPanel: React.FC<AuditVerifyPanelProps> = ({
                       </Stack>
                       <List dense disablePadding>
                         {rows.map((row) => (
-                          <FindingRowItem key={`${row.id}-${row.commit ?? ""}`} row={row} />
+                          <FindingRowItem
+                            key={`${row.id}-${row.commit ?? ""}`}
+                            row={row}
+                            onAcknowledge={
+                              onAcknowledge && isAcknowledgeable(row.first)
+                                ? () =>
+                                    // every finding of the row: one entry per file
+                                    setAcknowledging(open.filter((f) => f.severity === sev && f.id === row.id && f.commit === row.commit))
+                                : undefined
+                            }
+                          />
                         ))}
                       </List>
                     </Box>
@@ -358,6 +494,22 @@ export const AuditVerifyPanel: React.FC<AuditVerifyPanelProps> = ({
 
           {result && result.summary.acknowledged > 0 && (
             <AcknowledgedGroup findings={result.findings.filter((f) => f.acknowledged)} strict={result.strict} />
+          )}
+
+          {acknowledging && onAcknowledge && (
+            <AcknowledgeDialog
+              findings={acknowledging}
+              as={acknowledgeAs}
+              onCancel={() => setAcknowledging(null)}
+              onConfirm={async (rationale) => {
+                const err = await onAcknowledge(acknowledging, rationale);
+                if (err) return err;
+                setAcknowledging(null);
+                // the new tip carries the entry — verify it
+                void run();
+                return null;
+              }}
+            />
           )}
 
           {/* Advanced knobs + provenance, collapsed by default. */}

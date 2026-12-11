@@ -205,6 +205,16 @@
       "passBody": "Jede Änderung ist signiert und in Reihenfolge.",
       "passBodyAcknowledged_one": "Alle offenen Prüfungen bestanden — {{count}} anerkannter Befund unten.",
       "passBodyAcknowledged_other": "Alle offenen Prüfungen bestanden — {{count}} anerkannte Befunde unten.",
+      "acknowledge": {
+        "action": "Anerkennen…",
+        "title": "Befund anerkennen",
+        "files": "{{count}} Dateien",
+        "explain": "Der Eintrag kommt in .tara/audit-acknowledged.json, mit einem signierten audit:-Commit. Der Befund lässt die Prüfung danach nicht mehr scheitern (ausser mit «Streng»); ein neuer Befund derselben Art ist nicht abgedeckt.",
+        "rationale": "Begründung",
+        "as": "Erfasst als {{as}}",
+        "cancel": "Abbrechen",
+        "confirm": "Anerkennen und committen"
+      },
       "acknowledged": {
         "title": "Anerkannt ({{count}})",
         "hint": "Anerkannt in .tara/audit-acknowledged.json — sie lassen die Prüfung nicht scheitern (ausser mit «Streng»).",

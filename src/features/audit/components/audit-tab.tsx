@@ -50,6 +50,9 @@ import { createGitService } from "../services/git-service-renderer";
 import { credentialService } from "../services/credential-service-renderer";
 import type { Project } from "app/models/project-types";
 import { AuditVerifyPanel } from "./audit-verify-panel";
+import { runAcknowledge } from "../services/audit-acknowledge-flow";
+import { createIpcFileIO } from "../services/audit-git-adapters";
+import type { Finding } from "../services/verify/findings";
 
 /** The project file as it lies on disk — what a commit takes; null when unreadable. */
 async function readWorkingFile(filePath: string): Promise<string | null> {
@@ -204,6 +207,26 @@ const AuditTabView: React.FC<AuditTabProps> = ({
     [gitService],
   );
   const signingRequired = committedManifest !== null || manifestAnchored;
+
+  // AVE v3 (0.21 item 36): "Acknowledge…" in the Verify panel — the entry in
+  // .tara/audit-acknowledged.json as a signed, path-scoped audit: commit.
+  const handleAcknowledge = useCallback(
+    async (findings: Finding[], rationale: string): Promise<string | null> => {
+      if (!repoRootValue) return "Audit repo not bound";
+      const res = await runAcknowledge(
+        {
+          fileIO: createIpcFileIO(),
+          stage: (relPaths) => gitService.stage(relPaths),
+          commit: (message, config, signCommit, relPaths) => gitService.commit(message, config, signCommit, relPaths),
+        },
+        { repoRoot: repoRootValue, config: auditData.config, findings, rationale },
+      );
+      if (!res.ok) return res.error;
+      refreshSigningState();
+      return null;
+    },
+    [repoRootValue, gitService, auditData.config, refreshSigningState],
+  );
 
   // Signing required: the key path is hydrated on load only when the file had
   // signing on — fill it from git config (user.signingkey) when it is still
@@ -922,6 +945,12 @@ const AuditTabView: React.FC<AuditTabProps> = ({
             repoRoot={repoRootValue}
             anchor={protection.anchor}
             branch={currentBranch}
+            onAcknowledge={handleAcknowledge}
+            acknowledgeAs={
+              auditData.config.author.name && auditData.config.author.email
+                ? `${auditData.config.author.name} <${auditData.config.author.email}>`
+                : undefined
+            }
           />
         )}
       </Box>

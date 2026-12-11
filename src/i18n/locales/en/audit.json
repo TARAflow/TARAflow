@@ -205,6 +205,16 @@
       "passBody": "Every change is signed and in order.",
       "passBodyAcknowledged_one": "Every open check passed — {{count}} acknowledged finding below.",
       "passBodyAcknowledged_other": "Every open check passed — {{count}} acknowledged findings below.",
+      "acknowledge": {
+        "action": "Acknowledge…",
+        "title": "Acknowledge finding",
+        "files": "{{count}} files",
+        "explain": "The entry goes to .tara/audit-acknowledged.json in a signed audit: commit. The finding then no longer fails the verification (except with Strict); a new finding of the same kind is not covered.",
+        "rationale": "Rationale",
+        "as": "Recorded as {{as}}",
+        "cancel": "Cancel",
+        "confirm": "Acknowledge and commit"
+      },
       "acknowledged": {
         "title": "Acknowledged ({{count}})",
         "hint": "Acknowledged in .tara/audit-acknowledged.json — they do not fail the verification (except with Strict).",

@@ -180,8 +180,18 @@ wrote — would fail every verification forever (user 2026-11-17, manual test of
 - **Display:** the Audit tab's Verify panel lists acknowledged findings in a
   collapsed group "Acknowledged (n)" with rationale, who and when; the CLI prints them
   after the open ones with `[acknowledged by …]`, `--json` carries the field.
-- **Writing:** the Audit tab's "Acknowledge…" on a finding writes the entry and makes
-  the signed `audit:` commit (0.21, the step after the engine).
+- **Writing (0.21 patch 63):** the Verify panel offers "Acknowledge…" on every row
+  whose rule is acknowledgeable. The dialog asks for a rationale (required) and names
+  the git author the entry records as `by`; `at` is today. It writes one entry per
+  finding of the row — a row merges the findings of one rule at one commit, so a
+  commit with three non-canonical files gives three entries — keeps the existing
+  entries, adds none twice, and makes a signed, path-scoped commit of the file only:
+  `audit: acknowledge <rule> at <short commit>` (`(n files)` for more than one). A
+  file with malformed entries is not rewritten (they would be lost) — it is to be
+  fixed first. After the commit the panel verifies again. The flow
+  (`audit-acknowledge-flow.ts`) reuses the signer manifest's write path (injected
+  file I/O, the ordinary signed commit). Removing an entry (`ACK_UNUSED`) stays a
+  manual edit in a signed `audit:` commit.
 
 The first three, plus history shape, are the ones the app already evaluates
 locally in weaker form for its protection panel; the engine is the authoritative

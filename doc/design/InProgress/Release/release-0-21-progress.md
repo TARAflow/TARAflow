@@ -5,7 +5,7 @@ weight, so the progress after each patch is a count, not an estimate (user 2026-
 is ticked in the patch that finishes it. The weights are rough on purpose: a transducer phase-0
 fix counts like a dialog. Changes of scope (a cut, a new item) are written here and in §3.2.
 
-**Status:** 2026-12-11 · 41 of 51 done (80 %) · row 1: 10 of 10 (complete) · row 2: 20 of 20 (complete) · row 3: 11 of 21
+**Status:** 2026-12-11 · 42 of 51 done (82 %) · row 1: 10 of 10 (complete) · row 2: 20 of 20 (complete) · row 3: 12 of 21
 
 ## Row 1 — fence-bound (cannot move)
 
@@ -55,7 +55,7 @@ fix counts like a dialog. Changes of scope (a cut, a new item) are written here 
 - [x] 33. Barrier step 8 — A2A rule `implemented_by` + hazard-import proposals (57)
 - [x] 34. Barrier step 9 — component import and report of safety functions (58)
 - [x] 35. Barrier step 10 — reference example with a safety function (60, examples repository)
-- [ ] 36. Acknowledged audit findings (moved from 0.20)
+- [x] 36. Acknowledged audit findings (moved from 0.20) (engine, CLI, display: 62; "Acknowledge…" in the Verify panel: 63)
 - [ ] 37. A component's physical-boundary interfaces as reference copies on the machine's top page (moved from 0.20)
 - [ ] 38. Signing key from the git configuration shown in its field (moved from 0.20)
 - [ ] 39. Audit commit names a record as the analyst knows it (0.20 manual test)
