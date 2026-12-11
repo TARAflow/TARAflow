@@ -400,6 +400,58 @@ describe("WorkspaceLayout — preset-dependent props", () => {
   });
 });
 
+// ==================== RISK REGISTER FOLLOW (0.21 item 40) ====================
+
+/** The project with the threat `id` set to `relevance` (a new threats object). */
+function withThreatRelevance(p: Project, id: string, relevance: string): Project {
+  const threats = p.threats as any;
+  const mapTables = (tables: any[]) =>
+    tables.map((t) => ({ ...t, threats: t.threats.map((x: any) => (x.id === id ? { ...x, relevance } : x)) }));
+  return {
+    ...p,
+    threats: {
+      ...threats,
+      perElementTables: mapTables(threats.perElementTables),
+      perInteractionTables: mapTables(threats.perInteractionTables),
+    },
+  } as Project;
+}
+
+const riskWrites = (w: Harness) =>
+  w.updateProject.mock.calls.map((c: any[]) => c[0]).filter((patch: any) => patch.risks);
+
+describe("WorkspaceLayout — the risk register follows a threat change (item 40)", () => {
+  it("does not sync at opening", () => {
+    const w = mount(smoke(), PhaseId.Threats);
+    expect(riskWrites(w)).toEqual([]);
+  });
+
+  it("a threat set to not relevant loses its risk in the same update round", () => {
+    const a = smoke();
+    // the risk of threat P3-D-1 (its id after the migration's rekeying)
+    const threatId = a.risks!.risks.find((r) => r.threatDisplayId === "P3-D-1")!.threatId;
+    const w = mount(a, PhaseId.Threats);
+    const b = withThreatRelevance(a, threatId, "not_relevant");
+    act(() => w.rerender({ projects: [b], activeProject: b }));
+    const writes = riskWrites(w);
+    expect(writes).toHaveLength(1);
+    expect(writes[0].id).toBe("p-smoke");
+    const followed = writes[0].risks.risks.map((r: any) => r.threatId);
+    expect(followed).not.toContain(threatId);
+    expect(followed.length).toBeGreaterThan(0);
+    expect(writes[0].phaseStatus).toBeDefined();
+  });
+
+  it("waits while the Risks tab is open", () => {
+    const a = smoke();
+    const threatId = a.risks!.risks.find((r) => r.threatDisplayId === "P3-D-1")!.threatId;
+    const w = mount(a, PhaseId.Risk);
+    const b = withThreatRelevance(a, threatId, "not_relevant");
+    act(() => w.rerender({ projects: [b], activeProject: b }));
+    expect(riskWrites(w)).toEqual([]);
+  });
+});
+
 // ==================== COMPLIANCE / PHASE BAR / LOCAL SETTINGS ====================
 
 describe("WorkspaceLayout — compliance, phase bar, local settings", () => {

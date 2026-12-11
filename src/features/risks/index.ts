@@ -148,6 +148,12 @@ export { openRiskReasons, openRiskReasonLines, type OpenRiskReason } from "./uti
 export { calculateRiskValues } from "./services/risk-calculation-service";
 // Multi-project TARA (I5): recalculate after ratings were copied between instances.
 export { recalculateRiskValues } from "./services/risk-sync-service";
+// 0.21 item 40: the app's register follow runs the same sync as the tab's button.
+export {
+  collectAllThreats,
+  syncRisksFromAttackTrees,
+  syncRisksFromThreats,
+} from "./services/risk-sync-service";
 // Multi-project TARA: factor scales for the methodology fingerprint (design §7.2).
 export {
   factorScaleDefinition,

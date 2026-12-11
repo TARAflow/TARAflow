@@ -91,6 +91,7 @@ import { useWorkspaceNavigation } from "app/hooks/workspace/use-workspace-naviga
 import { usePinnedTabHandlers } from "app/hooks/workspace/use-pinned-tab-handlers";
 import { useLocalProjectSettings } from "app/hooks/workspace/use-local-project-settings";
 import { useEn50742Relevance } from "app/hooks/workspace/use-en50742-relevance";
+import { useRiskRegisterFollow } from "app/hooks/workspace/use-risk-register-follow";
 import { useDfdDerivedData } from "app/hooks/workspace/use-dfd-derived-data";
 import { useAssetDerivedData } from "app/hooks/workspace/use-asset-derived-data";
 import { useOverviewData } from "app/hooks/workspace/use-overview-data";
@@ -373,6 +374,83 @@ export const WorkspaceLayout: React.FC = () => {
     return activeProject ? withComponentPrefill(refs, activeProject) : refs;
   };
 
+  // The threat references the risk register is built from — read by the
+  // Risks tab and by the register follow (item 40). A function, so they are
+  // built only where needed (Risks tab render, a due follow).
+  const buildRiskThreatRefs = () => {
+    const tags = activeProject?.info?.tags ?? EMPTY_PROJECT_TAGS;
+    return {
+      perElementThreats: withEn50742Relevance(
+        extractThreatReferences(activeProject?.threats, "per-element"),
+      ),
+      perInteractionThreats: withEn50742Relevance(
+        extractThreatReferences(activeProject?.threats, "per-interaction"),
+      ),
+      // EN 50742 (review 2026-11-21): the relevance of an attack path
+      // comes from its leaves' DFD refs, like the STRIDE threats'.
+      perAttackPathThreats: withEn50742Relevance(
+        buildAttackPathThreatReferences(
+          activeProject?.attackTrees,
+          // ISO 21434: a relevant path reaches the Risk tab without a
+          // mitigation (risk is assessed before treatment is decided).
+          !isoMode,
+          // Controls are proposed only when their context fits the
+          // project (mitigation catalog design D4).
+          tags,
+        ),
+      ).map((ref): ThreatReference => ({
+        ...ref,
+        // Where the path's controls go, for the coverage badge
+        // (closed-loop review CL-4).
+        controlTargets: anchorTargets(ref.id),
+      })).concat(
+        // The attack paths of imported components (patch 17).
+        activeProject ? componentAttackPathThreatReferences(activeProject, !isoMode, tags) : [],
+      ),
+      attackTreeLikelihoods: [
+        ...buildAttackTreeLikelihoodReferences(
+          activeProject?.attackTrees,
+          activeProject?.risks?.configuration?.scale,
+        ),
+        ...(activeProject
+          ? buildAttackTreeLikelihoodReferences(
+              componentAttackTreeData(activeProject),
+              activeProject.risks?.configuration?.scale,
+            )
+          : []),
+      ],
+    };
+  };
+
+  // ── Risk register follow (item 40) ────────────────────────────────────────
+  // A threat / DFD / asset change syncs the register in the same save; not at
+  // opening, and deferred while the Risks tab (own working copy) is open.
+  useRiskRegisterFollow({
+    projectId: activeProject?.id,
+    sources: {
+      threats: activeProject?.threats,
+      dfd: activeProject?.dfd,
+      assets: activeProject?.assets,
+      hazards: activeProject?.hazards,
+      attackTrees: activeProject?.attackTrees,
+      components: activeProject?.components,
+      tags: activeProject?.info?.tags,
+    },
+    risks: activeProject?.risks,
+    input: () =>
+      activeProject
+        ? {
+            ...buildRiskThreatRefs(),
+            isoMode,
+            dfd: dfdData.dfdReference,
+            assetDataRef: assetData.assetDataRef,
+            phaseStatus: activeProject.phaseStatus,
+          }
+        : null,
+    suspended: activePhase === PhaseId.Risk,
+    onFollow: (update) => void handlers.handleRisksUpdate(update),
+  });
+
   // ── Guard ─────────────────────────────────────────────────────────────────
 
   if (!activeProject?.info) return null;
@@ -600,45 +678,10 @@ export const WorkspaceLayout: React.FC = () => {
               name: activeProject.info?.name || "",
               risks: activeProject.risks ?? null,
               phaseStatus: activeProject.phaseStatus,
-              perElementThreats: withEn50742Relevance(
-                extractThreatReferences(activeProject.threats, "per-element"),
-              ),
-              perInteractionThreats: withEn50742Relevance(
-                extractThreatReferences(activeProject.threats, "per-interaction"),
-              ),
+              // the same threat references as the register follow (item 40)
+              ...buildRiskThreatRefs(),
               // EN 50742 A (patch 29): risks whose SRSL controls are open stay open in the progress
               ...(en50742SrslOpenRiskIds ? { en50742SrslOpenRiskIds } : {}),
-              // EN 50742 (review 2026-11-21): the relevance of an attack path
-              // comes from its leaves' DFD refs, like the STRIDE threats'.
-              perAttackPathThreats: withEn50742Relevance(
-                buildAttackPathThreatReferences(
-                  activeProject.attackTrees,
-                  // ISO 21434: a relevant path reaches the Risk tab without a
-                  // mitigation (risk is assessed before treatment is decided).
-                  !isoMode,
-                  // Controls are proposed only when their context fits the
-                  // project (mitigation catalog design D4).
-                  activeProject.info?.tags ?? EMPTY_PROJECT_TAGS,
-                ),
-              ).map((ref): ThreatReference => ({
-                ...ref,
-                // Where the path's controls go, for the coverage badge
-                // (closed-loop review CL-4).
-                controlTargets: anchorTargets(ref.id),
-              })).concat(
-                // The attack paths of imported components (patch 17).
-                componentAttackPathThreatReferences(activeProject, !isoMode, activeProject.info?.tags ?? EMPTY_PROJECT_TAGS),
-              ),
-              attackTreeLikelihoods: [
-                ...buildAttackTreeLikelihoodReferences(
-                  activeProject.attackTrees,
-                  activeProject.risks?.configuration?.scale,
-                ),
-                ...buildAttackTreeLikelihoodReferences(
-                  componentAttackTreeData(activeProject),
-                  activeProject.risks?.configuration?.scale,
-                ),
-              ],
               recommendedImpactAggregation: getRegulationPreset(presetId).impactAggregation,
               disabledStrideMethods: getDisabledThreatGenerators(presetId),
               isoMode,

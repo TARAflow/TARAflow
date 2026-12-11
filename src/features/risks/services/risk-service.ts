@@ -253,7 +253,7 @@ export const riskService = {
 
   // ==================== SAVE ====================
 
-  saveRiskData(project: RiskProjectData, riskData: RiskData): RiskSaveResult {
+  saveRiskData(project: Pick<RiskProjectData, "phaseStatus">, riskData: RiskData): RiskSaveResult {
     const now = new Date().toISOString();
     const validation = this.validate(riskData);
 

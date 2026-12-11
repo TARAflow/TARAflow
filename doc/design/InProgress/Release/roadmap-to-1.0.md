@@ -562,6 +562,17 @@ Designs: `doc/design/Open/Threat/transducer-threat-catalogue-design.md` (phase 0
     removed for a threat set to *not relevant*, or an EL dropped because a flow left the
     safety zone, reaches the file only with the next risk sync — and the commit of a
     later, unrelated change;
+    **0.21 patch 67:** done — after a change of the threats, the DFD, the assets, the
+    hazards, the attack trees, the imported components or the tags, the app runs the
+    Risks tab's sync (threats, then attack-tree likelihoods) and saves its result like a
+    tab change (validation, Risk phase status), so both reach the file in one save. Not
+    at opening or switching a project (the first values are the baseline, a stale
+    register stays until a real change); only with a register (an empty one is still
+    filled by the Risks tab when opened); deferred while the Risks tab is open (its own
+    working copy and sync button) and run on the register its flush saved when it is
+    left; nothing is written when the register is already in step. As with the button,
+    the risk of a threat set to *not relevant* goes with its ratings — the audit commit
+    lists it;
   - a DFD image missing in the file (the report shows no diagram) is rendered once the
     DFD tab is shown, without the 10 s limit at opening, and the Doc tab says why it is
     missing — unless done in 0.20.
