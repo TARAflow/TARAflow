@@ -1,3 +1,119 @@
+## [0.21.0-beta] - 2026-12-11
+
+**Physical attacks, sensors and actuators, and safety functions as barriers:** sensors,
+actuators, chips and flows that leave an enclosure get threats of their own; a function
+asset linked to the hazard it mitigates is a safety function that EN 50742, threat
+generation and the report follow; a proposed measure that does not fit can be dismissed
+with a reason. New project schema **15** — opening a project converts it (with a backup);
+model fields nothing read are retired into notes. Generated threats change on
+regeneration (see the upgrade notes).
+
+### Added
+- **Sensors and actuators:** threats from their facts — stimulus domain, actuator class,
+  active sensing (false echo), blinding without loss detection, a missing or dangerous safe
+  state, a diagnostics / health / configuration channel; per interaction the physical
+  stimulus into a sensor, readout, command and feedback flows. New mitigations and
+  verifications; strong settings (signal authentication, diverse redundancy, an independent
+  hardware interlock, a defined safe state) show them as implemented. A threat on an
+  actuator or a command flow into it also links the assets on its physical output.
+- **Flows leaving an enclosure:** a flow between a physical boundary and the outside (or two
+  boundaries) with its location unset is assumed to be a field cable — cable tampering and
+  disconnection threats with their measures. Operator input and in-process calls assume no
+  medium, a radio protocol local wireless; a set location wins.
+- **EMB3D hardware threats:** a microarchitectural side channel on a system-on-module, fault
+  injection on a chip whose debug port is locked, electrical overstress through a USB port.
+- **Chip side channels:** one side-channel threat per chip type (MCU, FPGA, secure element)
+  with the countermeasures of the type; the new optional field *Side-channel protection*
+  (none / basic / certified) marks countermeasures as implemented and removes no threat.
+- **Safety functions as barriers:** the hazard edge `mitigates` (a function asset that
+  mitigates a hazard is a safety function; green edge with a bar end in the asset graph,
+  drop an asset on a hazard in edit mode), the A2A relation `implemented_by` for its
+  devices, a shield marker and the filter *Safety functions only*. A safety function takes
+  the worst harm of its hazards. Hazards imported with a *Safety function* column offer
+  barrier proposals (matched by SF-ID, ID or name), created only on *Create n barriers*. The
+  validator warns when one asset is cause and barrier of the same hazard.
+- **Safety functions in threat generation:** assets serving a safety function rank their
+  threats like it; flows linked or delivering to them get the safety-signal threats while
+  the flow's own safety function is unset; the threat dialog names the safety functions a
+  threat can defeat.
+- **Safety functions in EN 50742 and the report:** the EN 50742 scope follows the safety
+  functions and the interfaces on a path to them; the table *SRSL per safety function*
+  names SF-ID, mitigated hazards and implementing assets. A component's asset can be the
+  barrier of a machine hazard; a component update that removes it says so.
+- **Not applicable proposals:** *Not applicable…* on a catalogue mitigation or verification
+  of a generated threat, with a reason — restorable, kept on regeneration, hidden in the
+  risk dialog (*Show not applicable (n)*), one audit line per change, listed in the report.
+  A dismissed measure still selected in a risk stays selected and is flagged.
+- **Assets held by a system:** the A2A relation `held_by` (data → system) and the Asset tab
+  switch *By diagram / By system*, remembered per viewer, never in the file.
+- **Open work in the Risks findings:** mitigations not done, and without a tracker those
+  done without evidence; a click opens the implementation dialog on them.
+- **Acknowledged audit findings (AVE v3):** *Acknowledge…* in the Verify panel records an
+  old finding with a rationale in `.tara/audit-acknowledged.json` as a signed commit; it
+  stays visible and fails the verification only with Strict. Broken trust chains, invalid
+  signatures and changed component snapshots cannot be acknowledged.
+- **Discard changes** in the Audit tab: restores the committed state of the project file
+  (this file only) after a confirmation listing what is lost, and reloads the project.
+- **A component's interfaces on its case:** the machine's top page shows the interfaces its
+  boundary flows pass, on the border of the case (drawing only).
+- **Same project id:** opening a file with the id of an open project from another file asks
+  first; *Cancel* keeps the open project.
+- **Examples:** *en50742/EN50742-A-SafetyZone* models its E-Stop as safety function SF-01.
+
+### Changed
+- **A specific template keeps the general measures:** a template that takes the place of a
+  more general one also proposes that one's mitigations and verifications; every project
+  gets added proposals, nothing is removed. Templates that can never win a slot are offered
+  as manual alternatives in the create-threat dialog.
+- **Physical couplings are no cyber interface:** a flow with medium *physical* and an
+  external entity reached only over such flows get no cyber threats.
+- **Flows of a sensor or actuator outside every trust boundary** get threats per
+  interaction (*Unbounded Elements*); a flow's own location and redundancy are no longer
+  shadowed by those of the element it connects to.
+- **Authenticator storage** has the value *none*; the gap threat on weak storage proposes
+  only software measures, and a multiprocess declaring weak storage gets it.
+- **The risk register follows** a change of threats, DFD, assets, hazards, attack trees,
+  components or tags in the same save — not at opening.
+- **Audit commit lines** name a record as the analyst knows it (`~ R-P1-T-1 (T)`,
+  `+ DA-007 Pump`), without the internal id; the Audit tab's change list likewise.
+- **Signing key:** the audit settings show the key git signs with (`user.signingkey`,
+  `gpg.format`) when the project sets none.
+- **Missing DFD image:** rendered once the DFD tab is shown, however late after opening; the
+  Doc tab names a DFD without an image in the file.
+
+### Removed
+- **Retired model fields (schema 15):** on assets exposure, physical access control,
+  location, portability, service type, role, safety function, domain, environmental hazard,
+  security relevant, protection target, unique, uniqueness rationale; on elements the threat
+  profile of external entities and the mechanism detail of interfaces. A value with text is
+  kept as a line in the notes (*Retired in 0.21: …*), a safety-function mark becomes a task
+  line; a recorded TARA verification stays valid.
+
+### Fixed
+- A DFD save that changed only properties left the analysis graph on the old values until
+  the next topology change or reload.
+- An interface whose exposure level came only from its physical boundary lost it at the
+  next full DFD save.
+- A flow threat added by the DFD sync ignored the flow's properties.
+- The audit settings showed an empty signing key while git signed with `user.signingkey`.
+- A nested component import turned the inner instance's case into plain references.
+- Texts of the Threats toolbar, the strategy indicator and the attack tree table were
+  English in the German UI.
+
+### Upgrade notes
+1. Open each project once: it is converted to schema 15 (backup next to it); afterwards
+   0.20.x can no longer open it.
+2. **Regenerate the threats** (the Threats tab names the newer catalogue), **then update the
+   risks**. Selected measures stay selected.
+3. Set the location of crossing flows where the field-cable assumption is wrong.
+4. Check the notes starting with *Retired in 0.21*; for the safety-function task line link
+   the hazard with `mitigates`.
+5. EN 50742 projects: link each safety function to the hazard it mitigates — the
+   physical-impact fallback is removed before the release candidate.
+6. Machines with imported components: *Check* reports the stored state once —
+   *Refresh stored state…*.
+7. Old audit findings: acknowledge them with a rationale in the Verify panel.
+
 ## [0.20.3-beta] - 2026-12-04
 
 Security updates of the build tools and the guide for building a TARAflow project with an AI

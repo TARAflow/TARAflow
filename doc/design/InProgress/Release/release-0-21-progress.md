@@ -5,7 +5,7 @@ weight, so the progress after each patch is a count, not an estimate (user 2026-
 is ticked in the patch that finishes it. The weights are rough on purpose: a transducer phase-0
 fix counts like a dialog. Changes of scope (a cut, a new item) are written here and in §3.2.
 
-**Status:** 2026-12-11 · 49 of 51 done (96 %) · row 1: 10 of 10 (complete) · row 2: 20 of 20 (complete) · row 3: 19 of 21
+**Status:** 2026-12-11 · 50 of 51 done (98 %) · row 1: 10 of 10 (complete) · row 2: 20 of 20 (complete) · row 3: 20 of 21
 
 ## Row 1 — fence-bound (cannot move)
 
@@ -64,5 +64,5 @@ fix counts like a dialog. Changes of scope (a cut, a new item) are written here 
 - [x] 42. Two files with the same project id — notice (0.20 manual test) (69)
 - [x] 43. Audit tab: discard the changes of the project file (0.20 manual test) (70)
 - [ ] 44. Asset tab grouped by system asset (design decisions G1, G3 – G7, then the view) — decisions and `systemGroupsOf` (47), the view (48); open: the ESE laser cell as reference, G1 check after the manual test
-- [ ] 45. Release: notes, examples saved again, manual test, tag
+- [x] 45. Release: notes, examples saved again, manual test, tag (71 examples, 72 notes + test guide, 73 version)
 - [x] 51. i18n key parity en / de (21 keys only in en, 24 only in de — review of the other instance, 2026-12-10) with a guard test; the Asset tab grouping remembered per viewer (G6) (55)

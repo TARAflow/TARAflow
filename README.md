@@ -6,7 +6,7 @@ TARAflow is a desktop-based Threat Analysis and Risk Assessment (TARA) tool for 
 
 It combines **Data Flow Diagrams (DFDs)**, asset analysis, threat generation, risk assessment, attack trees, safety analysis, documentation, and an auditable Git-based workflow in a single application.
 
-> **Current version:** `v0.20.3-beta`
+> **Current version:** `v0.21.0-beta`
 
 TARAflow is currently under active development. The `0.x` version series is a beta: the features are complete enough for real projects, but interfaces and the project format may still change between releases; older project files are migrated when they are opened.
 
@@ -62,6 +62,7 @@ The asset graph shows how assets relate to each other across layers — chains s
 * Detail cards for assets and links; "Show in graph" from the asset table and "Show in table" back
 * Edit mode: connect assets by dragging, with every target marked as valid, reverse-only or not allowed and a type chooser that offers only allowed types; create and delete assets; edit link attributes and asset properties; relate DFD elements to assets; undo / redo
 * Hazard items as read-only nodes with their `contributes_to` and `endangers` edges (severity as label), also as neighbours in the focus view; "Open in Hazard tab" from the card
+* Safety functions as barriers: a function asset linked to a hazard with `mitigates` (green edge with a bar end; in edit mode drop an asset on a hazard), a shield marker with SF-ID and hazards, and the filter *Safety functions only* with their devices (`implemented_by`), data and protection targets
 * Moving nodes as in draw.io: drag a node to move it (along its lane; side-column nodes snap to a row, including a free row above the top lane), Ctrl / ⌘ + drag pans
 * Stable layout — nodes move only when you drag them or on "Rearrange"; positions are remembered locally per project, never in the project file
 * Keyboard operation (Tab / arrow keys, Enter, Delete, Esc)
@@ -85,6 +86,7 @@ TARAflow supports:
 * Asset links (asset-to-asset relations) stored in the project, shown in the asset table and the asset dialog, read from the listed asset; findings for links the rules no longer allow
 * Asset export / import with asset links; the import adds assets and asks per asset whether an asset already in the project is kept or replaced
 * Project-wide asset deletion (DFD, hazards, risks)
+* Asset tab grouped *By diagram* or *By system*: one section per system asset with the functions, processes and data it holds (`held_by`), shared and unassigned assets, component instances — remembered per viewer, never in the file
 
 Changes to the underlying DFD can be reflected in the corresponding asset model.
 
@@ -108,6 +110,11 @@ The threat analysis includes:
 * Threat synchronization with the DFD
 * Manual threat creation
 * Threat mitigation information
+* Sensors and actuators: threats from their facts (stimulus domain, actuator class, active sensing, loss detection, safe state, diagnostics channel), per element and per interaction; physical couplings get no cyber threats
+* Physical attacks: flows leaving an enclosure assumed as field cable (cable tampering, disconnection) unless the protocol or the location says otherwise; EMB3D hardware threats (side channels on a system-on-module, fault injection, electrical overstress through USB); one side-channel threat per chip type, side-channel protection marks countermeasures as implemented
+* A specific template that takes the place of a general one keeps the general one's mitigations and verifications
+* Threat generation follows safety functions: assets serving one rank their threats like it, flows to them get the safety-signal threats
+* Proposed mitigations and verifications that do not fit can be marked *Not applicable* at the threat, with a reason — hidden in the risk dialog, a line in the audit diff, listed in the report, kept on regeneration
 * Project mitigation catalog: the analyst's own mitigations (M-C-nnn) with STRIDE category, attack vectors and DFD effects, usable on every threat and risk like a catalog entry, merged and deleted with their usage in view
 * Controls proposed per attack path by its attack vector (network / adjacent / local / physical) and the project context (domain, platform); 20 additional catalog controls for networks, access control, Linux hardening, in-vehicle communication and operations
 * Relevance-based filtering (unrated / relevant / uncertain / not relevant)
@@ -193,6 +200,7 @@ The safety workflow includes:
 * An asset's safety rating is the worse of its annotations and hazard items (a justified manual override wins); rating an asset through both paths raises a warning
 * Safety Override Rule: direct relevance with irreversible-major or fatal harm makes the asset CRITICAL, independent of business impact
 * Import of EN ISO 12100 / EN ISO 13849-1 risk assessments from spreadsheets: severity on the five-level scale with a value-map editor, default affected persons, lifecycle phase, hazard zone, protective measures and their type, risk graph S/F/P, PLr and PL, safety function; the customer's rating (probability, RPN, source values) is kept; a warning when the severity contradicts the risk graph
+* Safety functions as barriers: a function asset that `mitigates` a hazard (SF-ID, devices via `implemented_by`) takes the worst harm of its hazards; hazards imported with a *Safety function* column offer barrier proposals, created only on confirmation
 * Import profiles stored in the project; a re-import of a revised sheet recognises the profile, follows moved or renamed columns and reconciles the rows (new / changed / unchanged / removed) instead of appending them
 * Hazard category suggested from the free-text hazard type (German and English keywords)
 * A person can be rated "none" (no injury, S0); under ISO/SAE 21434 person severities show their ISO 26262 class S0–S3
@@ -225,7 +233,9 @@ The audit functionality includes:
 * A repository that signs stays signed: once its history introduced a signer manifest, every commit — for every project in it — is signed, decided on the manifest committed on the target branch as the verification engine does
 * TARA verification (ISO/SAE 21434 RQ-09-07) recorded in the Audit tab, sealed with a hash of the analysis (including the IEC 62443-4-2 matrix data, when present) and committed with a `Reviewed-by` trailer
 * Classified DFD diff in the commit dialog — semantic, graphical, structural and identity changes per page, plus the effect of a change on the analysis (e.g. a flow now resolved below a multiprocess)
-* Every change of the file is named in the commit: the decisions on threats and risks in their own lines, every other field by record (`risks.risks[R-12].treatment: reduce → accept`); values the app computes, the layout and the report settings stay out, tokens and passwords are never shown
+* Every change of the file is named in the commit: the decisions on threats and risks in their own lines, every other field by record (`risks.risks[R-12].treatment: reduce → accept`); values the app computes, the layout and the report settings stay out, tokens and passwords are never shown; a record is named as the analyst knows it (`~ R-P1-T-1 (T)`), never by an internal id
+* The signing key shown from the git configuration (`user.signingkey`, `gpg.format`) when the project sets none
+* *Discard changes*: restore the committed state of the project file after a confirmation that lists what is lost
 
 This makes it possible to use Git not only for source-code versioning but also as part of the **traceability and integrity model of the security analysis itself**.
 
@@ -244,6 +254,7 @@ The verification system provides:
 * Detection of unauthorized authors
 * Verification of audit metadata
 * Imported component TARAs: the stored snapshot of every component must still match its recorded hash (check `component-import`, AVE v2)
+* Acknowledged findings (AVE v3): an old finding — an unsigned commit from before signing, a file a script wrote — acknowledged with a rationale in `.tara/audit-acknowledged.json` (*Acknowledge…* in the Verify panel, a signed commit); it stays visible and fails the verification only with Strict
 * Machine-readable verification functionality
 * In-application verification results
 * Integration tests and verification fixtures
@@ -309,7 +320,7 @@ With the tag `EN 50742 A` the Compliance tab adds **EN 50742 Approach A** as a s
 
 With the tag `EN 50742 B` (the component role of prEN 50742) it adds **EN 50742 Approach B**: the IEC 62443-4-2:2019 requirements of Table 4 for the component's safety functions at a fixed SL-T, the EN 50742 clauses that apply to every component, and the system role as a statement. The tag brings `IEC 62443` along; both matrices share their statements.
 
-Which interfaces and data flows EN 50742 is about is derived from the DFD, in both approaches: a trust boundary marked as the **safety zone** sets the border, without one the path to a safety function does. The rules TARAflow applies in an EN 50742 A project — and which of them the standard asks for — are on one page in `doc/design/InProgress/RegulationCompliance/en-50742-approach-a-design.md` §0.
+Which interfaces and data flows EN 50742 is about is derived from the DFD, in both approaches: a trust boundary marked as the **safety zone** sets the border, without one the path to a safety function does. A safety function is a function asset linked with `mitigates` to the hazard it mitigates; a project without one falls back to the elements with a physical impact, with a warning. The rules TARAflow applies in an EN 50742 A project — and which of them the standard asks for — are on one page in `doc/design/InProgress/RegulationCompliance/en-50742-approach-a-design.md` §0.
 
 ---
 
@@ -731,11 +742,12 @@ Recent development versions include:
 * `v0.20.1-beta` — git over SSH never waits on a hidden prompt (batch mode, hints for host key and ssh-agent); audit SSH key path checked (a `.pub` is caught, the private key offered); *Resolve* says it uses your SSH setup; risks filter by implementation status; risk table column widths
 * `v0.20.2-beta` — leveled DFDs survive their own export and import (DFD export format 1.1 with the page tree, checked on import); a refused DFD import names its reasons in the language of the UI
 * `v0.20.3-beta` — security updates of the build tools (`cross-spawn` and `tar` fixed, `rimraf` and its `glob` removed); Linux window association (`desktopName`); guide for building a TARAflow project with an AI assistant (`doc/ai/`)
+* `v0.21.0-beta` — threats for sensors and actuators, flows leaving an enclosure, EMB3D hardware and chip side channels; a specific template keeps the general measures; safety functions as barriers (`mitigates`, `implemented_by`) in the asset graph, threat generation, EN 50742 scope and report; *Not applicable* for proposed measures; Asset tab grouped by system (`held_by`); acknowledged audit findings, *Discard changes*; the risk register follows a threat or DFD change in the same save; unused model fields retired into notes (schema 15)
 
 The current development state is represented by:
 
 ```text
-v0.20.3-beta
+v0.21.0-beta
 ```
 
 Versions in the beta: releases without a new project schema count the patch number (`0.15.1-beta`, `0.15.2-beta`, …), a release with a new project schema raises the minor version — no extra pre-release counter.
@@ -796,7 +808,7 @@ https://github.com/TARAflow/TARAflow
 
 ## Status
 
-**TARAflow 0.20.3-beta**
+**TARAflow 0.21.0-beta**
 
 TARAflow is an actively developed threat analysis and risk assessment platform combining:
 
