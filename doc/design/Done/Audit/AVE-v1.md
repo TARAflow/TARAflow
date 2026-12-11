@@ -130,6 +130,58 @@ nothing has been enforced upstream.
 - **protection attestation:** branch-protection expectations recorded
   (informational for hosted remotes — the engine cannot observe server policy);
 - **round monotonicity:** round numbers monotonic, no skipped rounds (optional).
+- **acknowledged findings (AVE v3, 0.21):** see "Acknowledged findings" below.
+
+## Acknowledged findings (AVE v3)
+
+Old findings — unsigned commits from before signing was set up, files a script
+wrote — would fail every verification forever (user 2026-11-17, manual test of
+0.19). An **acknowledgement** takes exactly one finding:
+
+```json
+{
+  "version": 1,
+  "acknowledgements": [
+    {
+      "id": "SIG_UNSIGNED",
+      "commit": "<full hash>",
+      "path": "<file, when the finding names one>",
+      "rationale": "Committed before signing was set up.",
+      "by": "Name <email>",
+      "at": "2026-12-11"
+    }
+  ]
+}
+```
+
+- **Where:** `.tara/audit-acknowledged.json`, next to the signer manifest (the roadmap
+  said `.taraflow/`; `.tara/` is where the trail's own files live and where the
+  repository hook already demands an `audit:` commit).
+- **Trust:** the file counts only when every commit of the verified history that
+  changed it is an `audit:` commit without a trust error of its own (unsigned,
+  signer not authorized, signature not checkable). A file from before the anchor, or
+  one changed by any other commit, applies nothing — `ACK_UNTRUSTED` (warning). So an
+  unsigned commit cannot acknowledge itself.
+- **Matching:** rule code, commit and file (`context.path`) must all match; an entry
+  without a path covers only a finding without one. New findings are never covered.
+- **Effect:** an acknowledged finding stays in the result with `acknowledged:
+  {rationale, by, at}` and is counted in `summary.acknowledged`; it does not count
+  at its severity and does not fail the result — **except with `--strict`**, where it
+  counts as before.
+- **Not acknowledgeable** (to be fixed): the trust chain (`ANCHOR_NOT_FOUND`,
+  `ANCHOR_MISMATCH`, `ANCHOR_SIGNER_NOT_MAINTAINER`, `MANIFEST_*`, `SIG_BAD`,
+  `SIGNER_NOT_AUTHORIZED` — which also stands for an invalid signature), `HISTORY_ORPHAN`,
+  `CMP_SNAPSHOT_HASH_MISMATCH`, `ENGINE_ERROR`, the `ACK_*` findings, and any finding
+  without a commit (`REPO_DIRTY`, `REPO_DETACHED_HEAD`). `HISTORY_NONLINEAR` stays
+  acknowledgeable: an old merge before the trail was strict is a typical case.
+- **Findings about the file:** `ACK_INVALID` (warning — malformed entry or file,
+  ignored), `ACK_NOT_ALLOWED` (warning — entry for a rule above, ignored),
+  `ACK_UNTRUSTED` (warning), `ACK_UNUSED` (info — matches no finding, remove it).
+- **Display:** the Audit tab's Verify panel lists acknowledged findings in a
+  collapsed group "Acknowledged (n)" with rationale, who and when; the CLI prints them
+  after the open ones with `[acknowledged by …]`, `--json` carries the field.
+- **Writing:** the Audit tab's "Acknowledge…" on a finding writes the entry and makes
+  the signed `audit:` commit (0.21, the step after the engine).
 
 The first three, plus history shape, are the ones the app already evaluates
 locally in weaker form for its protection panel; the engine is the authoritative
@@ -176,3 +228,6 @@ pass/fail is a new AVE version, recorded so results remain interpretable over ti
 
 - **v2 (2026-11-12):** the check of imported component snapshots (multi-project TARA,
   `CMP_SNAPSHOT_HASH_MISMATCH`).
+- **v3 (0.21):** acknowledged findings (`.tara/audit-acknowledged.json`) do not fail the
+  result except with `--strict`; the rules `ACK_INVALID`, `ACK_NOT_ALLOWED`,
+  `ACK_UNTRUSTED`, `ACK_UNUSED`.

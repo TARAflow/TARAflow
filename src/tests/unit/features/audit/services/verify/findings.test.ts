@@ -94,11 +94,11 @@ describe("summarize", () => {
       makeFinding("REPO_DIRTY"),
       makeFinding("PRE_ANCHOR_COMMITS"),
     ];
-    expect(summarize(findings)).toEqual({ error: 2, warning: 1, info: 1 });
+    expect(summarize(findings)).toEqual({ error: 2, warning: 1, info: 1, acknowledged: 0 });
   });
 
   it("counts an empty list as all zero", () => {
-    expect(summarize([])).toEqual({ error: 0, warning: 0, info: 0 });
+    expect(summarize([])).toEqual({ error: 0, warning: 0, info: 0, acknowledged: 0 });
   });
 });
 
@@ -116,7 +116,7 @@ describe("toResult", () => {
     expect(r.result).toBe("pass");
     expect(r.aveVersion).toBe(AVE_VERSION);
     expect(r.strict).toBe(false);
-    expect(r.summary).toEqual({ error: 0, warning: 0, info: 0 });
+    expect(r.summary).toEqual({ error: 0, warning: 0, info: 0, acknowledged: 0 });
   });
 
   it("fails when any error is present", () => {
@@ -127,21 +127,21 @@ describe("toResult", () => {
   it("passes with warnings/infos only (non-strict)", () => {
     const r = toResult([makeFinding("REPO_DIRTY"), makeFinding("PRE_ANCHOR_COMMITS")]);
     expect(r.result).toBe("pass");
-    expect(r.summary).toEqual({ error: 0, warning: 1, info: 1 });
+    expect(r.summary).toEqual({ error: 0, warning: 1, info: 1, acknowledged: 0 });
   });
 
   it("fails a warning-only run under strict, and reports promoted severities", () => {
     const r = toResult([makeFinding("REPO_DIRTY")], true);
     expect(r.result).toBe("fail");
     expect(r.strict).toBe(true);
-    expect(r.summary).toEqual({ error: 1, warning: 0, info: 0 });
+    expect(r.summary).toEqual({ error: 1, warning: 0, info: 0, acknowledged: 0 });
     expect(r.findings[0].severity).toBe("error");
   });
 
   it("leaves an info-only run passing even under strict", () => {
     const r = toResult([makeFinding("PRE_ANCHOR_COMMITS")], true);
     expect(r.result).toBe("pass");
-    expect(r.summary).toEqual({ error: 0, warning: 0, info: 1 });
+    expect(r.summary).toEqual({ error: 0, warning: 0, info: 1, acknowledged: 0 });
   });
 
   it("preserves finding order", () => {

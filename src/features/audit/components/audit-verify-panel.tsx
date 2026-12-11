@@ -42,7 +42,7 @@ import {
   InfoOutlined as InfoIcon,
 } from "@mui/icons-material";
 import { useAuditVerify } from "../hooks/useAuditVerify";
-import type { Severity } from "../services/verify/findings";
+import type { Finding, Severity } from "../services/verify/findings";
 import { findingRows, type FindingRow } from "../services/verify/finding-rows";
 import { createGitService } from "../services/git-service-renderer";
 import { explainFinding } from "../services/verify/finding-explanations";
@@ -130,6 +130,61 @@ function FindingRowItem({ row }: { row: FindingRow }) {
         }
       />
     </ListItem>
+  );
+}
+
+/**
+ * AVE v3: findings acknowledged in .tara/audit-acknowledged.json — collapsed,
+ * each with its rationale, who and when. They do not fail the result, except
+ * with Strict.
+ */
+function AcknowledgedGroup({ findings, strict }: { findings: Finding[]; strict: boolean }) {
+  const { t } = useTranslation();
+  return (
+    <Accordion disableGutters elevation={0} sx={{ mb: 1.5, bgcolor: "transparent", "&:before": { display: "none" } }} data-testid="audit-verify-acknowledged">
+      <AccordionSummary expandIcon={<ExpandMoreIcon />} sx={{ px: 0, minHeight: 0 }}>
+        <Typography variant="subtitle2" color="text.secondary">
+          {t("audit.verify.acknowledged.title", { count: findings.length, defaultValue: "Acknowledged ({{count}})" })}
+        </Typography>
+      </AccordionSummary>
+      <AccordionDetails sx={{ px: 0, pt: 0 }}>
+        <Typography variant="caption" color="text.secondary" sx={{ display: "block", mb: 0.5 }}>
+          {strict
+            ? t("audit.verify.acknowledged.strict", "Strict: acknowledged findings count at their severity.")
+            : t("audit.verify.acknowledged.hint", "Acknowledged in .tara/audit-acknowledged.json — they do not fail the verification (except with Strict).")}
+        </Typography>
+        <List dense disablePadding>
+          {findings.map((f, i) => {
+            const { title } = explainFinding(f.id, (k, d) => t(k, d));
+            const path = typeof f.context?.path === "string" ? f.context.path : undefined;
+            return (
+              <ListItem key={`${f.id}-${f.commit ?? ""}-${path ?? i}`} disableGutters sx={{ py: 0.5 }} data-testid="audit-verify-acknowledged-row">
+                <ListItemText
+                  primary={<Typography variant="body2">{title}</Typography>}
+                  secondary={
+                    <>
+                      <Typography component="span" variant="body2" color="text.secondary" sx={{ display: "block" }}>
+                        {t("audit.verify.acknowledged.by", {
+                          by: f.acknowledged!.by,
+                          at: f.acknowledged!.at,
+                          rationale: f.acknowledged!.rationale,
+                          defaultValue: "{{by}}, {{at}}: {{rationale}}",
+                        })}
+                      </Typography>
+                      <Typography component="span" variant="caption" color="text.disabled" sx={{ display: "block", fontFamily: "monospace" }}>
+                        {f.id}
+                        {f.commit ? ` · ${f.commit.slice(0, 10)}` : ""}
+                        {path ? ` · ${path}` : ""}
+                      </Typography>
+                    </>
+                  }
+                />
+              </ListItem>
+            );
+          })}
+        </List>
+      </AccordionDetails>
+    </Accordion>
   );
 }
 
@@ -255,25 +310,32 @@ export const AuditVerifyPanel: React.FC<AuditVerifyPanelProps> = ({
                     : t("audit.verify.failTitle", "Problems found")}
                 </AlertTitle>
                 {result.result === "pass"
-                  ? t(
-                      "audit.verify.passBody",
-                      "Every change is signed and in order.",
-                    )
+                  ? result.summary.acknowledged > 0
+                    ? t("audit.verify.passBodyAcknowledged", {
+                        count: result.summary.acknowledged,
+                        defaultValue: "Every open check passed — {{count}} acknowledged finding(s) below.",
+                      })
+                    : t(
+                        "audit.verify.passBody",
+                        "Every change is signed and in order.",
+                      )
                   : t(
                       "audit.verify.failBody",
                       "Some checks didn't pass — see the details below.",
                     )}
               </Alert>
 
-              {result.findings.length === 0 ? (
+              {result.findings.filter((f) => !f.acknowledged).length === 0 && result.summary.acknowledged === 0 ? (
                 <Typography variant="body2" color="text.secondary">
                   {t("audit.verify.clean", "No findings.")}
                 </Typography>
               ) : (
                 SEVERITY_ORDER.map((sev) => {
-                  const count = result.findings.filter((f) => f.severity === sev).length;
+                  // AVE v3: the acknowledged findings in their own, collapsed group below
+                  const open = result.findings.filter((f) => !f.acknowledged);
+                  const count = open.filter((f) => f.severity === sev).length;
                   if (count === 0) return null;
-                  const rows = findingRows(result.findings, sev, commitOrder);
+                  const rows = findingRows(open, sev, commitOrder);
                   return (
                     <Box key={sev} sx={{ mb: 1.5 }} data-testid={`audit-verify-group-${sev}`}>
                       <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 0.5 }}>
@@ -292,6 +354,10 @@ export const AuditVerifyPanel: React.FC<AuditVerifyPanelProps> = ({
                 })
               )}
             </>
+          )}
+
+          {result && result.summary.acknowledged > 0 && (
+            <AcknowledgedGroup findings={result.findings.filter((f) => f.acknowledged)} strict={result.strict} />
           )}
 
           {/* Advanced knobs + provenance, collapsed by default. */}

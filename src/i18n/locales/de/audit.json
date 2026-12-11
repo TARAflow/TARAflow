@@ -203,6 +203,14 @@
       "notRun": "Noch nicht geprüft.",
       "passTitle": "Trail verifiziert",
       "passBody": "Jede Änderung ist signiert und in Reihenfolge.",
+      "passBodyAcknowledged_one": "Alle offenen Prüfungen bestanden — {{count}} anerkannter Befund unten.",
+      "passBodyAcknowledged_other": "Alle offenen Prüfungen bestanden — {{count}} anerkannte Befunde unten.",
+      "acknowledged": {
+        "title": "Anerkannt ({{count}})",
+        "hint": "Anerkannt in .tara/audit-acknowledged.json — sie lassen die Prüfung nicht scheitern (ausser mit «Streng»).",
+        "strict": "Streng: anerkannte Befunde zählen mit ihrem Schweregrad.",
+        "by": "{{by}}, {{at}}: {{rationale}}"
+      },
       "failTitle": "Probleme gefunden",
       "failBody": "Einige Prüfungen sind fehlgeschlagen — siehe Details unten.",
       "details": "Details",
@@ -314,6 +322,22 @@
         "ROUND_SKIPPED": {
           "title": "Eine Runden-Nummer wurde übersprungen",
           "hint": "Informativ — meist harmlos."
+        },
+        "ACK_INVALID": {
+          "title": "Eine Anerkennung ist fehlerhaft",
+          "hint": "Ein Eintrag in .tara/audit-acknowledged.json hat keinen Regelcode, Commit, Begründung, Wer oder Wann, oder nennt eine unbekannte Regel — er wurde ignoriert. In einem signierten audit:-Commit korrigieren."
+        },
+        "ACK_NOT_ALLOWED": {
+          "title": "Dieser Befund kann nicht anerkannt werden",
+          "hint": "Eine gebrochene Vertrauenskette, ein veränderter Komponenten-Snapshot oder eine ungültige Signatur ist zu beheben, nicht anzuerkennen. Den Eintrag entfernen."
+        },
+        "ACK_UNTRUSTED": {
+          "title": "Die Anerkennungen sind nicht vertrauenswürdig",
+          "hint": "Die Datei .tara/audit-acknowledged.json wurde ausserhalb eines signierten, autorisierten audit:-Commits geändert (oder stammt von vor dem Audit-Start). Keine Anerkennung gilt, bis sie wieder aus dem Audit-Tab committet wird."
+        },
+        "ACK_UNUSED": {
+          "title": "Eine Anerkennung passt zu keinem Befund",
+          "hint": "Der anerkannte Befund tritt nicht mehr auf (oder nennt einen anderen Commit). Den Eintrag aus .tara/audit-acknowledged.json entfernen."
         },
         "ENGINE_ERROR": {
           "title": "Eine Prüfung konnte nicht abgeschlossen werden",

@@ -114,12 +114,15 @@ function printHuman(r: FindingsResult): void {
   const s = r.summary;
   console.log(
     `${r.result.toUpperCase()}  ` +
-      `(${s.error} error, ${s.warning} warning, ${s.info} info)  ` +
+      `(${s.error} error, ${s.warning} warning, ${s.info} info` +
+      `${s.acknowledged ? `, ${s.acknowledged} acknowledged` : ""})  ` +
       `[AVE v${r.aveVersion}${r.strict ? ", strict" : ""}]`,
   );
-  for (const f of r.findings) {
+  // AVE v3: acknowledged findings stay visible, after the open ones
+  for (const f of [...r.findings.filter((x) => !x.acknowledged), ...r.findings.filter((x) => x.acknowledged)]) {
     const at = f.commit ? ` @${f.commit.slice(0, 10)}` : "";
-    console.log(`  [${f.severity}] ${f.id}${at} — ${f.message}`);
+    const ack = f.acknowledged ? ` [acknowledged by ${f.acknowledged.by}, ${f.acknowledged.at}: ${f.acknowledged.rationale}]` : "";
+    console.log(`  [${f.severity}] ${f.id}${at} — ${f.message}${ack}`);
   }
 }
 

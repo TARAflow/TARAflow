@@ -149,6 +149,24 @@ const EXPLANATIONS: Record<FindingId, FindingExplanation> = {
     hint: "Informational — usually harmless.",
   },
 
+  // ── Acknowledged findings (AVE v3) ─────────────────────────────────────
+  ACK_INVALID: {
+    title: "An acknowledgement is malformed",
+    hint: "An entry of .tara/audit-acknowledged.json lacks the rule code, commit, rationale, who or when, or names an unknown rule — it was ignored. Correct it in a signed audit: commit.",
+  },
+  ACK_NOT_ALLOWED: {
+    title: "This finding cannot be acknowledged",
+    hint: "A broken trust chain, a changed component snapshot or an invalid signature is to be fixed, not acknowledged. Remove the entry.",
+  },
+  ACK_UNTRUSTED: {
+    title: "The acknowledgements are not trusted",
+    hint: "The file .tara/audit-acknowledged.json was changed outside a signed, authorized audit: commit (or comes from before the audit start). No acknowledgement applies until it is committed again from the Audit tab.",
+  },
+  ACK_UNUSED: {
+    title: "An acknowledgement matches no finding",
+    hint: "The acknowledged finding no longer occurs (or names another commit). Remove the entry from .tara/audit-acknowledged.json.",
+  },
+
   // ── Engine ─────────────────────────────────────────────────────────────
   ENGINE_ERROR: {
     title: "A check couldn't complete",

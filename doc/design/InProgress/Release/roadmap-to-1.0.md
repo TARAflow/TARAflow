@@ -182,6 +182,10 @@ loads, and saved again loads, with the content hash 0.19 recorded at its import
   not fail the result, except with `--strict`. New findings are never acknowledged
   automatically. Not acknowledgeable: a broken trust chain, CMP_SNAPSHOT_HASH_MISMATCH,
   an invalid signature — those are to fix.
+  **0.21 patch 62 (engine, CLI, display):** AVE v3, the file is
+  `.tara/audit-acknowledged.json` (next to the signer manifest), trusted only when
+  every commit that changed it is a signed, authorized `audit:` commit
+  (`AVE-v1.md` "Acknowledged findings"); patch 63: "Acknowledge…" in the Audit tab.
 - **Hardening `git:rawInDir`** (review 2026-11-20): it runs any git arguments the renderer
   sends, with `allowUnsafeHooksPath`. Since the component import the renderer shows
   content from other people's files — an XSS there would become code execution through
@@ -401,6 +405,13 @@ Designs: `doc/design/Open/Threat/transducer-threat-catalogue-design.md` (phase 0
 - Release note (not applicable proposals in the report, patch 52): the report (every format,
   also the CLI report) lists a threat's remaining proposals and below them "Not applicable:
   <measure> — <reason>" for each dismissed one.
+- Release note (acknowledged audit findings, patch 62): an old audit finding — an
+  unsigned commit from before signing was set up, a file a script wrote — can be
+  acknowledged in `.tara/audit-acknowledged.json` with a rationale, who and when,
+  committed with a signed `audit:` commit. It stays visible ("Acknowledged" in the
+  Verify panel, `[acknowledged …]` in the CLI) and no longer fails the verification —
+  except with Strict / `--strict`. Broken trust chains, changed component snapshots and
+  invalid signatures cannot be acknowledged. Audit verification engine version 3.
 - Release note (reference safety function, patch 60): the example
   `en50742/EN50742-A-SafetyZone` models its E-Stop as a safety function — SF-01, barrier of
   the hazard "Crushing by the moving axis", implemented by the controller and the E-stop
