@@ -196,6 +196,17 @@ obsolete: an imported multiprocess is both, by construction.
   is on) stay on the child page only. Position and size on the parent page are machine layout; the
   analysis is unchanged (inheritance is additive, the children are inside them on the child page
   anyway).
+- **Interfaces on the case (0.21, user 2026-11-19).** The component's interfaces that its boundary
+  flows cross, when the component has a physical shell (the case), appear as attached copies on
+  the border of the innermost physical shell copy, where the straight line from the multiprocess
+  to the machine element crosses it — one per interface and machine element, with the prefixed
+  display id. Drawing only: the effective model never counts an attached copy as crossed
+  (leveled design §6.2.1); counted, every boundary flow would gain its interface a second time
+  with side `none` on the parent page. An update lays them again with the shells (`replace`
+  removes every attached copy of the instance's elements on the parent page); a nested import
+  keeps the inner instance's copies attached. Instances inserted before 0.21 get them with their
+  next update. Interfaces defined on a deeper component page, and machine elements inside the
+  shell copy, get none.
 
 ### 6.3 No additional flows (Q3)
 

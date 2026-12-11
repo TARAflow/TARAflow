@@ -512,6 +512,9 @@ interfaces = deduplicate by (tfId, side), sort by side, then level ascending (ou
   all attack surfaces and all kept, as today on a single page. Two interfaces on the same side at
   different levels are a legitimate chain.
 - **Single-page projects:** every crossed interface gets `side: "none"` → exactly today's behaviour.
+- **Attached copies are not crossed** (0.21): an interface cell linked `attached` (an imported
+  component's interface on its case copy on the machine's page, multi-project design §6.2) is
+  drawing only and left out of `o.interfaces`; the occurrence on the component's page brings it.
 
 Generator contract (Phase 2): the interaction generator iterates `interfaces`; each entry is an
 attack surface of the flow, with the crossing context of its level. Interface-element threats are

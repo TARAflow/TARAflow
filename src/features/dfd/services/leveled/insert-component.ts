@@ -23,6 +23,12 @@
 //     the component's — defined on its (locked) page, removed with it
 //     (user 2026-11-08). Inner boundaries (e.g. a chip that not every
 //     interface is on) stay on the child page only.
+//   - the component's interfaces on a physical shell (the case) that a
+//     boundary flow crosses appear as ATTACHED copies on the border of the
+//     case copy, where the flow from the machine element to the multiprocess
+//     crosses it (0.21 item 37, user 2026-11-19) — one per interface and
+//     machine element. Drawing only: the effective model never counts an
+//     attached copy as crossed (the component's page carries the facts).
 //   - flows between two EEs are dropped (out of scope, DFD_EE_TO_EE_FLOW)
 //   - records with the component's properties for every new tfId, so the
 //     save keeps them (properties travel with the record id)
@@ -197,10 +203,16 @@ const BOUNDARY_TYPES = new Set(["TrustBoundary", "PhysicalBoundary", "ChipBounda
  * on a trust boundary it is the crossing point, not a member (D14).
  */
 export function shellBoundaryIds(component: ComponentDfdInput): string[] {
+  return shellsOf(component).shells;
+}
+
+type ComponentGraph = ReturnType<typeof buildDfdGraph>;
+
+function shellsOf(component: ComponentDfdInput): { shells: string[]; graph?: ComponentGraph } {
   const members = component.elements.filter((e) => e.type !== "ExternalEntity" && !BOUNDARY_TYPES.has(e.type));
   const boundaries = component.elements.filter((e) => BOUNDARY_TYPES.has(e.type));
-  if (members.length === 0 || boundaries.length === 0) return [];
-  let graph: ReturnType<typeof buildDfdGraph>;
+  if (members.length === 0 || boundaries.length === 0) return { shells: [] };
+  let graph: ComponentGraph;
   try {
     // The graph builder writes nothing into the records (0.21, graph builder
     // design G5) — a stored snapshot's records need no copy any more.
@@ -212,7 +224,7 @@ export function shellBoundaryIds(component: ComponentDfdInput): string[] {
       assets: [],
     });
   } catch {
-    return [];
+    return { shells: [] };
   }
   const membership = (type: string, id: string): readonly string[] =>
     (type === "TrustBoundary"
@@ -220,11 +232,70 @@ export function shellBoundaryIds(component: ComponentDfdInput): string[] {
       : type === "ChipBoundary"
         ? graph.elementChipBoundaries.get(id)
         : graph.elementPhysicalBoundaries.get(id)) ?? [];
-  return boundaries
+  const shells = boundaries
     .filter((b) =>
       members.every((m) => (b.type === "TrustBoundary" && m.type === "Interface") || membership(b.type, m.id).includes(b.id)),
     )
     .map((b) => b.id);
+  return { shells, graph };
+}
+
+/** An interface on a physical shell that a boundary flow crosses (0.21 item 37). */
+export interface ShellInterfaceCrossing {
+  /** The component's interface. */
+  interfaceId: string;
+  /** The physical shells it is on (component ids). */
+  shells: string[];
+  /** The component's boundary flow. */
+  flowId: string;
+  /** The flow's external entity in the component. */
+  eeId: string;
+}
+
+/**
+ * The component's interfaces on its physical shells (the case) that its
+ * boundary flows cross, by the analysis' facts — per boundary flow, in the
+ * component's flow order.
+ */
+export function shellInterfaceCrossings(component: ComponentDfdInput): ShellInterfaceCrossing[] {
+  const { shells, graph } = shellsOf(component);
+  const typeOfId = new Map(component.elements.map((e) => [e.id, e.type]));
+  // A physical shell holds every interface of the component (shellsOf counts
+  // interfaces for physical boundaries), so each crossed interface is on all
+  // of them; interfaceIds name interfaces only.
+  const physicalShells = shells.filter((id) => typeOfId.get(id) === "PhysicalBoundary");
+  if (!graph || physicalShells.length === 0) return [];
+  const isEe = (id: string) => typeOfId.get(id) === "ExternalEntity";
+  const out: ShellInterfaceCrossing[] = [];
+  for (const c of component.connections) {
+    if (isEe(c.from) === isEe(c.to)) continue; // inside the component, or EE → EE
+    for (const interfaceId of graph.dataFlowAnalysis.get(c.id)?.interfaceIds ?? []) {
+      out.push({ interfaceId, shells: physicalShells, flowId: c.id, eeId: isEe(c.from) ? c.from : c.to });
+    }
+  }
+  return out;
+}
+
+/**
+ * Where the straight line from the centre `c` of a rectangle towards `t`
+ * leaves the rectangle; undefined when `t` lies inside it.
+ */
+export function borderPoint(
+  rect: { x: number; y: number; width: number; height: number },
+  c: { x: number; y: number },
+  t: { x: number; y: number },
+): { x: number; y: number } | undefined {
+  const dx = t.x - c.x;
+  const dy = t.y - c.y;
+  const steps: number[] = [];
+  if (dx > 0) steps.push((rect.x + rect.width - c.x) / dx);
+  if (dx < 0) steps.push((rect.x - c.x) / dx);
+  if (dy > 0) steps.push((rect.y + rect.height - c.y) / dy);
+  if (dy < 0) steps.push((rect.y - c.y) / dy);
+  if (steps.length === 0) return undefined;
+  const step = Math.min(...steps);
+  if (step >= 1) return undefined; // t is inside: the flow does not leave the case
+  return { x: c.x + step * dx, y: c.y + step * dy };
 }
 
 /** Puts one component instance into the machine DFD (design §5, §6). */
@@ -312,6 +383,8 @@ export function insertComponentInstance(input: InsertComponentInput): InsertComp
   }
   const mapTf = (tfId: string) => idMap[tfId] ?? (idMap[tfId] = ns(tfId));
   const shellIds = new Set(shellBoundaryIds(component));
+  const crossings = shellInterfaceCrossings(component);
+  const crossedInterfaces = new Set(crossings.map((x) => x.interfaceId));
   if (input.placeFree) {
     const placed = freePlace(parentRoot, multiprocess, shellIds.size);
     multiprocess.x = placed.x;
@@ -319,6 +392,8 @@ export function insertComponentInstance(input: InsertComponentInput): InsertComp
   }
   /** Shell tfId → its cell on the component's root page, as the component drew it. */
   const shellCells = new Map<string, Element>();
+  /** Interface tfId (on a physical shell, crossed) → its cell and id label on the component's root page. */
+  const interfaceCells = new Map<string, { cell: Element; label?: Element }>();
 
   // ---- the multiprocess on the parent page
   const childPageId = ns(`page|${componentRootPage.pageId}`);
@@ -350,6 +425,8 @@ export function insertComponentInstance(input: InsertComponentInput): InsertComp
     if (!diagram) throw new InsertComponentError(`component page ${cPage.pageId} not in its XML`);
     const pageId = ns(`page|${cPage.pageId}`);
     const identities = collectCellIdentities(cPage.links);
+    // a component that brings its own imports: their attached copies stay attached
+    const attachedCells = new Set((cPage.links ?? []).filter((l) => l.attached).map((l) => l.cellId));
     const copy = machineDoc.importNode(diagram, true) as Element;
     copy.setAttribute("id", pageId);
     copy.setAttribute("name", cPage === componentRootPage ? multiprocess.name : (cPage.name || diagram.getAttribute("name") || ""));
@@ -401,6 +478,11 @@ export function insertComponentInstance(input: InsertComponentInput): InsertComp
       if (cPage === componentRootPage && identity.role === "definition" && shellIds.has(tf)) {
         // its attached copy goes around the multiprocess on the parent page
         shellCells.set(tf, cell.cloneNode(true) as Element);
+      }
+      if (cPage === componentRootPage && identity.role === "definition" && crossedInterfaces.has(tf)) {
+        // its attached copies go on the border of the case copy
+        const label = idlabelOf(root, id);
+        interfaceCells.set(tf, { cell: cell.cloneNode(true) as Element, ...(label ? { label: label.cloneNode(true) as Element } : {}) });
       }
       newCellId.set(id, identity.role === "definition" ? mapTf(tf) : ns(`ref|${cPage.pageId}|${id}`));
     }
@@ -462,7 +544,7 @@ export function insertComponentInstance(input: InsertComponentInput): InsertComp
         continue;
       }
       if (identity.role === "ref") {
-        links.push({ cellId: nid, tfId: mapTf(tf), role: "ref" });
+        links.push({ cellId: nid, tfId: mapTf(tf), role: "ref", ...(attachedCells.has(id) ? { attached: true } : {}) });
       }
       if (cell.getAttribute("link")?.startsWith("data:page/id,")) {
         const target = componentPages.find((p) => `data:page/id,${p.pageId}` === cell.getAttribute("link"));
@@ -511,6 +593,8 @@ export function insertComponentInstance(input: InsertComponentInput): InsertComp
   const shells = [...shellCells.keys()].sort((a, b) => area(b) - area(a));
   const layerCell = cellsOf(parentRoot).find((c) => c.getAttribute("id") === "1");
   let insertAfter: Element | null = layerCell ?? null;
+  /** Shell tfId → the geometry of its copy around the multiprocess. */
+  const shellGeometry = new Map<string, { x: number; y: number; width: number; height: number }>();
   shells.forEach((tf, index) => {
     const ring = shells.length - 1 - index; // 0 = innermost
     const side = 30 + 30 * ring;
@@ -521,6 +605,7 @@ export function insertComponentInstance(input: InsertComponentInput): InsertComp
       width: 160 + 2 * side,
       height: 60 + top + side,
     };
+    shellGeometry.set(tf, geometry);
     const cell = machineDoc.importNode(shellCells.get(tf)!, true) as Element;
     const cellId = ns(`shell|${tf}`);
     cell.setAttribute("id", cellId);
@@ -538,6 +623,53 @@ export function insertComponentInstance(input: InsertComponentInput): InsertComp
     parentRoot.insertBefore(cell, next);
     insertAfter = cell;
   });
+
+  // ---- the interfaces on the case: attached copies where the boundary flows
+  // cross the innermost physical shell copy — on the straight line from the
+  // multiprocess's centre to the machine element's (the flows are drawn
+  // straight). One per interface and machine element; drawing only.
+  const mpCentre = { x: multiprocess.x + 80, y: multiprocess.y + 30 };
+  const placedCopies = new Set<string>();
+  for (const crossing of crossings) {
+    const source = interfaceCells.get(crossing.interfaceId);
+    const machineTf = idMap[crossing.eeId];
+    if (!source || !machineTf) continue;
+    const key = `${crossing.interfaceId}|${machineTf}`;
+    if (placedCopies.has(key)) continue;
+    const ring = crossing.shells
+      .map((b) => shellGeometry.get(b))
+      .filter((g): g is NonNullable<typeof g> => !!g)
+      .sort((a, b) => a.width * a.height - b.width * b.height)[0];
+    const machineBox =
+      absoluteBoxOf(parentRoot, parentCellOf(machineTf)?.getAttribute("id") ?? machineTf) ?? boxOfRecord(newElements.find((e) => e.id === machineTf));
+    if (!ring || !machineBox) continue;
+    const point = borderPoint(ring, mpCentre, { x: machineBox.x + machineBox.width / 2, y: machineBox.y + machineBox.height / 2 });
+    if (!point) continue;
+    placedCopies.add(key);
+    const cell = machineDoc.importNode(source.cell, true) as Element;
+    const cellId = ns(`ifcopy|${crossing.interfaceId}|${machineTf}`);
+    cell.setAttribute("id", cellId);
+    cell.removeAttribute("link");
+    const mx = mxCellOf(cell);
+    mx.setAttribute("parent", "1");
+    const old = mx.getElementsByTagName("mxGeometry")[0];
+    const width = Number(old?.getAttribute("width") ?? 40) || 40;
+    const height = Number(old?.getAttribute("height") ?? 40) || 40;
+    if (old) mx.removeChild(old);
+    mx.appendChild(
+      el(machineDoc, `<mxGeometry x="${round(point.x - width / 2)}" y="${round(point.y - height / 2)}" width="${width}" height="${height}" as="geometry"/>`),
+    );
+    parentRoot.appendChild(cell);
+    if (source.label) {
+      const label = machineDoc.importNode(source.label, true) as Element;
+      label.setAttribute("id", `${cellId}_id`);
+      mxCellOf(label).setAttribute("parent", cellId);
+      const text = label.getAttribute("label");
+      if (text) label.setAttribute("label", prefixDisplayLabel(text, prefix));
+      parentRoot.appendChild(label);
+    }
+    shellLinks.push({ cellId, tfId: mapTf(crossing.interfaceId), role: "ref", attached: true });
+  }
 
   // ---- records with the component's properties
   const prefixed = (displayId: string) => (displayId ? `${prefix}:${displayId}` : displayId);
@@ -630,6 +762,36 @@ export function insertComponentInstance(input: InsertComponentInput): InsertComp
     childPageId,
     idMap: { ...idMap },
   };
+}
+
+const round = (n: number) => Math.round(n * 100) / 100;
+
+/** A cell's box on its page in page coordinates (its parents' offsets added). */
+function absoluteBoxOf(root: Element, tfIdOrCellId: string): { x: number; y: number; width: number; height: number } | undefined {
+  const byId = new Map(cellsOf(root).map((c) => [c.getAttribute("id") ?? "", c]));
+  const cell = byId.get(tfIdOrCellId);
+  if (!cell) return undefined;
+  const geometryOf = (c: Element) => mxCellOf(c).getElementsByTagName("mxGeometry")[0];
+  const g = geometryOf(cell);
+  if (!g) return undefined;
+  let x = Number(g.getAttribute("x") ?? 0);
+  let y = Number(g.getAttribute("y") ?? 0);
+  let parent = mxCellOf(cell).getAttribute("parent") ?? "1";
+  const seen = new Set<string>();
+  while (!isRoot(parent) && !seen.has(parent)) {
+    seen.add(parent);
+    const p = byId.get(parent);
+    const pg = p ? geometryOf(p) : undefined;
+    if (!p || !pg) break;
+    x += Number(pg.getAttribute("x") ?? 0);
+    y += Number(pg.getAttribute("y") ?? 0);
+    parent = mxCellOf(p).getAttribute("parent") ?? "1";
+  }
+  return { x, y, width: Number(g.getAttribute("width") ?? 0), height: Number(g.getAttribute("height") ?? 0) };
+}
+
+function boxOfRecord(e: DFDElement | undefined): { x: number; y: number; width: number; height: number } | undefined {
+  return e?.position && e.size ? { ...e.position, ...e.size } : undefined;
 }
 
 /**
@@ -818,8 +980,17 @@ export function replaceComponentInstance(input: ReplaceComponentInput): ReplaceC
     kept(ns(c.id), pairedTo ? ns(pairedTo) : ns(c.id));
   }
 
-  // remove on the parent page: multiprocess, boundary flow definitions, shell copies, their id labels
-  const removeIds = new Set([multiprocessTfId, ...boundaryFlowTfs, ...shellBoundaryIds(oldComponent).map((tf) => ns(`shell|${tf}`))]);
+  // remove on the parent page: multiprocess, boundary flow definitions, the
+  // attached copies of the instance's elements (shells, interfaces on the
+  // case), their id labels
+  const ownRecord = new Set([multiprocessTfId, ...oldComponent.elements.filter((e) => !oldEes.has(e.id)).map((e) => ns(e.id))]);
+  const parentLinks = (machine.pages ?? []).find((p) => p.pageId === parentPageId)?.links ?? [];
+  const removeIds = new Set([
+    multiprocessTfId,
+    ...boundaryFlowTfs,
+    ...shellBoundaryIds(oldComponent).map((tf) => ns(`shell|${tf}`)),
+    ...parentLinks.filter((l) => l.attached && ownRecord.has(l.tfId)).map((l) => l.cellId),
+  ]);
   for (const cell of cellsOf(parentRoot)) {
     const id = cell.getAttribute("id") ?? "";
     const parent = mxCellOf(cell).getAttribute("parent") ?? "";
@@ -837,7 +1008,6 @@ export function replaceComponentInstance(input: ReplaceComponentInput): ReplaceC
   const pages = (machine.pages ?? [])
     .filter((p) => !oldPageIds.has(p.pageId))
     .map((p) => (p.pageId === parentPageId && p.links ? { ...p, links: p.links.filter((l) => !removeIds.has(l.cellId)) } : p));
-  const ownRecord = new Set([multiprocessTfId, ...oldComponent.elements.filter((e) => !oldEes.has(e.id)).map((e) => ns(e.id))]);
   const ownFlow = new Set(oldComponent.connections.map((c) => ns(c.id)));
   const ownAsset = new Set((oldComponent.assets ?? []).map((a) => instanceAssetId(instanceId, a.id)));
   const stripped: ComponentDfdInput = {

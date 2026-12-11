@@ -240,6 +240,8 @@ loads, and saved again loads, with the content hash 0.19 recorded at its import
 - **Interfaces of an imported component on its physical boundary** (user 2026-11-19) appear
   on the machine's top page as attached reference copies on the border of the case copy,
   where the boundary flows cross them, set again on an update.
+  **0.21 patch 64:** done — drawing only, the analysis keeps taking the interfaces from the
+  component's page (multi-project design §6.2 "Interfaces on the case").
 - **Small items** (user / review 2026-11-19/20, manual test of 0.19):
   - the status chip of the Risks tab says "In Progress" without a reason: a tooltip naming
     the risks to reduce whose mitigations are not implemented yet (capped list, en / de),
@@ -406,6 +408,10 @@ Designs: `doc/design/Open/Threat/transducer-threat-catalogue-design.md` (phase 0
 - Release note (not applicable proposals in the report, patch 52): the report (every format,
   also the CLI report) lists a threat's remaining proposals and below them "Not applicable:
   <measure> — <reason>" for each dismissed one.
+- Release note (interfaces on the case, patch 64): an imported component with a case shows
+  the interfaces its boundary flows pass on the border of the case on the machine's page,
+  where the flows cross it, as references to the component's interfaces. The analysis is
+  unchanged. Components imported before get them with their next update.
 - Release note (acknowledged audit findings, patch 62): an old audit finding — an
   unsigned commit from before signing was set up, a file a script wrote — can be
   acknowledged in `.tara/audit-acknowledged.json` with a rationale, who and when,

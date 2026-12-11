@@ -20,6 +20,8 @@ import {
   InsertComponentError,
   instanceAssetId,
   shellBoundaryIds,
+  shellInterfaceCrossings,
+  borderPoint,
 } from "features/dfd/services/leveled/insert-component";
 import { flow, mxfile, node, page } from "../../../../../fixtures/leveled-dfd-xml";
 import { analyseLeveled } from "features/dfd/services/leveled/leveled-analysis";
@@ -531,6 +533,14 @@ describe("insertComponentInstance — shells around the multiprocess", () => {
   const findingKeys = (saved: ReturnType<typeof dfdService.saveDFDFromXml>) =>
     [...saved.validation.errors, ...saved.validation.warnings].map((f) => f.key).filter((k) => /trustBoundaryMissingId|duplicateIdLabel/i.test(k));
 
+  it("a nested import keeps the inner instance's attached copies attached (shells and the interface on the case)", () => {
+    const { a } = nested()("M1", "M2");
+    const attachedOnChild = a.pages
+      .filter((p) => p.pageId !== "top")
+      .flatMap((p) => (p.links ?? []).filter((l) => l.attached));
+    expect(attachedOnChild).toHaveLength(3);
+  });
+
   it("a nested import: the outer prefix in front of the inner one — label, record and save agree", () => {
     const { a, b, saved } = nested()("M1", "M2");
     expect(b.xml).toContain('label="Case [M1:C1:CASE]"');
@@ -563,7 +573,7 @@ describe("insertComponentInstance — shells around the multiprocess", () => {
     const r = insertCase();
     const parentLinks = r.pages.find((p) => p.pageId === "top")!.links ?? [];
     const shellCells = parentLinks.filter((l) => l.attached).map((l) => l.cellId).sort();
-    expect(shellCells).toHaveLength(2);
+    expect(shellCells).toHaveLength(3); // case, zone and the interface on the case (0.21 item 37)
     // with the page: nothing to remove
     expect(danglingAttachedCopies(parseDfd(r.xml, r.pages), r.pages, new Set())).toEqual([]);
     // the page deleted in draw.io (and from the page tree)
@@ -575,6 +585,141 @@ describe("insertComponentInstance — shells around the multiprocess", () => {
     // already requested: not again
     const requested = new Set(shellCells.map((c) => `top\u0000-${c}`));
     expect(danglingAttachedCopies(parseDfd(withoutPage, pages), pages, requested)).toEqual([]);
+  });
+
+  // 0.21 item 37 (user 2026-11-19): the interfaces on the case appear on the
+  // machine's page where the boundary flows cross the case copy.
+  it("interfaces on the case: the physical shell's interfaces the boundary flows cross; none without a physical shell", () => {
+    expect(shellInterfaceCrossings(caseComponent)).toEqual([{ interfaceId: "c_if1", shells: ["c_case"], flowId: "c_df1", eeId: "c_ee" }]);
+    // the zone alone (a trust boundary) is no case
+    const zoneOnly = { ...caseComponent, elements: caseComponent.elements.filter((e) => e.type !== "PhysicalBoundary") };
+    expect(shellInterfaceCrossings(zoneOnly)).toEqual([]);
+    expect(shellInterfaceCrossings(component)).toEqual([]);
+  });
+
+  it("an attached copy of the interface on the border of the case copy, on the line from the multiprocess to the machine element", () => {
+    const r = insertCase();
+    const top = pageXml(r.xml, "top");
+    const links = r.pages.find((p) => p.pageId === "top")!.links ?? [];
+    const copies = links.filter((l) => l.tfId === r.idMap.c_if1);
+    expect(copies).toHaveLength(1);
+    expect(copies[0]).toMatchObject({ role: "ref", attached: true });
+    const ifCopy = geometryOf(top, copies[0].cellId);
+    const caseCopy = geometryOf(top, links.find((l) => l.tfId === r.idMap.c_case)!.cellId);
+    const mp = geometryOf(top, r.multiprocessTfId);
+    const plc = geometryOf(top, "m_plc");
+    const centre = { x: ifCopy.x + ifCopy.w / 2, y: ifCopy.y + ifCopy.h / 2 };
+    expect(ifCopy.w).toBe(40);
+    // on the case copy's left border (the controller is to the left)
+    expect(centre.x).toBeCloseTo(caseCopy.x, 1);
+    expect(centre.y).toBeGreaterThan(caseCopy.y);
+    expect(centre.y).toBeLessThan(caseCopy.y + caseCopy.h);
+    // on the straight line between the centres of the multiprocess and the controller
+    const a = { x: mp.x + mp.w / 2, y: mp.y + mp.h / 2 };
+    const b = { x: plc.x + plc.w / 2, y: plc.y + plc.h / 2 };
+    const cross = (b.x - a.x) * (centre.y - a.y) - (b.y - a.y) * (centre.x - a.x);
+    expect(Math.abs(cross) / Math.hypot(b.x - a.x, b.y - a.y)).toBeLessThan(0.1);
+    // with the interface's prefixed display id; the definition stays on the component's page
+    expect(top).toMatch(new RegExp(`label="C1:IF-1"[^>]*id="${copies[0].cellId}_id"`));
+    expect(top).not.toContain(`id="${r.idMap.c_if1}"`);
+    expect(pageXml(r.xml, r.childPageId)).toContain(`id="${r.idMap.c_if1}"`);
+  });
+
+  it("borderPoint: where the line leaves the rectangle; nothing for a point inside it", () => {
+    const rect = { x: 0, y: 0, width: 100, height: 50 };
+    expect(borderPoint(rect, { x: 50, y: 25 }, { x: 250, y: 25 })).toEqual({ x: 100, y: 25 });
+    expect(borderPoint(rect, { x: 50, y: 25 }, { x: 50, y: -75 })).toEqual({ x: 50, y: 0 });
+    expect(borderPoint(rect, { x: 50, y: 25 }, { x: -150, y: 75 })).toEqual({ x: 0, y: 37.5 });
+    expect(borderPoint(rect, { x: 50, y: 25 }, { x: 60, y: 30 })).toBeUndefined();
+    expect(borderPoint(rect, { x: 50, y: 25 }, { x: 50, y: 25 })).toBeUndefined();
+  });
+
+  it("the copy is drawing only: the effective model is the same with and without it", () => {
+    const r = insertCase();
+    const saved = save(r);
+    const links = r.pages.find((p) => p.pageId === "top")!.links ?? [];
+    const copy = links.find((l) => l.tfId === r.idMap.c_if1)!;
+    const withoutXml = r.xml
+      .replace(new RegExp(`<object [^>]*id="${copy.cellId}"[\\s\\S]*?</object>`), "")
+      .replace(new RegExp(`<object [^>]*id="${copy.cellId}_id"[\\s\\S]*?</object>`), "");
+    expect(withoutXml).not.toContain(copy.cellId);
+    const withoutPages = r.pages.map((p) => (p.pageId === "top" ? { ...p, links: (p.links ?? []).filter((l) => l.cellId !== copy.cellId) } : p));
+    const modelOf = (xml: string, pages: DFDPage[]) =>
+      analyseLeveled({ xml, pages, elements: saved.dfd.elements, connections: saved.dfd.connections }).model;
+    const flows = (m: ReturnType<typeof modelOf>) => m.flows.map((f) => ({ tfId: f.tfId, interfaces: f.interfaces }));
+    const withCopy = modelOf(r.xml, r.pages);
+    expect(flows(withCopy)).toEqual(flows(modelOf(withoutXml, withoutPages)));
+    // the boundary flow passes its interface once, on the component's side
+    expect(withCopy.flows.find((f) => f.tfId === r.idMap.c_df1)!.interfaces).toEqual([{ tfId: r.idMap.c_if1, side: "target", level: 1 }]);
+    // counted as a plain copy it would add a second entry (side "none")
+    const plain = r.pages.map((p) => (p.pageId === "top" ? { ...p, links: (p.links ?? []).map((l) => (l.cellId === copy.cellId ? { ...l, attached: undefined } : l)) } : p));
+    expect(modelOf(r.xml, plain).flows.find((f) => f.tfId === r.idMap.c_df1)!.interfaces).toHaveLength(2);
+  });
+
+  // Housing ⊃ Case ⊃ P-1, P-2, IF-1; the controller flows both ways through
+  // IF-1, and P-1 → P-2 (inside) crosses IF-1 too.
+  const housingXml = mxfile(
+    page(
+      "h_top",
+      "Page-1",
+      box("h_housing", "physicalboundary", "Housing [H]", 0, 0, 800, 500) +
+        box("h_case", "physicalboundary", "Case [CASE]", 20, 40, 700, 420) +
+        box("h_p1", "process", "Measure", 60, 110, 120, 60) + idl("h_p1", "P-1") +
+        box("h_p2", "process", "Relay", 660, 185, 40, 30) + idl("h_p2", "P-2") +
+        box("h_if1", "interface", "Port", 600, 180, 40, 40) + idl("h_if1", "IF-1") +
+        box("h_ee", "externalentity", "Controller", 900, 180, 120, 60) + idl("h_ee", "EE-1") +
+        flow("h_df1", "command", "DF-1", "h_ee", "h_p1") +
+        flow("h_df2", "status", "DF-2", "h_p1", "h_ee") +
+        flow("h_df3", "switch", "DF-3", "h_p1", "h_p2"),
+    ),
+  );
+  const housingParsed = dfdService.saveDFDFromXml(
+    { id: "h", name: "h", phaseStatus: {}, dfd: { xml: housingXml, elements: [], connections: [], assets: [] } } as unknown as DFDProjectData,
+    housingXml,
+  );
+  const housing = { xml: housingXml, elements: housingParsed.dfd.elements, connections: housingParsed.dfd.connections, assets: [] };
+
+  it("two cases, two flows to one machine element, a flow inside: one copy, on the inner case", () => {
+    // P-1 → P-2 crosses the port inside the component — no boundary flow
+    const graphFlows = shellInterfaceCrossings(housing).map((x) => x.flowId);
+    expect(graphFlows).toEqual(["h_df1", "h_df2"]);
+    expect(shellInterfaceCrossings(housing)[0].shells.sort()).toEqual(["h_case", "h_housing"]);
+    const r = insertComponentInstance({
+      machine: { xml: machineXml, elements: machineElements, connections: machineConnections },
+      component: housing,
+      instanceId: "inst-h",
+      prefix: "H1",
+      parentPageId: "top",
+      multiprocess: { name: "Housing", x: 600, y: 200 },
+      eeMapping: { h_ee: "m_plc" },
+    });
+    const top = pageXml(r.xml, "top");
+    const links = r.pages.find((p) => p.pageId === "top")!.links ?? [];
+    const copies = links.filter((l) => l.tfId === r.idMap.h_if1);
+    expect(copies).toHaveLength(1); // both flows go to the controller
+    const ifCopy = geometryOf(top, copies[0].cellId);
+    const inner = geometryOf(top, links.find((l) => l.tfId === r.idMap.h_case)!.cellId);
+    const outer = geometryOf(top, links.find((l) => l.tfId === r.idMap.h_housing)!.cellId);
+    expect(inner.w).toBeLessThan(outer.w);
+    expect(ifCopy.x + ifCopy.w / 2).toBeCloseTo(inner.x, 1);
+  });
+
+  it("an update lays the interface copy again — one, at the same place, with the same id", () => {
+    const first = insertCase();
+    const r = replaceComponentInstance({
+      machine: { xml: first.xml, pages: first.pages, elements: [...machineElements, ...first.elements], connections: [...machineConnections, ...first.connections] },
+      oldComponent: caseComponent,
+      component: caseComponent,
+      instanceId: "inst-c",
+      prefix: "C1",
+      eeMapping: { c_ee: "m_plc" },
+    });
+    const copiesOf = (x: { pages: DFDPage[] }) => (x.pages.find((p) => p.pageId === "top")!.links ?? []).filter((l) => l.tfId === first.idMap.c_if1);
+    expect(copiesOf(r)).toEqual(copiesOf(first));
+    const id = copiesOf(first)[0].cellId;
+    expect(r.xml.split(`id="${id}"`)).toHaveLength(2);
+    expect(r.xml.split(`id="${id}_id"`)).toHaveLength(2);
+    expect(geometryOf(pageXml(r.xml, "top"), id)).toEqual(geometryOf(pageXml(first.xml, "top"), id));
   });
 
   it("through the save: no balancing / page errors, same effective boundaries as in the component", () => {
