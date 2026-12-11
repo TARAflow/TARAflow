@@ -3,6 +3,9 @@ import {
   inferProviderFromUrl,
   readGitDerivedInfo,
   deriveAuditConfigFromGit,
+  signingFormatOf,
+  signingFromGit,
+  gitSigningKeyFor,
   type GitConfigReader,
 } from "audit/services/derive-audit-config";
 import {
@@ -125,5 +128,56 @@ describe("deriveAuditConfigFromGit (non-destructive)", () => {
     });
     expect(out.signing?.sshSigningKeyPath).toBe("/mine.pub");
     expect(out.signing?.format).toBe("ssh"); // untouchedSigning=false → format kept
+  });
+});
+
+// 0.21 item 38 (manual test 0.19): the key git signs with is shown in its
+// field — also when the project's format differs from git's.
+describe("signing from the git config", () => {
+  it("signingFormatOf: gpg.format decides; unset = OpenPGP unless the key is plainly an SSH key", () => {
+    expect(signingFormatOf("ssh", "ABCD")).toBe("ssh");
+    expect(signingFormatOf("openpgp", "/k.pub")).toBe("gpg");
+    expect(signingFormatOf("x509", "ABCD")).toBe("gpg");
+    expect(signingFormatOf(null, "ABCD1234")).toBe("gpg");
+    for (const key of ["/keys/.ssh/k.pub", "~/.ssh/k", "C:\\keys\\k", "k.pub", "key::ssh-ed25519 AAAA", "ssh-ed25519 AAAA x", "ecdsa-sha2-nistp256 AAAA", "sk-ssh-ed25519@openssh.com AAAA"]) {
+      expect(signingFormatOf(undefined, key)).toBe("ssh");
+    }
+    expect(signingFormatOf(null, null)).toBeUndefined();
+  });
+
+  it("readGitDerivedInfo: a GPG key id without gpg.format is a GPG key, not an SSH path", async () => {
+    const info = await readGitDerivedInfo(fakeGit({ "config user.signingkey": "ABCD1234" }));
+    expect(info.signing).toEqual({ format: "gpg", keyId: "ABCD1234" });
+  });
+
+  it("without any key: git's format and key, also with signing on (the project said SSH, git signs with GPG)", () => {
+    expect(signingFromGit({ enabled: true, format: "ssh" }, { format: "gpg", keyId: "ABCD" })).toEqual({ enabled: true, format: "gpg", keyId: "ABCD" });
+    expect(signingFromGit({ enabled: true, format: "gpg" }, { format: "ssh", sshSigningKeyPath: "/k.pub" })).toEqual({ enabled: true, format: "ssh", sshSigningKeyPath: "/k.pub" });
+    // never enables signing
+    expect(signingFromGit({ enabled: false, format: "ssh" }, { format: "gpg", enabled: true, keyId: "ABCD" }).enabled).toBe(false);
+  });
+
+  it("a key of either format keeps the project's format; an empty field of git's format is filled", () => {
+    expect(signingFromGit({ enabled: true, format: "ssh", keyId: "OLD" }, { format: "gpg", keyId: "ABCD" })).toEqual({ enabled: true, format: "ssh", keyId: "OLD" });
+    expect(signingFromGit({ enabled: true, format: "ssh", keyId: "OLD" }, { format: "ssh", sshSigningKeyPath: "/k.pub" })).toEqual({
+      enabled: true,
+      format: "ssh",
+      keyId: "OLD",
+      sshSigningKeyPath: "/k.pub",
+    });
+    expect(signingFromGit({ enabled: true, format: "ssh", sshSigningKeyPath: "/mine" }, { format: "gpg", keyId: "ABCD" })).toEqual({
+      enabled: true,
+      format: "ssh",
+      sshSigningKeyPath: "/mine",
+      keyId: "ABCD",
+    });
+    const same = { enabled: true, format: "ssh" as const };
+    expect(signingFromGit(same, undefined)).toEqual(same);
+  });
+
+  it("gitSigningKeyFor: the key of that format", () => {
+    expect(gitSigningKeyFor({ sshSigningKeyPath: "/k", keyId: "A" }, "ssh")).toBe("/k");
+    expect(gitSigningKeyFor({ sshSigningKeyPath: "/k", keyId: "A" }, "gpg")).toBe("A");
+    expect(gitSigningKeyFor(undefined, "ssh")).toBeUndefined();
   });
 });

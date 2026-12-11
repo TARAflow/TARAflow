@@ -257,6 +257,11 @@ loads, and saved again loads, with the content hash 0.19 recorded at its import
   - smaller notes: a label for the rationale of a "not fulfilled" AoU; boundary prefix
     variant A; the window title shows the project file; the signing key from the git
     config shown in its field.
+    **Signing key: 0.21 patch 65** — the field stayed empty when the project's format
+    differed from git's (project GPG, git SSH, or signing required with the project on SSH
+    and git on OpenPGP), and an unset `gpg.format` made every key an SSH path. Without any
+    key the project takes git's format and key; unset `gpg.format` is OpenPGP unless the key
+    is plainly an SSH key; the field says "From the repository's git config".
 
 ### 3.2 0.21 — physical attacks, sensors and actuators, field retirements
 
@@ -408,6 +413,9 @@ Designs: `doc/design/Open/Threat/transducer-threat-catalogue-design.md` (phase 0
 - Release note (not applicable proposals in the report, patch 52): the report (every format,
   also the CLI report) lists a threat's remaining proposals and below them "Not applicable:
   <measure> — <reason>" for each dismissed one.
+- Release note (signing key from git config, patch 65): the audit settings show the signing
+  key git signs with (`user.signingkey`) also when the project named the other format, and
+  say that it comes from the git config. A key you entered is never replaced.
 - Release note (interfaces on the case, patch 64): an imported component with a case shows
   the interfaces its boundary flows pass on the border of the case on the machine's page,
   where the flows cross it, as references to the component's interfaces. The analysis is

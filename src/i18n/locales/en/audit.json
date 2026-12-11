@@ -90,6 +90,7 @@
       "gpgPrivateKeyHelp": "Paste your armored private key. Leave empty to keep existing key or generate new one.",
       "generateGPGKey": "Generate GPG Key (Coming Soon)",
       "signFormat": "Signature format",
+      "signingKeyFromGit": "From the repository's git config (user.signingkey) — git signs with it.",
       "sshSigningKey": "SSH signing key path",
       "browse": "Browse…",
       "defaultRoundsHelp": "Shown in your language; always committed in English so the trail stays language-independent.",

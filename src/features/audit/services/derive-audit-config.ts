@@ -58,6 +58,49 @@ function stripOriginPrefix(ref: string | null): string | undefined {
   return (m ? m[1] : ref.trim()) || undefined;
 }
 
+/** `user.signingkey` written as an SSH key: a path, a .pub, the key itself. */
+const SSH_KEY_SHAPE = /^(key::|ssh-|ecdsa-sha2-|sk-)|[/\\]|\.pub$/i;
+
+/**
+ * The signing format git uses: `gpg.format` when set (ssh → ssh; openpgp /
+ * x509 → gpg). Unset, git signs with OpenPGP — unless `user.signingkey` is
+ * plainly an SSH key (a path, a .pub, `key::ssh-…`), which only the SSH
+ * format can use; that intent is taken (0.21 item 38: unset used to mean
+ * "ssh" for every key, so a GPG key id landed in the SSH path field).
+ */
+export function signingFormatOf(gpgFormat: string | null | undefined, signingKey: string | null | undefined): SigningFormat | undefined {
+  if (gpgFormat) return gpgFormat === "ssh" ? "ssh" : "gpg";
+  if (!signingKey) return undefined;
+  return SSH_KEY_SHAPE.test(signingKey.trim()) ? "ssh" : "gpg";
+}
+
+/**
+ * The signing block with the repository's git config filled in where the
+ * project has no key (0.21 item 38, manual test 0.19): a key of either
+ * format kept as it is; without any key, git's format and key are taken —
+ * git signs with them anyway, so the field shows what is used. Before, the
+ * format followed git only while signing was off, and the key only for the
+ * project's format: a project on SSH with git on OpenPGP (or the other way
+ * round) showed an empty field although every commit was signed. Never
+ * enables signing.
+ */
+export function signingFromGit(
+  current: NonNullable<AuditConfig["signing"]>,
+  info: GitDerivedInfo["signing"],
+): NonNullable<AuditConfig["signing"]> {
+  const next = { ...current };
+  if (!info) return next;
+  if (!next.sshSigningKeyPath && !next.keyId && info.format) next.format = info.format;
+  if (info.sshSigningKeyPath && !next.sshSigningKeyPath) next.sshSigningKeyPath = info.sshSigningKeyPath;
+  if (info.keyId && !next.keyId) next.keyId = info.keyId;
+  return next;
+}
+
+/** The key git config gives for this format — to say so at the field. */
+export function gitSigningKeyFor(info: GitDerivedInfo["signing"], format: SigningFormat): string | undefined {
+  return format === "ssh" ? info?.sshSigningKeyPath : info?.keyId;
+}
+
 // ── Reader (side-effecting, thin) ────────────────────────────────────────────
 
 async function readValue(
@@ -85,14 +128,13 @@ export async function readGitDerivedInfo(
       readValue(git, ["rev-parse", "--abbrev-ref", "origin/HEAD"]),
     ]);
 
-  const format: SigningFormat | undefined =
-    gpgFormat === "ssh" ? "ssh" : gpgFormat ? "gpg" : undefined;
+  const format = signingFormatOf(gpgFormat, signingKey);
 
   const signing: GitDerivedInfo["signing"] = {};
   if (format) signing.format = format;
   if (gpgSign != null) signing.enabled = gpgSign === "true";
   if (signingKey) {
-    // SSH signing key is a path; GPG key is an id. Default to ssh when unknown.
+    // SSH signing key is a path (or the key itself); GPG key is an id.
     if (format === "gpg") signing.keyId = signingKey;
     else signing.sshSigningKeyPath = signingKey;
   }
@@ -122,9 +164,9 @@ function atDefault<K extends keyof AuditConfig>(
  * Rules (never overwrite a user-set value):
  *   - remoteUrl / author.name / author.email: fill only when empty.
  *   - provider / defaultBranch: override only while still at the package default.
- *   - signing: fill key path / id / format when empty; does NOT auto-enable
- *     signing (the user toggles that) — pre-filling the key just makes enabling
- *     one click.
+ *   - signing: signingFromGit — without any key, git's format and key; does
+ *     NOT auto-enable signing (the user toggles that) — pre-filling the key
+ *     just makes enabling one click.
  */
 export function deriveAuditConfigFromGit(
   current: AuditConfig,
@@ -150,16 +192,7 @@ export function deriveAuditConfigFromGit(
     next.author.email = info.authorEmail;
   }
 
-  if (info.signing) {
-    const sig = next.signing!;
-    const untouchedSigning =
-      !sig.sshSigningKeyPath && !sig.keyId && sig.enabled === false;
-    if (info.signing.format && untouchedSigning) sig.format = info.signing.format;
-    if (info.signing.sshSigningKeyPath && !sig.sshSigningKeyPath) {
-      sig.sshSigningKeyPath = info.signing.sshSigningKeyPath;
-    }
-    if (info.signing.keyId && !sig.keyId) sig.keyId = info.signing.keyId;
-  }
+  next.signing = signingFromGit(next.signing!, info.signing);
 
   return next;
 }

@@ -90,6 +90,7 @@
       "gpgPrivateKeyHelp": "Füge deinen gepanzerten privaten Schlüssel ein. Leer lassen, um den bestehenden Schlüssel zu behalten oder einen neuen zu erzeugen.",
       "generateGPGKey": "GPG-Schlüssel erzeugen (Demnächst)",
       "signFormat": "Signaturformat",
+      "signingKeyFromGit": "Aus der Git-Konfiguration des Repositorys (user.signingkey) — Git signiert damit.",
       "sshSigningKey": "Pfad zum SSH-Signierschlüssel",
       "browse": "Durchsuchen…",
       "defaultRoundsHelp": "In deiner Sprache angezeigt; immer auf Englisch committet, damit die Trail sprachunabhängig bleibt.",

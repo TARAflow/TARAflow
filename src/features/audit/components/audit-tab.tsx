@@ -42,7 +42,7 @@ import {
   repoRelativePath,
 } from "../services/audit-prev-state";
 import { commitSigning } from "../services/audit-signing-identity";
-import { readGitDerivedInfo } from "../services/derive-audit-config";
+import { readGitDerivedInfo, signingFromGit } from "../services/derive-audit-config";
 import { commitSigningMessage } from "./commit-signing-message";
 import { diffService } from "../services/diff-service";
 import { withUnlistedChanges } from "../services/unlisted-changes";
@@ -229,8 +229,8 @@ const AuditTabView: React.FC<AuditTabProps> = ({
   );
 
   // Signing required: the key path is hydrated on load only when the file had
-  // signing on — fill it from git config (user.signingkey) when it is still
-  // missing, in memory only.
+  // signing on — fill it from git config (user.signingkey, gpg.format) when it
+  // is still missing, in memory only.
   useEffect(() => {
     if (!signingRequired) return;
     const signing = auditData.config.signing;
@@ -238,19 +238,15 @@ const AuditTabView: React.FC<AuditTabProps> = ({
     if (format === "ssh" ? signing?.sshSigningKeyPath : signing?.keyId) return;
     let cancelled = false;
     void readGitDerivedInfo({ raw: (args) => gitService.raw(args) }).then((info) => {
-      const key = format === "ssh" ? info.signing?.sshSigningKeyPath : info.signing?.keyId;
-      if (cancelled || !key) return;
-      setAuditData((prev) => ({
-        ...prev,
-        config: {
-          ...prev.config,
-          signing: {
-            ...(prev.config.signing ?? { enabled: true }),
-            format,
-            ...(format === "ssh" ? { sshSigningKeyPath: key } : { keyId: key }),
-          },
-        },
-      }));
+      if (cancelled || !info.signing) return;
+      // the same rule as the settings dialog (0.21 item 38): without any key,
+      // git's format and key — the field shows what git signs with
+      setAuditData((prev) => {
+        const current = prev.config.signing ?? { enabled: true, format: "ssh" as const };
+        const next = signingFromGit(current, info.signing);
+        if (JSON.stringify(next) === JSON.stringify(current)) return prev;
+        return { ...prev, config: { ...prev.config, signing: next } };
+      });
     });
     return () => {
       cancelled = true;

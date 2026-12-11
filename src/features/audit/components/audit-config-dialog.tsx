@@ -59,6 +59,7 @@ import type {
   GitProvider,
   AuthMethod,
   RoundName,
+  SigningFormat,
 } from "../models/audit-types";
 
 import {
@@ -71,7 +72,9 @@ import {
 import {
   readGitDerivedInfo,
   deriveAuditConfigFromGit,
+  gitSigningKeyFor,
   type GitConfigReader,
+  type GitDerivedInfo,
 } from "../services/derive-audit-config";
 
 // ==================== PROPS ====================
@@ -138,6 +141,8 @@ export const AuditConfigDialog: React.FC<AuditConfigDialogProps> = ({
   const [newPrincipal, setNewPrincipal] = useState("");
   const [newPubkey, setNewPubkey] = useState("");
   const [newMaintainer, setNewMaintainer] = useState(false);
+  /** What the repository's git config says about signing (0.21 item 38). */
+  const [gitSigning, setGitSigning] = useState<GitDerivedInfo["signing"]>(undefined);
 
   // ==================== SIGNERS ====================
 
@@ -171,6 +176,7 @@ export const AuditConfigDialog: React.FC<AuditConfigDialogProps> = ({
 
     setError(null);
     setPatToken("");
+    setGitSigning(undefined);
 
     // Always start on General when opening the dialog.
     setActiveTab(0);
@@ -194,6 +200,7 @@ export const AuditConfigDialog: React.FC<AuditConfigDialogProps> = ({
       const info = await readGitDerivedInfo({ raw });
 
       if (!cancelled) {
+        setGitSigning(info.signing);
         setLocalConfig((prev) => deriveAuditConfigFromGit(prev, info));
       }
     })();
@@ -202,6 +209,16 @@ export const AuditConfigDialog: React.FC<AuditConfigDialogProps> = ({
       cancelled = true;
     };
   }, [open, config, gitService, signingRequired]);
+
+  /** "From the repository's git config" when the field shows git's key. */
+  const fromGitHint = (format: SigningFormat, value: string | undefined): string | undefined => {
+    const fromGit = gitSigningKeyFor(gitSigning, format);
+    return fromGit && value === fromGit
+      ? t("audit.config.signingKeyFromGit", {
+          defaultValue: "From the repository's git config (user.signingkey) — git signs with it.",
+        })
+      : undefined;
+  };
 
   // ==================== HANDLERS ====================
 
@@ -1042,6 +1059,9 @@ export const AuditConfigDialog: React.FC<AuditConfigDialogProps> = ({
                         }))
                       }
                       placeholder="~/.ssh/taraflow_signing.pub"
+                      helperText={fromGitHint("ssh", localConfig.signing?.sshSigningKeyPath)}
+                      FormHelperTextProps={{ "data-testid": "signing-key-from-git" } as object}
+                      inputProps={{ "data-testid": "ssh-signing-key-path" }}
                       size="small"
                       fullWidth
                     />
@@ -1076,6 +1096,9 @@ export const AuditConfigDialog: React.FC<AuditConfigDialogProps> = ({
                       }))
                     }
                     placeholder="ABCD1234"
+                    helperText={fromGitHint("gpg", localConfig.signing?.keyId)}
+                    FormHelperTextProps={{ "data-testid": "signing-key-from-git" } as object}
+                    inputProps={{ "data-testid": "gpg-signing-key-id" }}
                     size="small"
                     fullWidth
                   />
