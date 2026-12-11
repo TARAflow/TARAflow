@@ -413,6 +413,9 @@ Designs: `doc/design/Open/Threat/transducer-threat-catalogue-design.md` (phase 0
 - Release note (not applicable proposals in the report, patch 52): the report (every format,
   also the CLI report) lists a threat's remaining proposals and below them "Not applicable:
   <measure> — <reason>" for each dismissed one.
+- Release note (audit commit lines, patch 66): the audit commit names a threat, risk, asset
+  or other record as you know it ("~ R-P1-T-1 (T)", "+ DA-007 Pump") instead of its internal
+  id in front ("~ R-fded5d2a-…: R-P1-T-1 (T)"); the change list in the Audit tab likewise.
 - Release note (signing key from git config, patch 65): the audit settings show the signing
   key git signs with (`user.signingkey`) also when the project named the other format, and
   say that it comes from the git config. A key you entered is never replaced.
@@ -550,6 +553,11 @@ Designs: `doc/design/Open/Threat/transducer-threat-catalogue-design.md` (phase 0
   - audit commit: a change item names the record as the analyst knows it
     (`R-P1-T-1 (T)`), not with its internal id in front (`R-fded5d2a-…: R-P1-T-1 (T)`)
     — the audit verification reads the message, so with a test of it;
+    **0.21 patch 66:** done — a change item with an internal id (threat, risk, asset with
+    a display id, asset link, attack tree, component import / instance, goals, claims and
+    the other records compared by id) is named by its name alone; the name of an asset
+    carries its display id; ids the analyst knows (DF-9, an asset from before display ids)
+    stay in front; the Audit tab's change list leaves the ID column empty for them;
   - the risk register follows a threat or DFD change in the same save: today a risk
     removed for a threat set to *not relevant*, or an EL dropped because a flow left the
     safety zone, reaches the file only with the next risk sync — and the commit of a

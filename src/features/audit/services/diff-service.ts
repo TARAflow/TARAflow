@@ -100,6 +100,12 @@ function dfdChangeText(change: DfdChange): string {
 }
 
 /** valueType of a change detail, from its value. */
+/** An asset as the analyst knows it: "DA-001 Sensor firmware" (0.21 item 39). */
+function assetLabel(asset: Asset): string {
+  const name = asset.name || asset.id;
+  return asset.displayId ? `${asset.displayId} ${name}` : name;
+}
+
 function valueTypeOf(value: unknown): ChangeDetail["valueType"] {
   if (Array.isArray(value)) return "array";
   if (value !== null && typeof value === "object") return "object";
@@ -505,7 +511,9 @@ export class DiffService {
         changes.push({
           type: "added",
           id: asset.id,
-          name: asset.name || asset.id,
+          // an asset from before display ids keeps its id ("DA-001") in front
+          internalId: !!asset.displayId,
+          name: assetLabel(asset),
           description: `Asset added: ${asset.properties?.description || "No description"}`,
           details,
         });
@@ -518,7 +526,9 @@ export class DiffService {
         changes.push({
           type: "deleted",
           id: asset.id,
-          name: asset.name || asset.id,
+          // an asset from before display ids keeps its id ("DA-001") in front
+          internalId: !!asset.displayId,
+          name: assetLabel(asset),
           description: `Asset deleted: ${asset.properties?.description || "No description"}`,
         });
       }
@@ -534,7 +544,9 @@ export class DiffService {
         changes.push({
           type: "modified",
           id: currentAsset.id,
-          name: currentAsset.name || currentAsset.id,
+          // an asset from before display ids keeps its id ("DA-001") in front
+          internalId: !!currentAsset.displayId,
+          name: assetLabel(currentAsset),
           description: `Asset modified: ${details.length} field(s) changed`,
           details,
         });
@@ -586,6 +598,7 @@ export class DiffService {
         changes.push({
           type: "added",
           id,
+          internalId: true,
           name: edgeName(c),
           description: `Asset link added: ${edgeName(c)}`,
         });
@@ -593,6 +606,7 @@ export class DiffService {
         changes.push({
           type: "deleted",
           id,
+          internalId: true,
           name: edgeName(p),
           description: `Asset link deleted: ${edgeName(p)}`,
         });
@@ -635,6 +649,7 @@ export class DiffService {
           changes.push({
             type: "modified",
             id,
+            internalId: true,
             name: edgeName(c),
             description: `Asset link modified: ${details.length} field(s) changed`,
             details,
@@ -859,6 +874,7 @@ export class DiffService {
         changes.push({
           type: "added",
           id: threat.id,
+          internalId: true,
           name: `${threat.displayId} (${threat.strideCategory})`,
           description: threat.threatDescription,
         });
@@ -871,6 +887,7 @@ export class DiffService {
         changes.push({
           type: "deleted",
           id: threat.id,
+          internalId: true,
           name: `${threat.displayId} (${threat.strideCategory})`,
           description: threat.threatDescription,
         });
@@ -898,6 +915,7 @@ export class DiffService {
         changes.push({
           type: "modified",
           id: `threat-catalog-${method}`,
+          internalId: true,
           name: `Threat catalogue (${method})`,
           description: `Threats ${method} regenerated with catalogue v${after} (before v${before})`,
           details: [
@@ -923,6 +941,7 @@ export class DiffService {
         changes.push({
           type: "modified",
           id: currentThreat.id,
+          internalId: true,
           name: `${currentThreat.displayId || currentThreat.id} (${currentThreat.strideCategory})`,
           description: `Threat modified: ${details.length} field(s) changed`,
           details,
@@ -1001,6 +1020,7 @@ export class DiffService {
         changes.push({
           type: "added",
           id: risk.id,
+          internalId: true,
           name: `${formatRiskLabel(risk)} (${risk.strideCategory})`,
           description: risk.threatDescription,
         });
@@ -1013,6 +1033,7 @@ export class DiffService {
         changes.push({
           type: "deleted",
           id: risk.id,
+          internalId: true,
           name: `${formatRiskLabel(risk)} (${risk.strideCategory})`,
           description: risk.threatDescription,
         });
@@ -1029,6 +1050,7 @@ export class DiffService {
         changes.push({
           type: "modified",
           id: currentRisk.id,
+          internalId: true,
           name: `${formatRiskLabel(currentRisk)} (${currentRisk.strideCategory})`,
           description: `Risk modified: ${details.length} field(s) changed`,
           details,
@@ -1189,7 +1211,7 @@ export class DiffService {
       }));
       const i = out.findIndex((c) => c.id === imp.id);
       if (i >= 0) out[i] = { ...out[i], details: [...(out[i].details ?? []), ...details] };
-      else out.push({ type: "modified", id: imp.id, name: imp.name, description: "Component import updated", details });
+      else out.push({ type: "modified", id: imp.id, internalId: true, name: imp.name, description: "Component import updated", details });
     }
     return out;
   }
@@ -1237,7 +1259,7 @@ export class DiffService {
     for (const [id, i] of now) {
       const old = before.get(id);
       if (!old) {
-        changes.push({ type: "added", id, name: label(i), description: "Component instance added" });
+        changes.push({ type: "added", id, internalId: true, name: label(i), description: "Component instance added" });
         continue;
       }
       const snapshot = imports.get(i.importId)?.snapshot;
@@ -1293,11 +1315,11 @@ export class DiffService {
       const reviews = (x: Instance) => Object.keys(x.reviewBasis ?? {}).length;
       if (reviews(old) !== reviews(i)) details.push(detail("reviewBasis", "Reviews open", reviews(old), reviews(i)));
       if (details.length > 0) {
-        changes.push({ type: "modified", id, name: label(i), description: `Component instance modified: ${details.length} change(s)`, details });
+        changes.push({ type: "modified", id, internalId: true, name: label(i), description: `Component instance modified: ${details.length} change(s)`, details });
       }
     }
     for (const [id, i] of before) {
-      if (!now.has(id)) changes.push({ type: "deleted", id, name: label(i), description: "Component instance deleted" });
+      if (!now.has(id)) changes.push({ type: "deleted", id, internalId: true, name: label(i), description: "Component instance deleted" });
     }
     return changes;
   }
@@ -1314,7 +1336,7 @@ export class DiffService {
     for (const x of current) {
       const before = prevMap.get(x.id);
       if (!before) {
-        changes.push({ type: "added", id: x.id, name: name(x), description: `${kind(x)} added` });
+        changes.push({ type: "added", id: x.id, internalId: true, name: name(x), description: `${kind(x)} added` });
         continue;
       }
       const details: ChangeDetail[] = [];
@@ -1328,6 +1350,7 @@ export class DiffService {
         changes.push({
           type: "modified",
           id: x.id,
+          internalId: true,
           name: name(x),
           description: `${kind(x)} modified: ${details.length} field(s) changed`,
           details,
@@ -1335,7 +1358,7 @@ export class DiffService {
       }
     }
     for (const x of previous) {
-      if (!curMap.has(x.id)) changes.push({ type: "deleted", id: x.id, name: name(x), description: `${kind(x)} deleted` });
+      if (!curMap.has(x.id)) changes.push({ type: "deleted", id: x.id, internalId: true, name: name(x), description: `${kind(x)} deleted` });
     }
     return changes;
   }
@@ -1357,6 +1380,7 @@ export class DiffService {
         changes.push({
           type: "added",
           id: tree.id,
+          internalId: true,
           name: tree.name,
           description: `Attack tree added: ${tree.description || "No description"}`,
         });
@@ -1369,6 +1393,7 @@ export class DiffService {
         changes.push({
           type: "deleted",
           id: tree.id,
+          internalId: true,
           name: tree.name,
           description: `Attack tree deleted`,
         });
@@ -1385,6 +1410,7 @@ export class DiffService {
         changes.push({
           type: "modified",
           id: currentTree.id,
+          internalId: true,
           name: currentTree.name,
           description: `Attack tree modified: ${details.length} field(s) changed`,
           details,

@@ -3,6 +3,7 @@
 import { describe, it, expect } from "vitest";
 import {
   generateCommitMessage,
+  changeLineLabel,
   type CommitMessageData,
 } from "features/audit/models/audit-types";
 import { parseCommitMessage, taraRound, validateAuditMessage } from "features/audit/services/verify/message";
@@ -130,5 +131,41 @@ describe("generateCommitMessage", () => {
     expect(msg).toContain("+ A-1: Battery ctrl");
     expect(msg).toContain("~ A-2: HMI");
     expect(msg).toContain("- T-9: Old spoof");
+  });
+
+  // 0.21 item 39 (manual test 0.20): a line names the record as the analyst
+  // knows it — "R-P1-T-1 (T)", not "R-fded5d2a-…: R-P1-T-1 (T)". The audit
+  // verification reads the message, so it is checked here too.
+  it("an internal id is left out of the line; the verification still reads the message", () => {
+    const msg = generateCommitMessage(
+      baseData({
+        changes: [
+          {
+            phase: "risks",
+            phaseLabel: "Risks",
+            changeCount: 2,
+            changes: [
+              { type: "modified", id: "R-fded5d2a-1b2c-4d5e-8f90-123456789abc", internalId: true, name: "R-P1-T-1 (T)", description: "" },
+              // a name that looks like a trailer stays in the body (indented)
+              { type: "added", id: "0431f167-5c83-4589-8085-0f37c05f98f9", internalId: true, name: "Author: Mallory", description: "" },
+            ],
+          },
+        ],
+      }),
+    );
+    expect(msg).toContain("    ~ R-P1-T-1 (T)\n");
+    expect(msg).not.toContain("fded5d2a");
+    expect(msg).not.toContain("0431f167");
+    expect(validateAuditMessage(msg)).toEqual([]);
+    const { subject, trailers } = parseCommitMessage(msg);
+    expect(taraRound(subject)).toBe("Detail Review");
+    expect(trailers.Author).toEqual(["Juergen"]);
+  });
+
+  it("changeLineLabel: the analyst's id stays in front; an internal one goes; nothing empty", () => {
+    expect(changeLineLabel({ id: "DF-9", name: "pull debug commands" })).toBe("DF-9: pull debug commands");
+    expect(changeLineLabel({ id: "uuid-1", internalId: true, name: "DA-001 Sensor firmware" })).toBe("DA-001 Sensor firmware");
+    expect(changeLineLabel({ id: "uuid-1", internalId: true, name: "" })).toBe("uuid-1");
+    expect(changeLineLabel({ id: "DFD", name: "" })).toBe("DFD");
   });
 });

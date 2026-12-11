@@ -215,6 +215,12 @@ export interface ChangeItem {
   type: ChangeType;
   id: string;
   name: string;
+  /**
+   * The id is internal (a uuid, "R-<uuid>", "section:…"): the commit line and
+   * the diff view name the record by `name` alone, which carries the id the
+   * analyst knows ("R-P1-T-1 (T)", "DA-001 Sensor firmware") — 0.21 item 39.
+   */
+  internalId?: boolean;
   description: string;
   details?: ChangeDetail[];
   category?: ChangeCategory;
@@ -393,6 +399,16 @@ export interface CommitOptions {
 // ==================== HELPER FUNCTIONS ====================
 
 /**
+ * How a change line names its record: as the analyst knows it. An internal
+ * id is left out (0.21 item 39, manual test 0.20: "R-fded5d2a-…: R-P1-T-1
+ * (T)"); an id the analyst knows ("DF-9", "DA-001") stays in front.
+ */
+export function changeLineLabel(change: Pick<ChangeItem, "id" | "name" | "internalId">): string {
+  if (change.internalId) return change.name || change.id;
+  return change.name ? `${change.id}: ${change.name}` : change.id;
+}
+
+/**
  * Build the audit commit message: `[TARA] <round>` subject, a human-readable
  * change breakdown (body), and a contiguous git-trailer block at the end.
  */
@@ -413,7 +429,7 @@ export function generateCommitMessage(data: CommitMessageData): string {
         change.type === "added" ? "+" : change.type === "deleted" ? "-" : "~";
       // DFD changes say what kind they are (§11.3): [semantic], [graphical], …
       const category = change.category ? ` [${change.category}]` : "";
-      body.push(`    ${prefix} ${change.id}: ${change.name}${category}`);
+      body.push(`    ${prefix} ${changeLineLabel(change)}${category}`);
       // Detail deltas (e.g. impact ratings, security goals, and asset<->DFD
       // relations via "Linked DFD Elements") make the message concrete. Skip
       // no-op details so the body stays signal, not noise.

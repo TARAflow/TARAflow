@@ -77,7 +77,7 @@ exports[`DiffService — commit body for single changes (SmokeDetector golden) >
 exports[`DiffService — commit body for single changes (SmokeDetector golden) > risk: MoSCoW priority 1`] = `
 "- Changes:
   - Risks: 1 items
-    ~ R-P3-D-1: R-P3-D-1 (D)
+    ~ R-P3-D-1 (D)
         MoSCoW Priority: should → must"
 `;
 
@@ -91,35 +91,35 @@ exports[`DiffService — commit body for single changes (SmokeDetector golden) >
 exports[`DiffService — commit body for single changes (SmokeDetector golden) > risk: mitigation status 1`] = `
 "- Changes:
   - Risks: 1 items
-    ~ R-3858ee2c-f62f-492c-93ab-c483252cdffc: R-P2-T-1 (T)
+    ~ R-P2-T-1 (T)
         Mitigations: M-T-001:implemented → M-T-001:verified"
 `;
 
 exports[`DiffService — commit body for single changes (SmokeDetector golden) > risk: risk before mitigation 1`] = `
 "- Changes:
   - Risks: 1 items
-    ~ R-P3-D-1: R-P3-D-1 (D)
+    ~ R-P3-D-1 (D)
         Risk Before Mitigation: 0 → 1"
 `;
 
 exports[`DiffService — commit body for single changes (SmokeDetector golden) > risk: treatment 1`] = `
 "- Changes:
   - Risks: 1 items
-    ~ R-P3-D-1: R-P3-D-1 (D)
+    ~ R-P3-D-1 (D)
         Treatment: reduce → accept"
 `;
 
 exports[`DiffService — commit body for single changes (SmokeDetector golden) > risk: treatment justification 1`] = `
 "- Changes:
   - Risks: 1 items
-    ~ R-P3-D-1: R-P3-D-1 (D)
+    ~ R-P3-D-1 (D)
         Treatment justification: — → Accepted by the product owner"
 `;
 
 exports[`DiffService — commit body for single changes (SmokeDetector golden) > risk: verifications chosen 1`] = `
 "- Changes:
   - Risks: 1 items
-    ~ R-3858ee2c-f62f-492c-93ab-c483252cdffc: R-P2-T-1 (T)
+    ~ R-P2-T-1 (T)
         Verifications: — → V-T-001, V-T-002"
 `;
 
@@ -133,27 +133,27 @@ exports[`DiffService — commit body for single changes (SmokeDetector golden) >
 exports[`DiffService — commit body for single changes (SmokeDetector golden) > threat: description 1`] = `
 "- Changes:
   - Threats: 1 items
-    ~ SDC-S-1: SDC-S-1 (S)
+    ~ SDC-S-1 (S)
         Threat Description: Physical boundary identity spoofing — attacker impersonates authorized personnel to gain physical access → Changed threat text"
 `;
 
 exports[`DiffService — commit body for single changes (SmokeDetector golden) > threat: relevance 1`] = `
 "- Changes:
   - Threats: 1 items
-    ~ SDC-S-1: SDC-S-1 (S)
+    ~ SDC-S-1 (S)
         Relevance: unrated → relevant"
 `;
 
 exports[`DiffService — commit body for single changes (SmokeDetector golden) > threat: relevance, internal id 1`] = `
 "- Changes:
   - Threats: 1 items
-    ~ 3858ee2c-f62f-492c-93ab-c483252cdffc: P2-T-1 (T)
+    ~ P2-T-1 (T)
         Relevance: relevant → not_relevant"
 `;
 
 exports[`DiffService — commit body for single changes (SmokeDetector golden) > threat: threat actor 1`] = `
 "- Changes:
   - Threats: 1 items
-    ~ SDC-S-1: SDC-S-1 (S)
+    ~ SDC-S-1 (S)
         Threat actor: external → insider"
 `;
