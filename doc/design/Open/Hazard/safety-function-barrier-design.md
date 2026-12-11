@@ -521,3 +521,30 @@ progress item 33, FR-S13 / FR-S12):**
   function, a siren and the system; fallback flag), `compliance-matrix-chapter.test.ts`
   (columns, fallback paragraph), `component-update.test.ts` (barrier dropped / kept),
   `asset-graph-barrier.test.tsx` (component's asset); mutation-checked.
+
+**Step 10 — the reference example (0.21 patch 60, progress item 35):**
+
+- `TARAflow_Examples/en50742/EN50742-A-SafetyZone.tara.json` (user decision 2026-12-11, its own
+  patch in the examples repository): the function asset FU-001 E-Stop becomes the reference
+  safety function — SF-ID `SF-01` (ISO 13850), `mitigates` the new hazard HZ-01 "Crushing by
+  the moving axis" (mechanical, in scope; cause: the system SY-001 `contributes_to`; it
+  `endangers` the new human asset HU-001 Operator, irreversible major), `implemented_by` the
+  system SY-001 and the new physical asset PH-001 E-stop button (S8; anchored
+  `controlled_by` SY-001), configured by DA-001 Config Data (`configures`, M3b), executed by
+  the process P-1 (element link). The stored physical impacts were stamped through the app's
+  commit chain (`commitProjectSafety`), as a save would.
+- The file was tagged `EN 50742 B` (left from a manual test, its name and description say
+  Approach A) — corrected to `EN 50742 A`. Two other leftovers are reported, not changed: the
+  won't-justification "zzzzzzzzzzzzzz" of one risk and the rationale "fffffff" of DA-001's
+  safety annotation on DF-3.
+- Results dump before / after (this file only, the other examples unchanged): the scope
+  leaves the S6 fallback (`safetyFunctionSource: mitigates`); the SRSL summary names E-Stop
+  with SF-01, HZ-01, both implementers and the interface USB; the compliance part is
+  `en-50742-a` instead of `-b` (tag); threat generation: the flow "write config data"
+  (DF-13, configuration data of the safety function) gets the safety-function templates
+  T-010 / D-005 with M-T-011 / M-D-007 / M-D-008, the threats of P-1 and its flows link the
+  safety function, one more threat (P-1 information disclosure, the function asset's
+  confidentiality goal). SRSL stays "not rated" until the stored threats are regenerated and
+  the risks synced — done with the release's "examples saved again" (item 45).
+- README of the examples: the `en50742/` folder in the overview and its own section.
+

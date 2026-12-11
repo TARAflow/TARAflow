@@ -29,6 +29,7 @@ Example files used below:
 | `Pump_Station_Controller-IEC62443-CRA.tara.json` | Tags EN IEC 62443 (CRA) + CRA, requirement matrix with statements, SL-T set |
 | `Simple_Test_Project.tara.json` | Tags IEC 62443 + EN 50742 A, attack tree with an AND gate, tracker settings |
 | `cnc-ref.tara.json` | Tags CRA + EN 50742 A, one hazard |
+| `en50742/EN50742-A-SafetyZone.tara.json` | Tags EN 50742 A + IEC 62443, safety zone; the reference safety function E-Stop (SF-01, barrier of HZ-01, implemented by SY-001 and the E-stop button, configured by DA-001) |
 
 Mark each row: OK, or a deviation with a note (screenshot, finding text, console message).
 
@@ -111,6 +112,7 @@ Mark each row: OK, or a deviation with a note (screenshot, finding text, console
 | AST-18 | Safety-relevant project with a hazard in scope (e.g. EN50742-A-SafetyZone copy) → asset graph → Edit. Drag a function asset's handle onto the hazard diamond; then a data asset's; then the function asset again. | First: menu "mitigates (barrier ⊣)" → a green edge with a bar end, legend names it; the Hazard tab shows the hazard unchanged otherwise, the asset table lists the barrier (⊣). Data asset: notice "Only a function …, physical or infrastructure asset …". Again: "… already mitigates …". Click the edge → card "Asset mitigates hazard (barrier)" with "Remove barrier"; Delete removes it too. Survives save and reopen. |
 | AST-19 | After AST-18 (a function asset mitigates a hazard; give it an SF-ID in its form, implement it by a system asset, let a data asset configure it). | Its node carries a green shield, tooltip "Safety function SF-… — mitigates: …"; the legend names the shield. "Safety functions only": the function, the implementing system, the data, the hazard and its protection target remain, everything else is hidden; unticking shows all again. A physical guard that mitigates the hazard gets no shield. |
 | AST-20 | Model with an imported component (e.g. SD1) and a hazard of the machine → asset graph → Edit. Drag a function asset of the component onto the hazard. Then update the component to a state without that asset. | "mitigates (barrier ⊣)" is offered (no "belongs to …" notice), the edge can be removed again. The update's commit lines say "hazard … loses its barrier SD1:…", the edge is gone. |
+| AST-21 | EN50742-A-SafetyZone → asset graph. | E-Stop carries the green shield (tooltip "Safety function SF-01 — mitigates: HZ-01 Crushing by the moving axis"), a green ⊣ edge to the hazard; "Safety functions only" keeps E-Stop, SY-001, the E-stop button, Config Data, Measure Data, HZ-01 and the Operator. Report: "SRSL per safety function" names SF-01, HZ-01, both implementers and USB; no transitional-rule paragraph. |
 
 ## Hazards
 

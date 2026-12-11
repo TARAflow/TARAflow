@@ -401,6 +401,10 @@ Designs: `doc/design/Open/Threat/transducer-threat-catalogue-design.md` (phase 0
 - Release note (not applicable proposals in the report, patch 52): the report (every format,
   also the CLI report) lists a threat's remaining proposals and below them "Not applicable:
   <measure> — <reason>" for each dismissed one.
+- Release note (reference safety function, patch 60): the example
+  `en50742/EN50742-A-SafetyZone` models its E-Stop as a safety function — SF-01, barrier of
+  the hazard "Crushing by the moving axis", implemented by the controller and the E-stop
+  button, configured by the config data; the example is tagged EN 50742 A again.
 - Release note (safety functions in the report, patch 58): the EN 50742 A table "SRSL per
   safety function" names per safety function its SF-ID, the hazards it mitigates and the
   assets implementing it; a model still in the transitional rule (safety functions from the
