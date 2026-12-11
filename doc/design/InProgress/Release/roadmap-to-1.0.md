@@ -576,6 +576,14 @@ Designs: `doc/design/Open/Threat/transducer-threat-catalogue-design.md` (phase 0
   - a DFD image missing in the file (the report shows no diagram) is rendered once the
     DFD tab is shown, without the 10 s limit at opening, and the Doc tab says why it is
     missing — unless done in 0.20.
+    **0.21 patch 68:** done — the editor waits for the DFD tab to be shown for as long as
+    it is mounted (no 10 s limit; it stops when the project is closed), renders the
+    image then and saves it, unless an edit's autosave made it meanwhile; the save goes
+    through the current persistence, not the one of the first render. The Doc tab's
+    warning chip names a DFD without an image in the file (a classic DFD, or the pages
+    of a leveled DFD without one) and says to open the DFD tab once. Leveled pages
+    already retried until shown (usePageThumbnails). The Doc tab's warnings are English
+    only (all of them, also before) — their translation is noted for 0.22;
   - **Two files with the same project id** (a copied `.tara.json`): the app knows a project
     by the id in the file, so opening the copy replaced the open original in the project
     list, and the local values kept per id (tracker status, audit settings) are shared. At
@@ -886,6 +894,9 @@ Designs: `doc/design/Open/Threat/transducer-threat-catalogue-design.md` (phase 0
   and the threats read the same properties; EN 18031 asks for the same mechanisms (secure
   update, authentication).
 - **Time source** (F-13 `timeSource`; carried from the CRA coverage P-4).
+- **Doc tab warnings translated** (noted with 0.21 patch 68): `validateProjectForDoc` returns
+  English text ("No assets defined", the missing DFD image …) shown as is in a German UI —
+  codes + i18n keys, like the risk findings.
 - New fields go into the seven security tabs (mapping in `security-tabs.tsx`); fields only
   where earlier settings make them meaningful; each one in the register (guard test) and
   optional (rule 5).

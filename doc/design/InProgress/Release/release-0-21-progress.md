@@ -5,7 +5,7 @@ weight, so the progress after each patch is a count, not an estimate (user 2026-
 is ticked in the patch that finishes it. The weights are rough on purpose: a transducer phase-0
 fix counts like a dialog. Changes of scope (a cut, a new item) are written here and in §3.2.
 
-**Status:** 2026-12-11 · 46 of 51 done (90 %) · row 1: 10 of 10 (complete) · row 2: 20 of 20 (complete) · row 3: 16 of 21
+**Status:** 2026-12-11 · 47 of 51 done (92 %) · row 1: 10 of 10 (complete) · row 2: 20 of 20 (complete) · row 3: 17 of 21
 
 ## Row 1 — fence-bound (cannot move)
 
@@ -60,7 +60,7 @@ fix counts like a dialog. Changes of scope (a cut, a new item) are written here 
 - [x] 38. Signing key from the git configuration shown in its field (moved from 0.20) (65)
 - [x] 39. Audit commit names a record as the analyst knows it (0.20 manual test) (66)
 - [x] 40. Risk register follows a threat / DFD change in the same save (0.20 manual test) (67)
-- [ ] 41. Missing DFD image rendered once the DFD tab is shown; Doc tab says why (0.20 manual test)
+- [x] 41. Missing DFD image rendered once the DFD tab is shown; Doc tab says why (0.20 manual test) (68)
 - [ ] 42. Two files with the same project id — notice (0.20 manual test)
 - [ ] 43. Audit tab: discard the changes of the project file (0.20 manual test)
 - [ ] 44. Asset tab grouped by system asset (design decisions G1, G3 – G7, then the view) — decisions and `systemGroupsOf` (47), the view (48); open: the ESE laser cell as reference, G1 check after the manual test

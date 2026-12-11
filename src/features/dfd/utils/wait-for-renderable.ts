@@ -23,8 +23,13 @@ export interface RenderableFrame {
 }
 
 export interface WaitForRenderableOptions {
-  /** Give up waiting for visibility after this long (ms). Default 10 000. */
+  /**
+   * Give up waiting for visibility after this long (ms). Default 10 000.
+   * `Infinity`: wait until the frame is shown (or `cancelled`).
+   */
   timeoutMs?: number;
+  /** Stop waiting (unmount): resolves false at the next poll. */
+  cancelled?: () => boolean;
   /** Visibility poll interval (ms). Default 250. */
   intervalMs?: number;
 }
@@ -75,13 +80,13 @@ function isVisible(frame: RenderableFrame | null | undefined): frame is Renderab
  */
 export async function waitForRenderable(
   getFrame: () => RenderableFrame | null | undefined,
-  { timeoutMs = 10_000, intervalMs = 250 }: WaitForRenderableOptions = {},
+  { timeoutMs = 10_000, intervalMs = 250, cancelled }: WaitForRenderableOptions = {},
 ): Promise<boolean> {
   try {
     const deadline = Date.now() + timeoutMs;
     let frame = getFrame();
     while (!isVisible(frame)) {
-      if (Date.now() >= deadline) return false;
+      if (Date.now() >= deadline || cancelled?.()) return false;
       await sleep(intervalMs);
       frame = getFrame();
     }
@@ -91,7 +96,7 @@ export async function waitForRenderable(
 
     await nextFrame();
     await nextFrame();
-    return true;
+    return !cancelled?.();
   } catch {
     // Defensive: never block a thumbnail on an unexpected probe error.
     return isVisible(getFrame());
