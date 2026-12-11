@@ -56,6 +56,47 @@ describe("proposeBarriersFromImport", () => {
     expect(r.unmatched).toEqual([{ hazardId: "H1", token: "SF-99" }]);
   });
 
+  it("\"ID: name\" / \"ID – name\" / \"ID - name\" (review of patch 57): the id first, else the name", () => {
+    const candidates: BarrierCandidate[] = [
+      { id: "estop", name: "Not-Halt", displayId: "FUN-7", sfIds: ["SF-01"] },
+      { id: "door", name: "Schutztür überwachen", sfIds: [] },
+      { id: "curtain", name: "Light curtain", displayId: "FUN-9", sfIds: ["SF-02"] },
+    ];
+    const r = proposeBarriersFromImport(
+      data([
+        hz("H1", "SF-01: Not-Halt"),
+        hz("H2", "SF-01 – Not-Halt"),
+        hz("H3", "SF-01 - Not-Halt"),
+        hz("H4", "FUN-7—Not-Halt"),
+        hz("H5", "SF-99: Schutztür überwachen"), // unknown id, the name matches
+        hz("H6", "SF-02: Not-Halt"), // id and name disagree: the id wins
+        hz("H7", "SF-01: Not-Halt; SF-02 – Light curtain"),
+        hz("H8", "SF-98: Unknown"),
+      ]),
+      candidates,
+    );
+    expect(r.proposals.map((p) => [p.hazardId, p.assetId, p.matchedBy])).toEqual([
+      ["H1", "estop", "sfId"],
+      ["H2", "estop", "sfId"],
+      ["H3", "estop", "sfId"],
+      ["H4", "estop", "displayId"],
+      ["H5", "door", "name"],
+      ["H6", "curtain", "sfId"],
+      ["H7", "estop", "sfId"],
+      ["H7", "curtain", "sfId"],
+    ]);
+    expect(r.unmatched).toEqual([{ hazardId: "H8", token: "SF-98: Unknown" }]);
+  });
+
+  it("a hyphen without spaces does not split: \"SF-01\" and \"Not-Halt\" stay whole", () => {
+    const r = proposeBarriersFromImport(data([hz("H1", "SF-0"), hz("H2", "Not")]), [
+      { id: "estop", name: "Not-Halt", sfIds: ["SF-01"] },
+      { id: "x", name: "Halt", displayId: "SF", sfIds: [] },
+    ]);
+    expect(r.proposals).toEqual([]);
+    expect(proposeBarriersFromImport(data([hz("H1", "SF-Halt")]), [{ id: "x", name: "Halt", displayId: "SF", sfIds: [] }]).proposals).toEqual([]);
+  });
+
   it("an SF-ID wins over a name; a token fitting several assets is ambiguous", () => {
     const candidates: BarrierCandidate[] = [
       { id: "a", name: "SF-01", sfIds: [] },

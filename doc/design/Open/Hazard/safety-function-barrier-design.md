@@ -455,7 +455,11 @@ progress item 33, FR-S13 / FR-S12):**
   imported cell `importMeta.safetyFunction` of every hazard and matches it — the whole cell
   first (a name may contain a separator), then its parts split on `, ; / newline` — against
   the function assets: SF-ID (externalRefs, S3) before display id before name, case and
-  spaces ignored. An existing `mitigates` edge is not proposed again; a token fitting several
+  spaces ignored. A part written as "ID: name", "ID – name" or "ID - name" (a common format
+  of safety analyses — review of patch 57, patch 61) is tried with the part before the
+  separator as SF-ID / display id, else the rest as a name; the id wins when both match
+  different assets. A hyphen splits only with spaces around it ("SF-01", "Not-Halt"), and
+  only parts are read this way — on the whole cell "SF-01: A; SF-02: B" would lose B. An existing `mitigates` edge is not proposed again; a token fitting several
   assets is offered unchecked ("fits several assets"); a name no function asset carries is
   listed, never created (S7 (c) rejected). The app layer builds the candidates
   (`app/utils/barrier-candidates.ts`) from the asset registry and hands them to the Hazard

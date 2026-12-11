@@ -41,22 +41,39 @@ const norm = (s: string): string => s.trim().replace(/\s+/g, " ").toLowerCase();
 /** Several safety functions in one cell: "SF-01, SF-02", "SF-01 / SF-02", one per line. */
 const SEPARATORS = /[,;\n/]+/;
 
-function matchToken(
-  token: string,
-  candidates: readonly BarrierCandidate[],
-): { assets: BarrierCandidate[]; kind: BarrierMatchKind } | null {
-  const key = norm(token);
-  if (!key) return null;
-  const tiers: [BarrierMatchKind, (c: BarrierCandidate) => boolean][] = [
-    ["sfId", (c) => c.sfIds.some((id) => norm(id) === key)],
-    ["displayId", (c) => !!c.displayId && norm(c.displayId) === key],
-    ["name", (c) => norm(c.name) === key],
-  ];
-  for (const [kind, hit] of tiers) {
-    const assets = candidates.filter(hit);
+/**
+ * "ID: name" / "ID – name" / "ID - name", as safety analyses often write the
+ * column (review of patch 57). A hyphen splits only with spaces around it —
+ * "SF-01" and "Not-Halt" contain one.
+ */
+const ID_NAME = /^(.+?)\s*(?::|\s[–—-]\s|[–—])\s*(.+)$/;
+
+type Match = { assets: BarrierCandidate[]; kind: BarrierMatchKind };
+
+function firstTier(key: string, candidates: readonly BarrierCandidate[], kinds: readonly BarrierMatchKind[]): Match | null {
+  const hit: Record<BarrierMatchKind, (c: BarrierCandidate) => boolean> = {
+    sfId: (c) => c.sfIds.some((id) => norm(id) === key),
+    displayId: (c) => !!c.displayId && norm(c.displayId) === key,
+    name: (c) => norm(c.name) === key,
+  };
+  for (const kind of kinds) {
+    const assets = candidates.filter(hit[kind]);
     if (assets.length > 0) return { assets, kind };
   }
   return null;
+}
+
+function matchToken(token: string, candidates: readonly BarrierCandidate[], idName = true): Match | null {
+  const key = norm(token);
+  if (!key) return null;
+  const whole = firstTier(key, candidates, ["sfId", "displayId", "name"]);
+  if (whole || !idName) return whole;
+  // "SF-01: Not-Halt": the part before the separator as an id (SF-ID, then
+  // display id), else the rest as a name. The id wins — it is the more
+  // specific of the two.
+  const m = ID_NAME.exec(token.trim());
+  if (!m) return null;
+  return firstTier(norm(m[1]), candidates, ["sfId", "displayId"]) ?? firstTier(norm(m[2]), candidates, ["name"]);
 }
 
 /**
@@ -77,7 +94,9 @@ export function proposeBarriersFromImport(
   for (const hazard of data.hazards) {
     const cell = hazard.importMeta?.[SAFETY_FUNCTION_META_KEY]?.trim();
     if (!cell) continue;
-    const whole = matchToken(cell, candidates);
+    // the whole cell exactly (a name may contain a separator); "ID: name" only
+    // per part — on the whole cell it would swallow "SF-01: A; SF-02: B"
+    const whole = matchToken(cell, candidates, false);
     const parts = whole
       ? [{ token: cell, match: whole }]
       : cell
