@@ -422,11 +422,15 @@ export const WorkspaceLayout: React.FC = () => {
     };
   };
 
+  // The tabs' key: the project, and when it was opened (a reload, item 43).
+  const viewKey = `${activeProject?.id}#${activeProject?.lastOpened ?? ""}`;
+
   // ── Risk register follow (item 40) ────────────────────────────────────────
   // A threat / DFD / asset change syncs the register in the same save; not at
   // opening, and deferred while the Risks tab (own working copy) is open.
   useRiskRegisterFollow({
-    projectId: activeProject?.id,
+    // a reload (item 43) is an opening: its values are the new baseline
+    projectId: activeProject ? viewKey : undefined,
     sources: {
       threats: activeProject?.threats,
       dfd: activeProject?.dfd,
@@ -450,6 +454,21 @@ export const WorkspaceLayout: React.FC = () => {
     suspended: activePhase === PhaseId.Risk,
     onFollow: (update) => void handlers.handleRisksUpdate(update),
   });
+
+  // ── Reload from disk (0.21 item 43) ───────────────────────────────────────
+  // "Discard changes" in the Audit tab restores the file to its commit; the
+  // project is loaded again from it. Same id, so the tabs would keep their
+  // working copies (the DFD editor its diagram, loaded once per mount): their
+  // keys carry the time the project was opened (set by every open, never by
+  // an edit), so they mount on the reloaded project in the same render.
+  const reloadFromDisk =
+    activeProject?.filePath && openProjectFile
+      ? async () => {
+          await openProjectFile(activeProject.filePath!);
+          // opening sets the phase stored in the file — stay on the Audit tab
+          setActivePhase(PhaseId.Audit);
+        }
+      : undefined;
 
   // ── Guard ─────────────────────────────────────────────────────────────────
 
@@ -480,7 +499,7 @@ export const WorkspaceLayout: React.FC = () => {
       <div className="flex-1 overflow-y-auto">
         {activePhase === PhaseId.General && (
           <GeneralTab
-            key={activeProject.id}
+            key={viewKey}
             data={generalTabData}
             phases={PHASES}
             progressPhaseIds={getProgressPhaseIds(activeProject.info?.safetyRelevant ?? false, isoMode)}
@@ -530,7 +549,7 @@ export const WorkspaceLayout: React.FC = () => {
         {activePhase === PhaseId.Hazard &&
           (activeProject.info?.safetyRelevant ?? false) && (
             <HazardsTab
-              key={activeProject.id}
+              key={viewKey}
               project={{
                 id: activeProject.id,
                 name: activeProject.info?.name || "",
@@ -560,7 +579,7 @@ export const WorkspaceLayout: React.FC = () => {
             }}
           >
             <DFDTab
-              key={dfdData.dfdTabProject.id}
+              key={`${dfdData.dfdTabProject.id}#${activeProject.lastOpened ?? ""}`}
               project={dfdData.dfdTabProject}
               complianceComponentId={activeProject.compliance?.componentId}
               onUpdate={handlers.handleDFDUpdate}
@@ -592,7 +611,7 @@ export const WorkspaceLayout: React.FC = () => {
 
         {activePhase === PhaseId.Assets && (
           <AssetsTab
-            key={activeProject.id}
+            key={viewKey}
             project={{
               id: activeProject.id,
               name: activeProject.info?.name || "",
@@ -626,7 +645,7 @@ export const WorkspaceLayout: React.FC = () => {
           <ThreatsTab
             // One instance per project (FX-8): its local threat tables never
             // carry over into the next project.
-            key={activeProject.id}
+            key={viewKey}
             project={{
               id: activeProject.id,
               name: activeProject.info?.name || "",
@@ -664,7 +683,7 @@ export const WorkspaceLayout: React.FC = () => {
 
         {activePhase === PhaseId.Risk && (
           <RisksTab
-            key={activeProject.id}
+            key={viewKey}
             project={{
               // Component findings about risks — the Risks tab's panel (manual test 2026-11-15).
               externalFindings: (dfdData.componentDfdFindings?.risks ?? []).map((f, index) => ({
@@ -734,7 +753,7 @@ export const WorkspaceLayout: React.FC = () => {
           }}
         >
           <AttackTreeTab
-            key={activeProject.id}
+            key={viewKey}
             project={{
               id: activeProject.id,
               name: activeProject.info?.name || "",
@@ -775,7 +794,7 @@ export const WorkspaceLayout: React.FC = () => {
 
         {activePhase === PhaseId.Audit && (
           <AuditTab
-            key={activeProject.id}
+            key={viewKey}
             project={{
               id: activeProject.id,
               name: activeProject.info?.name || "",
@@ -798,6 +817,7 @@ export const WorkspaceLayout: React.FC = () => {
             onUpdate={handlers.auditHandlers.onUpdate}
             onVerificationsChange={handlers.auditHandlers.onVerificationsChange}
             onDirtyChange={handlers.auditHandlers.onDirtyChange}
+            {...(reloadFromDisk ? { onReloadFromDisk: reloadFromDisk } : {})}
           />
         )}
 

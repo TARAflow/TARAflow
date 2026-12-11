@@ -601,6 +601,15 @@ Designs: `doc/design/Open/Threat/transducer-threat-catalogue-design.md` (phase 0
     (git checkout of the file, after a confirmation naming what is lost; the project is
     reloaded). For changes one does not want to keep, also when only timestamps differ
     from the commit (a value set and set back).
+    **0.21 patch 70:** done — *Discard changes* in the Audit tab toolbar (only when the
+    file has a committed state): the confirmation names the file and lists the changes like
+    the commit body, and that unsaved changes go too; then `git checkout HEAD -- <file>`
+    (index and working tree, this file only) and the project is opened again from the
+    file; the Audit tab stays shown. The tabs' keys carry the project's opening time, so
+    every tab — the DFD editor too, which loads its diagram once per mount — mounts on
+    the reloaded project; the risk register follow (patch 67) takes the reload as an
+    opening, not as a change. Known limit: a save landing between the checkout and the
+    reload (milliseconds) would write the old state again — the Audit tab then lists it;
 - **Dismiss unsuitable proposed mitigations / verifications** (user 2026-11-27, from a
   customer project: a mobile-app process got a chip side-channel countermeasure proposed).
   Today a proposal the analyst finds inapplicable stays selectable in the risk dialog and

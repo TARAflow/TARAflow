@@ -155,7 +155,8 @@
       "refresh": "Refresh Changes",
       "showDetail": "Show Details",
       "commit": "Commit",
-      "hideDetail": "Hide Details"
+      "hideDetail": "Hide Details",
+      "discard": "Discard changes"
     },
     "status": {
       "notConfigured": "Not Configured",
@@ -393,6 +394,13 @@
       "refinement": "Refinement",
       "final": "Final Decision",
       "verification": "Verification"
+    },
+    "discard": {
+      "title": "Discard the changes?",
+      "intro": "{{file}} is restored to its last commit and the project is loaded again. These changes are lost:",
+      "warning": "Changes not saved yet are lost too. This cannot be undone — git keeps no copy of uncommitted changes.",
+      "cancel": "Cancel",
+      "confirm": "Discard and reload"
     }
   }
 }

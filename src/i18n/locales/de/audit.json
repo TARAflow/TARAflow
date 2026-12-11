@@ -155,7 +155,8 @@
       "refresh": "Änderungen aktualisieren",
       "showDetail": "Details anzeigen",
       "commit": "Commit",
-      "hideDetail": "Details ausblenden"
+      "hideDetail": "Details ausblenden",
+      "discard": "Änderungen verwerfen"
     },
     "status": {
       "notConfigured": "Nicht konfiguriert",
@@ -393,6 +394,13 @@
       "refinement": "Verfeinerung",
       "final": "Finale Entscheidung",
       "verification": "Verifikation"
+    },
+    "discard": {
+      "title": "Änderungen verwerfen?",
+      "intro": "{{file}} wird auf den letzten Commit zurückgesetzt und das Projekt neu geladen. Diese Änderungen gehen verloren:",
+      "warning": "Noch nicht gespeicherte Änderungen gehen ebenfalls verloren. Das lässt sich nicht rückgängig machen — git bewahrt keine Kopie nicht committeter Änderungen auf.",
+      "cancel": "Abbrechen",
+      "confirm": "Verwerfen und neu laden"
     }
   }
 }

@@ -350,6 +350,11 @@ export interface AuditTabProps {
   /** Record / remove TARA verification entries; absent = no verification panel. */
   onVerificationsChange?: (entries: VerificationEntry[]) => void;
   onDirtyChange?: (isDirty: boolean) => void;
+  /**
+   * 0.21 item 43: load the project again from its file (after the file was
+   * restored to its committed state). Absent = no "Discard changes".
+   */
+  onReloadFromDisk?: () => Promise<void>;
 }
 
 // ==================== GIT VALIDATION ====================

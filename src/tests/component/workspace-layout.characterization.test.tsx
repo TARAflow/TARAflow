@@ -14,7 +14,7 @@
 // only on its tab, local settings remembered once per project.
 
 import React from "react";
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, act } from "@testing-library/react";
 import type { Project } from "app/models/project-types";
 import { parseAndRepair } from "app/services/migration-service";
@@ -30,6 +30,7 @@ const h = vi.hoisted(() => ({
   renders: {} as Record<string, number>,
   auditHints: null as null | { repoMissing: boolean; uncommittedVerifications: number },
   rememberLocalSettings: vi.fn(),
+  openProjectFile: undefined as undefined | ((path: string) => Promise<void>),
 }));
 
 function stub(name: string) {
@@ -110,6 +111,7 @@ function mount(active: Project, activePhase: number, others: Project[] = []): Ha
     updateProject,
     switchProject: vi.fn(),
     saveProject: vi.fn(),
+    openProjectFile: h.openProjectFile,
   });
   h.ctx = ctxOf();
   const view = render(<WorkspaceLayout />);
@@ -447,6 +449,42 @@ describe("WorkspaceLayout — the risk register follows a threat change (item 40
     const threatId = a.risks!.risks.find((r) => r.threatDisplayId === "P3-D-1")!.threatId;
     const w = mount(a, PhaseId.Risk);
     const b = withThreatRelevance(a, threatId, "not_relevant");
+    act(() => w.rerender({ projects: [b], activeProject: b }));
+    expect(riskWrites(w)).toEqual([]);
+  });
+});
+
+// ==================== RELOAD FROM DISK (0.21 item 43) ====================
+
+describe("WorkspaceLayout — the Audit tab reloads the project from its file (item 43)", () => {
+  afterEach(() => {
+    h.openProjectFile = undefined;
+  });
+
+  it("no reload without a file or without the open-file function", () => {
+    mount(smoke({ filePath: "/w/s.tara.json" } as Partial<Project>), PhaseId.Audit);
+    expect(h.props.AuditTab.onReloadFromDisk).toBeUndefined();
+    h.openProjectFile = vi.fn(async () => {});
+    mount(smoke(), PhaseId.Audit);
+    expect(h.props.AuditTab.onReloadFromDisk).toBeUndefined();
+  });
+
+  it("opens the file again and stays on the Audit tab", async () => {
+    h.openProjectFile = vi.fn(async () => {});
+    const w = mount(smoke({ filePath: "/w/s.tara.json" } as Partial<Project>), PhaseId.Audit);
+    await act(async () => {
+      await h.props.AuditTab.onReloadFromDisk();
+    });
+    expect(h.openProjectFile).toHaveBeenCalledWith("/w/s.tara.json");
+    expect(w.setActivePhase).toHaveBeenCalledWith(PhaseId.Audit);
+  });
+
+  it("the reloaded project is a new baseline for the risk register follow", () => {
+    const a = smoke({ lastOpened: "2026-12-11T10:00:00.000Z" } as Partial<Project>);
+    const threatId = a.risks!.risks.find((r) => r.threatDisplayId === "P3-D-1")!.threatId;
+    const w = mount(a, PhaseId.Threats);
+    // the file as committed: another threats object, a new opening time
+    const b = { ...withThreatRelevance(a, threatId, "not_relevant"), lastOpened: "2026-12-11T11:00:00.000Z" } as Project;
     act(() => w.rerender({ projects: [b], activeProject: b }));
     expect(riskWrites(w)).toEqual([]);
   });

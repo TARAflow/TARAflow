@@ -50,6 +50,8 @@ import { createGitService } from "../services/git-service-renderer";
 import { credentialService } from "../services/credential-service-renderer";
 import type { Project } from "app/models/project-types";
 import { AuditVerifyPanel } from "./audit-verify-panel";
+import { DiscardChangesDialog } from "./discard-changes-dialog";
+import { restoreProjectFile } from "../services/audit-discard";
 import { runAcknowledge } from "../services/audit-acknowledge-flow";
 import { createIpcFileIO } from "../services/audit-git-adapters";
 import type { Finding } from "../services/verify/findings";
@@ -86,6 +88,7 @@ const AuditTabView: React.FC<AuditTabProps> = ({
   onUpdate,
   onDirtyChange,
   onVerificationsChange,
+  onReloadFromDisk,
 }) => {
   const { t } = useTranslation();
 
@@ -116,6 +119,13 @@ const AuditTabView: React.FC<AuditTabProps> = ({
 
   // Errors
   const [error, setError] = useState<string | null>(null);
+
+  // 0.21 item 43: the file has a committed state to restore (HEAD holds it).
+  const [hasCommittedState, setHasCommittedState] = useState(false);
+  const [showDiscardDialog, setShowDiscardDialog] = useState(false);
+  // After a discard the reloaded project arrives with a later render; the
+  // change list is detected again then.
+  const redetectRef = useRef(false);
 
   // "Last committed" label. Since the churn fix strips audit.lastCommitState
   // from the on-disk file, this is derived from git on open (path-scoped to the
@@ -403,6 +413,8 @@ const AuditTabView: React.FC<AuditTabProps> = ({
         );
       }
 
+      setHasCommittedState(previousProject !== null);
+
       // Detect changes against the real previous state
       let detectedChanges = diffService.detectChanges(
         project as Project,
@@ -515,6 +527,29 @@ const AuditTabView: React.FC<AuditTabProps> = ({
     },
     [validation.canCommit, hasChanges, commitMessageData],
   );
+
+  // ==================== DISCARD (0.21 item 43) ====================
+
+  /** Restore the file to HEAD and load the project again; error text or null. */
+  const handleDiscard = useCallback(async (): Promise<string | null> => {
+    const filePath = project.filePath;
+    if (!repoRootValue || !filePath || !onReloadFromDisk) return "Audit repo not bound";
+    // a pending save of the audit settings must not follow the reload
+    setIsDirty(false);
+    const res = await restoreProjectFile((args) => gitService.raw(args), repoRootValue, filePath);
+    if (!res.ok) return res.error;
+    redetectRef.current = true;
+    await onReloadFromDisk();
+    setShowDiscardDialog(false);
+    return null;
+  }, [project.filePath, repoRootValue, onReloadFromDisk, gitService]);
+
+  useEffect(() => {
+    if (!redetectRef.current) return;
+    redetectRef.current = false;
+    void detectChanges();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [project]);
 
   // ==================== HANDLERS ====================
 
@@ -770,9 +805,21 @@ const AuditTabView: React.FC<AuditTabProps> = ({
         onToggleDetail={() => setShowDetail(!showDetail)}
         onCommit={handleOpenCommit}
         onRefresh={handleRefresh}
+        {...(onReloadFromDisk && repoRootValue && project.filePath && hasCommittedState
+          ? { onDiscard: () => setShowDiscardDialog(true) }
+          : {})}
         showDetail={showDetail}
         currentBranch={currentBranch}
       />
+
+      {showDiscardDialog && repoRootValue && project.filePath && (
+        <DiscardChangesDialog
+          changes={changes}
+          fileLabel={repoRelativePath(repoRootValue, project.filePath)}
+          onCancel={() => setShowDiscardDialog(false)}
+          onConfirm={handleDiscard}
+        />
+      )}
 
       {/* Error Alert */}
       {error && (
