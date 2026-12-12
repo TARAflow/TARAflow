@@ -55,6 +55,7 @@ Mark each row: OK, or a deviation with a note (screenshot, finding text, console
 | GEN-14 | A project without an EN 50742 tag: switch the Safety Analysis on by hand, save, reopen. | It stays on. |
 | GEN-15 | Two projects open (A and B). In A move or rename a DFD element and switch to B within one second. Repeat with a risk, a hazard, the Overview description, an attack tree DSL edit, "Generate" in Threats, a Compliance statement. | Every change stays in A. B is unchanged. Save both and compare with `git diff` or a diff tool: no data of A in B. |
 | GEN-16 | Copy an example file in the file manager (`SmokeDetector.tara.json` → `SmokeDetector-copy.tara.json`). Open the original, change a value without saving, then open the copy. | Dialog "Same project as an open one" with both paths and the warning that the unsaved changes of the original are lost. *Cancel*: the original stays open with its change. *Open and replace*: the copy takes its place in the list. Opening the original file again while it is open: no dialog. |
+| GEN-17 | Packaged app (or `npm run build` + `dev:electron`) started **without network**; DevTools console. | Sidebar, phase tabs, Overview cards and the project dialogs look as before (Tailwind styles present); no message "cdn.tailwindcss.com should not be used in production"; no request to cdn.tailwindcss.com. The DFD editor needs network (draw.io) — expected. |
 
 ## DFD
 
