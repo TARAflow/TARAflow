@@ -88,6 +88,7 @@ Mark each row: OK, or a deviation with a note (screenshot, finding text, console
 | DFD-26 | DFD → "Describe DFD". | Section "Assets" is always there; in a new project it says "No assets yet — create one with “+” or link one in an element." |
 | DFD-27 | "+" in the Assets section → Name, Category → "Create". | The asset opens for editing, shows up in the Assets tab and in the asset graph ("Not in the DFD"). Esc or Cancel closes the input. Survives save and reopen. |
 | DFD-28 | Describe view → expand P-1. | Same security tabs as in the details panel. |
+| DFD-29 | DFD tab after a start: the editor loads; select an element (details panel follows), right-click a process → *Manage Assets…*, change and save the diagram, switch pages, export the image. | Everything works as before — draw.io messages are accepted only from https://embed.diagrams.net in the DFD iframe (review 2026-12-12). |
 
 ## Assets
 

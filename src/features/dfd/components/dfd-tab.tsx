@@ -58,6 +58,7 @@ import {
   type AssetGraphHazardLinking,
   type AssetGraphRegistry,
 } from "../asset-graph";
+import { DRAWIO_ORIGIN, isFromDrawio } from "../services/drawio-origin";
 import { DFDToolbar } from "./dfd-toolbar";
 import { AssetAssignmentDialog } from "./asset-assignment-dialog";
 import { COMPONENT_TAB, DFDDetailsPanel } from "./dfd-details-panel";
@@ -86,7 +87,7 @@ import { useElementFocusRequest, type ElementFocusRequest } from "../hooks/use-e
 
 // ==================== CONSTANTS ====================
 // "https://embed.diagrams.net/?embed=1&spin=1&proto=json&configure=1&noExitBtn=1&saveAndExit=0&noSaveBtn=1&libraries=1";
-const DRAWIO_BASE_URL = "https://embed.diagrams.net/?embed=1&spin=1&proto=json&plugins=1&configure=1&modified=1&noExitBtn=1&saveAndExit=0&noSaveBtn=1";
+const DRAWIO_BASE_URL = `${DRAWIO_ORIGIN}/?embed=1&spin=1&proto=json&plugins=1&configure=1&modified=1&noExitBtn=1&saveAndExit=0&noSaveBtn=1`;
 
 /** Stable empty list, so the model field contexts are not rebuilt on every render. */
 const EMPTY_LIST: readonly never[] = [];
@@ -567,8 +568,11 @@ export const DFDTab: React.FC<DFDTabProps> = ({
   // ==================== EFFECTS ====================
 
   // Listen for postMessage from draw.io plugin
+  const drawioFrameRef = editor.iframeRef;
   useEffect(() => {
     const handleMessage = (event: MessageEvent) => {
+      // only the draw.io editor in this tab's iframe (the plugin's messages)
+      if (!isFromDrawio(event, drawioFrameRef.current)) return;
       try {
         // Plugin Status (new!)
         if (event.data?.type === "TARAFLOW_PLUGIN_STATUS") {
@@ -606,7 +610,7 @@ export const DFDTab: React.FC<DFDTabProps> = ({
 
     window.addEventListener("message", handleMessage);
     return () => window.removeEventListener("message", handleMessage);
-  }, [assetAssignment]);
+  }, [assetAssignment, drawioFrameRef]);
 
   // Auto-save when switching view modes (flush debounced changes immediately)
   useEffect(() => {

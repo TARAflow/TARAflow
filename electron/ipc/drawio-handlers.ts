@@ -6,6 +6,7 @@
 // then, it's at least isolated here instead of living inline in main.ts.
 
 import { ipcMain } from "electron";
+import { isDrawioFrameUrl } from "../drawio-requests";
 // The scripts that run inside the draw.io frame live in .js files (lint and
 // syntax checks apply) and are read as text at build time (review finding 5).
 import pluginScript from "../drawio-scripts/plugin.js?raw";
@@ -27,11 +28,7 @@ export function registerDrawioHandlers() {
       );
 
       // Finde DrawIO iframe
-      const drawioFrame = frames.find(
-        (f) =>
-          f.url.includes("embed.diagrams.net") ||
-          f.url.includes("diagrams.net"),
-      );
+      const drawioFrame = frames.find((f) => isDrawioFrameUrl(f.url));
 
       if (!drawioFrame) {
         console.error("[Main] DrawIO frame not found");
