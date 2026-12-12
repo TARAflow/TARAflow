@@ -143,9 +143,17 @@ export const hazardService = {
     assets?: readonly AssetReference[],
   ): PhaseStatus {
     if (data.hazards.length === 0) return "not-started";
-    return hazardValidator.validate(data, assets).isComplete
-      ? "complete"
-      : "in-progress";
+    return this.phaseStatusOf(hazardValidator.validate(data, assets));
+  },
+
+  /**
+   * The Hazard phase status a validation of existing hazards stands for —
+   * the phase indicators use it so the tab shows the current validation,
+   * not the status stored in the file (manual test 0.21: an example showed
+   * "incomplete" with an empty findings panel).
+   */
+  phaseStatusOf(validation: Pick<HazardValidation, "isComplete">): PhaseStatus {
+    return validation.isComplete ? "complete" : "in-progress";
   },
 
   /** Stamps lastModified and packages the tab's onUpdate payload. */

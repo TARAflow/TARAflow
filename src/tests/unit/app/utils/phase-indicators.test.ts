@@ -86,6 +86,18 @@ describe("phase indicators", () => {
     expect(details[PhaseId.Hazard].at(-1)).toBe("… 2 more");
   });
 
+  it("Hazard: the status follows the current validation, not the stored one (manual test 0.21: \"incomplete\" with no finding)", () => {
+    const base = { phaseStatus: { ...stored, [PhaseId.Hazard]: "incomplete" as const }, info, dfdValidation: null, t };
+    const clean = phaseIndicators({ ...base, hazardValidation: { errors: [], warnings: [] }, hazardStatus: "complete" });
+    expect(clean.status[PhaseId.Hazard]).toBe("complete");
+    expect(clean.details[PhaseId.Hazard]).toBeUndefined();
+    const open = phaseIndicators({ ...base, hazardValidation: { errors: ["no protection target"], warnings: [] }, hazardStatus: "in-progress" });
+    expect(open.status[PhaseId.Hazard]).toBe("in-progress");
+    expect(open.details[PhaseId.Hazard]).toEqual(["no protection target"]);
+    // without a validation (phase not shown, no hazards) the stored status stays
+    expect(phaseIndicators({ ...base, hazardStatus: "complete" }).status[PhaseId.Hazard]).toBe("incomplete");
+  });
+
   it("ISO/SAE 21434: the TARA verification counts on the General phase — open a warning, failed an error, verified nothing (user 2026-10-30)", () => {
     const base = { phaseStatus: stored, info, dfdValidation: null, t };
     const open = phaseIndicators({ ...base, verification: { kind: "none", text: "Not verified yet — record the verification in the Audit tab." } });

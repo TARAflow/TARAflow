@@ -8,7 +8,7 @@ import { useMemo } from "react";
 import type { TFunction } from "i18next";
 import { EMPTY_PROJECT_TAGS, type AssetDataReference, type DFDReference } from "shared";
 import { verificationStatusText } from "features/overview";
-import { hazardValidator, hazardFindingLines } from "features/hazards";
+import { hazardValidator, hazardFindingLines, hazardService } from "features/hazards";
 import { dfdService, type DFDGraphAnalysisContext, type ValidationFinding } from "features/dfd";
 import { outdatedCatalog, projectGenerationDrift, NO_DRIFT, type ThreatProjectData } from "features/threats";
 import { openRiskReasonLines, openRiskReasons, riskFindingLines, riskFindings } from "features/risks";
@@ -125,6 +125,16 @@ export function usePhaseIndicators({
     return lines;
   }, [auditHints, t]);
 
+  // The Hazard tab's validation, only where the phase is shown.
+  const hazards = activeProject?.hazards;
+  const hazardCheck = useMemo(
+    () =>
+      activeProject?.info?.safetyRelevant && hazards?.hazards.length
+        ? hazardValidator.validate(hazards, assetDataRef?.assets)
+        : null,
+    [activeProject?.info?.safetyRelevant, hazards, assetDataRef],
+  );
+
   // ── One computation keyed by PhaseId (tabs + Overview phase progress) ────
   const indicators = useMemo(
     () =>
@@ -136,14 +146,9 @@ export function usePhaseIndicators({
             dfdStatus: dfdSavedValidation ? dfdService.phaseStatusOf(dfdSavedValidation) : undefined,
             componentFindings: componentFindings ?? null,
             sourceBindings: activeProject.sourceBindings ?? [],
-            // The Hazard tab's validation, only where the phase is shown.
-            hazardValidation:
-              activeProject.info?.safetyRelevant && activeProject.hazards?.hazards.length
-                ? hazardFindingLines(
-                    hazardValidator.validate(activeProject.hazards, assetDataRef?.assets).findings,
-                    t,
-                  )
-                : null,
+            // The Hazard tab's validation and the status it stands for, only where the phase is shown.
+            hazardValidation: hazardCheck ? hazardFindingLines(hazardCheck.findings, t) : null,
+            hazardStatus: hazardCheck ? hazardService.phaseStatusOf(hazardCheck) : undefined,
             riskValidation: activeProject.risks?.risks?.length
               ? (() => {
                   const lines = riskFindingLines(
@@ -168,7 +173,7 @@ export function usePhaseIndicators({
             t,
           })
         : null,
-    [activeProject, dfdSavedValidation, threatDriftCounts, threatCatalog, assetDataRef, verification, componentFindings, srslOpenRiskIds, t],
+    [activeProject, dfdSavedValidation, threatDriftCounts, threatCatalog, assetDataRef, hazardCheck, verification, componentFindings, srslOpenRiskIds, t],
   );
 
   return { threatDriftCounts, auditHintLines, indicators };

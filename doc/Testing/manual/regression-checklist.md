@@ -126,6 +126,7 @@ Mark each row: OK, or a deviation with a note (screenshot, finding text, console
 | HAZ-5 | Project without hazard findings. | No findings panel. |
 | HAZ-6 | Safety-relevant project with two function assets (one with SF-ID "SF-01" in its external safety reference, one named "Emergency stop"). Import an ISO 12100 sheet whose column "Safety function" says "SF-01" for one hazard, "SF-01; Emergency stop" for a second, "SF-99" for a third. | Notice above the table "3 barrier proposals …". *Review*: three checked lines (function ⊣ hazard, matched by SF-ID / name), "SF-99" listed under "No function asset …". Uncheck one, *Create 2 barriers*: the asset graph shows the two green ⊣ edges; the notice now says 1. *Not now* hides it; it is back after a new function asset with SF-ID "SF-99" (then 2). |
 | HAZ-7 | Asset graph or DFD asset panel: link a function asset to a physical asset (light curtain). | `implemented_by` is offered (not KERN); from the physical asset no `implements` is offered. After the function mitigates a hazard, threats of the element linked to the light curtain show the safety-function context (priority, threat dialog trace). |
+| HAZ-8 | Open `SmokeDetector.tara.json` as committed for 0.20 (Hazard status stored *incomplete*, no hazard finding). | The Hazard tab and the Overview's phase progress show the status of the current validation (complete), no exclamation mark; with a finding (a hazard without a protection target) the status is in progress and the finding is in the panel below the table — a click opens the hazard. |
 
 ## Threats
 
