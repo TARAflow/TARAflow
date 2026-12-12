@@ -352,6 +352,7 @@
       },
       "dialog": {
         "importedFrom": "Aus {{component}}: Name, Beschreibung, DFD-Verknüpfungen und die Schutzziele der Komponente sind hier schreibgeschützt. Impact, Schadensszenarien und weitere Ziele bewertet diese Maschine.",
+        "notes": "Notizen",
         "protectionStrength": "Schutzstärke:",
         "levelRationale": "Begründung (Abweichung)",
         "levelRationalePlaceholder": "Warum weicht diese Schutzstärke vom Systemvorschlag ab?",

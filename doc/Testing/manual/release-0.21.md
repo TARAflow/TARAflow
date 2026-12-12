@@ -39,7 +39,7 @@ Copy every file you open to a scratch folder and work on the copies — except i
 | # | Step | Expected |
 |---|---|---|
 | A.1 | Open a copy of `SmokeDetector.tara.json`. | The conversion dialog lists the step to v15 with its reason and the backup path. After *Convert and open* the backup `….tara.v14.backup.json` lies next to the file. |
-| A.2 | Assets tab: an asset that had one of the retired fields (exposure, location, portability, service type, role, domain, environmental hazard, uniqueness rationale). | Its notes end with lines `Retired in 0.21: <field> = <value>`; the form no longer shows the field. An asset that was marked as safety function has a task line to link the hazard it mitigates. |
+| A.2 | Assets tab: an asset that had one of the retired fields (exposure, location, portability, service type, role, domain, environmental hazard, uniqueness rationale). | Its notes (asset dialog, field *Notes*; also DFD tab → assets panel) end with lines `Retired in 0.21: <field> = <value>`; the form no longer shows the field. An asset that was marked as safety function has a task line to link the hazard it mitigates — in `SmokeDetector` the function assets FU-001 … FU-003. |
 | A.3 | Save, close, open again. | No conversion dialog; no "unsaved changes" prompt. |
 | A.4 | `npm run dump:results -- ../TARAflow_Examples --out /tmp/dump --compare doc/Testing/results-dump/0.20` | Every example DIFF: `project.schemaVersion 14 → 15`, added proposed mitigations / verifications, threats of the areas of section B replaced by more specific templates. In the examples no threat is gone or new — the changes are within threats (measured on the branch, 2026-12-11); EN 50742 projects add the source of their safety functions. |
 

@@ -848,6 +848,31 @@ export const AssetDialog: React.FC<AssetDialogProps> = ({
                     size="small"
                   />
                 </Grid>
+                {/* Notes (manual test 0.21: the conversion keeps retired
+                    values and the safety-function task as lines here — the
+                    dialog showed no notes, so they were invisible) */}
+                <Grid item xs={12}>
+                  <TextField
+                    label={t("tabs.assets.dialog.notes", { defaultValue: "Notes" })}
+                    value={editedAsset.properties?.notes ?? ""}
+                    onChange={(e) =>
+                      setEditedAsset({
+                        ...editedAsset,
+                        properties: {
+                          ...editedAsset.properties,
+                          notes: e.target.value,
+                        },
+                      })
+                    }
+                    disabled={!!editedAsset.importedFrom}
+                    inputProps={{ "data-testid": "asset-notes" }}
+                    fullWidth
+                    multiline
+                    minRows={2}
+                    maxRows={8}
+                    size="small"
+                  />
+                </Grid>
               </Grid>
             </Box>
 

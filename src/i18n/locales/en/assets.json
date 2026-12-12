@@ -352,6 +352,7 @@
       },
       "dialog": {
         "importedFrom": "From {{component}}: name, description, DFD links and the component's security goals are read-only here. Impact, damage scenarios and further goals are rated by this machine.",
+        "notes": "Notes",
         "protectionStrength": "Protection Strength:",
         "levelRationale": "Override Rationale",
         "levelRationalePlaceholder": "Why does this protection level differ from the system suggestion?",
