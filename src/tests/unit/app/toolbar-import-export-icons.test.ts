@@ -24,7 +24,8 @@ function tsxFiles(dir: string): string[] {
 function aliases(): Array<{ file: string; icon: string; alias: "ImportIcon" | "ExportIcon" }> {
   return tsxFiles(join(ROOT, "src")).flatMap((file) =>
     [...readFileSync(file, "utf8").matchAll(/\b(\w+) as (ImportIcon|ExportIcon)\b/g)].map((m) => ({
-      file: file.slice(ROOT.length + 1),
+      // posix separators: on Windows `join` yields backslashes (CI 2026-12-14)
+      file: file.slice(ROOT.length + 1).replace(/\\/g, "/"),
       icon: m[1],
       alias: m[2] as "ImportIcon" | "ExportIcon",
     })),
