@@ -9,7 +9,7 @@ import { Box, Button, IconButton, Tooltip, Divider, Chip, Typography } from "@mu
 import {
   Add as AddIcon,
   Settings as SettingsIcon,
-  FileDownload as ImportIcon,
+  Upload as ImportIcon,
 } from "@mui/icons-material";
 
 import type { HazardValidation } from "../services/hazard-validator";

@@ -536,9 +536,13 @@ export const ThreatEvalDialog: React.FC<ThreatEvalDialogProps> = ({
 
   // ── Navigation ────────────────────────────────────────────────────────────
 
-  const navigateTo = (index: number) => {
+  // skipAutoSave: the caller has just saved the threat (a decision) — the
+  // dialog's state still holds the old relevance until the next render, so
+  // an auto-save here wrote the threat again without the decision, and that
+  // second save won (customer report 2026-12-14).
+  const navigateTo = (index: number, { skipAutoSave = false }: { skipAutoSave?: boolean } = {}) => {
     // Auto-save current if dirty
-    if (!readOnly && local && currentThreat && isDirtyState(local, currentThreat)) {
+    if (!skipAutoSave && !readOnly && local && currentThreat && isDirtyState(local, currentThreat)) {
       onSave(currentThreat.id, buildUpdates());
     }
     setCurrentIndex(index);
@@ -550,10 +554,10 @@ export const ThreatEvalDialog: React.FC<ThreatEvalDialogProps> = ({
 
   // Advance to the next open threat — this element / flow first, then on
   // through the list; if none remains, close.
-  const navigateNextUnrated = () => {
+  const navigateNextUnrated = (options?: { skipAutoSave?: boolean }) => {
     const next = nextOpenIndex(sortedThreats, currentIndex);
     if (next !== -1) {
-      navigateTo(next);
+      navigateTo(next, options);
     } else {
       onClose();
     }
@@ -600,11 +604,13 @@ export const ThreatEvalDialog: React.FC<ThreatEvalDialogProps> = ({
     }
     setRelevanceError(null);
     isProcessing.current = true;
+    // one save: the decision together with the dialog's edits (note, text,
+    // measures) — not a second one from the old state when moving on
     saveCurrentThreat({
       relevance: rel,
       relevanceOverridden: isoMode && rel !== assetDerived,
     });
-    navigateNextUnrated();
+    navigateNextUnrated({ skipAutoSave: true });
     setTimeout(() => {
       isProcessing.current = false;
     }, 300);
