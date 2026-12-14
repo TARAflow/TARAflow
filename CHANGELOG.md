@@ -1,3 +1,16 @@
+## [0.20.4-beta] - 2026-12-14
+
+Two fixes from user feedback. No new project schema (still 14); results unchanged.
+
+### Fixed
+- **Threat decision lost:** *Dismiss*, *Uncertain* or *Confirm* on a threat whose note,
+  text or measures had been edited left it unrated — moving to the next threat saved it a
+  second time from the dialog's old state, and that save won. A decision is now one save
+  with the new relevance and the edits.
+- **Import and export icons:** in the DFD toolbar they were the wrong way round, and the
+  Hazard toolbar's import showed a download arrow. Import is an upload arrow, export a
+  download arrow in every tab.
+
 ## [0.20.3-beta] - 2026-12-04
 
 Security updates of the build tools and the guide for building a TARAflow project with an AI
