@@ -89,6 +89,19 @@ regeneration (see the upgrade notes).
   kept as a line in the notes (*Retired in 0.21: …*), a safety-function mark becomes a task
   line; a recorded TARA verification stays valid.
 
+### Security
+- **No code from the internet in the app window:** Tailwind came from `cdn.tailwindcss.com`
+  at run time, also in the installed app — code from a CDN ran next to the bridge to files,
+  git and signing, and without network the styles were missing. Tailwind is now part of the
+  build.
+- **Content Security Policy** for the app window: scripts only from the app itself, no
+  `eval`, no inline scripts; draw.io only as the DFD editor's frame from
+  `https://embed.diagrams.net`. The development console no longer warns about an insecure
+  policy.
+- **draw.io messages** are accepted only from `https://embed.diagrams.net` and the DFD
+  editor's own frame (before: any origin containing "diagrams.net"); the main process
+  injects its scripts only into that frame.
+
 ### Fixed
 - A DFD save that changed only properties left the analysis graph on the old values until
   the next topology change or reload.
@@ -99,6 +112,16 @@ regeneration (see the upgrade notes).
 - A nested component import turned the inner instance's case into plain references.
 - Texts of the Threats toolbar, the strategy indicator and the attack tree table were
   English in the German UI.
+- **Threat decision lost:** Dismiss, Uncertain or Confirm on a threat whose note, text or
+  measures had been edited left it unrated (the move to the next threat saved it again
+  from the old state). Also in 0.20.3.
+- **Import and export icons** in the DFD toolbar were the wrong way round; the Hazard
+  toolbar's import showed a download arrow. Import is an upload arrow, export a download
+  arrow in every tab. Also in 0.20.3.
+- The Hazard phase showed *incomplete* without any finding when the file stored an older
+  status — the phase now shows the status of the current validation.
+- The asset dialog had no notes field, so the *Retired in 0.21* lines and the
+  safety-function task were visible only in the DFD tab's asset panel.
 
 ### Upgrade notes
 1. Open each project once: it is converted to schema 15 (backup next to it); afterwards
