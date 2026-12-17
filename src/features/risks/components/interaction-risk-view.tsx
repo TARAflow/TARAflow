@@ -174,7 +174,10 @@ export const InteractionRiskView: React.FC<InteractionRiskViewProps> = ({
       {getTopRiskLevels(risks).map((lvl) => (
         <Chip
           key={lvl.label}
-          label={`${lvl.label} ×${lvl.count}`}
+          label={`${t(
+                        `risks.scales.impact.${lvl.label.toLowerCase().replace(/ /g, "_")}`,
+                        { defaultValue: lvl.label },
+                      )} ×${lvl.count}`}
           size="small"
           sx={{
             height: 18,

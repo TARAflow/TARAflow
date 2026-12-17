@@ -1069,7 +1069,9 @@ const RiskConfigDialogBody: React.FC<RiskConfigDialogProps> = ({
                         />
                         {isLast ? (
                           <Typography variant="caption" color="text.secondary">
-                            {"R > prev (no upper bound)"}
+                            {t("tabs.risks.config.noUpperBound", {
+                              defaultValue: "R > prev (no upper bound)",
+                            })}
                           </Typography>
                         ) : (
                           <>
@@ -1153,7 +1155,7 @@ const RiskConfigDialogBody: React.FC<RiskConfigDialogProps> = ({
                           alignSelf: "center",
                         }}
                       >
-                        Impact →
+                        {t("tabs.risks.matrix.impact", { defaultValue: "Impact" })} →
                       </Typography>
                       <Box>
                         <Box sx={{ display: "flex", ml: `${cellSize}px` }}>
@@ -1228,7 +1230,10 @@ const RiskConfigDialogBody: React.FC<RiskConfigDialogProps> = ({
                           sx={{ display: "flex", ml: `${cellSize}px`, mt: 0.5 }}
                         >
                           <Typography variant="caption" color="text.secondary">
-                            Likelihood →
+                            {t("tabs.risks.matrix.likelihood", {
+                              defaultValue: "Likelihood",
+                            })}{" "}
+                            →
                           </Typography>
                         </Box>
                       </Box>
@@ -1322,10 +1327,22 @@ const RiskConfigDialogBody: React.FC<RiskConfigDialogProps> = ({
                                 fontSize: "0.8rem",
                               }}
                             >
-                              <div>0.5 - 1.49 → Low</div>
-                              <div>1.5 - 2.49 → Medium</div>
-                              <div>2.5 - 3.49 → High</div>
-                              <div>3.5 - 4.00 → Critical</div>
+                              <div>
+                                {"0.5 - 1.49 → "}
+                                {t("risks.scales.impact.low", { defaultValue: "Low" })}
+                              </div>
+                              <div>
+                                {"1.5 - 2.49 → "}
+                                {t("risks.scales.impact.medium", { defaultValue: "Medium" })}
+                              </div>
+                              <div>
+                                {"2.5 - 3.49 → "}
+                                {t("risks.scales.impact.high", { defaultValue: "High" })}
+                              </div>
+                              <div>
+                                {"3.5 - 4.00 → "}
+                                {t("risks.scales.impact.critical", { defaultValue: "Critical" })}
+                              </div>
                             </Box>
                           </Box>
                         }
@@ -1377,10 +1394,22 @@ const RiskConfigDialogBody: React.FC<RiskConfigDialogProps> = ({
                                 fontSize: "0.8rem",
                               }}
                             >
-                              <div>0.01 - 1.00 → Low</div>
-                              <div>1.01 - 2.00 → Medium</div>
-                              <div>2.01 - 3.00 → High</div>
-                              <div>3.01 - 4.00 → Critical</div>
+                              <div>
+                                {"0.01 - 1.00 → "}
+                                {t("risks.scales.impact.low", { defaultValue: "Low" })}
+                              </div>
+                              <div>
+                                {"1.01 - 2.00 → "}
+                                {t("risks.scales.impact.medium", { defaultValue: "Medium" })}
+                              </div>
+                              <div>
+                                {"2.01 - 3.00 → "}
+                                {t("risks.scales.impact.high", { defaultValue: "High" })}
+                              </div>
+                              <div>
+                                {"3.01 - 4.00 → "}
+                                {t("risks.scales.impact.critical", { defaultValue: "Critical" })}
+                              </div>
                             </Box>
                           </Box>
                         }
@@ -1792,8 +1821,14 @@ const RiskConfigDialogBody: React.FC<RiskConfigDialogProps> = ({
                         )
                       }
                     >
-                      <MenuItem value="likelihood">Likelihood</MenuItem>
-                      <MenuItem value="impact">Impact</MenuItem>
+                      <MenuItem value="likelihood">
+                        {t("tabs.risks.matrix.likelihood", {
+                          defaultValue: "Likelihood",
+                        })}
+                      </MenuItem>
+                      <MenuItem value="impact">
+                        {t("tabs.risks.matrix.impact", { defaultValue: "Impact" })}
+                      </MenuItem>
                     </Select>
                   </FormControl>
                   <Box sx={{ flexGrow: 1 }} />

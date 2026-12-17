@@ -212,14 +212,20 @@ export const AssetAssignmentDialog: React.FC<AssetAssignmentDialogProps> = ({
       <DialogTitle>
         <Box>
           <Typography variant="h6" gutterBottom>
-            Manage Assets
+            {t("tabs.dfd.assetAssignment.title", {
+              defaultValue: "Manage Assets",
+            })}
           </Typography>
           <Box sx={{ display: "flex", gap: 1, alignItems: "center" }}>
             <Typography variant="body2" color="text.secondary">
-              Element: <strong>{elementLabel || elementId}</strong>
+              {t("tabs.dfd.assetAssignment.elementLabel", { defaultValue: "Element:" })}{" "}
+              <strong>{elementLabel || elementId}</strong>
             </Typography>
             <Chip
-              label={elementType || "unknown"}
+              label={
+                elementType ||
+                t("tabs.dfd.assetAssignment.unknownType", { defaultValue: "unknown" })
+              }
               size="small"
               variant="outlined"
             />
@@ -231,8 +237,13 @@ export const AssetAssignmentDialog: React.FC<AssetAssignmentDialogProps> = ({
         {!canAssignAssets ? (
           <Box sx={{ textAlign: "center", py: 4 }}>
             <Typography color="text.secondary">
-              Elements of type <strong>{elementType}</strong> cannot have assets
-              assigned.
+              {t("tabs.dfd.assetAssignment.notAssignableBefore", {
+                defaultValue: "Elements of type",
+              })}{" "}
+              <strong>{elementType}</strong>{" "}
+              {t("tabs.dfd.assetAssignment.notAssignableAfter", {
+                defaultValue: "cannot have assets assigned.",
+              })}
             </Typography>
           </Box>
         ) : (
@@ -240,7 +251,9 @@ export const AssetAssignmentDialog: React.FC<AssetAssignmentDialogProps> = ({
             <TextField
               fullWidth
               size="small"
-              placeholder="Search assets..."
+              placeholder={t("tabs.dfd.assetAssignment.searchPlaceholder", {
+                defaultValue: "Search assets...",
+              })}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               InputProps={{
@@ -255,7 +268,9 @@ export const AssetAssignmentDialog: React.FC<AssetAssignmentDialogProps> = ({
 
             <Box sx={{ mb: 2, display: "flex", alignItems: "center", gap: 1 }}>
               <Typography variant="body2" color="text.secondary">
-                Assigned:
+                {t("tabs.dfd.assetAssignment.assigned", {
+                  defaultValue: "Assigned:",
+                })}
               </Typography>
               <Chip
                 label={assignedCount}
@@ -264,7 +279,7 @@ export const AssetAssignmentDialog: React.FC<AssetAssignmentDialogProps> = ({
               />
               {hasChanges && (
                 <Chip
-                  label="Modified"
+                  label={t("tabs.dfd.assetAssignment.modified", { defaultValue: "Modified" })}
                   size="small"
                   color="warning"
                   variant="outlined"
@@ -278,8 +293,10 @@ export const AssetAssignmentDialog: React.FC<AssetAssignmentDialogProps> = ({
               <Box sx={{ textAlign: "center", py: 4 }}>
                 <Typography color="text.secondary">
                   {searchQuery
-                    ? "No assets match your search"
-                    : "No assets available"}
+                    ? t("tabs.dfd.assetAssignment.noMatch", {
+                        defaultValue: "No assets match your search",
+                      })
+                    : t("tabs.dfd.assetAssignment.noAssets", { defaultValue: "No assets available" })}
                 </Typography>
               </Box>
             ) : (
@@ -316,7 +333,12 @@ export const AssetAssignmentDialog: React.FC<AssetAssignmentDialogProps> = ({
                         </ListItemIcon>
                         <ListItemText
                           primary={asset.name}
-                          secondary={asset.description || "No description"}
+                          secondary={
+                            asset.description ||
+                            t("tabs.dfd.assetAssignment.noDescription", {
+                              defaultValue: "No description",
+                            })
+                          }
                           primaryTypographyProps={{
                             fontWeight: assigned ? 600 : 400,
                           }}
@@ -329,10 +351,12 @@ export const AssetAssignmentDialog: React.FC<AssetAssignmentDialogProps> = ({
                           sx={{ pl: 9, pr: 2, pb: 1, display: "flex", gap: 1 }}
                         >
                           <FormControl size="small" sx={{ minWidth: 130 }}>
-                            <InputLabel>Group</InputLabel>
+                            <InputLabel>
+                              {t("tabs.dfd.assetAssignment.group", { defaultValue: "Group" })}
+                            </InputLabel>
                             <Select
                               value={config.assetGroup}
-                              label="Group"
+                              label={t("tabs.dfd.assetAssignment.group", { defaultValue: "Group" })}
                               onClick={(e) => e.stopPropagation()}
                               onChange={(e) =>
                                 handleGroupChange(
@@ -350,10 +374,12 @@ export const AssetAssignmentDialog: React.FC<AssetAssignmentDialogProps> = ({
                           </FormControl>
 
                           <FormControl size="small" sx={{ minWidth: 160 }}>
-                            <InputLabel>Relation</InputLabel>
+                            <InputLabel>
+                              {t("tabs.dfd.assetAssignment.relation", { defaultValue: "Relation" })}
+                            </InputLabel>
                             <Select
                               value={config.relationType}
-                              label="Relation"
+                              label={t("tabs.dfd.assetAssignment.relation", { defaultValue: "Relation" })}
                               onClick={(e) => e.stopPropagation()}
                               onChange={(e) =>
                                 handleRelationTypeChange(
@@ -385,13 +411,18 @@ export const AssetAssignmentDialog: React.FC<AssetAssignmentDialogProps> = ({
       </DialogContent>
 
       <DialogActions sx={{ px: 3, py: 2 }}>
-        <Button onClick={onClose}>Cancel</Button>
+        <Button onClick={onClose}>
+          {t("tabs.dfd.assetAssignment.cancel", { defaultValue: "Cancel" })}
+        </Button>
         <Button
           onClick={handleSave}
           variant="contained"
           disabled={!hasChanges || !canAssignAssets}
         >
-          Save ({assignedCount})
+          {t("tabs.dfd.assetAssignment.save", {
+            defaultValue: "Save ({{assigned}})",
+            assigned: assignedCount,
+          })}
         </Button>
       </DialogActions>
     </Dialog>

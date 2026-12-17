@@ -40,7 +40,11 @@
       "signerManifestEmpty": "Signing is enabled but the signer manifest is empty. Add yourself as a signer first (Config → Signers).",
       "signerNotAuthorized": "Your author email ({{email}}) is not authorized in the committed signer manifest. Add your key under this email (Config → Signers) and commit the manifest.",
       "commit": "Commit",
-      "committing": "Committing..."
+      "committing": "Committing...",
+      "customBranchRequired": "Custom branch name is required",
+      "invalidBranchName": "Invalid branch name. Use only alphanumeric characters, hyphens, and slashes.",
+      "customRound": "(custom)",
+      "reviewerPlaceholder": "Enter reviewer name"
     },
     "config": {
       "verificationMaxAgeDays": "Verification counts as outdated after (days)",
@@ -97,6 +101,14 @@
       "committedAs": "committed as \"{{label}}\"",
       "customRoundsHelp": "One label in the wording you choose. It is shown and committed exactly as typed — never translated.",
       "customRoundPlaceholder": "Round name",
+      "authorRequired": "Author name and email are required",
+      "pickSigningKeyTitle": "Select SSH signing key",
+      "pickAuthKeyTitle": "Select SSH key",
+      "pickSignerPubkeyTitle": "Select signer public key (.pub)",
+      "pickButton": "Select",
+      "filterSshPublicKeys": "SSH public keys",
+      "filterAllFiles": "All files",
+      "recommended": "(recommended)",
       "signing": {
         "section": "Commit Signing",
         "help": "Sign audit commits cryptographically so their authenticity can be verified.",
@@ -121,7 +133,8 @@
         "maintainerAdd": "Grant maintainer role (may change the manifest)",
         "maintainerFirst": "Maintainer (required for the first signer)",
         "noMaintainer": "This manifest has no maintainer — no one can change it. Promote a signer to maintainer.",
-        "fixMaintainer": "Make me maintainer"
+        "fixMaintainer": "Make me maintainer",
+        "remove": "remove signer"
       }
     },
     "diff": {
@@ -149,6 +162,23 @@
     },
     "warnings": {
       "notConfigured": "Git configuration incomplete. Please configure Git settings before committing."
+    },
+    "errors": {
+      "gitInitFailed": "Failed to initialize Git. Make sure Git is installed.",
+      "gitInitFailedRepo": "Failed to initialize Git. Make sure Git is installed and the audit repo is selected.",
+      "gitRepoInitFailed": "Failed to initialize Git repository",
+      "detectChangesFailed": "Failed to detect changes",
+      "cannotCommit": "Cannot commit: Configuration incomplete or no changes detected",
+      "repoNotBound": "Audit repo not bound",
+      "saveConfigFailed": "Failed to save configuration",
+      "stageFailed": "Failed to stage changes",
+      "createBranchFailed": "Failed to create branch",
+      "checkoutBranchFailed": "Failed to checkout branch",
+      "commitFailed": "Commit failed",
+      "pushFailedAfterCommit": "Commit succeeded, but push failed: {{error}}",
+      "verifyUnavailable": "No audit repo or anchor available to verify.",
+      "verifyFailed": "Verification failed to run.",
+      "readSignerManifestFailed": "Failed to read signer manifest"
     },
     "toolbar": {
       "configure": "Git Configuration",

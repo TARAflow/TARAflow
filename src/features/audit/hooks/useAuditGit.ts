@@ -10,6 +10,7 @@
 // signCommit) — the per-commit toggle is now threaded end-to-end.
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { createGitService } from "../services/git-service-renderer";
 import {
   runCommitFlow,
@@ -28,6 +29,7 @@ export function useAuditGit(config: AuditConfig) {
   const [branches, setBranches] = useState<BranchInfo[]>([]);
   const [isGitInitialized, setIsGitInitialized] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const { t } = useTranslation();
 
   const refreshBranches = useCallback(async () => {
     const branch = await gitService.getCurrentBranch();
@@ -52,7 +54,12 @@ export function useAuditGit(config: AuditConfig) {
       if (!(await gitService.isRepository())) {
         const init = await gitService.initRepository();
         if (!init.success) {
-          setError(init.error ?? "Failed to initialize Git repository");
+          setError(
+            init.error ??
+              t("audit.errors.gitRepoInitFailed", {
+                defaultValue: "Failed to initialize Git repository",
+              }),
+          );
           return;
         }
       }
@@ -64,10 +71,13 @@ export function useAuditGit(config: AuditConfig) {
       }
     } catch (err) {
       setError(
-        "Failed to initialize Git. Make sure Git is installed and the audit repo is selected.",
+        t("audit.errors.gitInitFailedRepo", {
+          defaultValue:
+            "Failed to initialize Git. Make sure Git is installed and the audit repo is selected.",
+        }),
       );
     }
-  }, [gitService, refreshBranches, config.remoteUrl]);
+  }, [gitService, refreshBranches, config.remoteUrl, t]);
 
   useEffect(() => {
     initialize();

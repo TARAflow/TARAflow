@@ -88,7 +88,9 @@ export const MitigationCoverageBadge: React.FC<MitigationCoverageBadgeProps> = (
             ))}
             {uncoveredDetails.map((d) => (
               <Typography key={d.property} variant="caption" display="block">
-                ✗ {d.property} → expected {String(d.expectedValue)}
+                ✗ {d.property} →{" "}
+                {t("mitigation.coverage.expected", { defaultValue: "expected" })}{" "}
+                {String(d.expectedValue)}
               </Typography>
             ))}
           </Box>

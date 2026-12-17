@@ -119,7 +119,13 @@ export const AttackTreeToolbar: React.FC<AttackTreeToolbarProps> = ({
       }}
     >
       {/* DFD Preview Toggle */}
-      <Tooltip title={showDfdPreview ? "Hide DFD Preview" : "Show DFD Preview"}>
+      <Tooltip
+        title={
+          showDfdPreview
+            ? t("common.hideDFD", { defaultValue: "Hide DFD Preview" })
+            : t("common.showDFD", { defaultValue: "Show DFD Preview" })
+        }
+      >
         <IconButton
           onClick={onToggleDfdPreview}
           size="small"
@@ -144,7 +150,11 @@ export const AttackTreeToolbar: React.FC<AttackTreeToolbarProps> = ({
           </Tooltip>
         </ToggleButton>
         <ToggleButton value="editor" disabled={!hasTrees}>
-          <Tooltip title="Editor">
+          <Tooltip
+            title={t("attacktree:tabs.attacktree.detail.editorView", {
+              defaultValue: "Editor",
+            })}
+          >
             <TreeIcon fontSize="small" />
           </Tooltip>
         </ToggleButton>
@@ -264,7 +274,11 @@ export const AttackTreeToolbar: React.FC<AttackTreeToolbarProps> = ({
         completeAssets !== undefined &&
         totalAssets !== undefined && (
           <Chip
-            label={`${completeAssets}/${totalAssets} Assets`}
+            label={t("attacktree:tabs.attacktree.toolbar.assetsCoverage", {
+              complete: completeAssets,
+              total: totalAssets,
+              defaultValue: "{{complete}}/{{total}} Assets",
+            })}
             size="small"
             color={completeAssets === totalAssets ? "success" : "warning"}
           />

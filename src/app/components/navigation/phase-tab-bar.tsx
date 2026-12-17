@@ -2,10 +2,23 @@ import React, { useMemo } from "react";
 import { Project } from "../../models/project-types";
 import { PHASES, PhaseStatus, PhaseDefinition } from "shared";
 import { Tooltip } from "@mui/material";
+import { useTranslation } from "react-i18next";
 import { PhaseTab } from "./phase-tab";
 import { LanguageSwitcher } from "i18n";
 import { PhaseId } from "../../models/phase-types";
 import type { PhaseIndicators } from "../../utils/phase-indicators";
+
+/** i18n keys of the phase tab names (phases.tab.*); PHASES' labels are the English defaults. */
+const PHASE_TAB_KEY: Partial<Record<number, string>> = {
+  [PhaseId.General]: "general",
+  [PhaseId.Hazard]: "hazard",
+  [PhaseId.DFD]: "dfd",
+  [PhaseId.Assets]: "assets",
+  [PhaseId.Threats]: "threats",
+  [PhaseId.AttackTree]: "attackTree",
+  [PhaseId.Risk]: "risk",
+  [PhaseId.Documentation]: "docs",
+};
 
 // ==================== DEFAULT PHASE STATUS ====================
 
@@ -54,6 +67,7 @@ export const PhaseTabs: React.FC<PhaseTabsProps> = ({
   auditHints = [],
   complianceAvailable = false,
 }) => {
+  const { t } = useTranslation();
   const phaseStatus = indicators?.status ?? project?.phaseStatus ?? DEFAULT_PHASE_STATUS;
   // Safety gating: the Hazard phase only appears when safety relevance is on
   const safetyRelevant = project?.info?.safetyRelevant ?? false;
@@ -73,13 +87,16 @@ export const PhaseTabs: React.FC<PhaseTabsProps> = ({
 
     return sorted.map(
       (phase, index): PhaseDefinition & { displayLabel: string } => {
+        // the names in the UI language (manual test 0.21: they stayed English)
+        const key = PHASE_TAB_KEY[phase.id];
         if (phase.id === 0) {
-          return { ...phase, displayLabel: phase.label };
+          return { ...phase, displayLabel: key ? t(`phases.tab.${key}`, { defaultValue: phase.label }) : phase.label };
         }
-        return { ...phase, displayLabel: `${index} - ${phase.shortLabel}` };
+        const name = key ? t(`phases.tab.${key}`, { defaultValue: phase.shortLabel }) : phase.shortLabel;
+        return { ...phase, displayLabel: `${index} - ${name}` };
       },
     );
-  }, [safetyRelevant]);
+  }, [safetyRelevant, t]);
 
   // Badges on the tabs: General (missing project information, the TARA
   // verification under ISO/SAE 21434), the Hazard validation (user 2026-10-30), the DFD's
@@ -140,7 +157,7 @@ export const PhaseTabs: React.FC<PhaseTabsProps> = ({
                   : "text-gray-600 hover:text-gray-900 hover:bg-gray-50"
               }`}
             >
-              🛡 Compliance
+              🛡 {t("phases.entry.compliance", { defaultValue: "Compliance" })}
             </button>
           )}
           <button
@@ -151,7 +168,7 @@ export const PhaseTabs: React.FC<PhaseTabsProps> = ({
                 : "text-gray-600 hover:text-gray-900 hover:bg-gray-50"
             }`}
           >
-            🔍 Audit
+            🔍 {t("phases.entry.audit", { defaultValue: "Audit" })}
             {auditHints.length > 0 && (
               <Tooltip
                 title={auditHints.join("\n")}
@@ -177,7 +194,7 @@ export const PhaseTabs: React.FC<PhaseTabsProps> = ({
                 : "text-gray-600 hover:text-gray-900 hover:bg-gray-50"
             }`}
           >
-            🔗 Integration
+            🔗 {t("phases.entry.integration", { defaultValue: "Integration" })}
           </button>
 
           <LanguageSwitcher variant="dropdown" />

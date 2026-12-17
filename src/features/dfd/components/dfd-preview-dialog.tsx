@@ -56,7 +56,7 @@ export const DFDPreviewDialog: React.FC<DFDPreviewDialogProps> = ({
           >
             <img
               src={previewImage}
-              alt="DFD Preview"
+              alt={t('tabs.dfd.preview.title', { defaultValue: 'DFD Preview' })}
               style={{ 
                 maxWidth: '100%', 
                 maxHeight: '60vh', 

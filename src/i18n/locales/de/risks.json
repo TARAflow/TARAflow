@@ -131,6 +131,8 @@
         "safetyRelevant": "Safety",
         "safetyRelevantTooltip": "EN-50742-relevant: auf einem Interface oder Datenfluss der Safety-Zone / auf einem Pfad zu einer Safety-Funktion",
         "safetyRelevantYes": "safety",
+        "factorBreakdown": "Faktorenaufschlüsselung",
+        "notSafetyRelevant": "nicht safety-relevant",
         "srslPending": "Noch nicht bestimmt (kein Exposure-Anker oder keine Severity)",
         "feasibility": "Angriffsmöglichkeit",
         "riskValue": "Risiko (1–5)",
@@ -236,6 +238,18 @@
         "overallRisk": "Gesamtrisiko",
         "residualRisk": "Restrisiko",
         "copyFromBefore": "Von Vorher kopieren",
+        "linkedAssets": "Assets",
+        "riskScore": "Risiko-Score",
+        "scope": {
+          "label": "Gilt für:",
+          "overridden": "(überschrieben)",
+          "source": "Sender",
+          "sourceTooltip": "Gilt für das sendende Element (Quellprozess oder externe Entität)",
+          "target": "Empfänger",
+          "targetTooltip": "Gilt für das empfangende Element (Zielprozess oder externe Entität)",
+          "channel": "Kanal",
+          "channelTooltip": "Gilt für den Datenfluss-Kanal selbst"
+        },
         "selectedMitigations": "Ausgewählte Massnahmen",
         "mitigationStatus": "Status:",
         "mitigationPlaceholder": "Massnahme beschreiben...",
@@ -421,6 +435,7 @@
         "roundingCeil": "Konservativ",
         "roundingCeilTitle": "Konservative Rundung (Math.ceil)",
         "roundingCeilDesc": "Rundet immer auf die höhere Risikostufe auf",
+        "noUpperBound": "R > vorherige (keine Obergrenze)",
         "assetImpact": "Asset-Auswirkung",
         "useAssetImpact": "Auswirkung aus Asset-Tab-Daten vorausfüllen",
         "useAssetImpactDesc": "Auswirkungsfaktoren werden aus verknüpften Asset-Kriterien vorausgefüllt (1:1-Zuordnung per ID). Der Analyst kann jeden Wert überschreiben — ein «Überschrieben»-Chip markiert Werte, die vom abgeleiteten Wert abweichen.",
@@ -471,6 +486,7 @@
         "showingBefore": "Vor der Massnahme",
         "showingAfter": "Nach der Massnahme (wo bewertet)",
         "mitigationProgress": "Massnahmenfortschritt",
+        "wontFix": "Wird nicht umgesetzt",
         "rated": "bewertet"
       },
       "status": {
@@ -584,6 +600,10 @@
         "rejectedByTicket": "Ticket {{key}} geschlossen als {{resolution}}",
         "rejectionPlaceholder": "Begründung, warum diese Massnahme nicht umgesetzt wird...",
         "rejectionRequired": "Für Audit erforderlich",
+        "openLink": "Link öffnen",
+        "customMitigation": "Eigene Massnahme",
+        "previous": "Vorheriges Risiko",
+        "next": "Nächstes Risiko",
         "verifications": "Verifikationen (zur Testreferenz)"
       },
       "residual": {
@@ -825,6 +845,9 @@
       },
       "verified": {
         "label": "Verifiziert"
+      },
+      "partial": {
+        "label": "Teilweise"
       },
       "rejected": {
         "label": "Abgelehnt"

@@ -207,7 +207,9 @@ export const ThreatConfigDialog: React.FC<ThreatConfigDialogProps> = ({
                     defaultValue: "Mitre ATT&CK",
                   })}{" "}
                   <Chip
-                    label="Phase E1"
+                    label={t("tabs.threats.config.phaseE1", {
+                      defaultValue: "Phase E1",
+                    })}
                     size="small"
                     variant="outlined"
                     sx={{ height: 16, fontSize: 9 }}
@@ -239,7 +241,9 @@ export const ThreatConfigDialog: React.FC<ThreatConfigDialogProps> = ({
                     defaultValue: "LLM Enrichment",
                   })}{" "}
                   <Chip
-                    label="Phase E2"
+                    label={t("tabs.threats.config.phaseE2", {
+                      defaultValue: "Phase E2",
+                    })}
                     size="small"
                     variant="outlined"
                     sx={{ height: 16, fontSize: 9 }}

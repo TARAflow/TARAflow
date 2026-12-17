@@ -1,6 +1,7 @@
 {
   "tabs": {
     "assets": {
+      "linkQualifier": "qualifier: {{qualifier}}",
       "deleteWithInstance": "Removed with its component instance (delete the instance in the DFD)",
       "title": "Assets Management",
       "description": "Define and manage your system assets here.",
@@ -351,6 +352,23 @@
         "supply_chain": "Supply Chain"
       },
       "dialog": {
+        "leadTimeOption": {
+          "lt3m": "<3 months — low",
+          "m3to6": "3–6 months — medium",
+          "m6to12": "6–12 months — high",
+          "gt12m": ">12 months — critical"
+        },
+        "vendorOption": {
+          "multiVendor": "Multi-vendor",
+          "limited": "Limited suppliers",
+          "singleSource": "Single source"
+        },
+        "spareOption": {
+          "onSite": "On-site spare",
+          "supplier": "Orderable from supplier",
+          "none": "No spare available"
+        },
+        "hvaLeadTimeNotePlaceholder": "e.g. 18–24 months, ASML allocation queue",
         "importedFrom": "From {{component}}: name, description, DFD links and the component's security goals are read-only here. Impact, damage scenarios and further goals are rated by this machine.",
         "notes": "Notes",
         "protectionStrength": "Protection Strength:",
@@ -413,6 +431,8 @@
         }
       },
       "config": {
+        "formulaMax": "Overall = MAX(all criteria)",
+        "formulaAverage": "Overall = Σ(Value × Weight) / Σ(Weight)",
         "title": "Asset Impact Configuration",
         "info": "Select 4-6 impact criteria that are relevant for your project. This configuration affects all assets.",
         "impactScale": "Impact Scale",

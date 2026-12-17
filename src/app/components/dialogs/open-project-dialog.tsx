@@ -107,7 +107,12 @@ export const OpenProjectDialog: React.FC<OpenProjectDialogProps> = ({
       }
     } catch (error: any) {
       console.error("Failed to load file:", error);
-      alert(`Failed to load project file: ${error.message}`);
+      alert(
+        t("dialogs.openProject.loadFailed", {
+          error: error.message,
+          defaultValue: "Failed to load project file: {{error}}",
+        }),
+      );
     }
   };
 
@@ -140,7 +145,9 @@ export const OpenProjectDialog: React.FC<OpenProjectDialogProps> = ({
             {!isElectron && onImportFile && (
               <>
                 <input
-                  aria-label="Upload project file"
+                  aria-label={t("dialogs.openProject.uploadFile", {
+                    defaultValue: "Upload project file",
+                  })}
                   ref={fileInputRef}
                   type="file"
                   accept=".tara.json,.json"

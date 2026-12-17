@@ -1,6 +1,7 @@
 {
   "tabs": {
     "doc": {
+      "pdfFallback": "PDF-Erzeugung fehlgeschlagen. Stattdessen wird als HTML gespeichert.",
       "title": "Dokumentation",
       "notApplicable": "Nicht anwendbar: {{measure}} — {{reason}}",
       "description": "Erstelle die komplette Dokumentation für die Einhaltung der Regularien",

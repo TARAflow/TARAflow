@@ -131,6 +131,8 @@
         "safetyRelevant": "Safety",
         "safetyRelevantTooltip": "EN 50742 relevant: on an interface or data flow of the safety zone / on a path to a safety function",
         "safetyRelevantYes": "safety",
+        "factorBreakdown": "Factor Breakdown",
+        "notSafetyRelevant": "not safety-relevant",
         "srslPending": "Not yet determined (no exposure anchor or severity)",
         "feasibility": "Feasibility",
         "riskValue": "Risk (1–5)",
@@ -236,6 +238,18 @@
         "overallRisk": "Overall Risk",
         "residualRisk": "Residual Risk",
         "copyFromBefore": "Copy from Before",
+        "linkedAssets": "Assets",
+        "riskScore": "Risk Score",
+        "scope": {
+          "label": "Applies to:",
+          "overridden": "(overridden)",
+          "source": "Sender",
+          "sourceTooltip": "Applies to the sending element (source process or external entity)",
+          "target": "Receiver",
+          "targetTooltip": "Applies to the receiving element (target process or external entity)",
+          "channel": "Channel",
+          "channelTooltip": "Applies to the data flow channel itself"
+        },
         "selectedMitigations": "Selected Mitigations",
         "mitigationStatus": "Status:",
         "mitigationPlaceholder": "Describe the mitigation...",
@@ -421,6 +435,7 @@
         "roundingCeil": "Conservative",
         "roundingCeilTitle": "Conservative Rounding (Math.ceil)",
         "roundingCeilDesc": "Always rounds up to higher risk level",
+        "noUpperBound": "R > prev (no upper bound)",
         "assetImpact": "Asset Impact",
         "useAssetImpact": "Pre-fill Impact from Asset Tab data",
         "useAssetImpactDesc": "Impact factors are pre-filled from linked asset criteria (1:1 match by ID). The analyst can override any value — an 'Overridden' chip marks values that differ from the derived value.",
@@ -471,6 +486,7 @@
         "showingBefore": "Before Mitigation",
         "showingAfter": "After Mitigation (where rated)",
         "mitigationProgress": "Mitigation Progress",
+        "wontFix": "Won't Fix",
         "rated": "rated"
       },
       "status": {
@@ -584,6 +600,10 @@
         "rejectedByTicket": "Ticket {{key}} closed as {{resolution}}",
         "rejectionPlaceholder": "Reason for not implementing this mitigation...",
         "rejectionRequired": "Required for audit trail",
+        "openLink": "Open link",
+        "customMitigation": "Custom mitigation",
+        "previous": "Previous risk",
+        "next": "Next risk",
         "verifications": "Verifications (for testing reference)"
       },
       "residual": {
@@ -825,6 +845,9 @@
       },
       "verified": {
         "label": "Verified"
+      },
+      "partial": {
+        "label": "Partial"
       },
       "rejected": {
         "label": "Rejected"

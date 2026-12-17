@@ -681,8 +681,20 @@ export const AttackTreeTab: React.FC<AttackTreeTabProps> = ({
                   }}
                 >
                   <span>{group.icon}</span>
-                  <Typography sx={{ flexGrow: 1 }}>{group.name}</Typography>
-                  <Chip label={`${group.trees.length} Trees`} size="small" />
+                  <Typography sx={{ flexGrow: 1 }}>
+                    {group.type === "standalone"
+                      ? t("attacktree:tabs.attacktree.tab.standaloneTrees", {
+                          defaultValue: group.name,
+                        })
+                      : group.name}
+                  </Typography>
+                  <Chip
+                    label={t("attacktree:tabs.attacktree.tab.treeCountChip", {
+                      n: group.trees.length,
+                      defaultValue: "{{n}} Trees",
+                    })}
+                    size="small"
+                  />
                   {group.isComplete !== undefined && (
                     // "Incomplete" on its own says nothing actionable — the
                     // group already knows WHICH enabled security goals have no
@@ -805,14 +817,19 @@ export const AttackTreeTab: React.FC<AttackTreeTabProps> = ({
                           {tree.validation?.isValid ? (
                             <Chip
                               icon={<ValidIcon />}
-                              label="Valid"
+                              label={t("attacktree:tabs.attacktree.tab.validChip", {
+                                defaultValue: "Valid",
+                              })}
                               color="success"
                               size="small"
                             />
                           ) : (
                             <Chip
                               icon={<InvalidIcon />}
-                              label={`${tree.validation?.errors.length || 0} Errors`}
+                              label={t("attacktree:tabs.attacktree.tab.errorCountChip", {
+                                n: tree.validation?.errors.length || 0,
+                                defaultValue: "{{n}} Errors",
+                              })}
                               color="error"
                               size="small"
                             />
@@ -998,7 +1015,9 @@ export const AttackTreeTab: React.FC<AttackTreeTabProps> = ({
         accept=".json"
         style={{ display: "none" }}
         onChange={handleFileChange}
-        aria-label="Import attack tree file"
+        aria-label={t("attacktree:tabs.attacktree.tab.importFile", {
+          defaultValue: "Import attack tree file",
+        })}
       />
 
       {/* Dialogs */}

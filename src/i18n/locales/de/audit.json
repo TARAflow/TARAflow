@@ -40,7 +40,11 @@
       "signerManifestEmpty": "Signieren ist eingeschaltet, aber das Signer-Manifest ist leer. Zuerst dich selbst als Signer eintragen (Config → Signers).",
       "signerNotAuthorized": "Deine Autor-E-Mail ({{email}}) ist im committeten Signer-Manifest nicht berechtigt. Schlüssel unter dieser E-Mail eintragen (Config → Signers) und das Manifest committen.",
       "commit": "Commit",
-      "committing": "Wird committet…"
+      "committing": "Wird committet…",
+      "customBranchRequired": "Ein benutzerdefinierter Branch-Name ist erforderlich",
+      "invalidBranchName": "Ungültiger Branch-Name. Verwenden Sie nur alphanumerische Zeichen, Bindestriche und Schrägstriche.",
+      "customRound": "(benutzerdefiniert)",
+      "reviewerPlaceholder": "Name des Reviewers eingeben"
     },
     "config": {
       "verificationMaxAgeDays": "Verifikation gilt als veraltet nach (Tagen)",
@@ -97,6 +101,14 @@
       "committedAs": "committet als \"{{label}}\"",
       "customRoundsHelp": "Ein Label in der Formulierung deiner Wahl. Es wird genau so angezeigt und committet, wie eingegeben — nie übersetzt.",
       "customRoundPlaceholder": "Rundenname",
+      "authorRequired": "Name und E-Mail des Autors sind erforderlich",
+      "pickSigningKeyTitle": "SSH-Signierschlüssel auswählen",
+      "pickAuthKeyTitle": "SSH-Schlüssel auswählen",
+      "pickSignerPubkeyTitle": "Öffentlichen Schlüssel des Signierers auswählen (.pub)",
+      "pickButton": "Auswählen",
+      "filterSshPublicKeys": "Öffentliche SSH-Schlüssel",
+      "filterAllFiles": "Alle Dateien",
+      "recommended": "(empfohlen)",
       "signing": {
         "section": "Commit-Signierung",
         "help": "Audit-Commits kryptografisch signieren, damit ihre Echtheit verifiziert werden kann.",
@@ -121,7 +133,8 @@
         "maintainerAdd": "Maintainer-Rolle vergeben (darf das Manifest ändern)",
         "maintainerFirst": "Maintainer (für den ersten Signer erforderlich)",
         "noMaintainer": "Dieses Manifest hat keinen Maintainer — niemand kann es ändern. Befördere einen Signer zum Maintainer.",
-        "fixMaintainer": "Mich zum Maintainer machen"
+        "fixMaintainer": "Mich zum Maintainer machen",
+        "remove": "Signierer entfernen"
       }
     },
     "diff": {
@@ -149,6 +162,23 @@
     },
     "warnings": {
       "notConfigured": "Git-Konfiguration unvollständig. Bitte Git-Einstellungen vor dem Commit konfigurieren."
+    },
+    "errors": {
+      "gitInitFailed": "Git konnte nicht initialisiert werden. Stellen Sie sicher, dass Git installiert ist.",
+      "gitInitFailedRepo": "Git konnte nicht initialisiert werden. Stellen Sie sicher, dass Git installiert und das Audit-Repo ausgewählt ist.",
+      "gitRepoInitFailed": "Git-Repository konnte nicht initialisiert werden",
+      "detectChangesFailed": "Änderungen konnten nicht erkannt werden",
+      "cannotCommit": "Commit nicht möglich: Konfiguration unvollständig oder keine Änderungen erkannt",
+      "repoNotBound": "Kein Audit-Repo verbunden",
+      "saveConfigFailed": "Konfiguration konnte nicht gespeichert werden",
+      "stageFailed": "Änderungen konnten nicht gestaged werden",
+      "createBranchFailed": "Branch konnte nicht erstellt werden",
+      "checkoutBranchFailed": "Branch konnte nicht ausgecheckt werden",
+      "commitFailed": "Commit fehlgeschlagen",
+      "pushFailedAfterCommit": "Commit erfolgreich, aber Push fehlgeschlagen: {{error}}",
+      "verifyUnavailable": "Kein Audit-Repo oder Anker zum Verifizieren vorhanden.",
+      "verifyFailed": "Verifikation konnte nicht ausgeführt werden.",
+      "readSignerManifestFailed": "Signer-Manifest konnte nicht gelesen werden"
     },
     "toolbar": {
       "configure": "Git-Konfiguration",

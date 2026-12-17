@@ -152,7 +152,13 @@ export const TrustBoundaryDescriptionForm = React.memo<TrustBoundaryFormProps>(
     // Dynamic placeholder for securityAssumptions — hint only, never overwrites analyst text
     const securityAssumptionsPlaceholder =
       props.boundaryType != null
-        ? (TB_SECURITY_ASSUMPTIONS_PLACEHOLDERS[props.boundaryType] ??
+        ? (t(
+            `tabs.dfd.element_description.trustboundary.fields.securityAssumptions.typePlaceholders.${props.boundaryType}`,
+            {
+              defaultValue:
+                TB_SECURITY_ASSUMPTIONS_PLACEHOLDERS[props.boundaryType] ?? "",
+            },
+          ) ||
           t(
             "tabs.dfd.element_description.trustboundary.fields.securityAssumptions.placeholder",
             { defaultValue: "e.g. Inside is trusted, outside is hostile" },
@@ -228,7 +234,7 @@ export const TrustBoundaryDescriptionForm = React.memo<TrustBoundaryFormProps>(
                 </MenuItem>
               ))}
               <MenuItem disabled sx={{ opacity: 0.5, fontSize: "0.75rem" }}>
-                — Embedded-specific —
+                — {t("tabs.dfd.element_description.optionGroups.embeddedSpecific", { defaultValue: "Embedded-specific" })} —
               </MenuItem>
               {TRUST_BOUNDARY_EMBEDDED_TYPE_OPTIONS.map((opt) => (
                 <MenuItem key={opt} value={opt}>

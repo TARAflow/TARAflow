@@ -1607,7 +1607,10 @@ export const AssetTable = React.memo<AssetTableProps>(
                         color="rgba(255,220,0,0.9)"
                         sx={{ mt: 0.25 }}
                       >
-                        qualifier: {link.qualifier}
+                        {t("tabs.assets.linkQualifier", {
+                          qualifier: link.qualifier,
+                          defaultValue: "qualifier: {{qualifier}}",
+                        })}
                       </Typography>
                     )}
                   </Box>

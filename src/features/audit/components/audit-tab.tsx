@@ -222,7 +222,7 @@ const AuditTabView: React.FC<AuditTabProps> = ({
   // .tara/audit-acknowledged.json as a signed, path-scoped audit: commit.
   const handleAcknowledge = useCallback(
     async (findings: Finding[], rationale: string): Promise<string | null> => {
-      if (!repoRootValue) return "Audit repo not bound";
+      if (!repoRootValue) return t("audit.errors.repoNotBound", { defaultValue: "Audit repo not bound" });
       const res = await runAcknowledge(
         {
           fileIO: createIpcFileIO(),
@@ -235,7 +235,7 @@ const AuditTabView: React.FC<AuditTabProps> = ({
       refreshSigningState();
       return null;
     },
-    [repoRootValue, gitService, auditData.config, refreshSigningState],
+    [repoRootValue, gitService, auditData.config, refreshSigningState, t],
   );
 
   // Signing required: the key path is hydrated on load only when the file had
@@ -388,7 +388,11 @@ const AuditTabView: React.FC<AuditTabProps> = ({
       }
     } catch (err) {
       console.error("Failed to initialize Git:", err);
-      setError("Failed to initialize Git. Make sure Git is installed.");
+      setError(
+        t("audit.errors.gitInitFailed", {
+          defaultValue: "Failed to initialize Git. Make sure Git is installed.",
+        }),
+      );
     }
   };
 
@@ -457,7 +461,11 @@ const AuditTabView: React.FC<AuditTabProps> = ({
       }
     } catch (err) {
       console.error("Failed to detect changes:", err);
-      setError("Failed to detect changes");
+      setError(
+        t("audit.errors.detectChangesFailed", {
+          defaultValue: "Failed to detect changes",
+        }),
+      );
     }
   }, [project, repo.outcome, gitService, auditData.config.author.name]);
 
@@ -518,14 +526,18 @@ const AuditTabView: React.FC<AuditTabProps> = ({
   const handleCommitVerification = useCallback(
     (entry: VerificationEntry) => {
       if (!validation.canCommit || !hasChanges || !commitMessageData) {
-        setError("Cannot commit: Configuration incomplete or no changes detected");
+        setError(
+          t("audit.errors.cannotCommit", {
+            defaultValue: "Cannot commit: Configuration incomplete or no changes detected",
+          }),
+        );
         return;
       }
       setCommitMessageData({ ...commitMessageData, round: "Verification" });
       setCommitReviewer(entry.reviewer);
       setShowCommitDialog(true);
     },
-    [validation.canCommit, hasChanges, commitMessageData],
+    [validation.canCommit, hasChanges, commitMessageData, t],
   );
 
   // ==================== DISCARD (0.21 item 43) ====================
@@ -533,7 +545,7 @@ const AuditTabView: React.FC<AuditTabProps> = ({
   /** Restore the file to HEAD and load the project again; error text or null. */
   const handleDiscard = useCallback(async (): Promise<string | null> => {
     const filePath = project.filePath;
-    if (!repoRootValue || !filePath || !onReloadFromDisk) return "Audit repo not bound";
+    if (!repoRootValue || !filePath || !onReloadFromDisk) return t("audit.errors.repoNotBound", { defaultValue: "Audit repo not bound" });
     // a pending save of the audit settings must not follow the reload
     setIsDirty(false);
     const res = await restoreProjectFile((args) => gitService.raw(args), repoRootValue, filePath);
@@ -542,7 +554,7 @@ const AuditTabView: React.FC<AuditTabProps> = ({
     await onReloadFromDisk();
     setShowDiscardDialog(false);
     return null;
-  }, [project.filePath, repoRootValue, onReloadFromDisk, gitService]);
+  }, [project.filePath, repoRootValue, onReloadFromDisk, gitService, t]);
 
   useEffect(() => {
     if (!redetectRef.current) return;
@@ -599,12 +611,14 @@ const AuditTabView: React.FC<AuditTabProps> = ({
   const handleOpenCommit = useCallback(() => {
     if (!validation.canCommit || !hasChanges) {
       setError(
-        "Cannot commit: Configuration incomplete or no changes detected",
+        t("audit.errors.cannotCommit", {
+          defaultValue: "Cannot commit: Configuration incomplete or no changes detected",
+        }),
       );
       return;
     }
     setShowCommitDialog(true);
-  }, [validation.canCommit, hasChanges]);
+  }, [validation.canCommit, hasChanges, t]);
 
   const handleCommit = useCallback(
     async (options: CommitOptions) => {
@@ -669,7 +683,10 @@ const AuditTabView: React.FC<AuditTabProps> = ({
         // Stage only the project file (path-scoped)
         const stageResult = await gitService.stage([relPath]);
         if (!stageResult.success) {
-          throw new Error(stageResult.error || "Failed to stage changes");
+          throw new Error(
+            stageResult.error ||
+              t("audit.errors.stageFailed", { defaultValue: "Failed to stage changes" }),
+          );
         }
 
         // Create or checkout branch if needed
@@ -679,7 +696,10 @@ const AuditTabView: React.FC<AuditTabProps> = ({
             true,
           );
           if (!createResult.success) {
-            throw new Error(createResult.error || "Failed to create branch");
+            throw new Error(
+              createResult.error ||
+                t("audit.errors.createBranchFailed", { defaultValue: "Failed to create branch" }),
+            );
           }
         } else if (options.branchName !== currentBranch) {
           const checkoutResult = await gitService.checkoutBranch(
@@ -687,7 +707,8 @@ const AuditTabView: React.FC<AuditTabProps> = ({
           );
           if (!checkoutResult.success) {
             throw new Error(
-              checkoutResult.error || "Failed to checkout branch",
+              checkoutResult.error ||
+                t("audit.errors.checkoutBranchFailed", { defaultValue: "Failed to checkout branch" }),
             );
           }
         }
@@ -701,7 +722,10 @@ const AuditTabView: React.FC<AuditTabProps> = ({
         );
 
         if (!commitResult.success || !commitResult.data) {
-          throw new Error(commitResult.error || "Failed to commit");
+          throw new Error(
+            commitResult.error ||
+              t("audit.errors.commitFailed", { defaultValue: "Commit failed" }),
+          );
         }
         refreshSigningState();
 
@@ -715,7 +739,12 @@ const AuditTabView: React.FC<AuditTabProps> = ({
           if (!pushResult.success) {
             // Don't fail on push error, just warn
             console.warn("Push failed:", pushResult.error);
-            setError(`Commit succeeded, but push failed: ${pushResult.error}`);
+            setError(
+              t("audit.errors.pushFailedAfterCommit", {
+                defaultValue: "Commit succeeded, but push failed: {{error}}",
+                error: pushResult.error,
+              }),
+            );
           }
         }
 
@@ -755,7 +784,10 @@ const AuditTabView: React.FC<AuditTabProps> = ({
 
         setShowCommitDialog(false);
       } catch (err) {
-        const message = err instanceof Error ? err.message : "Commit failed";
+        const message =
+          err instanceof Error
+            ? err.message
+            : t("audit.errors.commitFailed", { defaultValue: "Commit failed" });
         setError(message);
         throw err; // Re-throw to be caught by CommitDialog
       }

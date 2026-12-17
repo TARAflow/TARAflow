@@ -480,7 +480,9 @@ export const AssetConfigDialog: React.FC<AssetConfigDialogProps> = ({
                               fontSize: "0.8rem",
                             }}
                           >
-                            Overall = MAX(all criteria)
+                            {t("tabs.assets.config.formulaMax", {
+                              defaultValue: "Overall = MAX(all criteria)",
+                            })}
                           </Box>
                         }
                         arrow
@@ -523,7 +525,9 @@ export const AssetConfigDialog: React.FC<AssetConfigDialogProps> = ({
                               fontSize: "0.8rem",
                             }}
                           >
-                            Overall = Σ(Value × Weight) / Σ(Weight)
+                            {t("tabs.assets.config.formulaAverage", {
+                              defaultValue: "Overall = Σ(Value × Weight) / Σ(Weight)",
+                            })}
                           </Box>
                         }
                         arrow

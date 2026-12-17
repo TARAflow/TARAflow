@@ -1023,7 +1023,7 @@ export const DFDTab: React.FC<DFDTabProps> = ({
                 border: "none",
                 pointerEvents: editor.isLoading ? "none" : "auto",
               }}
-              title="DFD Editor"
+              title={t("tabs.dfd.title", { defaultValue: "DFD Editor" })}
               onLoad={editor.initialize}
             />
           </Box>

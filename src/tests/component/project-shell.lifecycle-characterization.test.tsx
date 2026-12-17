@@ -59,9 +59,15 @@ const h = vi.hoisted(() => ({
 
 // ==================== react-i18next ====================
 
-vi.mock("react-i18next", () => ({
-  useTranslation: () => ({ t: (key: string) => key, i18n: { language: "en" } }),
-}));
+// t: the key, or the interpolated defaultValue when one is given (the toasts
+// carry the project name through {{name}}). Stable reference, like the real t.
+vi.mock("react-i18next", () => {
+  const t = (key: string, opts?: Record<string, unknown>) =>
+    typeof opts?.defaultValue === "string"
+      ? opts.defaultValue.replace(/{{(\w+)}}/g, (_m, k: string) => String(opts[k] ?? ""))
+      : key;
+  return { useTranslation: () => ({ t, i18n: { language: "en" } }) };
+});
 
 // ==================== shared (Toast/ToastContainer/useToast) ====================
 

@@ -4,6 +4,11 @@
       "title": "Attack Tree",
       "description": "Bewerten Sie die Wahrscheinlichkeit einer Bedrohung anhand des Attack Trees",
       "tab": {
+        "standaloneTrees": "Standalone-Bäume",
+        "treeCountChip": "{{n}} Bäume",
+        "validChip": "Valide",
+        "errorCountChip": "{{n}} Fehler",
+        "importFile": "Attack-Tree-Datei importieren",
         "syncConfirmMessage": "Es werden Attack Trees für {{count}} fehlende Schutzziele erstellt.",
         "noAttackTreesYet": "Keine Attack Trees vorhanden",
         "clickSyncToCreateTreesForAllAsse": "Klicken Sie auf 'Sync', um Trees für alle Assets zu erstellen",
@@ -39,6 +44,7 @@
         "deleteTreeGuardedMessage": "Dieser Tree hat {{pathCount}} bewertete(n) Pfad(e), aus denen {{riskCount}} Risk(s) im Risk-Tab entstanden sind. Beim Löschen des Trees verschwinden diese Entscheidungen und Risks. Das kann nicht rückgängig gemacht werden."
       },
       "detail": {
+        "editorLine": "[Zeile {{line}}]",
         "editorView": "Editor",
         "tableView": "Tabelle"
       },
@@ -73,6 +79,7 @@
         "relevance": "Relevanz"
       },
       "toolbar": {
+        "assetsCoverage": "{{complete}}/{{total}} Assets",
         "overview": "Übersicht",
         "newAttackTree": "Neuer Attack Tree",
         "syncFromAssets": "Von Assets synchronisieren",

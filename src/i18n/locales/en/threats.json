@@ -1,6 +1,15 @@
 {
   "tabs": {
     "threats": {
+      "impactCell": {
+        "business": "Business:",
+        "hva": {
+          "critical": "Critical",
+          "high": "High",
+          "medium": "Medium",
+          "low": "Low"
+        }
+      },
       "title": "Threat Analysis",
       "description": "Identify and document threats using STRIDE methodology",
       "generate": "Generate Threats",
@@ -155,6 +164,8 @@
         "status": "Status"
       },
       "config": {
+        "phaseE1": "Phase E1",
+        "phaseE2": "Phase E2",
         "title": "Threat Analysis Configuration",
         "methodTab": "Method",
         "threatsTab": "Threats",

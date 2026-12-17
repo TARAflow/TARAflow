@@ -205,7 +205,11 @@ export const CommitDialog: React.FC<CommitDialogProps> = ({
         branchName = selectedBranch;
       } else if (branchMode === "custom") {
         if (!customBranchName.trim()) {
-          setError("Custom branch name is required");
+          setError(
+            t("audit.commit.customBranchRequired", {
+              defaultValue: "Custom branch name is required",
+            }),
+          );
           setIsCommitting(false);
           return;
         }
@@ -216,7 +220,10 @@ export const CommitDialog: React.FC<CommitDialogProps> = ({
       // Validate branch name
       if (createBranch && !isValidBranchName(branchName)) {
         setError(
-          "Invalid branch name. Use only alphanumeric characters, hyphens, and slashes.",
+          t("audit.commit.invalidBranchName", {
+            defaultValue:
+              "Invalid branch name. Use only alphanumeric characters, hyphens, and slashes.",
+          }),
         );
         setIsCommitting(false);
         return;
@@ -235,7 +242,11 @@ export const CommitDialog: React.FC<CommitDialogProps> = ({
       await onCommit(options);
       onClose();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Commit failed");
+      setError(
+        err instanceof Error
+          ? err.message
+          : t("audit.errors.commitFailed", { defaultValue: "Commit failed" }),
+      );
     } finally {
       setIsCommitting(false);
     }
@@ -382,7 +393,7 @@ export const CommitDialog: React.FC<CommitDialogProps> = ({
                       color="text.secondary"
                       sx={{ ml: 1 }}
                     >
-                      (custom)
+                      {t("audit.commit.customRound", { defaultValue: "(custom)" })}
                     </Typography>
                   )}
                 </MenuItem>
@@ -399,7 +410,9 @@ export const CommitDialog: React.FC<CommitDialogProps> = ({
             onChange={(e) => setReviewer(e.target.value)}
             size="small"
             fullWidth
-            placeholder="Enter reviewer name"
+            placeholder={t("audit.commit.reviewerPlaceholder", {
+              defaultValue: "Enter reviewer name",
+            })}
           />
 
           <Divider />

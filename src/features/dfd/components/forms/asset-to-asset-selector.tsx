@@ -260,12 +260,17 @@ const AssetToAssetDialog: React.FC<A2ADialogProps> = ({
         <Stack spacing={2}>
           {/* Source asset header */}
           <Paper variant="outlined" sx={{ p: 1.25, bgcolor: "action.hover" }}>
-            <Typography variant="caption" color="text.secondary">From</Typography>
+            <Typography variant="caption" color="text.secondary">
+              {t("tabs.dfd.element_description.assetRelations.a2aFrom", { defaultValue: "From" })}
+            </Typography>
             <Typography variant="body2" fontWeight={600}>
-              {sourceAsset.displayId} · {sourceAsset.name || "Unnamed"}
+              {sourceAsset.displayId} · {sourceAsset.name ||
+                t("tabs.dfd.element_description.assetRelations.unnamedAsset", { defaultValue: "Unnamed" })}
             </Typography>
             <Typography variant="caption" color="text.secondary">
-              {GROUP_LABEL[sourceAsset.assetGroup]}
+              {t(`tabs.dfd.assetGroups.${sourceAsset.assetGroup}`, {
+                defaultValue: GROUP_LABEL[sourceAsset.assetGroup],
+              })}
             </Typography>
           </Paper>
 
@@ -302,7 +307,11 @@ const AssetToAssetDialog: React.FC<A2ADialogProps> = ({
                         sx={{ minHeight: 36, py: 0.5, fontSize: 12 }}
                         label={
                           <Stack direction="row" spacing={0.5} alignItems="center">
-                            <span>{GROUP_LABEL[g]}</span>
+                            <span>
+                              {t(`tabs.dfd.assetGroups.${g}`, {
+                                defaultValue: GROUP_LABEL[g],
+                              })}
+                            </span>
                             <Chip label={count} size="small"
                               sx={{
                                 height: 16, fontSize: 10, "& .MuiChip-label": { px: 0.5 },
@@ -319,7 +328,9 @@ const AssetToAssetDialog: React.FC<A2ADialogProps> = ({
                 <Box sx={{ maxHeight: 180, overflow: "auto" }}>
                   {availableTargets.length === 0 ? (
                     <Typography variant="caption" color="text.disabled" sx={{ p: 1, display: "block" }}>
-                      No available assets in this group
+                      {t("tabs.dfd.element_description.assetRelations.asset.noneInGroup", {
+                        defaultValue: "No available assets in this group",
+                      })}
                     </Typography>
                   ) : (
                     <List dense disablePadding>
@@ -428,14 +439,26 @@ const AssetToAssetDialog: React.FC<A2ADialogProps> = ({
                 >
                   <MenuItem value="total">
                     <Box>
-                      <Box sx={{ fontWeight: 500 }}>Total failure</Box>
-                      <Box sx={{ fontSize: 11, color: "text.secondary" }}>Full criticality propagation</Box>
+                      <Box sx={{ fontWeight: 500 }}>
+                        {t("tabs.dfd.element_description.assetRelations.degradationMode.total", { defaultValue: "Total failure" })}
+                      </Box>
+                      <Box sx={{ fontSize: 11, color: "text.secondary" }}>
+                        {t("tabs.dfd.element_description.assetRelations.degradationMode.totalHint", {
+                          defaultValue: "Full criticality propagation",
+                        })}
+                      </Box>
                     </Box>
                   </MenuItem>
                   <MenuItem value="degraded">
                     <Box>
-                      <Box sx={{ fontWeight: 500 }}>Degraded mode</Box>
-                      <Box sx={{ fontSize: 11, color: "text.secondary" }}>Continues with reduced function</Box>
+                      <Box sx={{ fontWeight: 500 }}>
+                        {t("tabs.dfd.element_description.assetRelations.degradationMode.degraded", { defaultValue: "Degraded mode" })}
+                      </Box>
+                      <Box sx={{ fontSize: 11, color: "text.secondary" }}>
+                        {t("tabs.dfd.element_description.assetRelations.degradationMode.degradedHint", {
+                          defaultValue: "Continues with reduced function",
+                        })}
+                      </Box>
                     </Box>
                   </MenuItem>
                 </Select>
@@ -444,7 +467,9 @@ const AssetToAssetDialog: React.FC<A2ADialogProps> = ({
                 <TextField size="small" fullWidth required
                   label={t("tabs.dfd.element_description.assetRelations.degradationMode.description",
                     { defaultValue: "Fallback description (required)" })}
-                  placeholder="e.g. Local cache available for 24h, then failure"
+                  placeholder={t("tabs.dfd.element_description.assetRelations.degradationMode.placeholder", {
+                    defaultValue: "e.g. Local cache available for 24h, then failure",
+                  })}
                   value={degradationDescription}
                   onChange={(e) => setDegradationDescription(e.target.value)}
                   error={!degradationDescription.trim()}
@@ -465,7 +490,9 @@ const AssetToAssetDialog: React.FC<A2ADialogProps> = ({
               placeholder="1"
               value={stepOrder}
               onChange={(e) => setStepOrder(e.target.value.replace(/\D/g, ""))}
-              helperText="Sequential index for attack-path / sequencing analysis"
+              helperText={t("assets.relations.a2a.stepOrderHelper", {
+                defaultValue: "Sequential index for attack-path / sequencing analysis",
+              })}
               inputProps={{ inputMode: "numeric" }}
             />
           )}
@@ -474,7 +501,9 @@ const AssetToAssetDialog: React.FC<A2ADialogProps> = ({
           {relationType && (
             <TextField size="small" fullWidth multiline rows={2}
               label={t("assets.relations.a2a.rationale", { defaultValue: "Rationale (optional)" })}
-              placeholder="Why does this relation exist?"
+              placeholder={t("assets.relations.a2a.rationalePlaceholder", {
+                defaultValue: "Why does this relation exist?",
+              })}
               value={rationale}
               onChange={(e) => setRationale(e.target.value)}
             />
@@ -589,7 +618,10 @@ export const AssetToAssetSelector: React.FC<AssetToAssetSelectorProps> = ({
                 )}
                 {rel.degradationMode && rel.degradationDescription && (
                   <Typography variant="caption" color="warning.main" sx={{ pl: 0.5, display: "block", mt: 0.25 }}>
-                    Fallback: {rel.degradationDescription}
+                    {t("tabs.dfd.element_description.assetRelations.degradationMode.fallback", {
+                      defaultValue: "Fallback: {{description}}",
+                      description: rel.degradationDescription,
+                    })}
                   </Typography>
                 )}
               </Paper>

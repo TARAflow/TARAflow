@@ -1,5 +1,6 @@
 {
   "common": {
+    "closeNotification": "Benachrichtigung schliessen",
     "dfdScope": {
       "page": "Seite",
       "allPages": "Alle Seiten",
@@ -76,6 +77,21 @@
     "team": "Team"
   },
   "phases": {
+    "entry": {
+      "compliance": "Compliance",
+      "audit": "Audit",
+      "integration": "Integration"
+    },
+    "tab": {
+      "general": "Allgemein",
+      "hazard": "Gefährdung",
+      "dfd": "DFD",
+      "assets": "Assets",
+      "threats": "Bedrohungen",
+      "attackTree": "Attack Tree",
+      "risk": "Risiko",
+      "docs": "Doku"
+    },
     "general": "Allgemein",
     "dfd": "DFD",
     "assets": "Assets",
@@ -114,6 +130,10 @@
     "review": "Überprüfung"
   },
   "settings": {
+    "safetyFlowOffLabel": "Aus:",
+    "safetyFlowOnLabel": "Ein:",
+    "safetyFlowOff": "Übersicht → DFD → …",
+    "safetyFlowOn": "Übersicht → Hazard → DFD → …",
     "title": "Projekteinstellungen",
     "strictMode": "Strikter Modus (alle Phasen erforderlich)",
     "autoSave": "Automatisches Speichern aktiviert",
@@ -224,6 +244,8 @@
       "discard": "Nicht speichern"
     },
     "openProject": {
+      "loadFailed": "Projektdatei konnte nicht geladen werden: {{error}}",
+      "uploadFile": "Projektdatei hochladen",
       "searchPlaceholder": "Projekte suchen...",
       "allProjects": "Alle Projekte",
       "noResults": "Keine Projekte gefunden für \"{{term}}\"",
@@ -487,6 +509,17 @@
     }
   },
   "messages": {
+    "loadingProjects": "Projekte werden geladen...",
+    "linkedToLocalFile": "Mit lokaler Datei verknüpft — automatisches Speichern aktiv",
+    "cannotOpenProject": "Projekt kann nicht geöffnet werden: {{error}}",
+    "cannotConvertProject": "Projekt kann nicht konvertiert werden: {{error}}",
+    "projectConverted": "Projekt \"{{name}}\" wurde von Schema v{{from}} konvertiert. Backup: {{backup}}",
+    "autoClosed": "\"{{name}}\" automatisch geschlossen",
+    "openFailed": "Projekt konnte nicht geöffnet werden: {{error}}",
+    "projectNotFound": "Projekt nicht gefunden",
+    "exportFailed": "Export fehlgeschlagen: {{error}}",
+    "createFailed": "Projekt konnte nicht erstellt werden: {{error}}",
+    "unknownError": "Unbekannter Fehler",
     "projectCreated": "Projekt \"{{name}}\" erstellt!",
     "projectDeleted": "Projekt \"{{name}}\" gelöscht",
     "projectExported": "Projekt \"{{name}}\" exportiert",
@@ -796,6 +829,7 @@
   },
   "mitigation": {
     "coverage": {
+      "expected": "erwartet",
       "fullyImplemented": "Alle Eigenschaften bereits im DFD-Modell gesetzt",
       "implemented": "Bereits implementiert",
       "partiallyImplemented": "Teilweise im DFD-Modell implementiert",

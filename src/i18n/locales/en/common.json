@@ -1,5 +1,6 @@
 {
   "common": {
+    "closeNotification": "Close notification",
     "dfdScope": {
       "page": "Page",
       "allPages": "All pages",
@@ -76,6 +77,21 @@
     "team": "Team"
   },
   "phases": {
+    "entry": {
+      "compliance": "Compliance",
+      "audit": "Audit",
+      "integration": "Integration"
+    },
+    "tab": {
+      "general": "General",
+      "hazard": "Hazard",
+      "dfd": "DFD",
+      "assets": "Assets",
+      "threats": "Threats",
+      "attackTree": "Attack Tree",
+      "risk": "Risk",
+      "docs": "Docs"
+    },
     "general": "General",
     "dfd": "DFD",
     "assets": "Assets",
@@ -114,6 +130,10 @@
     "review": "Review"
   },
   "settings": {
+    "safetyFlowOffLabel": "Off:",
+    "safetyFlowOnLabel": "On:",
+    "safetyFlowOff": "Overview → DFD → …",
+    "safetyFlowOn": "Overview → Hazard → DFD → …",
     "title": "Project Settings",
     "strictMode": "Strict Mode (all phases required)",
     "autoSave": "Auto-Save enabled",
@@ -224,6 +244,8 @@
       "discard": "Don't Save"
     },
     "openProject": {
+      "loadFailed": "Failed to load project file: {{error}}",
+      "uploadFile": "Upload project file",
       "searchPlaceholder": "Search projects...",
       "allProjects": "All Projects",
       "noResults": "No projects found matching \"{{term}}\"",
@@ -487,6 +509,17 @@
     }
   },
   "messages": {
+    "loadingProjects": "Loading projects...",
+    "linkedToLocalFile": "Linked to local file — auto-save enabled",
+    "cannotOpenProject": "Cannot open project: {{error}}",
+    "cannotConvertProject": "Cannot convert project: {{error}}",
+    "projectConverted": "Project \"{{name}}\" was converted from schema v{{from}}. Backup: {{backup}}",
+    "autoClosed": "Auto-closed \"{{name}}\"",
+    "openFailed": "Failed to open project: {{error}}",
+    "projectNotFound": "Project not found",
+    "exportFailed": "Export failed: {{error}}",
+    "createFailed": "Failed to create project: {{error}}",
+    "unknownError": "Unknown error",
     "projectCreated": "Project \"{{name}}\" created!",
     "projectDeleted": "Project \"{{name}}\" deleted",
     "projectExported": "Project \"{{name}}\" exported",
@@ -796,6 +829,7 @@
   },
   "mitigation": {
     "coverage": {
+      "expected": "expected",
       "fullyImplemented": "All properties already set in DFD model",
       "implemented": "Already implemented",
       "partiallyImplemented": "Partially implemented in DFD model",

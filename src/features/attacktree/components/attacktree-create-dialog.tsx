@@ -339,7 +339,8 @@ export const AttackTreeCreateDialog: React.FC<AttackTreeCreateDialogProps> = ({
               >
                 {risks.map((risk) => (
                   <MenuItem key={risk.id} value={risk.id}>
-                    {risk.displayId ?? risk.id} [{risk.moscowPriority}] - Risk:{" "}
+                    {risk.displayId ?? risk.id} [{risk.moscowPriority}] -{" "}
+                    {t("attacktree:tabs.attacktree.createDialog.risk")}:{" "}
                     {risk.calculatedRiskBeforeMitigation}
                   </MenuItem>
                 ))}

@@ -143,7 +143,13 @@ export const MitigationScopeSelector: React.FC<MitigationScopeSelectorProps> = (
           const checked = activeRoles.includes(role);
 
           return (
-            <Tooltip key={role} title={config.tooltip} placement="top">
+            <Tooltip
+              key={role}
+              title={t(`tabs.risks.dialog.scope.${role}Tooltip`, {
+                defaultValue: config.tooltip,
+              })}
+              placement="top"
+            >
               <FormControlLabel
                 control={
                   <Checkbox
@@ -156,7 +162,11 @@ export const MitigationScopeSelector: React.FC<MitigationScopeSelectorProps> = (
                 label={
                   <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
                     {config.icon()}
-                    <Typography variant="caption">{config.label}</Typography>
+                    <Typography variant="caption">
+                      {t(`tabs.risks.dialog.scope.${role}`, {
+                        defaultValue: config.label,
+                      })}
+                    </Typography>
                   </Box>
                 }
                 sx={{ m: 0 }}

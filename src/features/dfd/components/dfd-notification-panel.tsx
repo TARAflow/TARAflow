@@ -593,7 +593,10 @@ export const DFDNotificationsPanel: React.FC<DFDNotificationsPanelProps> = ({
           )}
           {driftCount > 0 && (
             <Chip
-              label={`${driftCount} drift`}
+              label={t("tabs.dfd.notifications.driftCount", {
+                defaultValue: "{{n}} drift",
+                n: driftCount,
+              })}
               size="small"
               color="warning"
               variant="filled"
@@ -602,7 +605,10 @@ export const DFDNotificationsPanel: React.FC<DFDNotificationsPanelProps> = ({
           )}
           {conflictCount > 0 && (
             <Chip
-              label={`${conflictCount} conflict`}
+              label={t("tabs.dfd.notifications.conflictCount", {
+                defaultValue: "{{n}} conflict",
+                n: conflictCount,
+              })}
               size="small"
               color="error"
               variant="filled"
@@ -969,7 +975,11 @@ const SecurityRow: React.FC<SecurityRowProps> = ({
       <Tooltip
         title={
           additionalCount > 0
-            ? `${mitigationLabel} +${additionalCount} more`
+            ? t("tabs.dfd.notifications.moreMitigations", {
+                defaultValue: "{{label}} +{{extra}} more",
+                label: mitigationLabel,
+                extra: additionalCount,
+              })
             : mitigationLabel
         }
         placement="top"

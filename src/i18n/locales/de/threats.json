@@ -1,6 +1,15 @@
 {
   "tabs": {
     "threats": {
+      "impactCell": {
+        "business": "Geschäftlich:",
+        "hva": {
+          "critical": "Kritisch",
+          "high": "Hoch",
+          "medium": "Mittel",
+          "low": "Niedrig"
+        }
+      },
       "title": "Bedrohungsanalyse",
       "description": "Identifizieren und dokumentieren Sie Bedrohungen mit der STRIDE-Methodik",
       "generate": "Bedrohungen generieren",
@@ -149,6 +158,8 @@
         "status": "Status"
       },
       "config": {
+        "phaseE1": "Phase E1",
+        "phaseE2": "Phase E2",
         "title": "Bedrohungsanalyse-Konfiguration",
         "methodTab": "Methode",
         "threatsTab": "Bedrohungen",

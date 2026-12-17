@@ -244,7 +244,7 @@ const ProcessGeneralTab: React.FC<ProcessGeneralTabProps> = ({
                 </MenuItem>
               ))}
               <MenuItem disabled sx={{ opacity: 0.5, fontSize: "0.75rem" }}>
-                — In-Process Module —
+                — {t("tabs.dfd.element_description.optionGroups.inProcessModule", { defaultValue: "In-Process Module" })} —
               </MenuItem>
               <MenuItem value="logic_module">
                 {t(
@@ -253,7 +253,7 @@ const ProcessGeneralTab: React.FC<ProcessGeneralTabProps> = ({
                 )}
               </MenuItem>
               <MenuItem disabled sx={{ opacity: 0.5, fontSize: "0.75rem" }}>
-                — Embedded / RTOS —
+                — {t("tabs.dfd.element_description.optionGroups.embeddedRtos", { defaultValue: "Embedded / RTOS" })} —
               </MenuItem>
               {(
                 [
@@ -373,7 +373,13 @@ const ProcessGeneralTab: React.FC<ProcessGeneralTabProps> = ({
         {/* Runs As */}
         <Grid item xs={12} sm={6}>
           <Tooltip
-            title={isEmbedded ? EMBEDDED_RUNSAS_TOOLTIP : ""}
+            title={
+              isEmbedded
+                ? t("tabs.dfd.element_description.process.embeddedRunsAsTooltip", {
+                    defaultValue: EMBEDDED_RUNSAS_TOOLTIP,
+                  })
+                : ""
+            }
             placement="top"
             arrow
           >
@@ -425,7 +431,13 @@ const ProcessGeneralTab: React.FC<ProcessGeneralTabProps> = ({
         {/* Privilege Level */}
         <Grid item xs={12} sm={6}>
           <Tooltip
-            title={isEmbedded ? EMBEDDED_RUNSAS_TOOLTIP : ""}
+            title={
+              isEmbedded
+                ? t("tabs.dfd.element_description.process.embeddedRunsAsTooltip", {
+                    defaultValue: EMBEDDED_RUNSAS_TOOLTIP,
+                  })
+                : ""
+            }
             placement="top"
             arrow
           >

@@ -491,7 +491,7 @@ export const AssetRelationSelector: React.FC<AssetRelationSelectorProps> = ({
                     defaultValue: "Not allowed for this element type — open to remove",
                   })
                 : relSafety !== "none"
-                  ? `Safety: ${relSafety}${r.safety?.impact ? ` · ${t(safetyImpactI18nKey(r.safety.impact))}` : ""}`
+                  ? `${t("tabs.dfd.element_description.assetRelations.safetyChipTooltip", { defaultValue: "Safety: {{relevance}}", relevance: relSafety })}${r.safety?.impact ? ` · ${t(safetyImpactI18nKey(r.safety.impact))}` : ""}`
                   : "";
               return (
                 <Tooltip
@@ -863,13 +863,15 @@ const AssetRelationDialog: React.FC<AssetRelationDialogProps> = ({
                 {asset && (
                   <>
                     <Typography variant="caption" color="text.secondary">
-                      Asset
+                      {t("tabs.dfd.element_description.assetRelations.asset.label", { defaultValue: "Asset" })}
                     </Typography>
                     <Typography variant="body2" fontWeight={600}>
                       {asset.displayId}&nbsp;·&nbsp;{asset.name}
                     </Typography>
                     <Typography variant="caption" color="text.secondary">
-                      {GROUP_LABEL[asset.assetGroup]}
+                      {t(`tabs.dfd.element_description.assetRelations.groupLabel.${asset.assetGroup}`, {
+                        defaultValue: GROUP_LABEL[asset.assetGroup],
+                      })}
                     </Typography>
                   </>
                 )}
@@ -943,7 +945,11 @@ const AssetRelationDialog: React.FC<AssetRelationDialogProps> = ({
                                   spacing={0.5}
                                   alignItems="center"
                                 >
-                                  <span>{GROUP_LABEL[g]}</span>
+                                  <span>
+                                    {t(`tabs.dfd.element_description.assetRelations.groupLabel.${g}`, {
+                                      defaultValue: GROUP_LABEL[g],
+                                    })}
+                                  </span>
                                   <Chip
                                     label={count}
                                     size="small"
@@ -976,7 +982,9 @@ const AssetRelationDialog: React.FC<AssetRelationDialogProps> = ({
                             color="text.disabled"
                             sx={{ p: 1, display: "block" }}
                           >
-                            No available assets in this group
+                            {t("tabs.dfd.element_description.assetRelations.asset.noneInGroup", {
+                              defaultValue: "No available assets in this group",
+                            })}
                           </Typography>
                         ) : (
                           <List dense disablePadding>
@@ -1128,7 +1136,11 @@ const AssetRelationDialog: React.FC<AssetRelationDialogProps> = ({
                                         flexShrink: 0,
                                       }}
                                     />
-                                    <span>{GROUP_LABEL[g]}</span>
+                                    <span>
+                                      {t(`tabs.dfd.element_description.assetRelations.groupLabel.${g}`, {
+                                        defaultValue: GROUP_LABEL[g],
+                                      })}
+                                    </span>
                                   </Stack>
                                 </MenuItem>
                               );
@@ -1274,9 +1286,13 @@ const AssetRelationDialog: React.FC<AssetRelationDialogProps> = ({
                             key={type}
                             title={
                               disabled
-                                ? "Disabled — is_an is exclusive"
+                                ? t("tabs.dfd.element_description.assetRelations.isAnExclusiveDisabled", {
+                                    defaultValue: "Disabled — is_an is exclusive",
+                                  })
                                 : missingQual
-                                  ? "Qualifier required"
+                                  ? t("tabs.dfd.element_description.assetRelations.qualifierRequired", {
+                                      defaultValue: "Qualifier required",
+                                    })
                                   : ""
                             }
                             disableHoverListener={!disabled && !missingQual}
@@ -1559,7 +1575,9 @@ const RelationDetailCard: React.FC<RelationDetailCardProps> = ({
               component="span"
               sx={{ ml: 0.75, color: "warning.main", fontSize: 11 }}
             >
-              qualifier required
+              {t("tabs.dfd.element_description.assetRelations.qualifierRequiredInline", {
+                defaultValue: "qualifier required",
+              })}
             </Box>
           )}
         </Typography>
@@ -1624,7 +1642,9 @@ const RelationDetailCard: React.FC<RelationDetailCardProps> = ({
                         component="span"
                         sx={{ color: "text.secondary", fontSize: 12 }}
                       >
-                        — {q.label}
+                        — {t(`assets.relations.qualifiers.${assetGroup}.${q.value}`, {
+                          defaultValue: q.label,
+                        })}
                       </Box>
                     </MenuItem>
                   ))}
@@ -1729,9 +1749,21 @@ const SafetyAnnotationForm: React.FC<SafetyAnnotationFormProps> = ({
             },
           )}
         >
-          <MenuItem value="none">None</MenuItem>
-          <MenuItem value="indirect">Indirect — systemic / cascading</MenuItem>
-          <MenuItem value="direct">Direct — controls physical action</MenuItem>
+          <MenuItem value="none">
+            {t("tabs.dfd.element_description.assetRelations.safetyAnnotation.relevanceOptions.none", {
+              defaultValue: "None",
+            })}
+          </MenuItem>
+          <MenuItem value="indirect">
+            {t("tabs.dfd.element_description.assetRelations.safetyAnnotation.relevanceOptions.indirect", {
+              defaultValue: "Indirect — systemic / cascading",
+            })}
+          </MenuItem>
+          <MenuItem value="direct">
+            {t("tabs.dfd.element_description.assetRelations.safetyAnnotation.relevanceOptions.direct", {
+              defaultValue: "Direct — controls physical action",
+            })}
+          </MenuItem>
         </Select>
       </FormControl>
 
@@ -1740,7 +1772,7 @@ const SafetyAnnotationForm: React.FC<SafetyAnnotationFormProps> = ({
           <FormControl size="small" fullWidth>
             <InputLabel>
               {t(
-                "tabs.dfd.element_description.assetRelations.safetyAnnotation.impact.label",
+                "tabs.dfd.element_description.assetRelations.safetyAnnotation.impact",
                 {
                   defaultValue: "Safety Impact",
                 },
@@ -1752,7 +1784,7 @@ const SafetyAnnotationForm: React.FC<SafetyAnnotationFormProps> = ({
                 set({ impact: e.target.value as SafetyAnnotation["impact"] })
               }
               label={t(
-                "tabs.dfd.element_description.assetRelations.safetyAnnotation.impact.label",
+                "tabs.dfd.element_description.assetRelations.safetyAnnotation.impact",
                 {
                   defaultValue: "Safety Impact",
                 },
@@ -1792,13 +1824,25 @@ const SafetyAnnotationForm: React.FC<SafetyAnnotationFormProps> = ({
                 },
               )}
             >
-              <MenuItem value="">Not specified</MenuItem>
-              <MenuItem value="low">Low — minimal risk</MenuItem>
+              <MenuItem value="">
+                {t("tabs.dfd.element_description.assetRelations.safetyAnnotation.physicalHazardPotentialOptions.notSpecified", {
+                  defaultValue: "Not specified",
+                })}
+              </MenuItem>
+              <MenuItem value="low">
+                {t("tabs.dfd.element_description.assetRelations.safetyAnnotation.physicalHazardPotentialOptions.low", {
+                  defaultValue: "Low — minimal risk",
+                })}
+              </MenuItem>
               <MenuItem value="medium">
-                Medium — configuration / systemic
+                {t("tabs.dfd.element_description.assetRelations.safetyAnnotation.physicalHazardPotentialOptions.medium", {
+                  defaultValue: "Medium — configuration / systemic",
+                })}
               </MenuItem>
               <MenuItem value="high">
-                High — direct safety function impact
+                {t("tabs.dfd.element_description.assetRelations.safetyAnnotation.physicalHazardPotentialOptions.high", {
+                  defaultValue: "High — direct safety function impact",
+                })}
               </MenuItem>
             </Select>
           </FormControl>
@@ -1816,12 +1860,20 @@ const SafetyAnnotationForm: React.FC<SafetyAnnotationFormProps> = ({
                     set({ protectionTarget: !safety.protectionTarget })
                   }
                 >
-                  {safety.protectionTarget ? "Yes" : "No"}
+                  {safety.protectionTarget
+                    ? t("tabs.dfd.element_description.assetRelations.safetyAnnotation.protectionTargetYes", {
+                        defaultValue: "Yes",
+                      })
+                    : t("tabs.dfd.element_description.assetRelations.safetyAnnotation.protectionTargetNo", {
+                        defaultValue: "No",
+                      })}
                 </Button>
               }
             >
               <Typography variant="caption">
-                Protection Target (ISO 12100)
+                {t("tabs.dfd.element_description.assetRelations.safetyAnnotation.protectionTarget", {
+                  defaultValue: "Protection Target (ISO 12100)",
+                })}
               </Typography>
             </Alert>
           )}

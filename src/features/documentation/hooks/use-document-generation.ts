@@ -364,7 +364,11 @@ export const useDocumentGeneration = ({
         blob = await createPdfBlob(projectWithPng, config, tWrapper);
       } catch (error) {
         console.error("PDF generation failed:", error);
-        alert(`PDF generation failed. Saving as HTML instead.`);
+        alert(
+          t("tabs.doc.pdfFallback", {
+            defaultValue: "PDF generation failed. Saving as HTML instead.",
+          }),
+        );
         blob = new Blob([generatedContent], { type: "text/html" });
       }
     } else {

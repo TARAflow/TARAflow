@@ -117,8 +117,17 @@ export const ChipBoundaryDescriptionForm = React.memo<ChipBoundaryFormProps>(
     // Dynamic placeholder for notes — hint only, never overwrites analyst text
     const notesPlaceholder =
       props.chipType != null
-        ? (CHIP_TYPE_SECURITY_ASSUMPTIONS_PLACEHOLDERS[props.chipType] ?? "")
-        : "Select a chip type for context-specific guidance.";
+        ? t(
+            `tabs.dfd.element_description.chipboundary.fields.notes.typePlaceholders.${props.chipType}`,
+            {
+              defaultValue:
+                CHIP_TYPE_SECURITY_ASSUMPTIONS_PLACEHOLDERS[props.chipType] ??
+                "",
+            },
+          )
+        : t("tabs.dfd.element_description.chipboundary.fields.notes.placeholder", {
+            defaultValue: "Select a chip type for context-specific guidance.",
+          });
 
     return (
       <Box p={1}>
@@ -186,7 +195,7 @@ export const ChipBoundaryDescriptionForm = React.memo<ChipBoundaryFormProps>(
                 </MenuItem>
               ))}
               <MenuItem disabled sx={{ opacity: 0.5, fontSize: "0.75rem" }}>
-                — Security Chips —
+                — {t("tabs.dfd.element_description.optionGroups.securityChips", { defaultValue: "Security Chips" })} —
               </MenuItem>
               {(["se", "hsm"] as const).map((opt) => (
                 <MenuItem key={opt} value={opt}>
@@ -618,7 +627,10 @@ export const ChipBoundaryDescriptionForm = React.memo<ChipBoundaryFormProps>(
               )}
               value={props.safetyRationale ?? ""}
               onCommit={(v) => form.handlePropertyChange("safetyRationale", v)}
-              placeholder="e.g. SIL-2 certified MCU controlling emergency stop function"
+              placeholder={t(
+                "tabs.dfd.element_description.chipboundary.fields.safetyRationale.placeholder",
+                { defaultValue: "e.g. SIL-2 certified MCU controlling emergency stop function" },
+              )}
               helperText={t(
                 "tabs.dfd.element_description.chipboundary.fields.safetyRationale.helper",
                 {

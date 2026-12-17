@@ -561,7 +561,11 @@ export const AssetDescriptionForm: React.FC<AssetDescriptionFormProps> = ({
           "human",
         ] as const;
         const currentIcon = GROUP_ICONS[category];
-        const currentExamples = category ? GROUP_EXAMPLES[category] : null;
+        const currentExamples = category
+          ? t(`tabs.dfd.element_description.asset.groupExamples.${category}`, {
+              defaultValue: GROUP_EXAMPLES[category],
+            })
+          : null;
         return (
           <Accordion
             defaultExpanded={false}
@@ -685,7 +689,9 @@ export const AssetDescriptionForm: React.FC<AssetDescriptionFormProps> = ({
                             {t(`assets.groups.${cat}`, { defaultValue: cat })}
                           </Typography>
                           <Typography variant="caption" color="text.secondary">
-                            {GROUP_EXAMPLES[cat]}
+                            {t(`tabs.dfd.element_description.asset.groupExamples.${cat}`, {
+                              defaultValue: GROUP_EXAMPLES[cat],
+                            })}
                           </Typography>
                         </Box>
                       </Stack>
@@ -756,9 +762,15 @@ export const AssetDescriptionForm: React.FC<AssetDescriptionFormProps> = ({
                     }
                     label={t("tabs.dfd.element_description.asset.lifecycle")}
                   >
-                    <MenuItem value="transient">Transient (In-Memory)</MenuItem>
-                    <MenuItem value="stored">Stored (Persistent)</MenuItem>
-                    <MenuItem value="archived">Archived (Long-term)</MenuItem>
+                    <MenuItem value="transient">
+                      {t("tabs.dfd.element_description.asset.lifecycleOptions.transient", { defaultValue: "Transient (In-Memory)" })}
+                    </MenuItem>
+                    <MenuItem value="stored">
+                      {t("tabs.dfd.element_description.asset.lifecycleOptions.stored", { defaultValue: "Stored (Persistent)" })}
+                    </MenuItem>
+                    <MenuItem value="archived">
+                      {t("tabs.dfd.element_description.asset.lifecycleOptions.archived", { defaultValue: "Archived (Long-term)" })}
+                    </MenuItem>
                   </Select>
                 </FormControl>
               </Stack>
@@ -822,9 +834,15 @@ export const AssetDescriptionForm: React.FC<AssetDescriptionFormProps> = ({
                       "tabs.dfd.element_description.asset.changeFrequency",
                     )}
                   >
-                    <MenuItem value="rarely">Rarely</MenuItem>
-                    <MenuItem value="regular">Regular</MenuItem>
-                    <MenuItem value="frequent">Frequent</MenuItem>
+                    <MenuItem value="rarely">
+                      {t("tabs.dfd.element_description.asset.changeFrequencyOptions.rarely", { defaultValue: "Rarely" })}
+                    </MenuItem>
+                    <MenuItem value="regular">
+                      {t("tabs.dfd.element_description.asset.changeFrequencyOptions.regular", { defaultValue: "Regular" })}
+                    </MenuItem>
+                    <MenuItem value="frequent">
+                      {t("tabs.dfd.element_description.asset.changeFrequencyOptions.frequent", { defaultValue: "Frequent" })}
+                    </MenuItem>
                   </Select>
                 </FormControl>
                 <FormControlLabel
@@ -859,7 +877,7 @@ export const AssetDescriptionForm: React.FC<AssetDescriptionFormProps> = ({
                       onCommit={(v) =>
                         handlePropertyChange("regulatoryReference", v)
                       }
-                      placeholder="e.g. IEC 61508 SIL-2, ISO 13485 §7.5, GMP Annex 11"
+                      placeholder={t("tabs.dfd.element_description.asset.regulatoryReferencePlaceholder", { defaultValue: "e.g. IEC 61508 SIL-2, ISO 13485 §7.5, GMP Annex 11" })}
                     />
                     <BufferedTextField
                       fullWidth
@@ -877,7 +895,7 @@ export const AssetDescriptionForm: React.FC<AssetDescriptionFormProps> = ({
                       onCommit={(v) =>
                         handlePropertyChange("validationRationale", v)
                       }
-                      placeholder="e.g. SIL-2 validation per IEC 61508, acceptance protocol on file"
+                      placeholder={t("tabs.dfd.element_description.asset.validationRationalePlaceholder", { defaultValue: "e.g. SIL-2 validation per IEC 61508, acceptance protocol on file" })}
                     />
                   </>
                 )}
@@ -933,13 +951,13 @@ export const AssetDescriptionForm: React.FC<AssetDescriptionFormProps> = ({
                     )}
                   >
                     <MenuItem value="owner">
-                      Owner — full technical control
+                      {t("tabs.dfd.element_description.asset.responsibilityOptions.owner", { defaultValue: "Owner — full technical control" })}
                     </MenuItem>
                     <MenuItem value="shared">
-                      Shared — e.g. own app-security, provider OS
+                      {t("tabs.dfd.element_description.asset.responsibilityOptions.shared", { defaultValue: "Shared — e.g. own app-security, provider OS" })}
                     </MenuItem>
                     <MenuItem value="third-party">
-                      Third-party — fully external (CRA Art. 13)
+                      {t("tabs.dfd.element_description.asset.responsibilityOptions.thirdParty", { defaultValue: "Third-party — fully external (CRA Art. 13)" })}
                     </MenuItem>
                   </Select>
                 </FormControl>
@@ -978,7 +996,7 @@ export const AssetDescriptionForm: React.FC<AssetDescriptionFormProps> = ({
                             },
                           )
                     }
-                    placeholder="e.g. Own: app-security, data encryption. Provider: OS hardening, physical security"
+                    placeholder={t("tabs.dfd.element_description.asset.responsibilityScopePlaceholder", { defaultValue: "e.g. Own: app-security, data encryption. Provider: OS hardening, physical security" })}
                   />
                 )}
                 <BufferedTextField
@@ -988,7 +1006,7 @@ export const AssetDescriptionForm: React.FC<AssetDescriptionFormProps> = ({
                   })}
                   value={asset.properties?.providerName || ""}
                   onCommit={(v) => handlePropertyChange("providerName", v)}
-                  placeholder="e.g. AWS, Siemens MindSphere, SAP"
+                  placeholder={t("tabs.dfd.element_description.asset.providerNamePlaceholder", { defaultValue: "e.g. AWS, Siemens MindSphere, SAP" })}
                 />
                 <BufferedTextField
                   fullWidth
@@ -997,7 +1015,7 @@ export const AssetDescriptionForm: React.FC<AssetDescriptionFormProps> = ({
                   })}
                   value={asset.properties?.slaReference || ""}
                   onCommit={(v) => handlePropertyChange("slaReference", v)}
-                  placeholder="e.g. Contract #2024-OT-042, SLA v2.1"
+                  placeholder={t("tabs.dfd.element_description.asset.slaReferencePlaceholder", { defaultValue: "e.g. Contract #2024-OT-042, SLA v2.1" })}
                 />
               </Stack>
             )}

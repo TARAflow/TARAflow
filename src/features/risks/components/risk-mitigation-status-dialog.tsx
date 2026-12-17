@@ -327,13 +327,22 @@ export const RiskMitigationStatusDialog: React.FC<
                 );
                 const mitigationText = draft?.isCustom
                   ? (draft.notes ?? "")
-                  : (draft?.text ?? m.notes ?? m.id ?? "Custom mitigation");
+                  : (draft?.text ??
+                    m.notes ??
+                    m.id ??
+                    t("tabs.risks.mitigationStatusDialog.customMitigation", {
+                      defaultValue: "Custom mitigation",
+                    }));
 
                 const title = draft?.isCustom
                   ? `[custom] ${draft.notes ?? ""}`
                   : draft?.text
                     ? `${m.id}: ${draft.text}`
-                    : (m.id ?? m.notes ?? "Custom mitigation");
+                    : (m.id ??
+                      m.notes ??
+                      t("tabs.risks.mitigationStatusDialog.customMitigation", {
+                        defaultValue: "Custom mitigation",
+                      }));
 
                 const isFocusTarget = !!focusKey && mitigationSelectionKey(m) === focusKey;
                 return (
@@ -391,7 +400,13 @@ export const RiskMitigationStatusDialog: React.FC<
                                 );
                                 return (
                                   <Chip
-                                    label={s?.label ?? v}
+                                    label={
+                                      s
+                                        ? t(`risks.mitigationStatus.${s.value}.label`, {
+                                            defaultValue: s.label,
+                                          })
+                                        : v
+                                    }
                                     size="small"
                                     sx={{
                                       bgcolor: s?.color,
@@ -412,7 +427,9 @@ export const RiskMitigationStatusDialog: React.FC<
                                   data-testid={`status-option-${s.value}`}
                                 >
                                   <Chip
-                                    label={s.label}
+                                    label={t(`risks.mitigationStatus.${s.value}.label`, {
+                                      defaultValue: s.label,
+                                    })}
                                     size="small"
                                     sx={{
                                       bgcolor: s.color,
@@ -547,7 +564,12 @@ export const RiskMitigationStatusDialog: React.FC<
                               endAdornment: m.evidenceRef?.startsWith(
                                 "http",
                               ) ? (
-                                <Tooltip title="Open link" placement="top">
+                                <Tooltip
+                                  title={t("tabs.risks.mitigationStatusDialog.openLink", {
+                                    defaultValue: "Open link",
+                                  })}
+                                  placement="top"
+                                >
                                   <IconButton
                                     size="small"
                                     onClick={() =>

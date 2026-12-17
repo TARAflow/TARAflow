@@ -1207,7 +1207,9 @@ export const ThreatEvalDialog: React.FC<ThreatEvalDialogProps> = ({
                       sx={{ mb: 0.75 }}
                     >
                       <Typography variant="subtitle2" sx={{ flexGrow: 1 }}>
-                        Assets
+                        {t("tabs.threats.columns.assets", {
+                          defaultValue: "Assets",
+                        })}
                       </Typography>
                       {impactColors && impactLevel && (
                         <Chip

@@ -2,6 +2,7 @@
 // Reusable rich-text editor component
 
 import React, { useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   Paper,
   TextField,
@@ -37,6 +38,7 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
   required = false,
   helperText,
 }) => {
+  const { t } = useTranslation();
   const [formats, setFormats] = useState<TextFormat[]>([]);
 
   const handleFormatChange = (
@@ -104,7 +106,9 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
           value={formats}
           onChange={handleFormatChange}
           size="small"
-          aria-label="text formatting"
+          aria-label={t("tabs.dfd.richText.formatting", {
+            defaultValue: "text formatting",
+          })}
         >
           <ToggleButton value="bold" onClick={() => applyFormat("bold")}>
             <FormatBold fontSize="small" />
@@ -144,7 +148,11 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         onBlur={onBlur}
-        placeholder={`Enter ${label.toLowerCase()}...`}
+        placeholder={t("tabs.dfd.richText.placeholder", {
+          defaultValue: "Enter {{labelLower}}...",
+          label,
+          labelLower: label.toLowerCase(),
+        })}
         required={required}
         helperText={helperText}
         inputProps={{

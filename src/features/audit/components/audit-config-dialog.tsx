@@ -229,7 +229,11 @@ export const AuditConfigDialog: React.FC<AuditConfigDialogProps> = ({
     try {
       // Validate configuration
       if (!localConfig.author.name || !localConfig.author.email) {
-        throw new Error("Author name and email are required");
+        throw new Error(
+          t("audit.config.authorRequired", {
+            defaultValue: "Author name and email are required",
+          }),
+        );
       }
 
       // Save PAT if provided
@@ -245,7 +249,11 @@ export const AuditConfigDialog: React.FC<AuditConfigDialogProps> = ({
       onClose();
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "Failed to save configuration",
+        err instanceof Error
+          ? err.message
+          : t("audit.errors.saveConfigFailed", {
+              defaultValue: "Failed to save configuration",
+            }),
       );
     } finally {
       setIsSaving(false);
@@ -292,16 +300,20 @@ export const AuditConfigDialog: React.FC<AuditConfigDialogProps> = ({
     if (!api?.pickFile) return;
 
     const res = await api.pickFile({
-      title: "Select SSH signing key",
+      title: t("audit.config.pickSigningKeyTitle", {
+        defaultValue: "Select SSH signing key",
+      }),
       defaultPath: "~/.ssh",
-      buttonLabel: "Select",
+      buttonLabel: t("audit.config.pickButton", { defaultValue: "Select" }),
       filters: [
         {
-          name: "SSH public keys",
+          name: t("audit.config.filterSshPublicKeys", {
+            defaultValue: "SSH public keys",
+          }),
           extensions: ["pub"],
         },
         {
-          name: "All files",
+          name: t("audit.config.filterAllFiles", { defaultValue: "All files" }),
           extensions: ["*"],
         },
       ],
@@ -349,12 +361,14 @@ export const AuditConfigDialog: React.FC<AuditConfigDialogProps> = ({
     if (!api?.pickFile) return;
 
     const res = await api.pickFile({
-      title: "Select SSH key",
+      title: t("audit.config.pickAuthKeyTitle", {
+        defaultValue: "Select SSH key",
+      }),
       defaultPath: "~/.ssh",
-      buttonLabel: "Select",
+      buttonLabel: t("audit.config.pickButton", { defaultValue: "Select" }),
       filters: [
         {
-          name: "All files",
+          name: t("audit.config.filterAllFiles", { defaultValue: "All files" }),
           extensions: ["*"],
         },
       ],
@@ -381,16 +395,20 @@ export const AuditConfigDialog: React.FC<AuditConfigDialogProps> = ({
     if (!api?.pickFile || !api?.readText) return;
 
     const picked = await api.pickFile({
-      title: "Select signer public key (.pub)",
+      title: t("audit.config.pickSignerPubkeyTitle", {
+        defaultValue: "Select signer public key (.pub)",
+      }),
       defaultPath: "~/.ssh",
-      buttonLabel: "Select",
+      buttonLabel: t("audit.config.pickButton", { defaultValue: "Select" }),
       filters: [
         {
-          name: "SSH public keys",
+          name: t("audit.config.filterSshPublicKeys", {
+            defaultValue: "SSH public keys",
+          }),
           extensions: ["pub"],
         },
         {
-          name: "All files",
+          name: t("audit.config.filterAllFiles", { defaultValue: "All files" }),
           extensions: ["*"],
         },
       ],
@@ -1023,7 +1041,7 @@ export const AuditConfigDialog: React.FC<AuditConfigDialogProps> = ({
                     <FormControlLabel
                       value="ssh"
                       control={<Radio />}
-                      label="SSH (recommended)"
+                      label={`SSH ${t("audit.config.recommended", { defaultValue: "(recommended)" })}`}
                     />
 
                     <FormControlLabel
@@ -1234,7 +1252,9 @@ export const AuditConfigDialog: React.FC<AuditConfigDialogProps> = ({
 
                             <IconButton
                               edge="end"
-                              aria-label="remove signer"
+                              aria-label={t("audit.config.signers.remove", {
+                                defaultValue: "remove signer",
+                              })}
                               disabled={signers.loading || !repoRoot}
                               onClick={() =>
                                 signers.removeSigner(

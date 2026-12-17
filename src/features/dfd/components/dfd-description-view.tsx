@@ -227,11 +227,14 @@ const getElementTypeIcon = (type: DFDElementType): React.ReactNode => {
  * Convert DFDAsset[] to AvailableAsset[] for form dropdowns.
  * assetGroup is required by AssetRelationSelector for group-filtered dropdowns.
  */
-const assetsToAvailableAssets = (assets: DFDAsset[]): AvailableAsset[] => {
+const assetsToAvailableAssets = (
+  assets: DFDAsset[],
+  unnamed: string,
+): AvailableAsset[] => {
   return assets.map((asset) => ({
     id: asset.id,
     displayId: asset.displayId || asset.id,
-    name: asset.name || "Unnamed Asset",
+    name: asset.name || unnamed,
     assetGroup: asset.assetGroup,
   }));
 };
@@ -282,8 +285,12 @@ export const DFDDescriptionView: React.FC<DFDDescriptionViewProps> = ({
 
   // Convert assets to AvailableAsset format for forms
   const availableAssets = useMemo(
-    () => assetsToAvailableAssets(assets),
-    [assets],
+    () =>
+      assetsToAvailableAssets(
+        assets,
+        t("tabs.dfd.descriptionView.unnamedAsset", { defaultValue: "Unnamed Asset" }),
+      ),
+    [assets, t],
   );
 
   // Group elements by type for better organization
@@ -390,7 +397,11 @@ export const DFDDescriptionView: React.FC<DFDDescriptionViewProps> = ({
         </Typography>
         <Stack direction="row" spacing={2}>
           <Chip
-            label={`${stats.describedElements}/${stats.totalElements} Elements`}
+            label={t("tabs.dfd.descriptionView.statsElements", {
+              defaultValue: "{{described}}/{{total}} Elements",
+              described: stats.describedElements,
+              total: stats.totalElements,
+            })}
             color={
               stats.describedElements === stats.totalElements
                 ? "success"
@@ -399,7 +410,11 @@ export const DFDDescriptionView: React.FC<DFDDescriptionViewProps> = ({
             variant="outlined"
           />
           <Chip
-            label={`${stats.describedConnections}/${stats.totalConnections} Connections`}
+            label={t("tabs.dfd.descriptionView.statsConnections", {
+              defaultValue: "{{described}}/{{total}} Connections",
+              described: stats.describedConnections,
+              total: stats.totalConnections,
+            })}
             color={
               stats.describedConnections === stats.totalConnections
                 ? "success"
@@ -408,7 +423,11 @@ export const DFDDescriptionView: React.FC<DFDDescriptionViewProps> = ({
             variant="outlined"
           />
           <Chip
-            label={`${stats.describedAssets}/${stats.totalAssets} Assets`}
+            label={t("tabs.dfd.descriptionView.statsAssets", {
+              defaultValue: "{{described}}/{{total}} Assets",
+              described: stats.describedAssets,
+              total: stats.totalAssets,
+            })}
             color={
               stats.describedAssets === stats.totalAssets
                 ? "success"
@@ -651,6 +670,7 @@ const ElementAccordion: React.FC<ElementAccordionProps> = React.memo(
     onToggle,
     graphContext,
   }) => {
+    const { t } = useTranslation();
     const isDescribed = isElementDescribed(element);
     const { displayId, name } = formatElementLabel(element);
 
@@ -746,8 +766,11 @@ const ElementAccordion: React.FC<ElementAccordionProps> = React.memo(
           return (
             <Box sx={{ p: 2 }}>
               <Alert severity="info">
-                No specific form available for {element.type}. Please add the
-                form or use generic description.
+                {t("tabs.dfd.descriptionView.noSpecificForm", {
+                  defaultValue:
+                    "No specific form available for {{type}}. Please add the form or use generic description.",
+                  type: element.type,
+                })}
               </Alert>
             </Box>
           );
@@ -972,6 +995,7 @@ const AssetAccordion: React.FC<AssetAccordionProps> = React.memo(
     isExpanded,
     onToggle,
   }) => {
+    const { t } = useTranslation();
     const isDescribed = !!asset.description?.trim();
     const { displayId, name } = formatElementLabel(
       asset as unknown as DFDElement,
@@ -997,7 +1021,8 @@ const AssetAccordion: React.FC<AssetAccordionProps> = React.memo(
               <WarningIcon fontSize="small" color="warning" />
             )}
             <Typography variant="body2">
-              {displayId ? `[${displayId}]` : ""} {name || "Unnamed Asset"}
+              {displayId ? `[${displayId}]` : ""}{" "}
+              {name || t("tabs.dfd.descriptionView.unnamedAsset", { defaultValue: "Unnamed Asset" })}
             </Typography>
           </Stack>
         </AccordionSummary>

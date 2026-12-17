@@ -136,10 +136,20 @@ export const SafetyAnalysisToggle: React.FC<SafetyAnalysisToggleProps> = ({
                         })}
                       </p>
                       <p className="text-xs opacity-80 mb-1">
-                        <strong>Off:</strong> Overview → DFD → …
+                        <strong>
+                          {t("settings.safetyFlowOffLabel", { defaultValue: "Off:" })}
+                        </strong>{" "}
+                        {t("settings.safetyFlowOff", {
+                          defaultValue: "Overview → DFD → …",
+                        })}
                       </p>
                       <p className="text-xs opacity-80">
-                        <strong>On:</strong> Overview → Hazard → DFD → …
+                        <strong>
+                          {t("settings.safetyFlowOnLabel", { defaultValue: "On:" })}
+                        </strong>{" "}
+                        {t("settings.safetyFlowOn", {
+                          defaultValue: "Overview → Hazard → DFD → …",
+                        })}
                       </p>
                     </div>
                   }
