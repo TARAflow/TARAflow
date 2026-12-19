@@ -1797,6 +1797,42 @@
             "title": "This data flow crosses a Trust Boundary!",
             "hint": "High risk for: Tampering, Information Disclosure, Denial of Service"
           },
+          "physicalCoupling": {
+            "section": "Physical coupling",
+            "medium": {
+              "label": "Medium",
+              "helper": "Physical: through this flow the sensor senses the world or the actuator acts on it. Threats come from the physical attack on the coupling; cyber threats and the protocol fields do not apply.",
+              "options": {
+                "logical": "Logical (data, signal)",
+                "physical": "Physical (stimulus, actuation)"
+              }
+            },
+            "couplingMode": {
+              "label": "Coupling mode",
+              "options": {
+                "passive_stimulus": "Passive stimulus (the world emits, the sensor receives)",
+                "active_reflection": "Active reflection (radar, LiDAR, ultrasonic)",
+                "emission": "Emission (laser, RF transmitter, speaker)",
+                "actuation": "Actuation (motor, valve, heater)"
+              }
+            },
+            "injectability": {
+              "label": "Stimulus injection",
+              "options": {
+                "none": "Not feasible",
+                "difficult": "Difficult",
+                "feasible": "Feasible"
+              }
+            },
+            "controllability": {
+              "label": "Control of the environment",
+              "options": {
+                "controlled": "Controlled (the operator controls the environment)",
+                "partially_controlled": "Partially controlled",
+                "uncontrolled": "Uncontrolled (anyone can shape it)"
+              }
+            }
+          },
           "fields": {
             "refines": {
               "label": "Refines",

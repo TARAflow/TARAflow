@@ -1797,6 +1797,42 @@
             "title": "Dieser Datenfluss überquert eine Trust Boundary!",
             "hint": "Hohes Risiko für: Manipulation, Informationspreisgabe, Denial of Service"
           },
+          "physicalCoupling": {
+            "section": "Physische Kopplung",
+            "medium": {
+              "label": "Medium",
+              "helper": "Physisch: Über diesen Fluss erfasst der Sensor die Umgebung oder wirkt der Aktor auf sie. Threats ergeben sich aus dem physischen Angriff auf die Kopplung; Cyber-Threats und die Protokollfelder entfallen.",
+              "options": {
+                "logical": "Logisch (Daten, Signal)",
+                "physical": "Physisch (Reiz, Stellwirkung)"
+              }
+            },
+            "couplingMode": {
+              "label": "Kopplungsart",
+              "options": {
+                "passive_stimulus": "Passiver Reiz (Umgebung sendet, Sensor empfängt)",
+                "active_reflection": "Aktive Reflexion (Radar, LiDAR, Ultraschall)",
+                "emission": "Emission (Laser, Funksender, Lautsprecher)",
+                "actuation": "Stellwirkung (Motor, Ventil, Heizung)"
+              }
+            },
+            "injectability": {
+              "label": "Einkopplung eines Reizes",
+              "options": {
+                "none": "Nicht möglich",
+                "difficult": "Schwierig",
+                "feasible": "Machbar"
+              }
+            },
+            "controllability": {
+              "label": "Kontrolle der Umgebung",
+              "options": {
+                "controlled": "Kontrolliert (der Betreiber kontrolliert die Umgebung)",
+                "partially_controlled": "Teilweise kontrolliert",
+                "uncontrolled": "Unkontrolliert (jeder kann sie beeinflussen)"
+              }
+            }
+          },
           "fields": {
             "refines": {
               "label": "Verfeinert",
