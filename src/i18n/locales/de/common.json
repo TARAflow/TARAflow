@@ -528,6 +528,12 @@
     "importFailed": "Import fehlgeschlagen: {{error}}",
     "saveFailed": "Speichern fehlgeschlagen: {{error}}",
     "invalidProjects": "{{count}} ungültige(s) Projekt(e) wurden entfernt",
+    "invalidProjectsSkipped": "{{count}} ungültige(s) Projekt(e) wurden übersprungen",
+    "autoSaveFailed": "Automatisches Speichern fehlgeschlagen: {{error}}",
+    "loadProjectsFailed": "Projekte konnten nicht geladen werden: {{error}}",
+    "deleteFailed": "Löschen fehlgeschlagen: {{error}}",
+    "readFileFailed": "Datei konnte nicht gelesen werden: {{error}}",
+    "projectOpened": "Projekt \"{{name}}\" geöffnet",
     "strictModeWarning": "⚠️ Warnung: Vorherige Phase ist nicht abgeschlossen. Strikter Modus ist aktiviert.",
     "autoNumberComplete": "Labels wurden automatisch nummeriert",
     "autoNumberFailed": "Automatische Nummerierung fehlgeschlagen"

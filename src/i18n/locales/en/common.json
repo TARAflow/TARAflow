@@ -528,6 +528,12 @@
     "importFailed": "Import failed: {{error}}",
     "saveFailed": "Failed to save: {{error}}",
     "invalidProjects": "{{count}} invalid project(s) were removed",
+    "invalidProjectsSkipped": "{{count}} invalid project(s) were skipped",
+    "autoSaveFailed": "Auto-save failed: {{error}}",
+    "loadProjectsFailed": "Failed to load projects: {{error}}",
+    "deleteFailed": "Failed to delete: {{error}}",
+    "readFileFailed": "Failed to read file: {{error}}",
+    "projectOpened": "Project \"{{name}}\" opened!",
     "strictModeWarning": "⚠️ Warning: Previous phase is not complete. Strict mode is enabled.",
     "autoNumberComplete": "Labels have been automatically numbered",
     "autoNumberFailed": "Automatic numbering failed"
