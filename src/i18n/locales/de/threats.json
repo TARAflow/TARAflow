@@ -27,7 +27,7 @@
       "perInteraction": "STRIDE per Interaction",
       "perInteractionDisabled": "STRIDE per Interaction ist durch das aktive Regulierungs-Preset deaktiviert",
       "methodOutOfSync": "Bedrohungen passen nicht zum DFD: diese Methode öffnen und neu generieren",
-      "methodDrifting": "Neu generieren würde Bedrohungen hinzufügen oder entfernen: diese Methode öffnen und prüfen",
+      "methodDrifting": "Neu generieren würde Bedrohungen hinzufügen, entfernen oder aktualisieren: diese Methode öffnen und prüfen",
       "dfdPageLayoutUnsupported": "Das DFD hat eine komprimierte Seite oder Seiten, die noch nicht in den Seitenbaum übernommen sind — Generierung und Synchronisation der Bedrohungen sind deaktiviert, bis alle Seiten unkomprimiert und übernommen sind (\"Seiten übernehmen…\" im DFD-Tab).",
       "notifications": {
         "title": "{{count}} Meldung(en)",
@@ -42,6 +42,7 @@
         "orphaned": "{{id}}: sein Element oder Datenfluss ist nicht mehr im DFD — als manuelle Bedrohung behalten oder löschen — {{description}}",
         "en50742Unjustified": "{{id}}: ohne Begründung verworfen, liegt aber auf einem EN-50742-relevanten Interface oder Datenfluss — begründe, warum sie nicht zutrifft — {{description}}",
         "catalog": "Bedrohungskatalog geändert (v{{stored}} → v{{current}}): neu generieren, um die Bedrohungen neu zu bewerten — Relevanz und Notizen bleiben erhalten",
+        "driftChanged": "Modell geändert: Neu generieren würde {{count}} Bedrohung(en) aktualisieren — Relevanz und Notizen bleiben erhalten, sie werden zur Prüfung markiert",
         "drift": "Generierungsregeln geändert: {{obsolete}} gespeicherte Bedrohung(en) würden nicht mehr erzeugt, {{added}} kämen hinzu"
       },
       "groups": {
@@ -395,6 +396,8 @@
           "withRisk_other": "davon {{count}} mit Risikobewertung",
           "added_one": "{{count}} Bedrohung käme hinzu",
           "added_other": "{{count}} Bedrohungen kämen hinzu",
+          "changed_one": "{{count}} Bedrohung würde aktualisiert (eine andere Vorlage passt jetzt; Relevanz und Notizen bleiben erhalten)",
+          "changed_other": "{{count}} Bedrohungen würden aktualisiert (eine andere Vorlage passt jetzt; Relevanz und Notizen bleiben erhalten)",
           "catalog": "mit Bedrohungskatalog v{{stored}} erzeugt, aktuell ist v{{current}} — neu generieren, um sie neu zu bewerten; Relevanz und Notizen bleiben erhalten",
           "review": "Prüfen"
         },

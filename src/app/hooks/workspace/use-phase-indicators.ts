@@ -86,7 +86,7 @@ export function usePhaseIndicators({
     } catch {
       // A badge must never break the workspace; the tab shows details.
     }
-    return { obsolete: drift.obsolete.length, added: drift.addedCount };
+    return { obsolete: drift.obsolete.length, added: drift.addedCount, changed: drift.changed.length };
     // The generator reads threats, the DFD, the tags and the references;
     // id, name and phaseStatus only label the call.
     // eslint-disable-next-line react-hooks/exhaustive-deps

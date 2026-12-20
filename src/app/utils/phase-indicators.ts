@@ -60,7 +60,7 @@ export interface PhaseIndicatorInput {
   /** Why the risks not done are open, one line per reason (0.20 item 14) — details only, not counted. */
   openRisks?: readonly string[];
   /** Stored threats the current rules would no longer / additionally generate. */
-  threatDrift?: { obsolete: number; added: number };
+  threatDrift?: { obsolete: number; added: number; changed?: number };
   /**
    * The oldest threat catalogue version among the methods whose generated
    * threats are outdated (catalogue divergence phase A); absent = current.
@@ -200,8 +200,9 @@ export function phaseIndicators(input: PhaseIndicatorInput): PhaseIndicators {
   // Threats: generation drift (not a validation finding).
   const obsolete = input.threatDrift?.obsolete ?? 0;
   const added = input.threatDrift?.added ?? 0;
+  const changed = input.threatDrift?.changed ?? 0;
   const catalog = input.threatCatalog;
-  counts[PhaseId.Threats] = { errors: 0, warnings: obsolete + added + (catalog ? 1 : 0) };
+  counts[PhaseId.Threats] = { errors: 0, warnings: obsolete + added + changed + (catalog ? 1 : 0) };
   const drift: string[] = [];
   if (catalog) {
     drift.push(
@@ -223,6 +224,9 @@ export function phaseIndicators(input: PhaseIndicatorInput): PhaseIndicators {
   }
   if (added > 0) {
     drift.push(t("tabs.threats.drift.banner.added", { count: added, defaultValue: "{{count}} threats would be added" }));
+  }
+  if (changed > 0) {
+    drift.push(t("tabs.threats.drift.banner.changed", { count: changed, defaultValue: "{{count}} threats would be updated" }));
   }
   const unrated = input.unratedThreats ?? [];
   if (unrated.length > 0) drift.push(namedList(t, "phases.details.unrated", "Not decided yet — unrated or uncertain ({{count}}): {{list}}", unrated));

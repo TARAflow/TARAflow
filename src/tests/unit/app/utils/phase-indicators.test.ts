@@ -72,6 +72,18 @@ describe("phase indicators", () => {
     ]);
   });
 
+  it("threats a regeneration would update count in the badge and are named (manual test 0.21, B2)", () => {
+    const { counts, details } = phaseIndicators({
+      phaseStatus: stored,
+      info,
+      dfdValidation: null,
+      threatDrift: { obsolete: 0, added: 0, changed: 2 },
+      t,
+    });
+    expect(counts[PhaseId.Threats]).toEqual({ errors: 0, warnings: 2 });
+    expect(details[PhaseId.Threats]).toEqual(["2 threats would be updated"]);
+  });
+
   it("Hazard: the Hazard tab's messages; long lists are capped", () => {
     const errors = Array.from({ length: MAX_DETAILS + 2 }, (_, i) => `Hazard "H${i}" endangers no protection target.`);
     const { counts, details } = phaseIndicators({

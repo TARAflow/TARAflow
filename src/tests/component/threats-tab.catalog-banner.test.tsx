@@ -19,7 +19,7 @@ vi.mock("react-i18next", () => ({
 
 vi.mock("features/threats/services/threat-generation-drift", async (orig) => ({
   ...(await orig<object>()),
-  detectGenerationDrift: () => ({ obsolete: [], addedCount: 0 }),
+  detectGenerationDrift: () => ({ obsolete: [], addedCount: 0, changed: [] }),
 }));
 vi.mock("features/threats/components/per-element/element-threats-view", () => ({ ElementThreatsView: () => null }));
 vi.mock("features/threats/components/per-interaction/interaction-threats-view", () => ({ InteractionThreatsView: () => null }));

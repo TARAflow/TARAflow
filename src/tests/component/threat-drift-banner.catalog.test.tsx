@@ -36,7 +36,7 @@ describe("ThreatDriftBanner — threat catalogue", () => {
   it("without a catalogue difference it says nothing about the catalogue", () => {
     render(
       <ThreatDriftBanner
-        drift={{ obsolete: [], addedCount: 2 }}
+        drift={{ obsolete: [], addedCount: 2, changed: [] }}
         catalog={null}
         onReview={() => {}}
         onRegenerate={() => {}}
@@ -45,5 +45,32 @@ describe("ThreatDriftBanner — threat catalogue", () => {
     );
     expect(screen.queryByText(/threat catalogue/)).toBeNull();
     expect(screen.getByText(/2 threats would be added/)).toBeTruthy();
+  });
+});
+
+describe("ThreatDriftBanner — threats a regeneration would update (manual test 0.21, B2)", () => {
+  it("counts them and offers the regeneration, not the review", () => {
+    const onRegenerate = vi.fn();
+    const onReview = vi.fn();
+    render(
+      <ThreatDriftBanner
+        drift={{
+          obsolete: [],
+          addedCount: 0,
+          changed: [
+            { threatId: "t1", displayId: "SE1-T-1", reasons: ["template"] },
+            { threatId: "t2", displayId: "SE1-D-1", reasons: ["template"] },
+          ],
+        }}
+        catalog={null}
+        onReview={onReview}
+        onRegenerate={onRegenerate}
+        onDismiss={() => {}}
+      />,
+    );
+    expect(screen.getByText(/2 threats would be updated/)).toBeTruthy();
+    fireEvent.click(screen.getByText("Regenerate"));
+    expect(onRegenerate).toHaveBeenCalledTimes(1);
+    expect(onReview).not.toHaveBeenCalled();
   });
 });

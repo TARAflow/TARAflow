@@ -689,7 +689,7 @@ export const ThreatsTab: React.FC<ThreatTabProps> = ({
       }),
       clickable: true,
     }));
-    if (hasDrift(drift)) {
+    if (drift.obsolete.length > 0 || drift.addedCount > 0) {
       rows.push({
         id: "threat-drift",
         severity: "info",
@@ -697,6 +697,19 @@ export const ThreatsTab: React.FC<ThreatTabProps> = ({
           obsolete: drift.obsolete.length,
           added: drift.addedCount,
           defaultValue: "Generation rules changed: {{obsolete}} stored threat(s) would no longer be generated, {{added}} would be added",
+        }),
+        clickable: true,
+      });
+    }
+    // Same key, another template / endpoint / boundary (manual test 0.21, B2):
+    // nothing to keep or remove — a regeneration updates them.
+    if (drift.changed.length > 0) {
+      rows.push({
+        id: "threat-drift-changed",
+        severity: "info",
+        text: t("tabs.threats.notifications.driftChanged", {
+          count: drift.changed.length,
+          defaultValue: "Model changed: a regeneration would update {{count}} threat(s) — relevance and notes are kept, they are marked for review",
         }),
         clickable: true,
       });
@@ -724,7 +737,7 @@ export const ThreatsTab: React.FC<ThreatTabProps> = ({
         setShowDriftDialog(true);
         return;
       }
-      if (id === "threat-catalog") {
+      if (id === "threat-catalog" || id === "threat-drift-changed") {
         openGenerateConfirm();
         return;
       }
@@ -739,7 +752,7 @@ export const ThreatsTab: React.FC<ThreatTabProps> = ({
   // A new drift (different counts) or catalogue state re-shows a dismissed banner.
   useEffect(() => {
     if (hasDrift(drift) || catalog) setShowDriftWarning(true);
-  }, [drift.obsolete.length, drift.addedCount, catalog?.stored, catalog?.current]);
+  }, [drift.obsolete.length, drift.addedCount, drift.changed.length, catalog?.stored, catalog?.current]);
 
   const handleDriftApply = useCallback(
     (keepIds: Set<string>, removeIds: Set<string>) => {

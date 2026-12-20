@@ -46,7 +46,7 @@ interface PhaseTabsProps {
    * security goals would produce. Shown as a warning on the Threats tab so the
    * analyst notices it right after changing goals, without opening the tab.
    */
-  threatDrift?: { obsolete: number; added: number };
+  threatDrift?: { obsolete: number; added: number; changed?: number };
   /**
    * Status and error / warning count per phase (app/utils/phase-indicators.ts;
    * the DFD's from its current validation). Without it: the stored status.
@@ -109,7 +109,7 @@ export const PhaseTabs: React.FC<PhaseTabsProps> = ({
     if (BADGE_PHASES.includes(phaseId)) {
       const fallback =
         phaseId === PhaseId.Threats
-          ? { errors: 0, warnings: (threatDrift?.obsolete ?? 0) + (threatDrift?.added ?? 0) }
+          ? { errors: 0, warnings: (threatDrift?.obsolete ?? 0) + (threatDrift?.added ?? 0) + (threatDrift?.changed ?? 0) }
           : { errors: 0, warnings: 0 };
       return { ...(indicators?.counts[phaseId] ?? fallback), hints };
     }

@@ -59,6 +59,14 @@ regeneration (see the upgrade notes).
 - **Same project id:** opening a file with the id of an open project from another file asks
   first; *Cancel* keeps the open project.
 - **Examples:** *en50742/EN50742-A-SafetyZone* models its E-Stop as safety function SF-01.
+- **Physical coupling in the data-flow form:** a flow between a sensor or actuator and an
+  external entity offers *Medium* (logical / physical); a physical coupling shows its
+  coupling mode, stimulus injection and control of the environment instead of the cyber
+  fields. Threat generation read these fields before, but no form could set them.
+- **The drift banner names threats a regeneration would update:** another template now fits
+  the same element and STRIDE category (e.g. after the stimulus domain changed), or the
+  endpoint or boundary changed. Before, it counted only threats added or no longer
+  generated; the phase tab counts them too.
 
 ### Changed
 - **A specific template keeps the general measures:** a template that takes the place of a
@@ -122,6 +130,9 @@ regeneration (see the upgrade notes).
   status — the phase now shows the status of the current validation.
 - The asset dialog had no notes field, so the *Retired in 0.21* lines and the
   safety-function task were visible only in the DFD tab's asset panel.
+- Remaining English texts in the German UI are translated: the start page without a
+  project, project messages, phase tabs, DFD forms and dialogs, asset, risk, attack tree
+  and audit dialogs.
 
 ### Upgrade notes
 1. Open each project once: it is converted to schema 15 (backup next to it); afterwards
