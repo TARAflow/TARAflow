@@ -3,8 +3,9 @@
 // proposed-mitigation-dismissal-design.md §4, step 3 (FR-D4): in the threat
 // dialog a catalogue proposal is marked "Not applicable" with a reason
 // (✓ / ✗ as for the threat texts), moves to a collapsed group with its
-// reason, can be restored and its reason edited in place (D3); a proposal
-// the DFD reports as implemented gets a hint; custom entries, project
+// reason, can be restored and its reason edited in place (D3); a measure
+// the DFD reports as implemented cannot be dismissed — the tooltip says why
+// (manual test 0.21, B4; before: a hint, then dismissed); custom entries, project
 // mitigations and the entries of a manual threat cannot be dismissed (D-M3).
 import React from "react";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
@@ -137,19 +138,14 @@ describe("threat dialog — Not applicable (FR-D4)", () => {
     expect(d.at).not.toBe("2026-12-01T00:00:00.000Z");
   });
 
-  it("a proposal the DFD reports as implemented gets a hint, and can still be dismissed", () => {
-    const onSave = open();
-    fireEvent.click(screen.getByTestId("dismiss-M-I-006"));
-    expect(screen.getByTestId("dismiss-implemented-M-I-006")).toBeTruthy();
-    fireEvent.change(screen.getByTestId("dismiss-reason-M-I-006"), { target: { value: "tokens only" } });
-    fireEvent.click(screen.getByTestId("dismiss-apply-M-I-006"));
-    const m = saved(onSave).proposedMitigations![3];
-    expect(m).toMatchObject({ id: "M-I-006", alreadyImplemented: true, dismissed: { reason: "tokens only" } });
-    // no hint where the DFD says nothing
-    cleanup();
+  it("a measure the DFD reports as implemented cannot be dismissed; the tooltip names the setting", async () => {
     open();
-    fireEvent.click(screen.getByTestId("dismiss-M-T-001"));
-    expect(screen.queryByTestId("dismiss-implemented-M-T-001")).toBeNull();
+    const button = screen.getByTestId("dismiss-M-I-006") as HTMLButtonElement;
+    expect(button.disabled).toBe(true);
+    fireEvent.mouseOver(button.parentElement!);
+    expect(await screen.findByText(/already implemented \(x = y\)/)).toBeTruthy();
+    // the others stay open to dismissal
+    expect((screen.getByTestId("dismiss-M-T-001") as HTMLButtonElement).disabled).toBe(false);
   });
 
   it("verifications as well", () => {

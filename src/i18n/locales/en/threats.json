@@ -297,7 +297,7 @@
           "action": "Not applicable…",
           "tooltip": "This proposal does not fit the product — keep it out of the treatment, with a reason",
           "reason": "Why does it not apply?",
-          "implementedHint": "The DFD says this control is implemented — dismiss it anyway?",
+          "implementedBlocked": "Not available: according to the DFD this measure is already implemented ({{setting}}). If it does not apply, change the DFD.",
           "group": "Not applicable ({{count}})",
           "editReason": "Edit the reason",
           "restore": "Restore",

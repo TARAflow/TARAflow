@@ -291,7 +291,7 @@
           "action": "Nicht anwendbar…",
           "tooltip": "Dieser Vorschlag passt nicht zum Produkt — mit Begründung aus der Behandlung nehmen",
           "reason": "Warum trifft er nicht zu?",
-          "implementedHint": "Laut DFD ist diese Massnahme umgesetzt — trotzdem als nicht anwendbar markieren?",
+          "implementedBlocked": "Nicht möglich: Laut DFD ist diese Massnahme bereits umgesetzt ({{setting}}). Trifft sie nicht zu, das DFD anpassen.",
           "group": "Nicht anwendbar ({{count}})",
           "editReason": "Begründung bearbeiten",
           "restore": "Wiederherstellen",

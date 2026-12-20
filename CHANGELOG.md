@@ -135,8 +135,9 @@ regeneration (see the upgrade notes).
   and audit dialogs.
 - Measures a strong element setting implements (side-channel protection, signal
   authentication, a defined safe state …) were marked at generation but shown nowhere;
-  the threat and risk dialogs now show them as *Already implemented*, the tooltip names
-  the setting.
+  the risk dialog now shows them as *Already implemented*, the tooltip names the setting.
+  In the threat dialog a measure the DFD implements can no longer be marked *Not
+  applicable* (before: a hint, then dismissed anyway); the tooltip says why.
 - A project file that failed after it was read did not open and said nothing; it now
   says why.
 

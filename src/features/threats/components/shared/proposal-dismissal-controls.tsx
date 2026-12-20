@@ -4,8 +4,9 @@
 //
 //   - the action opens a reason field with ✓ / ✗, as the threat texts do
 //     (0.20); ✓ needs a reason that is not empty
-//   - a proposal the DFD reports as implemented (closed loop) gets a hint
-//     first — it can still be dismissed
+//   - a measure the DFD reports as implemented (closed loop) cannot be
+//     dismissed — the action is disabled and its tooltip says why (manual
+//     test 0.21, B4; before: a hint, then dismissed anyway)
 //   - dismissed proposals sit in a collapsed group below the list, each with
 //     its reason, a pen to edit the reason in place (D3) and "Restore" (D-M6)
 //
@@ -15,7 +16,6 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
 import {
-  Alert,
   Box,
   Button,
   Collapse,
@@ -49,14 +49,19 @@ export interface ReasonDraft {
 export const DismissProposalButton: React.FC<{
   testId: string;
   disabled?: boolean;
+  /** Why it cannot be dismissed (e.g. the DFD implements it); disables the action. */
+  blockedReason?: string;
   onClick: () => void;
-}> = ({ testId, disabled, onClick }) => {
+}> = ({ testId, disabled, blockedReason, onClick }) => {
   const { t } = useTranslation();
   return (
     <Tooltip
-      title={t("tabs.threats.dialog.dismiss.tooltip", {
-        defaultValue: "This proposal does not fit the product — keep it out of the treatment, with a reason",
-      })}
+      title={
+        blockedReason ??
+        t("tabs.threats.dialog.dismiss.tooltip", {
+          defaultValue: "This proposal does not fit the product — keep it out of the treatment, with a reason",
+        })
+      }
     >
       <span>
         <Button
@@ -64,7 +69,7 @@ export const DismissProposalButton: React.FC<{
           color="inherit"
           startIcon={<DismissIcon fontSize="small" />}
           onClick={onClick}
-          disabled={disabled}
+          disabled={disabled || !!blockedReason}
           data-testid={`dismiss-${testId}`}
           sx={{ textTransform: "none", flexShrink: 0, whiteSpace: "nowrap", color: "text.secondary" }}
         >
@@ -79,23 +84,14 @@ export const DismissProposalButton: React.FC<{
 export const DismissReasonEditor: React.FC<{
   testId: string;
   text: string;
-  /** The DFD reports the control as implemented (closed loop). */
-  implemented?: boolean;
   onChange: (text: string) => void;
   onApply: () => void;
   onCancel: () => void;
-}> = ({ testId, text, implemented, onChange, onApply, onCancel }) => {
+}> = ({ testId, text, onChange, onApply, onCancel }) => {
   const { t } = useTranslation();
   const empty = !text.trim();
   return (
     <Box sx={{ mt: 1 }} data-testid={`dismiss-editor-${testId}`}>
-      {implemented && (
-        <Alert severity="info" sx={{ mb: 1, py: 0 }} data-testid={`dismiss-implemented-${testId}`}>
-          {t("tabs.threats.dialog.dismiss.implementedHint", {
-            defaultValue: "The DFD says this control is implemented — dismiss it anyway?",
-          })}
-        </Alert>
-      )}
       <Stack direction="row" spacing={0.5} alignItems="flex-start">
         <TextField
           autoFocus

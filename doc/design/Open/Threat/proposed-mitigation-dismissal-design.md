@@ -75,8 +75,11 @@ dismiss with a reason.
 - Per catalogue proposal an action *Not applicable…*: a reason field (required), ✓ / ✗ as
   for the threat texts (0.20). Dismissed entries move to a collapsed group below, each
   with its reason and *Restore*.
-- An entry with `alreadyImplemented: true` (closed loop) can be dismissed too, with a hint
-  ("the DFD says this control is implemented — dismiss anyway?").
+- An entry the DFD reports as implemented (`alreadyImplemented: true` from the closed loop,
+  or all its `affectsProperties` set) cannot be dismissed: *Not applicable…* is disabled and
+  its tooltip names the setting — if it does not apply, the DFD is wrong (user decision
+  2026-12-20, manual test 0.21 B4; before: a hint, then dismissed anyway). The "Already
+  implemented" badge is shown in the risk dialog only, not in the threat dialog.
 
 **Risk dialog** (`use-mitigation-selection.ts` and the list it feeds)
 
@@ -236,8 +239,8 @@ brings them back). The reason field has ✓ (disabled without a reason) / ✗ an
 like the threat texts; one reason field at a time. Dismissed proposals leave the list for a
 collapsed group "Not applicable (n)" below it — reason and date, a pen to edit the reason in
 place (D3, new `at`), "Restore" (D-M6); read-only for an imported threat. A proposal with
-`alreadyImplemented` shows the hint "the DFD says this control is implemented — dismiss it
-anyway?". Test: `threat-dialog.proposal-dismissal.test.tsx`, mutation-checked.
+`alreadyImplemented` showed the hint "the DFD says this control is implemented — dismiss it
+anyway?" (since 0.21 patch 91: not dismissable, see §4). Test: `threat-dialog.proposal-dismissal.test.tsx`, mutation-checked.
 
 **Step 2 — data model (0.21 patch 03, after the schema fence 14 → 15 of patch 02):**
 

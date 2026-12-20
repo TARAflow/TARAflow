@@ -72,6 +72,7 @@ import {
   resolveMitigationDrafts,
   resolveVerificationDrafts,
   getAllMitigations,
+  type ResolvedMitigationDraft,
 } from "../../services/threat-catalog-service";
 import { CatalogEntryPicker, LinkToCatalogButton } from "./catalog-entry-picker";
 import { ProjectMitigationForm } from "./project-mitigation-form";
@@ -88,7 +89,6 @@ import {
   linkDraftToCatalog,
 } from "../../services/catalog-draft-ops";
 import {
-  MitigationCoverageBadge,
   STRIDE_COLORS,
   formatAssetLabel,
   isIrreversibleOrWorse,
@@ -444,6 +444,19 @@ export const ThreatEvalDialog: React.FC<ThreatEvalDialogProps> = ({
     (kind === "mitigation" ? local?.proposedMitigations : local?.proposedVerifications) ?? [];
   const mayDismiss = (draft: { id?: string }) =>
     !readOnly && currentThreat?.source !== "manual" && canDismiss(draft);
+  // A measure the DFD already implements is not "not applicable" — the
+  // dialog says why instead of offering it (manual test 0.21, B4; before, a
+  // hint asked "dismiss anyway?"). The "Already implemented" badge itself is
+  // shown in the risk dialog only: deciding whether a threat applies does
+  // not depend on it, and it invited dismissing a covered threat.
+  const dfdImplementation = (m: ResolvedMitigationDraft): string | null => {
+    if (m.implementedBy) return `${m.implementedBy.property} = ${String(m.implementedBy.value)}`;
+    const coverage = m.id ? mitigationCoverage.get(m.id) : undefined;
+    if (coverage?.fullyImplemented) {
+      return coverage.details.map((d: { property: string; currentValue: unknown }) => `${d.property} = ${String(d.currentValue)}`).join(", ");
+    }
+    return null;
+  };
   const openReason = (kind: ProposalKind, index: number) =>
     setReasonDraft({ kind, index, text: draftsOf(kind)[index]?.dismissed?.reason ?? "" });
   const applyReason = () => {
@@ -1395,10 +1408,6 @@ export const ThreatEvalDialog: React.FC<ThreatEvalDialogProps> = ({
                           <Typography variant="body2" fontWeight="medium">
                             {m.text}
                           </Typography>
-                          <MitigationCoverageBadge
-                            coverage={mitigationCoverage.get(m.id ?? "")}
-                            implementedBy={m.implementedBy}
-                          />
                           {projectMitigations && !readOnly && isProjectMitigationId(m.id) && (
                             <Button
                               size="small"
@@ -1423,6 +1432,16 @@ export const ThreatEvalDialog: React.FC<ThreatEvalDialogProps> = ({
                               <DismissProposalButton
                                 testId={m.id!}
                                 disabled={editingText}
+                                blockedReason={(() => {
+                                  const setting = dfdImplementation(m);
+                                  return setting
+                                    ? t("tabs.threats.dialog.dismiss.implementedBlocked", {
+                                        setting,
+                                        defaultValue:
+                                          "Not available: according to the DFD this measure is already implemented ({{setting}}). If it does not apply, change the DFD.",
+                                      })
+                                    : undefined;
+                                })()}
                                 onClick={() => openReason("mitigation", index)}
                               />
                             </Box>
@@ -1432,7 +1451,6 @@ export const ThreatEvalDialog: React.FC<ThreatEvalDialogProps> = ({
                           <DismissReasonEditor
                             testId={m.id!}
                             text={reasonDraft!.text}
-                            implemented={local.proposedMitigations[index]?.alreadyImplemented === true}
                             onChange={(text) => setReasonDraft((d) => (d ? { ...d, text } : d))}
                             onApply={applyReason}
                             onCancel={() => setReasonDraft(null)}
