@@ -1039,6 +1039,7 @@ export const ThreatsTab: React.FC<ThreatTabProps> = ({
               dfdData={project.dfd ?? null}
               onSave={handleSaveThreat}
               onClose={handleCloseThreatDialog}
+              riskAttachments={project.riskAttachments}
               {...(project.en50742RelevantAnchorIds ? { en50742RelevantAnchorIds: project.en50742RelevantAnchorIds } : {})}
               isoMode={
                 regulationPresetFromTags(

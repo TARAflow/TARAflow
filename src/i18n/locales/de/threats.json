@@ -292,6 +292,8 @@
           "tooltip": "Dieser Vorschlag passt nicht zum Produkt — mit Begründung aus der Behandlung nehmen",
           "reason": "Warum trifft er nicht zu?",
           "implementedBlocked": "Nicht möglich: Laut DFD ist diese Massnahme bereits umgesetzt ({{setting}}). Trifft sie nicht zu, das DFD anpassen.",
+          "selectedInRisk": "Nicht möglich: im Risiko {{risk}} ausgewählt ({{status}}). Zuerst dort abwählen.",
+          "selectedInRiskTicket": "Nicht möglich: im Risiko {{risk}} ausgewählt ({{status}}, Ticket {{ticket}}). Zuerst dort abwählen.",
           "group": "Nicht anwendbar ({{count}})",
           "editReason": "Begründung bearbeiten",
           "restore": "Wiederherstellen",

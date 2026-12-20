@@ -60,6 +60,7 @@ import type {
   ThreatActorType,
   MitigationDraft,
   VerificationDraft,
+  ThreatRiskAttachment,
 } from "../../models/threat-types";
 import type {
   AssetReference,
@@ -192,6 +193,11 @@ export interface ThreatEvalDialogProps {
    */
   en50742RelevantAnchorIds?: ReadonlySet<string>;
   /**
+   * Risk work per threat id. A measure selected on the threat's risk cannot
+   * be marked "not applicable" here — deselect it in the risk first.
+   */
+  riskAttachments?: Record<string, ThreatRiskAttachment>;
+  /**
    * Read-only (threats of an imported component, design §7.1): everything
    * is shown, nothing can be changed — no edit / add / delete controls, the
    * fields are disabled, the footer only navigates and closes; onSave is
@@ -304,6 +310,7 @@ export const ThreatEvalDialog: React.FC<ThreatEvalDialogProps> = ({
   onClose,
   isoMode = false,
   en50742RelevantAnchorIds,
+  riskAttachments,
   readOnly = false,
   readOnlyNote,
 }) => {
@@ -456,6 +463,39 @@ export const ThreatEvalDialog: React.FC<ThreatEvalDialogProps> = ({
       return coverage.details.map((d: { property: string; currentValue: unknown }) => `${d.property} = ${String(d.currentValue)}`).join(", ");
     }
     return null;
+  };
+  // A measure selected on the threat's risk is being worked on — whatever
+  // its status, it is not "not applicable" (manual test 0.21, B4).
+  const riskSelection = (m: ResolvedMitigationDraft) => {
+    const attachment = currentThreat ? riskAttachments?.[currentThreat.id] : undefined;
+    const selected = m.id ? attachment?.selectedMitigations?.[m.id] : undefined;
+    return selected && attachment ? { risk: attachment.riskLabel ?? "", ...selected } : null;
+  };
+  const dismissBlockedReason = (m: ResolvedMitigationDraft): string | undefined => {
+    const setting = dfdImplementation(m);
+    if (setting) {
+      return t("tabs.threats.dialog.dismiss.implementedBlocked", {
+        setting,
+        defaultValue:
+          "Not available: according to the DFD this measure is already implemented ({{setting}}). If it does not apply, change the DFD.",
+      });
+    }
+    const selected = riskSelection(m);
+    if (!selected) return undefined;
+    const status = t(`risks.mitigationStatus.${selected.status}.label`, { defaultValue: selected.status });
+    return selected.ticketId
+      ? t("tabs.threats.dialog.dismiss.selectedInRiskTicket", {
+          risk: selected.risk,
+          status,
+          ticket: selected.ticketId,
+          defaultValue:
+            "Not available: selected in risk {{risk}} ({{status}}, ticket {{ticket}}). Deselect it there first.",
+        })
+      : t("tabs.threats.dialog.dismiss.selectedInRisk", {
+          risk: selected.risk,
+          status,
+          defaultValue: "Not available: selected in risk {{risk}} ({{status}}). Deselect it there first.",
+        });
   };
   const openReason = (kind: ProposalKind, index: number) =>
     setReasonDraft({ kind, index, text: draftsOf(kind)[index]?.dismissed?.reason ?? "" });
@@ -1432,16 +1472,7 @@ export const ThreatEvalDialog: React.FC<ThreatEvalDialogProps> = ({
                               <DismissProposalButton
                                 testId={m.id!}
                                 disabled={editingText}
-                                blockedReason={(() => {
-                                  const setting = dfdImplementation(m);
-                                  return setting
-                                    ? t("tabs.threats.dialog.dismiss.implementedBlocked", {
-                                        setting,
-                                        defaultValue:
-                                          "Not available: according to the DFD this measure is already implemented ({{setting}}). If it does not apply, change the DFD.",
-                                      })
-                                    : undefined;
-                                })()}
+                                blockedReason={dismissBlockedReason(m)}
                                 onClick={() => openReason("mitigation", index)}
                               />
                             </Box>

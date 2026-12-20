@@ -137,7 +137,9 @@ regeneration (see the upgrade notes).
   authentication, a defined safe state …) were marked at generation but shown nowhere;
   the risk dialog now shows them as *Already implemented*, the tooltip names the setting.
   In the threat dialog a measure the DFD implements can no longer be marked *Not
-  applicable* (before: a hint, then dismissed anyway); the tooltip says why.
+  applicable* (before: a hint, then dismissed anyway); the tooltip says why. The same
+  holds for a measure selected on the threat's risk, whatever its status; the tooltip
+  names the risk, the status and the ticket.
 - A project file that failed after it was read did not open and said nothing; it now
   says why.
 

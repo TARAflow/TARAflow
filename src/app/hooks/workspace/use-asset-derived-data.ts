@@ -13,12 +13,12 @@ import {
   EMPTY_PROJECT_TAGS,
   type AssetDataReference,
 } from "shared";
-import type { ThreatRiskAttachment } from "features/threats";
 import type { Project } from "../../models/project-types";
 import { buildAssetHazardLinks } from "../../utils/build-asset-hazard-links";
 import { buildAssetDataReference } from "../../utils/build-asset-data-reference";
 import { buildThreatGoalLinks } from "../../utils/build-threat-goal-links";
 import { buildBarrierCandidates } from "../../utils/barrier-candidates";
+import { buildRiskAttachments } from "../../utils/risk-attachments";
 import { withComponentThreats } from "../../utils/component-threats";
 
 export function useAssetDerivedData(activeProject: Project | undefined) {
@@ -59,13 +59,7 @@ export function useAssetDerivedData(activeProject: Project | undefined) {
   // Risk work per threat id — lets the Threats tab warn before an action
   // would drop a threat that carries a risk assessment.
   const risks = activeProject?.risks?.risks;
-  const riskAttachments = useMemo(() => {
-    const out: Record<string, ThreatRiskAttachment> = {};
-    for (const r of risks ?? []) {
-      out[r.threatId] = { mitigationCount: r.selectedMitigations?.length ?? 0 };
-    }
-    return out;
-  }, [risks]);
+  const riskAttachments = useMemo(() => buildRiskAttachments(risks), [risks]);
 
   // Threats → linked assets, for the threat ↔ goal cross-checks of the asset
   // tab. Same generators and link rule as the risk register.

@@ -1128,6 +1128,14 @@ export type ImportedRelevanceDecision = {
 export interface ThreatRiskAttachment {
   /** Number of mitigations selected on the risk. */
   mitigationCount: number;
+  /** The risk's label as the user sees it (R-<threat display id>). */
+  riskLabel?: string;
+  /**
+   * Catalogue measures selected on the risk, by mitigation id: status and
+   * linked ticket. A measure selected there cannot be marked "not
+   * applicable" in the threat dialog (manual test 0.21, B4).
+   */
+  selectedMitigations?: Record<string, { status: string; ticketId?: string }>;
 }
 
 // ==================== SYNC STATUS ====================

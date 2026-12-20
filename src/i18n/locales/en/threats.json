@@ -298,6 +298,8 @@
           "tooltip": "This proposal does not fit the product — keep it out of the treatment, with a reason",
           "reason": "Why does it not apply?",
           "implementedBlocked": "Not available: according to the DFD this measure is already implemented ({{setting}}). If it does not apply, change the DFD.",
+          "selectedInRisk": "Not available: selected in risk {{risk}} ({{status}}). Deselect it there first.",
+          "selectedInRiskTicket": "Not available: selected in risk {{risk}} ({{status}}, ticket {{ticket}}). Deselect it there first.",
           "group": "Not applicable ({{count}})",
           "editReason": "Edit the reason",
           "restore": "Restore",

@@ -80,6 +80,10 @@ dismiss with a reason.
   its tooltip names the setting — if it does not apply, the DFD is wrong (user decision
   2026-12-20, manual test 0.21 B4; before: a hint, then dismissed anyway). The "Already
   implemented" badge is shown in the risk dialog only, not in the threat dialog.
+- An entry selected on the threat's risk — whatever its status, ticket or not — is being
+  worked on and cannot be dismissed either: the tooltip names the risk, the status and the
+  ticket; deselect it in the risk first (user decision 2026-12-20). The app layer passes
+  the selection (`ThreatRiskAttachment.selectedMitigations`, `buildRiskAttachments`).
 
 **Risk dialog** (`use-mitigation-selection.ts` and the list it feeds)
 
