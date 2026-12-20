@@ -16,14 +16,62 @@ import type { MitigationCoverage } from "../utils/mitigation-coverage";
 
 interface MitigationCoverageBadgeProps {
   coverage: MitigationCoverage | null | undefined;
+  /**
+   * Implemented according to the DFD when the threats were generated — an
+   * element setting the generator maps to this measure (e.g. side-channel
+   * protection = certified). Shown like a fully covered measure (manual test
+   * 0.21, B4: the flag was stored but nowhere visible).
+   */
+  implementedBy?: { property: string; value: unknown };
 }
+
+const IMPLEMENTED_CHIP_SX = {
+  height: 18,
+  fontSize: "0.6rem",
+  bgcolor: "#dcfce7",
+  color: "#16a34a",
+  border: "1px solid #86efac",
+  cursor: "help",
+  "& .MuiChip-icon": { color: "#16a34a" },
+} as const;
 
 // ==================== COMPONENT ====================
 
 export const MitigationCoverageBadge: React.FC<MitigationCoverageBadgeProps> = ({
   coverage,
+  implementedBy,
 }) => {
   const { t } = useTranslation();
+
+  if (implementedBy && !coverage?.fullyImplemented) {
+    return (
+      <Tooltip
+        placement="top"
+        title={
+          <Box>
+            <Typography variant="caption" fontWeight="bold">
+              {t("mitigation.coverage.implementedBySetting", {
+                defaultValue: "Implemented according to the DFD (as of the last threat generation)",
+              })}
+            </Typography>
+            <Typography variant="caption" display="block">
+              ✓ {implementedBy.property} = {String(implementedBy.value)}
+            </Typography>
+          </Box>
+        }
+      >
+        <Chip
+          icon={<CheckCircleIcon sx={{ fontSize: "0.75rem !important" }} />}
+          label={t("mitigation.coverage.implemented", {
+            defaultValue: "Already implemented",
+          })}
+          size="small"
+          data-testid="mitigation-implemented-by-setting"
+          sx={IMPLEMENTED_CHIP_SX}
+        />
+      </Tooltip>
+    );
+  }
 
   // No coverage data = no DFD properties to check (physical/system-level mitigation)
   if (!coverage) return null;

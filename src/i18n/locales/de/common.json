@@ -838,6 +838,7 @@
       "expected": "erwartet",
       "fullyImplemented": "Alle Eigenschaften bereits im DFD-Modell gesetzt",
       "implemented": "Bereits implementiert",
+      "implementedBySetting": "Laut DFD umgesetzt (Stand der letzten Generierung der Bedrohungen)",
       "partiallyImplemented": "Teilweise im DFD-Modell implementiert",
       "partial": "Teilweise implementiert"
     }

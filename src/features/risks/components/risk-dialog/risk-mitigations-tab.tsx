@@ -339,6 +339,7 @@ export function RiskMitigationsTab({ m }: { m: RiskDialogModel }) {
                           coverage={
                             m.id ? mitigationCoverage.get(m.id) : undefined
                           }
+                          implementedBy={"implementedBy" in m ? m.implementedBy : undefined}
                         />
                         {dismissedOf(m) && <SelectedButDismissed marker={dismissedOf(m)!} t={t} />}
                         {reliesOn(m.id).length > 0 && (

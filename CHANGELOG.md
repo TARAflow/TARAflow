@@ -133,6 +133,12 @@ regeneration (see the upgrade notes).
 - Remaining English texts in the German UI are translated: the start page without a
   project, project messages, phase tabs, DFD forms and dialogs, asset, risk, attack tree
   and audit dialogs.
+- Measures a strong element setting implements (side-channel protection, signal
+  authentication, a defined safe state …) were marked at generation but shown nowhere;
+  the threat and risk dialogs now show them as *Already implemented*, the tooltip names
+  the setting.
+- A project file that failed after it was read did not open and said nothing; it now
+  says why.
 
 ### Upgrade notes
 1. Open each project once: it is converted to schema 15 (backup next to it); afterwards

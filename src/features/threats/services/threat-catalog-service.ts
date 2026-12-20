@@ -974,6 +974,12 @@ export interface ResolvedMitigationDraft {
   isCustom: boolean;
   /** Marked not applicable on the threat (dismissal design D-M1) — only when set. */
   dismissed?: DismissedMarker;
+  /**
+   * Implemented according to the DFD when the threats were generated (an
+   * element setting such as side-channel protection = certified,
+   * implemented-controls-mapper.ts) — only when set.
+   */
+  implementedBy?: { property: string; value: unknown };
 }
 
 /** Resolved form of a VerificationDraft — same shape as ResolvedMitigationDraft */
@@ -1007,6 +1013,9 @@ export function resolveMitigationDrafts(
     notes: draft.notes,
     isCustom: !draft.id,
     ...(draft.dismissed ? { dismissed: draft.dismissed } : {}),
+    ...(draft.alreadyImplemented && draft.implementedByProperty
+      ? { implementedBy: { property: draft.implementedByProperty, value: draft.implementedByValue } }
+      : {}),
   }));
 }
 

@@ -1397,6 +1397,7 @@ export const ThreatEvalDialog: React.FC<ThreatEvalDialogProps> = ({
                           </Typography>
                           <MitigationCoverageBadge
                             coverage={mitigationCoverage.get(m.id ?? "")}
+                            implementedBy={m.implementedBy}
                           />
                           {projectMitigations && !readOnly && isProjectMitigationId(m.id) && (
                             <Button

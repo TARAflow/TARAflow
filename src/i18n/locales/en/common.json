@@ -838,6 +838,7 @@
       "expected": "expected",
       "fullyImplemented": "All properties already set in DFD model",
       "implemented": "Already implemented",
+      "implementedBySetting": "Implemented according to the DFD (as of the last threat generation)",
       "partiallyImplemented": "Partially implemented in DFD model",
       "partial": "Partially implemented"
     }
