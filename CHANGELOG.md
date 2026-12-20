@@ -139,7 +139,9 @@ regeneration (see the upgrade notes).
   In the threat dialog a measure the DFD implements can no longer be marked *Not
   applicable* (before: a hint, then dismissed anyway); the tooltip says why. The same
   holds for a measure selected on the threat's risk, whatever its status; the tooltip
-  names the risk, the status and the ticket.
+  names the risk, the status and the ticket. In the risk dialog a measure the DFD
+  implements is shown ticked and locked — only measures still to be done are picked
+  there; it is not added to the risk's selection.
 - A project file that failed after it was read did not open and said nothing; it now
   says why.
 

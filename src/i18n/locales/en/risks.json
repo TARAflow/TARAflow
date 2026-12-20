@@ -354,6 +354,7 @@
         "showDismissed": "Show not applicable ({{count}})",
         "dismissedReason": "Not applicable: {{reason}}",
         "selectedDismissed": "not applicable on the threat",
+        "implementedByDfd": "Already implemented according to the DFD ({{setting}}) — nothing to select. If it does not apply, change the DFD.",
         "selectedDismissedHint": "Marked not applicable on the threat: {{reason}}. Deselect it here or restore the proposal in the threat dialog.",
         "rationaleCollapse": "Collapse",
         "apLabel": "Attack Potential (AP)",

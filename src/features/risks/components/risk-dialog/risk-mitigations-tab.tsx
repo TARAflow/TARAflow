@@ -113,6 +113,19 @@ export function RiskMitigationsTab({ m }: { m: RiskDialogModel }) {
     const d = dismissedOf(x);
     return d && !mitigationSelected(x) ? [{ id: x.id, text: x.text, dismissed: d }] : [];
   });
+  // A measure the DFD already implements (the setting from the last threat
+  // generation, or all its affected properties set) is shown ticked and
+  // locked — only measures still to be done are picked here (manual test
+  // 0.21, B4). Display only: it is not stored in the risk's selection, so no
+  // ticket, status or report line; counting it there is a 0.22 idea
+  // (roadmap R-16). A measure the analyst selected before stays editable.
+  const dfdImplementation = (entry: { id?: string; implementedBy?: { property: string; value: unknown } }): string | null => {
+    if (entry.implementedBy) return `${entry.implementedBy.property} = ${String(entry.implementedBy.value)}`;
+    const coverage = entry.id ? mitigationCoverage.get(entry.id) : undefined;
+    return coverage?.fullyImplemented
+      ? coverage.details.map((d: { property: string; currentValue: unknown }) => `${d.property} = ${String(d.currentValue)}`).join(", ")
+      : null;
+  };
   const verificationKey = (v: { id?: string; notes?: string }) => v.id ?? v.notes ?? "";
   const shownVerifications = resolvedVerifications.filter(
     (v) => !v.dismissed || local.selectedVerifications.includes(verificationKey(v)),
@@ -284,6 +297,10 @@ export function RiskMitigationsTab({ m }: { m: RiskDialogModel }) {
           <Stack spacing={0.5}>
             {shownMitigations.map((m) => {
               const key = mitigationSelectionKey(m);
+              const selected = local.selectedMitigations.some(
+                (sel) => mitigationSelectionKey(sel) === key,
+              );
+              const dfdSetting = selected ? null : dfdImplementation(m);
               const isMandated =
                 "isMandated" in m && m.isMandated === true;
               const label = isMandated
@@ -302,16 +319,33 @@ export function RiskMitigationsTab({ m }: { m: RiskDialogModel }) {
                   }}
                 >
                   <FormControlLabel
-                    disabled={isAccepted}
+                    disabled={isAccepted || dfdSetting !== null}
                     control={
-                      <Checkbox
-                        size="small"
-                        checked={local.selectedMitigations.some(
-                          (sel) => mitigationSelectionKey(sel) === key,
-                        )}
-                        onChange={() => toggleMitigation(m)}
-                        disabled={isAccepted}
-                      />
+                      dfdSetting !== null ? (
+                        <Tooltip
+                          title={t("tabs.risks.dialog.implementedByDfd", {
+                            setting: dfdSetting,
+                            defaultValue:
+                              "Already implemented according to the DFD ({{setting}}) — nothing to select. If it does not apply, change the DFD.",
+                          })}
+                        >
+                          <span>
+                            <Checkbox
+                              size="small"
+                              checked
+                              disabled
+                              data-testid={`risk-mitigation-implemented-${m.id}`}
+                            />
+                          </span>
+                        </Tooltip>
+                      ) : (
+                        <Checkbox
+                          size="small"
+                          checked={selected}
+                          onChange={() => toggleMitigation(m)}
+                          disabled={isAccepted}
+                        />
+                      )
                     }
                     label={
                       <Box

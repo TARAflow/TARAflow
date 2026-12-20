@@ -354,6 +354,7 @@
         "showDismissed": "Nicht anwendbare zeigen ({{count}})",
         "dismissedReason": "Nicht anwendbar: {{reason}}",
         "selectedDismissed": "auf dem Threat nicht anwendbar",
+        "implementedByDfd": "Laut DFD bereits umgesetzt ({{setting}}) — hier nichts auszuwählen. Trifft das nicht zu, das DFD anpassen.",
         "selectedDismissedHint": "Auf dem Threat als nicht anwendbar markiert: {{reason}}. Hier abwählen oder den Vorschlag im Threat-Dialog wiederherstellen.",
         "rationaleCollapse": "Einklappen",
         "apLabel": "Attack Potential (AP)",

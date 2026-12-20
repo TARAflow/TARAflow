@@ -84,6 +84,10 @@ dismiss with a reason.
   worked on and cannot be dismissed either: the tooltip names the risk, the status and the
   ticket; deselect it in the risk first (user decision 2026-12-20). The app layer passes
   the selection (`ThreatRiskAttachment.selectedMitigations`, `buildRiskAttachments`).
+- In the risk dialog a measure the DFD implements is shown ticked and locked (tooltip: the
+  setting) — only measures still to be done are picked there. Display only: it is not added
+  to the risk's selection; taking it into the treatment is roadmap R-16 (0.22). A measure the
+  analyst selected before stays editable (user decision 2026-12-20).
 
 **Risk dialog** (`use-mitigation-selection.ts` and the list it feeds)
 
