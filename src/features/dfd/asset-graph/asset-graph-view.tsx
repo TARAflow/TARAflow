@@ -961,7 +961,7 @@ export const AssetGraphView: React.FC<AssetGraphViewProps> = ({
     setDrag(null);
     const asset = source.assets.find((x) => x.id === d.sourceId);
     const hazard = source.hazards?.items.find((h) => h.id === hazardId);
-    const hazardName = hazard ? hazard.externalRef?.trim() || hazard.label : hazardId;
+    const hazardName = hazard ? hazard.externalRef?.trim() || hazard.id : hazardId;
     if (!asset) {
       // a DFD element anchor: elements are linked to assets, not to hazards
       setConnectNotice(
@@ -2458,7 +2458,7 @@ export const AssetGraphView: React.FC<AssetGraphViewProps> = ({
                   secondary={t("tabs.dfd.assetGraph.barrier.sentence", {
                     defaultValue: "{{asset}} mitigates {{hazard}}",
                     asset: a?.displayId ?? barrierRequest.assetId,
-                    hazard: h ? h.externalRef?.trim() || h.label : barrierRequest.hazardId,
+                    hazard: h ? h.externalRef?.trim() || h.id : barrierRequest.hazardId,
                   })}
                 />
               </MenuItem>

@@ -256,7 +256,9 @@ export function buildAssetGraph(
         kind: "hazard",
         id: nodeId,
         hazardId: item.id,
-        displayId: item.externalRef?.trim() || item.label,
+        // as the Hazard table: the external reference, else the id (H-01) — the
+        // label is the name below the diamond, not twice (manual test 0.21 C3)
+        displayId: item.externalRef?.trim() || item.id,
         name: item.label,
         severity: normalizeLegacySafetyImpact(worst.severity) ?? worst.severity,
         severityRank: worst.rank,

@@ -145,7 +145,7 @@ describe("asset graph — Hazard Items (FR-V11)", () => {
     };
     const g = buildAssetGraph(source, { view: "layers", layers: ASSET_GRAPH_PRESETS.all, showHazards: true });
     expect(g.edges.map((e) => e.severity)).toEqual(["fatal"]);
-    expect(hazardNodes(g)[0]).toMatchObject({ displayId: "Fire", severity: "fatal", severityRank: 4 });
+    expect(hazardNodes(g)[0]).toMatchObject({ displayId: "H1", name: "Fire", severity: "fatal", severityRank: 4 });
   });
 
   it("1H-S: a person edge rated 'none' (S0) is drawn with its rating, rank 0", () => {
@@ -181,10 +181,11 @@ describe("asset graph — Hazard Items (FR-V11)", () => {
       },
     };
     const g = buildAssetGraph(source, { view: "layers", layers: ASSET_GRAPH_PRESETS.all, showHazards: true });
+    // sorted by the shown id (no external reference: H1, H2, H3), as the Hazard table
     expect(hazardNodes(g).map((n) => [n.hazardId, n.linked])).toEqual([
+      ["H1", false],
       ["H2", false],
       ["H3", true],
-      ["H1", false],
     ]);
     expect(g.edges.map((e) => e.id)).toEqual(["d->hz:H3"]);
   });
