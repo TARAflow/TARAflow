@@ -1,5 +1,5 @@
 import React from 'react';
-import { Plus, Upload, FolderOpen } from 'lucide-react';
+import { Plus, FileInput, FolderOpen } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 // ==================== SIDEBAR ACTIONS ====================
@@ -30,7 +30,7 @@ export const SidebarActions: React.FC<SidebarActionsProps> = ({
         onClick={onImportProject}
         className="w-full flex items-center gap-2 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
       >
-        <Upload className="w-4 h-4" />
+        <FileInput className="w-4 h-4" />
         {t('common.import')}
       </button>
       <button

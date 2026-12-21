@@ -17,8 +17,8 @@ import {
   Sync as SyncIcon,
   ExpandMore as ExpandMoreIcon,
   ExpandLess as ExpandLessIcon,
-  Download as ExportIcon,
-  Upload as ImportIcon,
+  Output as ExportIcon,
+  Input as ImportIcon,
 } from "@mui/icons-material";
 
 import type { AssetValidation } from "../models/asset-types";

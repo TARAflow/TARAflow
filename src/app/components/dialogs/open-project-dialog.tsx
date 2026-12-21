@@ -1,5 +1,5 @@
 import React, { useState, useRef } from "react";
-import { Search, FolderOpen, Upload } from "lucide-react";
+import { Search, FolderOpen, FileInput } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { ProjectMetadata } from "../../models/project-types";
 import { Button } from "shared";
@@ -159,7 +159,7 @@ export const OpenProjectDialog: React.FC<OpenProjectDialogProps> = ({
                   onClick={handleUploadClick}
                   className="flex items-center gap-2"
                 >
-                  <Upload className="w-4 h-4" />
+                  <FileInput className="w-4 h-4" />
                   {t("dialogs.openProject.uploadFile", {
                     defaultValue: "Upload File...",
                   })}

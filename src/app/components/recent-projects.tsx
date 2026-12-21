@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from "react";
-import { Clock, Folder, MoreVertical, Download, Trash2 } from "lucide-react";
+import { Clock, Folder, MoreVertical, FileOutput, Trash2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Project } from "../models/project-types";
 
@@ -63,7 +63,7 @@ const ContextMenu: React.FC<ContextMenuProps> = ({
             onClose();
           }}
         >
-          <Download className="w-4 h-4" />
+          <FileOutput className="w-4 h-4" />
           {t('common.export')}
         </button>
       )}

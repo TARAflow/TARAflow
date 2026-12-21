@@ -25,8 +25,8 @@ import {
   ToggleButtonGroup,
 } from "@mui/material";
 import {
-  Download as ExportIcon,
-  Upload as UploadIcon,
+  Output as ExportIcon,
+  Input as ImportIcon,
   Settings as ConfigIcon,
   Storage as DataIcon,
 } from "@mui/icons-material";
@@ -382,7 +382,7 @@ export const AssetExportImportDialog: React.FC<AssetExportImportDialogProps> = (
     <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
       <DialogTitle>
         <Stack direction="row" spacing={1} alignItems="center">
-          <UploadIcon color="primary" />
+          <ImportIcon color="primary" />
           <Typography variant="h6">
             {t("tabs.assets.exportImport.importTitle", {
               defaultValue: "Import Asset Data",
@@ -406,7 +406,7 @@ export const AssetExportImportDialog: React.FC<AssetExportImportDialogProps> = (
             <Button
               variant="outlined"
               onClick={handleBrowseClick}
-              startIcon={<UploadIcon />}
+              startIcon={<ImportIcon />}
               fullWidth
               sx={{ py: 2 }}
             >
@@ -660,7 +660,7 @@ export const AssetExportImportDialog: React.FC<AssetExportImportDialogProps> = (
         <Button
           onClick={handleImport}
           variant="contained"
-          startIcon={<UploadIcon />}
+          startIcon={<ImportIcon />}
           disabled={!canImport}
         >
           {t("common.import", { defaultValue: "Import" })}

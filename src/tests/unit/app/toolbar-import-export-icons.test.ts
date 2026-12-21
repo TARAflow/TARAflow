@@ -1,15 +1,17 @@
 // Customer report 2026-12-14: in the DFD toolbar the import and export icons
-// were the wrong way round (import showed a download arrow, export an upload
-// arrow); the Hazard toolbar's import showed a download arrow too. Every
-// other toolbar uses Upload for import and Download for export — this guard
-// holds every component to that.
+// were the wrong way round; the Hazard toolbar's import differed too. Manual
+// test 0.21 (user 2026-12-21): the direction is relative to the app, as in
+// common import icons — import is an arrow into a box (MUI Input, lucide
+// FileInput), export an arrow out of it (Output, lucide FileOutput); the
+// arrows run sideways, so they never read as upload / download, the web pair
+// that was easy to confuse. This guard holds every component to the pair.
 import { describe, expect, it } from "vitest";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 
 const ROOT = join(__dirname, "../../../..");
-const IMPORT = new Set(["Upload", "FileUpload", "UploadFile"]);
-const EXPORT = new Set(["Download", "FileDownload"]);
+const IMPORT = new Set(["Input"]);
+const EXPORT = new Set(["Output"]);
 
 function tsxFiles(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
@@ -38,6 +40,15 @@ describe("import / export icons", () => {
     expect(found.length).toBeGreaterThanOrEqual(10);
     const wrong = found.filter(({ icon, alias }) => !(alias === "ImportIcon" ? IMPORT : EXPORT).has(icon));
     expect(wrong).toEqual([]);
+  });
+
+  it("no Upload / Download arrow stands for import or export (lucide icons of the app shell)", () => {
+    const lucide = tsxFiles(join(ROOT, "src")).filter((file) => {
+      const src = readFileSync(file, "utf8");
+      const m = /import\s*\{([^}]*)\}\s*from\s*["']lucide-react["']/.exec(src);
+      return !!m && /\b(Upload|Download)\b/.test(m[1]);
+    });
+    expect(lucide.map((f) => f.slice(ROOT.length + 1).replace(/\\/g, "/"))).toEqual([]);
   });
 
   it("the DFD and Hazard toolbars are covered", () => {
