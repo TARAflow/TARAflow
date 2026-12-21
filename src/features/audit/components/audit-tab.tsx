@@ -42,7 +42,7 @@ import {
   repoRelativePath,
 } from "../services/audit-prev-state";
 import { commitSigning } from "../services/audit-signing-identity";
-import { readGitDerivedInfo, signingFromGit } from "../services/derive-audit-config";
+import { deriveAuditConfigFromGit, readGitDerivedInfo, signingFromGit } from "../services/derive-audit-config";
 import { commitSigningMessage } from "./commit-signing-message";
 import { diffService } from "../services/diff-service";
 import { withUnlistedChanges } from "../services/unlisted-changes";
@@ -262,6 +262,29 @@ const AuditTabView: React.FC<AuditTabProps> = ({
       cancelled = true;
     };
   }, [signingRequired, auditData.config.signing, gitService]);
+
+  // No remote in the project's settings (a file without an audit block — never
+  // set up, or such a commit restored by "Discard changes"): fill the empty
+  // fields from the bound repository's git config, in memory only — what the
+  // settings dialog pre-fills anyway. Before, the tab warned "No remote
+  // repository URL configured" until the dialog was opened and saved
+  // (manual test 0.21, C7). Saved with the next settings save or commit.
+  const repoBound = repo.outcome?.kind === "repo-ok" || repo.outcome?.kind === "repo-needs-attributes";
+  const remoteMissing = !auditData.config.remoteUrl;
+  useEffect(() => {
+    if (!repoBound || !remoteMissing) return;
+    let cancelled = false;
+    void readGitDerivedInfo({ raw: (args) => gitService.raw(args) }).then((info) => {
+      if (cancelled || !info.remoteUrl) return;
+      setAuditData((prev) => {
+        const next = deriveAuditConfigFromGit(prev.config, info);
+        return JSON.stringify(next) === JSON.stringify(prev.config) ? prev : { ...prev, config: next };
+      });
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [repoBound, remoteMissing, gitService]);
 
   // The commit message's Author trailer follows the configured author — the
   // message data is built when the tab opens, possibly before the author was
