@@ -271,11 +271,16 @@ const AuditTabView: React.FC<AuditTabProps> = ({
   // (manual test 0.21, C7). Saved with the next settings save or commit.
   const repoBound = repo.outcome?.kind === "repo-ok" || repo.outcome?.kind === "repo-needs-attributes";
   const remoteMissing = !auditData.config.remoteUrl;
+  // The warnings wait for that lookup — they flashed up and went away again.
+  const [gitFillDone, setGitFillDone] = useState(false);
+  const warningsSettled = !remoteMissing || gitFillDone || (repo.outcome != null && !repoBound);
   useEffect(() => {
     if (!repoBound || !remoteMissing) return;
     let cancelled = false;
     void readGitDerivedInfo({ raw: (args) => gitService.raw(args) }).then((info) => {
-      if (cancelled || !info.remoteUrl) return;
+      if (cancelled) return;
+      setGitFillDone(true);
+      if (!info.remoteUrl) return;
       setAuditData((prev) => {
         const next = deriveAuditConfigFromGit(prev.config, info);
         return JSON.stringify(next) === JSON.stringify(prev.config) ? prev : { ...prev, config: next };
@@ -997,7 +1002,7 @@ const AuditTabView: React.FC<AuditTabProps> = ({
       )}
 
       {/* Validation Warnings */}
-      {validation.warnings.length > 0 && (
+      {validation.warnings.length > 0 && warningsSettled && (
         <Box sx={{ px: 2, pt: 2 }}>
           {validation.warnings.map((warning, i) => (
             <Alert key={i} severity="warning" sx={{ mb: 1 }}>

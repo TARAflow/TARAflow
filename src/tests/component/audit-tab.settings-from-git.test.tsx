@@ -97,10 +97,17 @@ describe("AuditTab — settings from git when the project has none", () => {
     origin = "git@github.com:acme/machine.git";
   });
 
-  it("an SSH remote in git: no push warning, without opening the settings", async () => {
+  it("an SSH remote in git: no push warning, without opening the settings — not even briefly", async () => {
+    const seen: boolean[] = [];
+    const observer = new MutationObserver(() => seen.push(NO_REMOTE.test(document.body.textContent ?? "")));
+    observer.observe(document.body, { childList: true, subtree: true, characterData: true });
     render(<AuditTab project={project(null as never)} onUpdate={vi.fn()} />);
+    seen.push(NO_REMOTE.test(document.body.textContent ?? ""));
     await waitFor(() => expect(rawCalls.some((a) => a.join(" ") === "remote get-url origin")).toBe(true));
     await waitFor(() => expect(screen.queryByText(NO_REMOTE)).toBeNull());
+    await new Promise((r) => setTimeout(r, 20));
+    observer.disconnect();
+    expect(seen.some(Boolean)).toBe(false);
     expect(screen.queryByText(/Personal Access Token required/)).toBeNull();
   });
 

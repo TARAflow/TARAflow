@@ -163,7 +163,8 @@ regeneration (see the upgrade notes).
   method to SSH while it is still the default (PAT) and no PAT account is set — a file
   without an audit block came back on PAT and warned about pushing. Without a remote
   in its settings, the Audit tab fills the empty fields from the repository's git config
-  in memory (as the dialog does), so it no longer warns until the dialog is saved.
+  in memory (as the dialog does), so it no longer warns until the dialog is saved; the
+  warnings wait for that lookup instead of flashing up.
 
 ### Upgrade notes
 1. Open each project once: it is converted to schema 15 (backup next to it); afterwards
