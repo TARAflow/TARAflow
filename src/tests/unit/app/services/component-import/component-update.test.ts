@@ -175,7 +175,7 @@ describe("applyComponentUpdate (phase 5c)", () => {
       if (s.dfd?.assets) s.dfd.assets = s.dfd.assets.filter((a) => a.id !== asset.id);
     });
     const r = update(p, next);
-    expect(r.commitLines).toContain("SD1 · Smoke Detector: hazard Fire not detected loses its link to SD1:A-04");
+    expect(r.commitLines).toContain("SD1 · Smoke Detector: hazard H-3 Fire not detected loses its link to SD1:A-04");
     expect(r.commitLines).toContain("SD1 · Smoke Detector: relation A-01 → SD1:A-04 (depends_on) removed");
     expect(r.project.assets!.assets.some((a) => a.id === assetTf)).toBe(false);
     expect((r.project.hazards?.relations ?? []).some((x) => (x as { to: string }).to === assetTf)).toBe(false);
@@ -206,8 +206,8 @@ describe("applyComponentUpdate (phase 5c)", () => {
       if (s.dfd?.assets) s.dfd.assets = s.dfd.assets.filter((a) => a.id !== asset.id);
     });
     const r = update(p, next);
-    expect(r.commitLines).toContain("SD1 · Smoke Detector: hazard Fire not detected loses its barrier SD1:A-04");
-    expect(r.commitLines).toContain("SD1 · Smoke Detector: hazard Smoke inhaled loses its link to SD1:A-04");
+    expect(r.commitLines).toContain("SD1 · Smoke Detector: hazard H-3 Fire not detected loses its barrier SD1:A-04");
+    expect(r.commitLines).toContain("SD1 · Smoke Detector: hazard H-4 Smoke inhaled loses its link to SD1:A-04");
     expect(r.project.hazards?.relations ?? []).toEqual([{ type: "mitigates", from: "m-guard", to: "H-4" }]);
     expect(r.commitLines.filter((l) => l.includes("loses"))).toHaveLength(2);
   });

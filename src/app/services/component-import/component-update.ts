@@ -435,7 +435,8 @@ export function applyComponentUpdate(input: ComponentUpdateInput): ComponentUpda
   };
   const hazardLabel = (id: string) => {
     const h = before.hazards?.hazards.find((x) => x.id === id);
-    return h ? `${h.label}` : id;
+    // id + name as everywhere: the external reference, else the id (H-01)
+    return h ? [h.externalRef?.trim() || h.id, h.label].filter(Boolean).join(" ") : id;
   };
   const commitLines: string[] = [];
   for (const s of summaries) {

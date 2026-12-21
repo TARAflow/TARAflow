@@ -131,7 +131,7 @@ export const AssetGraphInspector: React.FC<AssetGraphInspectorProps> = ({
     if (a) return `${a.displayId ?? ""} ${a.name ?? ""}`.trim();
     if (id.startsWith(HAZARD_PREFIX)) {
       const h = hazardById(id.slice(HAZARD_PREFIX.length));
-      if (h) return [h.externalRef, h.label].filter(Boolean).join(" ");
+      if (h) return [h.externalRef?.trim() || h.id, h.label].filter(Boolean).join(" ");
     }
     const el = source.elements.find((e) => e.id === id);
     return el ? `${el.displayId ?? el.id} ${el.name ?? ""}`.trim() : id.slice(0, 8);
@@ -319,7 +319,7 @@ export const AssetGraphInspector: React.FC<AssetGraphInspectorProps> = ({
       t(`tabs.dfd.assetGraph.hazard.relevanceValue.${r}`, { defaultValue: r });
     body = (
       <Box data-testid="asset-graph-inspector-hazard">
-        <Typography variant="subtitle2">{[h.externalRef, h.label].filter(Boolean).join(" ")}</Typography>
+        <Typography variant="subtitle2">{[h.externalRef?.trim() || h.id, h.label].filter(Boolean).join(" ")}</Typography>
         <Typography variant="caption" color="text.secondary" sx={{ display: "block", mb: 0.75 }}>
           {t("tabs.dfd.assetGraph.hazard.readOnly", { defaultValue: "Hazard — read-only, edited in the Hazard tab" })}
         </Typography>

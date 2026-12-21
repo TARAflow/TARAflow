@@ -457,7 +457,7 @@ const HazardsTabView: React.FC<HazardTabProps> = ({
   const hazardName = useCallback(
     (id: string) => {
       const h = hazardData.hazards.find((x) => x.id === id);
-      return h ? [h.externalRef, h.label].filter(Boolean).join(" ") : id;
+      return h ? [h.externalRef?.trim() || h.id, h.label].filter(Boolean).join(" ") : id;
     },
     [hazardData.hazards],
   );
