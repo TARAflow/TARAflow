@@ -194,6 +194,13 @@ export const AttackTreeToolbar: React.FC<AttackTreeToolbarProps> = ({
         </IconButton>
       </Tooltip>
 
+      {/* Import */}
+      <Tooltip title={t("attacktree:tabs.attacktree.toolbar.import")}>
+        <IconButton onClick={onImport} size="small">
+          <ImportIcon />
+        </IconButton>
+      </Tooltip>
+
       {/* Export */}
       <Tooltip title={t("attacktree:tabs.attacktree.toolbar.export")}>
         <span>
@@ -201,13 +208,6 @@ export const AttackTreeToolbar: React.FC<AttackTreeToolbarProps> = ({
             <ExportIcon />
           </IconButton>
         </span>
-      </Tooltip>
-
-      {/* Import */}
-      <Tooltip title={t("attacktree:tabs.attacktree.toolbar.import")}>
-        <IconButton onClick={onImport} size="small">
-          <ImportIcon />
-        </IconButton>
       </Tooltip>
 
       {/* Delete orphaned trees (anchor asset/threat gone) */}

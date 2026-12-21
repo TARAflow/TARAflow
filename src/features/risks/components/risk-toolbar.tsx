@@ -385,6 +385,13 @@ export const RisksToolbar: React.FC<RisksToolbarProps> = ({
         </IconButton>
       </Tooltip>
 
+      {/* Import */}
+      <Tooltip title={t("common.import", { defaultValue: "Import" })}>
+        <IconButton onClick={onImport} size="small">
+          <ImportIcon />
+        </IconButton>
+      </Tooltip>
+
       {/* Export */}
       <Tooltip title={t("common.export", { defaultValue: "Export" })}>
         <span>
@@ -392,13 +399,6 @@ export const RisksToolbar: React.FC<RisksToolbarProps> = ({
             <ExportIcon />
           </IconButton>
         </span>
-      </Tooltip>
-
-      {/* Import */}
-      <Tooltip title={t("common.import", { defaultValue: "Import" })}>
-        <IconButton onClick={onImport} size="small">
-          <ImportIcon />
-        </IconButton>
       </Tooltip>
 
       {/* Filters Toggle */}

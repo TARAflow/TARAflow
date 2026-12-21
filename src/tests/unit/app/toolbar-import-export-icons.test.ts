@@ -52,6 +52,21 @@ describe("import / export icons", () => {
     expect(lucide.map((f) => f.slice(ROOT.length + 1).replace(/\\/g, "/"))).toEqual([]);
   });
 
+  // Manual test 0.21 (user 2026-12-21): import first, then export — in every
+  // toolbar that has both.
+  it("import comes before export in every component with both buttons", () => {
+    const late = tsxFiles(join(ROOT, "src")).flatMap((file) => {
+      const src = readFileSync(file, "utf8");
+      const imp = src.indexOf("<ImportIcon");
+      const exp = src.indexOf("<ExportIcon");
+      if (imp < 0 || exp < 0) return [];
+      // the asset export / import dialog shows one mode at a time — no order
+      if (file.includes("asset-export-import-dialog")) return [];
+      return imp < exp ? [] : [file.slice(ROOT.length + 1).replace(/\\/g, "/")];
+    });
+    expect(late).toEqual([]);
+  });
+
   it("the DFD and Hazard toolbars are covered", () => {
     const files = aliases().map((a) => a.file);
     expect(files).toContain("src/features/dfd/components/dfd-toolbar.tsx");

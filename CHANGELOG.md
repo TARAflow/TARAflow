@@ -172,6 +172,7 @@ regeneration (see the upgrade notes).
   into a box, export an arrow out of it (sideways), in every toolbar, the asset export /
   import dialog and the project list. The upload / download arrows before read the
   other way round and were easy to confuse.
+- Toolbars show *Import* before *Export* (DFD, threats, assets, attack trees, risks).
 
 ### Upgrade notes
 1. Open each project once: it is converted to schema 15 (backup next to it); afterwards
