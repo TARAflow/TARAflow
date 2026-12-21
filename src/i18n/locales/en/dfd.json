@@ -155,6 +155,7 @@
         },
         "barrier": {
           "choose": "mitigates (barrier ⊣)",
+          "edgeLabel": "mitigates",
           "sentence": "{{asset}} mitigates {{hazard}}",
           "remove": "Remove barrier",
           "elementNotAllowed": "A DFD element cannot mitigate a hazard — link the hazard to an asset.",

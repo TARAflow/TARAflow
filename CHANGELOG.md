@@ -144,6 +144,8 @@ regeneration (see the upgrade notes).
   there; it is not added to the risk's selection.
 - A project file that failed after it was read did not open and said nothing; it now
   says why.
+- Asset graph: a barrier edge (asset mitigates hazard) carries the label *mitigates*
+  like every asset link; before, only colour and the bar end showed it.
 
 ### Upgrade notes
 1. Open each project once: it is converted to schema 15 (backup next to it); afterwards

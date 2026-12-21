@@ -75,6 +75,10 @@ describe("AssetGraphView — mitigates (barrier design step 2)", () => {
     expect(cause.getAttribute("marker-end")).toBe("url(#ag-arrow-hazard)");
     expect(cause.getAttribute("stroke")).toBe("#ed6c02");
     expect(document.getElementById("ag-bar-barrier")).not.toBeNull();
+    // The barrier is named on the line like an asset link; the cause is not.
+    const text = (id: string) => screen.getByTestId(`asset-graph-edge-${id}`).querySelector("text")!.textContent;
+    expect(text("sf-|hz:H1")).toBe("mitigates");
+    expect(text("pl->hz:H1")).toBe("");
 
     fireEvent.click(screen.getByTestId("asset-graph-legend-toggle"));
     expect(screen.getByTestId("asset-graph-legend-hazards").textContent).toContain("green with a bar (⊣): asset mitigates hazard");

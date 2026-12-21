@@ -1321,9 +1321,13 @@ export const AssetGraphView: React.FC<AssetGraphViewProps> = ({
         ? e.severity
           ? severityLabel(e.severity)
           : ""
-        : e.kind === "contributes_to" || e.kind === "mitigates"
-          ? ""
-          : typeLabel(e.relationType);
+        : e.kind === "mitigates"
+          ? // Named like every asset link (manual test 0.21, C1); the cause
+            // edge stays unlabelled — colour, dash and the legend carry it.
+            t("tabs.dfd.assetGraph.barrier.edgeLabel", { defaultValue: "mitigates" })
+          : e.kind === "contributes_to"
+            ? ""
+            : typeLabel(e.relationType);
 
   // The focus: an asset, or a hazard ("hz:" id, FR-V11b).
   const focusNode = (() => {

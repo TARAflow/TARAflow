@@ -155,6 +155,7 @@
         },
         "barrier": {
           "choose": "mindert (Barriere ⊣)",
+          "edgeLabel": "mindert",
           "sentence": "{{asset}} mindert {{hazard}}",
           "remove": "Barriere entfernen",
           "elementNotAllowed": "Ein DFD-Element kann keine Gefährdung mindern — die Gefährdung mit einem Asset verknüpfen.",
