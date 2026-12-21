@@ -51,6 +51,13 @@ export function inferProviderFromUrl(url: string | undefined): GitProvider {
   return "generic";
 }
 
+/** An SSH remote: `ssh://…` or the scp form `user@host:path`. */
+export function isSshRemote(url: string | undefined): boolean {
+  if (!url) return false;
+  const u = url.trim();
+  return /^ssh:\/\//i.test(u) || /^[\w.-]+@[\w.-]+:(?!\/\/)/.test(u);
+}
+
 /** `origin/main` → `main`; passthrough for a bare branch; null stays null. */
 function stripOriginPrefix(ref: string | null): string | undefined {
   if (!ref) return undefined;
@@ -164,6 +171,9 @@ function atDefault<K extends keyof AuditConfig>(
  * Rules (never overwrite a user-set value):
  *   - remoteUrl / author.name / author.email: fill only when empty.
  *   - provider / defaultBranch: override only while still at the package default.
+ *   - auth method: an SSH remote means SSH — set while the method is still the
+ *     package default (PAT) and no PAT account is set (manual test 0.21, C7: a
+ *     restored file without an audit block came back on PAT and warned).
  *   - signing: signingFromGit — without any key, git's format and key; does
  *     NOT auto-enable signing (the user toggles that) — pre-filling the key
  *     just makes enabling one click.
@@ -184,6 +194,13 @@ export function deriveAuditConfigFromGit(
   }
   if (info.defaultBranch && atDefault(current, "defaultBranch")) {
     next.defaultBranch = info.defaultBranch;
+  }
+  if (
+    isSshRemote(next.remoteUrl) &&
+    current.auth.method === DEFAULT_AUDIT_CONFIG.auth.method &&
+    !current.auth.patAccount
+  ) {
+    next.auth = { ...current.auth, method: "ssh" };
   }
   if (!current.author.name && info.authorName) {
     next.author.name = info.authorName;

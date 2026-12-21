@@ -3,6 +3,7 @@ import {
   inferProviderFromUrl,
   readGitDerivedInfo,
   deriveAuditConfigFromGit,
+  isSshRemote,
   signingFormatOf,
   signingFromGit,
   gitSigningKeyFor,
@@ -179,5 +180,28 @@ describe("signing from the git config", () => {
     expect(gitSigningKeyFor({ sshSigningKeyPath: "/k", keyId: "A" }, "ssh")).toBe("/k");
     expect(gitSigningKeyFor({ sshSigningKeyPath: "/k", keyId: "A" }, "gpg")).toBe("A");
     expect(gitSigningKeyFor(undefined, "ssh")).toBeUndefined();
+  });
+});
+
+// Manual test 0.21, C7: a file without an audit block (restored by "Discard
+// changes") came back on PAT although the remote is SSH.
+describe("auth method from the remote", () => {
+  it("recognises SSH remotes", () => {
+    expect(isSshRemote("git@github.com:x/y.git")).toBe(true);
+    expect(isSshRemote("ssh://git@host:22/x/y.git")).toBe(true);
+    expect(isSshRemote("git@ssh.dev.azure.com:v3/org/p/r")).toBe(true);
+    expect(isSshRemote("https://github.com/x/y.git")).toBe(false);
+    expect(isSshRemote("https://user@host/x.git")).toBe(false);
+    expect(isSshRemote(undefined)).toBe(false);
+  });
+
+  it("an SSH remote sets SSH while the method is the default; a set method or PAT account stays", () => {
+    expect(deriveAuditConfigFromGit(base(), { remoteUrl: "git@github.com:x/y.git" }).auth.method).toBe("ssh");
+    expect(deriveAuditConfigFromGit(base(), { remoteUrl: "https://github.com/x/y.git" }).auth.method).toBe("pat");
+    const withAccount = { ...base(), auth: { method: "pat" as const, patAccount: "me" } };
+    expect(deriveAuditConfigFromGit(withAccount, { remoteUrl: "git@github.com:x/y.git" }).auth.method).toBe("pat");
+    // the project's own SSH remote counts too, not only git's
+    const ownRemote = { ...base(), remoteUrl: "git@github.com:x/y.git" };
+    expect(deriveAuditConfigFromGit(ownRemote, {}).auth.method).toBe("ssh");
   });
 });

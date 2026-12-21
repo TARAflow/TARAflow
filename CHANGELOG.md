@@ -159,6 +159,9 @@ regeneration (see the upgrade notes).
   *Discard changes*) showed an empty author ("git configuration incomplete") although
   this machine keeps the user's author and keys for the project; the Audit tab now
   shows the default settings with them.
+- Audit settings: an SSH remote (`git@host:…`, `ssh://…`) now sets the authentication
+  method to SSH while it is still the default (PAT) and no PAT account is set — a file
+  without an audit block came back on PAT and warned about pushing.
 
 ### Upgrade notes
 1. Open each project once: it is converted to schema 15 (backup next to it); afterwards
