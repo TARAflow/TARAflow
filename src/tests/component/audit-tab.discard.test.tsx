@@ -157,6 +157,22 @@ describe("AuditTab — discard the changes of the project file", () => {
     await waitFor(() => expect(screen.queryByTestId("audit-discard-dialog")).toBeNull());
   });
 
+  it("the dialog is closed before the reload — opening the file may ask itself (conversion)", async () => {
+    let dialogDuringReload: boolean | null = null;
+    const reload = vi.fn(async () => {
+      // the reload reads the file first (IPC) — React renders meanwhile
+      await new Promise((r) => setTimeout(r, 0));
+      dialogDuringReload = screen.queryByTestId("audit-discard-dialog") !== null;
+    });
+    render(<AuditTab project={project} onUpdate={vi.fn()} onReloadFromDisk={reload} />);
+    fireEvent.click(await screen.findByText("discard"));
+    await act(async () => {
+      fireEvent.click(screen.getByTestId("audit-discard-confirm"));
+    });
+    await waitFor(() => expect(reload).toHaveBeenCalledTimes(1));
+    expect(dialogDuringReload).toBe(false);
+  });
+
   it("a failed checkout stays in the dialog with the error, no reload", async () => {
     checkout = { success: false, error: "error: pathspec did not match" };
     const reload = vi.fn(async () => {});

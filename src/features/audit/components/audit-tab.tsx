@@ -550,9 +550,12 @@ const AuditTabView: React.FC<AuditTabProps> = ({
     setIsDirty(false);
     const res = await restoreProjectFile((root, rel) => gitService.restoreFile(root, rel), repoRootValue, filePath);
     if (!res.ok) return res.error;
+    // The file is restored: close the dialog before the reload. Opening the
+    // file may ask first (an older format → the conversion dialog), and this
+    // modal dialog covered it so it could not be answered (manual test 0.21, C7).
+    setShowDiscardDialog(false);
     redetectRef.current = true;
     await onReloadFromDisk();
-    setShowDiscardDialog(false);
     return null;
   }, [project.filePath, repoRootValue, onReloadFromDisk, gitService, t]);
 

@@ -149,7 +149,8 @@ regeneration (see the upgrade notes).
 - Audit tab: *Discard changes* failed with "git checkout is not a read-only subcommand
   of the allowlist" — it went through the read-only git channel. It has its own channel
   now, which restores exactly one project file of the repository (path checked and
-  taken literally in the main process).
+  taken literally in the main process). Its dialog closes before the project is
+  reloaded, so a conversion question of an older file can be answered.
 
 ### Upgrade notes
 1. Open each project once: it is converted to schema 15 (backup next to it); afterwards
