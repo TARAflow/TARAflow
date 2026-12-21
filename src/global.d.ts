@@ -210,6 +210,13 @@ declare global {
       ) => Promise<
         GitOperationResult<{ stdout: string; stderr: string; code: number }>
       >;
+      /** Audit "Discard changes": one project file (repo-relative) back to HEAD (git-fixed-ops.ts). */
+      restoreFile: (
+        dir: string,
+        relPath: string,
+      ) => Promise<
+        GitOperationResult<{ stdout: string; stderr: string; code: number }>
+      >;
       setRepoPath: (root: string) => Promise<GitOperationResult<void>>;
 
       // Source Version Binding (Phase 2) — no bound repo needed, works via

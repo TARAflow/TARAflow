@@ -45,8 +45,11 @@ vi.mock("features/audit/hooks/useAuditProtection", () => ({
 
 let status = "";
 let head = "";
-let checkout: { success: boolean; error?: string } = { success: true };
+let checkout: { success: boolean; error?: string; data?: { stdout: string; stderr: string; code: number } } = { success: true };
 const rawCalls: string[][] = [];
+// The restore runs through its own main-process channel (git:restoreFile) —
+// git:raw only reads and refused the checkout (manual test 0.21, C7).
+const restoreCalls: [string, string][] = [];
 vi.mock("features/audit/services/git-service-renderer", () => ({
   createGitService: () =>
     new Proxy(
@@ -54,10 +57,15 @@ vi.mock("features/audit/services/git-service-renderer", () => ({
       {
         get: (_t, prop) => {
           if (prop === "isRepository") return async () => true;
+          if (prop === "restoreFile")
+            return async (root: string, rel: string) => {
+              restoreCalls.push([root, rel]);
+              return checkout;
+            };
           if (prop === "raw")
             return async (args: string[]) => {
               rawCalls.push(args);
-              if (args[0] === "checkout") return checkout;
+              if (args[0] === "checkout") return { success: false, error: "refused: git checkout is not a read-only subcommand of the allowlist" };
               if (args[0] === "show") return { success: true, data: head };
               if (args[0] === "status") return { success: true, data: status };
               return { success: true, data: "" };
@@ -95,7 +103,8 @@ describe("AuditTab — discard the changes of the project file", () => {
   beforeEach(() => {
     toolbar.mockClear();
     rawCalls.length = 0;
-    checkout = { success: true };
+    restoreCalls.length = 0;
+    checkout = { success: true, data: { stdout: "", stderr: "", code: 0 } };
     status = " M sub/m.tara.json\n";
     // HEAD has another project name: the diff lists a change
     head = committed({ info: { name: "Machine (committed)" } });
@@ -127,14 +136,14 @@ describe("AuditTab — discard the changes of the project file", () => {
     expect(screen.getByText(/is restored to its last commit/)).toBeTruthy();
     fireEvent.click(screen.getByText("audit.discard.cancel"));
     await waitFor(() => expect(screen.queryByTestId("audit-discard-dialog")).toBeNull());
-    expect(rawCalls.some((a) => a[0] === "checkout")).toBe(false);
+    expect(restoreCalls).toEqual([]);
     expect(reload).not.toHaveBeenCalled();
   });
 
   it("confirm restores this file from HEAD, then reloads the project", async () => {
     const order: string[] = [];
     const reload = vi.fn(async () => {
-      order.push(rawCalls.some((a) => a[0] === "checkout") ? "reload after checkout" : "reload first");
+      order.push(restoreCalls.length > 0 ? "reload after checkout" : "reload first");
     });
     render(<AuditTab project={project} onUpdate={vi.fn()} onReloadFromDisk={reload} />);
     fireEvent.click(await screen.findByText("discard"));
@@ -142,7 +151,8 @@ describe("AuditTab — discard the changes of the project file", () => {
       fireEvent.click(screen.getByTestId("audit-discard-confirm"));
     });
     await waitFor(() => expect(reload).toHaveBeenCalledTimes(1));
-    expect(rawCalls.filter((a) => a[0] === "checkout")).toEqual([["checkout", "HEAD", "--", "sub/m.tara.json"]]);
+    expect(restoreCalls).toEqual([["/r", "sub/m.tara.json"]]);
+    expect(rawCalls.some((a) => a[0] === "checkout")).toBe(false);
     expect(order).toEqual(["reload after checkout"]);
     await waitFor(() => expect(screen.queryByTestId("audit-discard-dialog")).toBeNull());
   });

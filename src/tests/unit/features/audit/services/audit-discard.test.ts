@@ -8,31 +8,36 @@ import { discardLines, restoreProjectFile } from "features/audit/services/audit-
 import type { PhaseChanges } from "features/audit/models/audit-types";
 
 describe("restoreProjectFile", () => {
-  it("checks out the file from HEAD, path relative to the repository", async () => {
-    const raw = vi.fn(async () => ({ success: true, data: "" }));
-    await expect(restoreProjectFile(raw, "C:\\repo", "C:\\repo\\tara\\m.tara.json")).resolves.toEqual({ ok: true });
-    expect(raw).toHaveBeenCalledWith(["checkout", "HEAD", "--", "tara/m.tara.json"]);
+  const ok = { success: true, data: { stdout: "", stderr: "", code: 0 } };
+
+  it("restores the file through the restore channel, path relative to the repository", async () => {
+    const restore = vi.fn(async () => ok);
+    await expect(restoreProjectFile(restore, "C:\\repo", "C:\\repo\\tara\\m.tara.json")).resolves.toEqual({ ok: true });
+    expect(restore).toHaveBeenCalledWith("C:\\repo", "tara/m.tara.json");
   });
 
-  it("reports git's error", async () => {
-    const raw = vi.fn(async () => ({ success: false, error: "pathspec did not match" }));
-    await expect(restoreProjectFile(raw, "/r", "/r/m.tara.json")).resolves.toEqual({ ok: false, error: "pathspec did not match" });
+  it("reports git's error and a refusal (exit code, stderr)", async () => {
+    const failed = vi.fn(async () => ({ success: false, error: "pathspec did not match" }));
+    await expect(restoreProjectFile(failed, "/r", "/r/m.tara.json")).resolves.toEqual({ ok: false, error: "pathspec did not match" });
     const silent = vi.fn(async () => ({ success: false }));
     await expect(restoreProjectFile(silent, "/r", "/r/m.tara.json")).resolves.toEqual({ ok: false, error: "git checkout failed" });
+    // git ran and said no: the channel answers success with git's exit code
+    const refused = vi.fn(async () => ({ success: true, data: { stdout: "", stderr: "refused: only a project file\n", code: 128 } }));
+    await expect(restoreProjectFile(refused, "/r", "/r/m.tara.json")).resolves.toEqual({ ok: false, error: "refused: only a project file" });
   });
 
   it("reports a thrown error", async () => {
-    const raw = vi.fn(async () => {
+    const restore = vi.fn(async () => {
       throw new Error("git missing");
     });
-    await expect(restoreProjectFile(raw, "/r", "/r/m.tara.json")).resolves.toEqual({ ok: false, error: "git missing" });
+    await expect(restoreProjectFile(restore, "/r", "/r/m.tara.json")).resolves.toEqual({ ok: false, error: "git missing" });
   });
 
   it("refuses the repository root itself", async () => {
-    const raw = vi.fn();
-    const res = await restoreProjectFile(raw, "/r", "/r");
+    const restore = vi.fn();
+    const res = await restoreProjectFile(restore, "/r", "/r");
     expect(res.ok).toBe(false);
-    expect(raw).not.toHaveBeenCalled();
+    expect(restore).not.toHaveBeenCalled();
   });
 });
 

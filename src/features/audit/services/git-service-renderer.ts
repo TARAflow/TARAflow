@@ -400,6 +400,19 @@ export class GitServiceRenderer {
   }
 
   /**
+   * Restore one project file (repo-relative) to HEAD — the audit's "Discard
+   * changes". Its own main-process channel: git:raw only reads.
+   */
+  async restoreFile(repoRoot: string, relPath: string): Promise<GitOperationResult<{ stdout: string; stderr: string; code: number }>> {
+    try {
+      if (!window.git?.restoreFile) return { success: false, error: "Git API not available" };
+      return await window.git.restoreFile(repoRoot, relPath);
+    } catch (error) {
+      return { success: false, error: `Git command failed: ${error}` };
+    }
+  }
+
+  /**
    * Execute custom git command
    * @param command - Git command arguments
    */

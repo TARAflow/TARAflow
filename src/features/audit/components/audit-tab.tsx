@@ -548,7 +548,7 @@ const AuditTabView: React.FC<AuditTabProps> = ({
     if (!repoRootValue || !filePath || !onReloadFromDisk) return t("audit.errors.repoNotBound", { defaultValue: "Audit repo not bound" });
     // a pending save of the audit settings must not follow the reload
     setIsDirty(false);
-    const res = await restoreProjectFile((args) => gitService.raw(args), repoRootValue, filePath);
+    const res = await restoreProjectFile((root, rel) => gitService.restoreFile(root, rel), repoRootValue, filePath);
     if (!res.ok) return res.error;
     redetectRef.current = true;
     await onReloadFromDisk();

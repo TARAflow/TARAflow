@@ -146,6 +146,10 @@ regeneration (see the upgrade notes).
   says why.
 - Asset graph: a barrier edge (asset mitigates hazard) carries the label *mitigates*
   like every asset link; before, only colour and the bar end showed it.
+- Audit tab: *Discard changes* failed with "git checkout is not a read-only subcommand
+  of the allowlist" — it went through the read-only git channel. It has its own channel
+  now, which restores exactly one project file of the repository (path checked and
+  taken literally in the main process).
 
 ### Upgrade notes
 1. Open each project once: it is converted to schema 15 (backup next to it); afterwards
