@@ -332,7 +332,7 @@ function srslStandardSections(c: DocCompliance, t: TranslateFn): ReportSection[]
           ? [
               t(
                 `${K}.srslFallback`,
-                "No function asset of this model mitigates a hazard yet — the safety functions are derived from the physical impact of the assets (transitional rule). Link each safety function to the hazards it mitigates.",
+                "No function asset of this model mitigates a hazard yet — until then the table lists the assets with a physical impact in their place (transitional rule). Link each safety function to the hazards it mitigates.",
               ),
             ]
           : []),
@@ -340,7 +340,11 @@ function srslStandardSections(c: DocCompliance, t: TranslateFn): ReportSection[]
       facts: [],
       table: {
         headers: [
-          t(`${K}.safetyFunction`, "Safety function"),
+          // the fallback lists assets with a physical impact, not safety
+          // functions — the column says so (manual test 0.21, C7: "Config Data")
+          c.srsl.derivedFromPhysicalImpact
+            ? t(`${K}.physicalImpactAsset`, "Asset (physical impact)")
+            : t(`${K}.safetyFunction`, "Safety function"),
           t(`${K}.mitigatesColumn`, "Mitigates"),
           t(`${K}.implementedByColumn`, "Implemented by"),
           t(`${K}.highestSrsl`, "Highest SRSL"),

@@ -208,6 +208,9 @@ describe("EN 50742 A part (CM-13)", () => {
     const fallback = complianceMatrixSections([en({ srsl: { safetyFunctions: [{ name: "Drive", interfaces: [] }], derivedFromPhysicalImpact: true } })], t);
     const srsl = fallback.find((x) => x.title === "SRSL per safety function")!;
     expect(srsl.paragraphs[1]).toMatch(/^No function asset of this model mitigates a hazard yet/);
+    // the rows are assets with a physical impact, not safety functions (manual test 0.21, C7)
+    expect(srsl.table!.headers[0]).toBe("Asset (physical impact)");
+    expect(byTitle("SRSL per safety function").table!.headers[0]).toBe("Safety function");
   });
 
   it("SoA: the group instead of SL-C from, the risks in the notes; open requirements name the risks", () => {

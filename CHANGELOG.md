@@ -165,6 +165,9 @@ regeneration (see the upgrade notes).
   in its settings, the Audit tab fills the empty fields from the repository's git config
   in memory (as the dialog does), so it no longer warns until the dialog is saved; the
   warnings wait for that lookup instead of flashing up.
+- EN 50742 A without a safety function (the transitional rule): the SRSL table in the
+  report and the compliance tab heads its first column *Asset (physical impact)* instead
+  of *Safety function* — it lists assets with a physical impact, e.g. configuration data.
 
 ### Upgrade notes
 1. Open each project once: it is converted to schema 15 (backup next to it); afterwards

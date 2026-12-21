@@ -157,9 +157,12 @@ describe("Compliance frame", () => {
     });
     renderFrame(activeStandards({ regulation: [TAG_EN_50742_A] }), view("physicalImpact"));
     expect(screen.getByTestId("compliance-srsl-fallback").textContent).toContain("Safety functions derived from physical impact — link the hazards they mitigate");
+    // the rows are assets with a physical impact, not safety functions (manual test 0.21, C7)
+    expect(screen.getByTestId("compliance-srsl").querySelector("thead")!.textContent).toContain("Asset (physical impact)");
     cleanup();
     renderFrame(activeStandards({ regulation: [TAG_EN_50742_A] }), view("mitigates"));
     expect(screen.queryByTestId("compliance-srsl-fallback")).toBeNull();
+    expect(screen.getByTestId("compliance-srsl").querySelector("thead")!.textContent).toContain("Safety function");
     cleanup();
     // mitigates edges that make no safety function (dangling, guards only): its own warning
     renderFrame(activeStandards({ regulation: [TAG_EN_50742_A] }), view("physicalImpact", true));

@@ -532,7 +532,11 @@ export const ComplianceTab: React.FC<ComplianceTabProps> = ({
                   <Table size="small">
                     <TableHead>
                       <TableRow>
-                        <TableCell>{t("safetyFunction", "Safety function")}</TableCell>
+                        <TableCell>
+                          {srsl.safetyFunctionSource === "physicalImpact"
+                            ? t("physicalImpactAsset", "Asset (physical impact)")
+                            : t("safetyFunction", "Safety function")}
+                        </TableCell>
                         <TableCell>{t("highestSrsl", "Highest SRSL (from the risks)")}</TableCell>
                         <TableCell>{t("pathInterfaces", "Interfaces on the path")}</TableCell>
                       </TableRow>
