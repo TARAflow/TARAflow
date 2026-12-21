@@ -10,6 +10,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import {
   rememberLocalSettings,
   withLocalAudit,
+  withLocalAuditOrDefault,
   withLocalIntegration,
 } from "app/services/local-user-settings";
 import type { Project } from "app/models/project-types";
@@ -120,6 +121,19 @@ describe("local user settings — the user's keys", () => {
     const shownWithKey = withLocalAudit("p1", withKeys({ enabled: true, format: "ssh" }, { auth: { method: "ssh" } }));
     rememberLocalSettings("p1", withKeys({ enabled: true, format: "ssh" }, { auth: { method: "ssh" } }), null, { shown: shownWithKey });
     expect(withLocalAudit("p1", withKeys({ enabled: true, format: "ssh" }, { auth: { method: "ssh" } }))!.config.auth).not.toHaveProperty("sshKeyPath");
+  });
+
+  // Manual test 0.21, C7: after "Discard changes" the file had no audit block —
+  // the tab showed an empty author ("git configuration incomplete").
+  it("a file without an audit block shows the default block with this user's values", () => {
+    expect(withLocalAuditOrDefault("p1", null as unknown as Audit)).toBeNull();
+    rememberLocalSettings("p1", withKeys({ enabled: false, format: "ssh" }, { author: { name: "Ann", email: "ann@x" }, auth: { method: "ssh", sshKeyPath: "/id_k" } }), null);
+    const shown = withLocalAuditOrDefault("p1", null as unknown as Audit)!;
+    expect(shown.config.author).toEqual({ name: "Ann", email: "ann@x" });
+    expect(shown.config.auth.sshKeyPath).toBe("/id_k");
+    // the shared values are the file's: defaults until configured
+    expect(shown.config.remoteUrl).toBeUndefined();
+    expect(withLocalAuditOrDefault("p2", null as unknown as Audit)).toBeNull();
   });
 
   it("adopting from a file or git config (onlyMissing) and other updates do not remove a key", () => {

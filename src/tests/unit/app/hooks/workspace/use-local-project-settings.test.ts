@@ -14,7 +14,7 @@ const h = vi.hoisted(() => ({
 
 vi.mock("app/services/local-user-settings", () => ({
   rememberLocalSettings: (...a: unknown[]) => h.remember(...a),
-  withLocalAudit: (id: string, audit: object | null) => (audit ? { ...audit, localFor: id } : null),
+  withLocalAuditOrDefault: (id: string, audit: object | null) => (audit ? { ...audit, localFor: id } : null),
   withLocalIntegration: (id: string, integration: { connection?: unknown } | null) =>
     integration ? { ...integration, localFor: id } : null,
 }));

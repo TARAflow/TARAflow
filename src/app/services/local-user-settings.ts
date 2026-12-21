@@ -29,6 +29,7 @@
 // opening) and leave the file with the next save. Edits go through
 // rememberLocalSettings first, so the store and memory agree.
 
+import { createDefaultAuditData } from "features/audit";
 import type { Project } from "../models/project-types";
 
 type Audit = Project["audit"];
@@ -193,6 +194,24 @@ export function withLocalAudit(projectId: string, audit: Audit): Audit {
       ...(auth ? { auth } : {}),
     },
   };
+}
+
+/**
+ * The audit block the Audit tab shows: the stored one with this user's values,
+ * or — for a file without an audit block (never set up, or a commit restored
+ * by "Discard changes") — the default block with them, when this machine has
+ * any for the project. Before, such a file showed an empty author ("git
+ * configuration incomplete") although this user's author and keys were kept
+ * here (manual test 0.21, C7). The shared values (remote, branch, auth
+ * method) are the file's and stay unset until configured.
+ */
+export function withLocalAuditOrDefault(projectId: string, audit: Audit): Audit {
+  if (audit) return withLocalAudit(projectId, audit);
+  const local = read<ProjectLocal>(projectKey(projectId));
+  const hasLocal =
+    !!local &&
+    (filled(local.auditAuthor) || (Object.keys(KEY_FIELDS) as (keyof typeof KEY_FIELDS)[]).some((f) => !!local[f]));
+  return hasLocal ? withLocalAudit(projectId, createDefaultAuditData() as NonNullable<Audit>) : audit;
 }
 
 /** The integration block with this user's account and connection state. */

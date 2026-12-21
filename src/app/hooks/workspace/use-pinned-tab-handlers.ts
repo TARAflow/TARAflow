@@ -40,7 +40,7 @@ import {
 import { resolveDfdGraphAndRecords } from "../../utils/resolve-dfd-graph";
 import { buildAssetDataReference } from "../../utils/build-asset-data-reference";
 import { buildAssetHazardLinks } from "../../utils/build-asset-hazard-links";
-import { rememberLocalSettings, withLocalAudit } from "../../services/local-user-settings";
+import { rememberLocalSettings, withLocalAuditOrDefault } from "../../services/local-user-settings";
 import { applyRegulationFromTags } from "../../services/regulation-preset-orchestrator";
 import { buildGeneralTabPatch } from "../../services/general-tab-update";
 import { buildAssetsUpdate } from "../../services/assets-update-patch";
@@ -336,7 +336,7 @@ export function usePinnedTabHandlers({
       onUpdate: (updates: AuditUpdateResult) => {
         const current = findProject(id);
         if (!current) return;
-        rememberLocalSettings(current.id, updates.audit, null, { shown: withLocalAudit(current.id, current.audit ?? null) });
+        rememberLocalSettings(current.id, updates.audit, null, { shown: withLocalAuditOrDefault(current.id, current.audit ?? null) });
         updateProject({
           id: current.id,
           audit: updates.audit,

@@ -155,6 +155,10 @@ regeneration (see the upgrade notes).
   the Audit tab saved a configuration that had never shown it — e.g. after *Discard
   changes* restored a commit without an audit block. Now only a key the user clears is
   forgotten.
+- A project file without an audit block (never set up, or such a commit restored by
+  *Discard changes*) showed an empty author ("git configuration incomplete") although
+  this machine keeps the user's author and keys for the project; the Audit tab now
+  shows the default settings with them.
 
 ### Upgrade notes
 1. Open each project once: it is converted to schema 15 (backup next to it); afterwards
