@@ -21,7 +21,7 @@ import {
   Sync as SyncIcon,
   Warning as WarningIcon,
   Output as ExportIcon,
-  Input as ImportIcon,
+  ExitToApp as ImportIcon,
   ExpandMore as ExpandMoreIcon,
   ExpandLess as ExpandLessIcon,
   GridOn as MatrixIcon,

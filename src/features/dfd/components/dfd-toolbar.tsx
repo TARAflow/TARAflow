@@ -26,7 +26,7 @@ import {
   Settings as SettingsIcon,
   DarkMode as DarkModeIcon,
   LightMode as LightModeIcon,
-  Input as ImportIcon,
+  ExitToApp as ImportIcon,
   Output as ExportIcon,
   Draw as DrawIcon,
   Description as DescriptionIcon,

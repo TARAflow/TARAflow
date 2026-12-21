@@ -1,8 +1,9 @@
 // Customer report 2026-12-14: in the DFD toolbar the import and export icons
 // were the wrong way round; the Hazard toolbar's import differed too. Manual
 // test 0.21 (user 2026-12-21): the direction is relative to the app, as in
-// common import icons — import is an arrow into a box (MUI Input, lucide
-// FileInput), export an arrow out of it (Output, lucide FileOutput); the
+// common import icons — import is an arrow into a box (MUI ExitToApp — square,
+// the size of Output — lucide FileInput), export an arrow out of it (Output,
+// lucide FileOutput); the
 // arrows run sideways, so they never read as upload / download, the web pair
 // that was easy to confuse. This guard holds every component to the pair.
 import { describe, expect, it } from "vitest";
@@ -10,7 +11,7 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 
 const ROOT = join(__dirname, "../../../..");
-const IMPORT = new Set(["Input"]);
+const IMPORT = new Set(["ExitToApp"]);
 const EXPORT = new Set(["Output"]);
 
 function tsxFiles(dir: string): string[] {

@@ -28,7 +28,7 @@ import {
   Sync as SyncIcon,
   Warning as WarningIcon,
   Output as ExportIcon,
-  Input as ImportIcon,
+  ExitToApp as ImportIcon,
   DeleteSweep as DeleteOrphanedIcon,
   DeleteForever as DeleteAllIcon,
   ExpandMore as ExpandMoreIcon,

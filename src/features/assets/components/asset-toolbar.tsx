@@ -18,7 +18,7 @@ import {
   ExpandMore as ExpandMoreIcon,
   ExpandLess as ExpandLessIcon,
   Output as ExportIcon,
-  Input as ImportIcon,
+  ExitToApp as ImportIcon,
 } from "@mui/icons-material";
 
 import type { AssetValidation } from "../models/asset-types";

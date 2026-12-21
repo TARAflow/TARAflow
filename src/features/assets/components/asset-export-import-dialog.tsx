@@ -26,7 +26,7 @@ import {
 } from "@mui/material";
 import {
   Output as ExportIcon,
-  Input as ImportIcon,
+  ExitToApp as ImportIcon,
   Settings as ConfigIcon,
   Storage as DataIcon,
 } from "@mui/icons-material";

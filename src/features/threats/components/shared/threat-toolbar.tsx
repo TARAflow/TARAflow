@@ -22,7 +22,7 @@ import {
   ExpandLess as ExpandLessIcon,
   Warning as WarningIcon,
   Output as ExportIcon,
-  Input as ImportIcon,
+  ExitToApp as ImportIcon,
   DeleteSweep as DeleteAllIcon,
   GridView as PerElementIcon,
   AccountTree as PerInteractionIcon,

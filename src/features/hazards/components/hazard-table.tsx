@@ -39,7 +39,7 @@ import {
   Delete as DeleteIcon,
   EditNote as ManualIcon,
   AccountTree as GraphIcon,
-  Input as ImportedIcon,
+  ExitToApp as ImportedIcon,
 } from "@mui/icons-material";
 
 import type {
