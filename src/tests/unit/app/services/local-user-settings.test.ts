@@ -106,6 +106,22 @@ describe("local user settings — the user's keys", () => {
     expect(reopened.config.auth).not.toHaveProperty("sshKeyPath");
   });
 
+  // Manual test 0.21, C7: "Discard changes" restored a commit without an audit
+  // block; the tab opened with the default config, and saving it forgot the key.
+  it("a key that was not shown is not removed by an edit without it", () => {
+    rememberLocalSettings("p1", withKeys({ enabled: true, format: "ssh", sshSigningKeyPath: "/k.pub" }, { auth: { method: "ssh", sshKeyPath: "/id_k" } }), null);
+    // the reloaded file has no audit block: the tab showed nothing of this user
+    const shown = withLocalAudit("p1", null as unknown as Audit);
+    rememberLocalSettings("p1", withKeys({ enabled: true, format: "ssh" }, { auth: { method: "ssh" } }), null, { shown });
+    const reopened = withLocalAudit("p1", withKeys({ enabled: true, format: "ssh" }, { auth: { method: "ssh" } }))!;
+    expect(reopened.config.auth?.sshKeyPath).toBe("/id_k");
+    expect(reopened.config.signing?.sshSigningKeyPath).toBe("/k.pub");
+    // shown and cleared: forgotten, as before
+    const shownWithKey = withLocalAudit("p1", withKeys({ enabled: true, format: "ssh" }, { auth: { method: "ssh" } }));
+    rememberLocalSettings("p1", withKeys({ enabled: true, format: "ssh" }, { auth: { method: "ssh" } }), null, { shown: shownWithKey });
+    expect(withLocalAudit("p1", withKeys({ enabled: true, format: "ssh" }, { auth: { method: "ssh" } }))!.config.auth).not.toHaveProperty("sshKeyPath");
+  });
+
   it("adopting from a file or git config (onlyMissing) and other updates do not remove a key", () => {
     rememberLocalSettings("p1", withKeys({ enabled: true, format: "ssh", sshSigningKeyPath: "/k.pub" }), null);
     rememberLocalSettings("p1", withKeys({ enabled: true, format: "ssh" }), null, { onlyMissing: true });

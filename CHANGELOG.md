@@ -151,6 +151,10 @@ regeneration (see the upgrade notes).
   now, which restores exactly one project file of the repository (path checked and
   taken literally in the main process). Its dialog closes before the project is
   reloaded, so a conversion question of an older file can be answered.
+- A personal key path (SSH auth, signing, GPG) kept on this machine was forgotten when
+  the Audit tab saved a configuration that had never shown it — e.g. after *Discard
+  changes* restored a commit without an audit block. Now only a key the user clears is
+  forgotten.
 
 ### Upgrade notes
 1. Open each project once: it is converted to schema 15 (backup next to it); afterwards

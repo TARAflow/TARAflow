@@ -105,7 +105,20 @@ export function rememberLocalSettings(
   projectId: string,
   audit: Audit,
   integration: Integration,
-  { onlyMissing = false }: { onlyMissing?: boolean } = {},
+  {
+    onlyMissing = false,
+    shown,
+  }: {
+    onlyMissing?: boolean;
+    /**
+     * The audit block the tab showed before this edit (withLocalAudit of the
+     * stored one). A key is forgotten only when it was shown and the edit
+     * cleared it — not when it was never there: a file without an audit block
+     * (an older commit restored by "Discard changes") opens with the default
+     * config, and saving that dropped this user's key (manual test 0.21, C7).
+     */
+    shown?: Audit;
+  } = {},
 ): void {
   const storedProject = read<ProjectLocal>(projectKey(projectId)) ?? {};
   const author = audit?.config?.author;
@@ -124,7 +137,7 @@ export function rememberLocalSettings(
     // 2026-11-20). Only for an edit of the audit block — not when it is
     // adopted from a file or git config (onlyMissing), not for other updates
     // (no audit block).
-    else if (!value && audit?.config && !onlyMissing) delete nextProject[field];
+    else if (!value && audit?.config && !onlyMissing && (shown === undefined || of(shown?.config))) delete nextProject[field];
   }
   write(projectKey(projectId), nextProject);
 
