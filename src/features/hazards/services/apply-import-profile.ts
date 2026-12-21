@@ -279,15 +279,32 @@ export function suggestProfile(workbook: WorkbookPreview): ImportProfile {
   }
 
   const header = rows[headerRow] ?? [];
-  const columns: ImportProfile["columns"] = [];
-  for (const field of CANONICAL_FIELDS) {
-    const aliases = aliasesFor(field);
-    const col = header.findIndex((cell) => {
-      const n = norm(cell);
-      return n.length > 0 && aliases.some((a) => n === a || n.includes(a));
-    });
-    if (col >= 0) columns.push({ field, column: col });
+  // Exact headings first, then headings that contain an alias — and each
+  // column for one field only. Before, the first column containing an alias
+  // won: "Hazard ID" contains "hazard" (a description alias) and took the
+  // description, so every hazard was described by its id (manual test 0.21, C5).
+  const aliasesBy = new Map(CANONICAL_FIELDS.map((f) => [f, aliasesFor(f)] as const));
+  const found = new Map<CanonicalField, number>();
+  const taken = new Set<number>();
+  for (const exact of [true, false]) {
+    for (const field of CANONICAL_FIELDS) {
+      if (found.has(field)) continue;
+      const aliases = aliasesBy.get(field)!;
+      const col = header.findIndex((cell, i) => {
+        if (taken.has(i)) return false;
+        const n = norm(cell);
+        return n.length > 0 && aliases.some((a) => (exact ? n === a : n.includes(a)));
+      });
+      if (col >= 0) {
+        found.set(field, col);
+        taken.add(col);
+      }
+    }
   }
+  const columns: ImportProfile["columns"] = CANONICAL_FIELDS.filter((f) => found.has(f)).map((field) => ({
+    field,
+    column: found.get(field)!,
+  }));
 
   return {
     id: `profile_${Date.now()}`,

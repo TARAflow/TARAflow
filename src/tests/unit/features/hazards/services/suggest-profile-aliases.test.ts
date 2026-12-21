@@ -46,4 +46,31 @@ describe("suggestProfile — header aliases", () => {
     expect(col(wb, "protectiveMeasures")).toBe(7);
     expect(col(wb, "plRequired")).toBe(8);
   });
+
+  // Manual test 0.21, C5: "Hazard ID" contains "hazard" (a description alias)
+  // and took the description column — every hazard was described by its id.
+  it("an exact heading wins over one that only contains an alias; a column serves one field", () => {
+    const wb: WorkbookPreview = {
+      format: "spreadsheet",
+      sheets: [
+        {
+          name: "Hazards",
+          rows: [
+            ["Hazard ID", "Description", "Category", "Severity", "Affected persons", "Hazard zone", "Protective measures", "Safety function"],
+            ["HZ-01", "Crushing by the moving axis", "mechanical", "irreversible_major", "Operator", "Axis travel range", "Guard door", "SF-01"],
+          ],
+        },
+      ],
+    };
+    expect(col(wb, "id")).toBe(0);
+    expect(col(wb, "description")).toBe(1);
+    expect(col(wb, "hazardCategory")).toBe(2);
+    expect(col(wb, "severity")).toBe(3);
+    expect(col(wb, "affectedPersons")).toBe(4);
+    expect(col(wb, "hazardZone")).toBe(5);
+    expect(col(wb, "protectiveMeasures")).toBe(6);
+    expect(col(wb, "safetyFunction")).toBe(7);
+    const used = suggestProfile(wb).columns.map((c) => c.column);
+    expect(new Set(used).size).toBe(used.length);
+  });
 });
