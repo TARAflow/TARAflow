@@ -55,6 +55,21 @@ export function acknowledgeSubject(entries: readonly Acknowledgement[]): string 
 }
 
 /**
+ * The full commit message: the subject, then the rationale and the files, so
+ * `git log` tells why without opening the JSON file (manual test 0.21 F1).
+ * Only the subject is checked by the verification (`audit:` infra commit).
+ */
+export function acknowledgeMessage(entries: readonly Acknowledgement[]): string {
+  const files = entries.map((e) => e.path).filter((p): p is string => !!p);
+  return [
+    acknowledgeSubject(entries),
+    "",
+    `Rationale: ${entries[0].rationale}`,
+    ...(files.length > 0 ? ["", ...files.map((f) => `File: ${f}`)] : []),
+  ].join("\n");
+}
+
+/**
  * Acknowledge the findings and commit the file. A finding already
  * acknowledged is not added twice; nothing new = no commit. A file the parser
  * reports problems in is not rewritten (the problem entries would be lost) —
@@ -105,7 +120,7 @@ export async function runAcknowledge(deps: AcknowledgeFlowDeps, input: Acknowled
   const staged = await deps.stage(rel);
   if (!staged.success) return { ok: false, error: staged.error ?? `Failed to stage ${ACKNOWLEDGED_REL_PATH}` };
   // ALWAYS signed and audit: — the verification trusts the file only so
-  const committed = await deps.commit(acknowledgeSubject(added), signed, true, rel);
+  const committed = await deps.commit(acknowledgeMessage(added), signed, true, rel);
   if (!committed.success || !committed.data) {
     return { ok: false, error: committed.error ?? `Failed to commit ${ACKNOWLEDGED_REL_PATH}` };
   }

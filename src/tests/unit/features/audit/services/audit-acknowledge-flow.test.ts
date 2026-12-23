@@ -78,7 +78,13 @@ describe("runAcknowledge", () => {
     expect(problems).toEqual([]);
     expect(entries).toEqual([{ id: "SIG_UNSIGNED", commit: C1, rationale: "Before signing was set up.", by: "Analyst <a@example.com>", at: "2026-12-11" }]);
     expect(stage).toHaveBeenCalledWith([ACKNOWLEDGED_REL_PATH]);
-    expect(commit).toHaveBeenCalledWith(`audit: acknowledge SIG_UNSIGNED at ${C1.slice(0, 10)}`, CONFIG, true, [ACKNOWLEDGED_REL_PATH]);
+    // the rationale in the body, so git log tells why (manual test 0.21 F1)
+    expect(commit).toHaveBeenCalledWith(
+      `audit: acknowledge SIG_UNSIGNED at ${C1.slice(0, 10)}\n\nRationale: Before signing was set up.`,
+      CONFIG,
+      true,
+      [ACKNOWLEDGED_REL_PATH],
+    );
   });
 
   it("one entry per file of the row; existing entries kept; an acknowledged finding is not added twice", async () => {
@@ -100,7 +106,10 @@ describe("runAcknowledge", () => {
       "b.tara.json:Written by the migration script.",
       "c.tara.json:Written by the migration script.",
     ]);
-    expect((commit.mock.calls[0] as unknown as [string])[0]).toBe(`audit: acknowledge TCS_NONREPRODUCIBLE at ${C1.slice(0, 10)} (2 files)`);
+    expect((commit.mock.calls[0] as unknown as [string])[0]).toBe(
+      `audit: acknowledge TCS_NONREPRODUCIBLE at ${C1.slice(0, 10)} (2 files)\n\n` +
+        "Rationale: Written by the migration script.\n\nFile: b.tara.json\nFile: c.tara.json",
+    );
   });
 
   it("nothing new: no write, no commit", async () => {
