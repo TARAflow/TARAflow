@@ -27,6 +27,10 @@ export default defineConfig({
     // setup-component.ts: lets pending DataGrid timers settle before a
     // file's environment is torn down (CI "window is not defined").
     setupFiles: ["src/tests/setup-tests.ts", "src/tests/component/setup-component.ts"],
+    // A real render of a whole tab (DataGrid, MUI) takes seconds; on a loaded
+    // machine or CI runner the 5 s default cut tests that pass (Asset tab
+    // grouping, 0.21 release run 2026-12-23: 5.5 s). Unit tests keep 5 s.
+    testTimeout: 20_000,
     include: [
       "src/tests/component/**/*.test.ts",
       "src/tests/component/**/*.test.tsx",
