@@ -2,6 +2,9 @@
 // Git operations using simple-git
 // Handles: status, commit, push, branch management
 
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { simpleGit, type SimpleGit, type SimpleGitOptions } from "simple-git";
 import type {
   GitStatus,
@@ -164,13 +167,22 @@ export class GitService {
       }
 
       // Partial commit of exactly relPaths — simple-git emits
-      // `git commit -m <msg> <relPaths…>`, which commits only those paths and
-      // ignores the rest of the index. Config-level gpgsign still applies.
-      const result = (await this.git.commit(
-        message,
-        relPaths,
-      )) as GitCommitResult;
-      return { success: true, data: result };
+      // `git commit <relPaths…> --file=<msg file>`, which commits only those
+      // paths and ignores the rest of the index. Config-level gpgsign still
+      // applies. The message goes through a file, not `-m`: one argument is
+      // limited to 128 KB on Linux, and the audit message of a large change
+      // (SmokeDetector, 0.21 examples) failed with spawn E2BIG.
+      const dir = await mkdtemp(join(tmpdir(), "taraflow-commit-"));
+      try {
+        const file = join(dir, "COMMIT_MSG");
+        await writeFile(file, message, "utf8");
+        const result = (await this.git.commit([], relPaths, {
+          "--file": file,
+        })) as GitCommitResult;
+        return { success: true, data: result };
+      } finally {
+        await rm(dir, { recursive: true, force: true });
+      }
     } catch (error) {
       return { success: false, error: `Failed to commit: ${error}` };
     }

@@ -217,6 +217,8 @@ regeneration (see the upgrade notes).
   listed under *All* and counted there, have their own chip and filter entry (*Planned*) and
   stay out of *Notes* and *Apply* (they cannot be applied). *All* lists and counts everything,
   notes included; a filter entry is offered only when it lists something.
+- The audit commit of a project with many changes failed with *spawn E2BIG*: the message went
+  to git as one command-line argument (limited to 128 KB on Linux); it goes through a file now.
 
 ### Upgrade notes
 1. Open each project once: it is converted to schema 15 (backup next to it); afterwards
