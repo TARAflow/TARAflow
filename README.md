@@ -2,6 +2,9 @@
 
 ### Threat Analysis and Risk Assessment for Cybersecurity and Safety
 
+[![Sponsor](https://img.shields.io/badge/Sponsor-%E2%9D%A4-ea4aaa?logo=GitHub)](https://github.com/sponsors/TARAflow)
+[![Ko-fi](https://img.shields.io/badge/Ko--fi-Buy%20me%20a%20coffee-FF5E5B?logo=kofi&logoColor=white)](https://ko-fi.com/taraflow)
+
 TARAflow is a desktop-based Threat Analysis and Risk Assessment (TARA) tool for structured security and safety analysis of complex systems.
 
 It combines **Data Flow Diagrams (DFDs)**, asset analysis, threat generation, risk assessment, attack trees, safety analysis, documentation, and an auditable Git-based workflow in a single application.
@@ -742,7 +745,8 @@ Recent development versions include:
 * `v0.20.1-beta` — git over SSH never waits on a hidden prompt (batch mode, hints for host key and ssh-agent); audit SSH key path checked (a `.pub` is caught, the private key offered); *Resolve* says it uses your SSH setup; risks filter by implementation status; risk table column widths
 * `v0.20.2-beta` — leveled DFDs survive their own export and import (DFD export format 1.1 with the page tree, checked on import); a refused DFD import names its reasons in the language of the UI
 * `v0.20.3-beta` — security updates of the build tools (`cross-spawn` and `tar` fixed, `rimraf` and its `glob` removed); Linux window association (`desktopName`); guide for building a TARAflow project with an AI assistant (`doc/ai/`)
-* `v0.21.0-beta` — threats for sensors and actuators, flows leaving an enclosure, EMB3D hardware and chip side channels; a specific template keeps the general measures; safety functions as barriers (`mitigates`, `implemented_by`) in the asset graph, threat generation, EN 50742 scope and report; *Not applicable* for proposed measures; Asset tab grouped by system (`held_by`); acknowledged audit findings, *Discard changes*; the risk register follows a threat or DFD change in the same save; unused model fields retired into notes (schema 15)
+* `v0.20.4-beta` — a threat decision (*Dismiss*, *Uncertain*, *Confirm*) is kept after editing the note; import and export icons the same way round in every tab
+* `v0.21.0-beta` — threats for sensors and actuators, flows leaving an enclosure, EMB3D hardware and chip side channels; a specific template keeps the general measures; safety functions as barriers (`mitigates`, `implemented_by`) in the asset graph, threat generation, EN 50742 scope and report; *Not applicable* for proposed measures; Asset tab grouped by system (`held_by`); acknowledged audit findings, *Discard changes*, a Verify panel whenever the repository requires signing; the risk register follows a threat or DFD change in the same save; unused model fields retired into notes (schema 15)
 
 The current development state is represented by:
 

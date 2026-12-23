@@ -1,4 +1,4 @@
-## [0.21.0-beta] - 2026-12-11
+## [0.21.0-beta] - 2026-12-23
 
 **Physical attacks, sensors and actuators, and safety functions as barriers:** sensors,
 actuators, chips and flows that leave an enclosure get threats of their own; a function
@@ -49,8 +49,10 @@ regeneration (see the upgrade notes).
 - **Open work in the Risks findings:** mitigations not done, and without a tracker those
   done without evidence; a click opens the implementation dialog on them.
 - **Acknowledged audit findings (AVE v3):** *Acknowledge…* in the Verify panel records an
-  old finding with a rationale in `.tara/audit-acknowledged.json` as a signed commit; it
-  stays visible and fails the verification only with Strict. Broken trust chains, invalid
+  old finding with a rationale in `.tara/audit-acknowledged.json` as a commit that is always
+  signed (without a signing key it is refused), the rationale in the commit body; it stays
+  visible and fails the verification only with Strict — then it is listed once, in its
+  severity group, marked "acknowledged — counts with Strict". Broken trust chains, invalid
   signatures and changed component snapshots cannot be acknowledged.
 - **Discard changes** in the Audit tab: restores the committed state of the project file
   (this file only) after a confirmation listing what is lost, and reloads the project.
@@ -91,6 +93,14 @@ regeneration (see the upgrade notes).
   Doc tab names a DFD without an image in the file.
 - Asset chips in the threat and risk dialogs have a tooltip: id and name, group,
   description, impact, safety severity and the security goals with their level.
+- **Verify panel:** shown whenever the repository requires signing, also when the file's
+  own switch is off; *Strict* sits next to *Verify*, the provenance (ref, anchor, AVE
+  version) in the same row; the severity groups fold. The branch chip of the Audit tab
+  says it is the branch the commits go to. German: *Quittieren* instead of *Anerkennen*.
+- **Audit settings dialog:** the tab bar stays in place, only the content below scrolls.
+- **Hazards in the asset graph** show their id (or external reference) in the diamond, and
+  the card, the edge rows and the component-update lines name a hazard "H-3 Fire not
+  detected".
 
 ### Removed
 - **Retired model fields (schema 15):** on assets exposure, physical access control,
@@ -125,10 +135,10 @@ regeneration (see the upgrade notes).
   English in the German UI.
 - **Threat decision lost:** Dismiss, Uncertain or Confirm on a threat whose note, text or
   measures had been edited left it unrated (the move to the next threat saved it again
-  from the old state). Also in 0.20.3.
+  from the old state). Also in 0.20.4.
 - **Import and export icons** in the DFD toolbar were the wrong way round; the Hazard
-  toolbar's import showed a download arrow. Import is an upload arrow, export a download
-  arrow in every tab. Also in 0.20.3.
+  toolbar's import showed a download arrow. Fixed in 0.20.4 with an upload / download pair;
+  0.21 shows the direction relative to the app (see below).
 - The Hazard phase showed *incomplete* without any finding when the file stored an older
   status — the phase now shows the status of the current validation.
 - The asset dialog had no notes field, so the *Retired in 0.21* lines and the
@@ -209,6 +219,19 @@ regeneration (see the upgrade notes).
 6. Machines with imported components: *Check* reports the stored state once —
    *Refresh stored state…*.
 7. Old audit findings: acknowledge them with a rationale in the Verify panel.
+
+## [0.20.4-beta] - 2026-12-14
+
+Two fixes from user feedback. No new project schema (still 14); results unchanged.
+
+### Fixed
+- **Threat decision lost:** *Dismiss*, *Uncertain* or *Confirm* on a threat whose note,
+  text or measures had been edited left it unrated — moving to the next threat saved it a
+  second time from the dialog's old state, and that save won. A decision is now one save
+  with the new relevance and the edits.
+- **Import and export icons:** in the DFD toolbar they were the wrong way round, and the
+  Hazard toolbar's import showed a download arrow. Import is an upload arrow, export a
+  download arrow in every tab.
 
 ## [0.20.3-beta] - 2026-12-04
 
