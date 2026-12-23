@@ -29,6 +29,7 @@ import {
   Box,
   Button,
   Checkbox,
+  Chip,
   CircularProgress,
   Dialog,
   DialogActions,
@@ -108,6 +109,17 @@ function FindingRowItem({ row, onAcknowledge }: { row: FindingRow; onAcknowledge
               >
                 {hint}
               </Typography>
+            )}
+            {row.first.acknowledged && (
+              // Strict: an acknowledged finding counts in its group again
+              <Chip
+                component="span"
+                size="small"
+                variant="outlined"
+                label={t("audit.verify.acknowledged.countsStrict", "acknowledged — counts with Strict")}
+                sx={{ display: "flex", width: "fit-content", mt: 0.5 }}
+                data-testid="audit-verify-row-acknowledged"
+              />
             )}
             <Typography
               component="span"
@@ -485,8 +497,10 @@ export const AuditVerifyPanel: React.FC<AuditVerifyPanelProps> = ({
                 </Typography>
               ) : (
                 SEVERITY_ORDER.map((sev) => {
-                  // AVE v3: the acknowledged findings in their own, collapsed group below
-                  const open = result.findings.filter((f) => !f.acknowledged);
+                  // AVE v3: the acknowledged findings in their own, collapsed group below;
+                  // with Strict they count again, so they stand in their group too,
+                  // marked — the group's number then matches the verdict (manual test 0.21 F1)
+                  const open = result.findings.filter((f) => !f.acknowledged || result.strict);
                   const count = open.filter((f) => f.severity === sev).length;
                   if (count === 0) return null;
                   const rows = findingRows(open, sev, commitOrder);
@@ -520,7 +534,7 @@ export const AuditVerifyPanel: React.FC<AuditVerifyPanelProps> = ({
                               key={`${row.id}-${row.commit ?? ""}`}
                               row={row}
                               onAcknowledge={
-                                onAcknowledge && isAcknowledgeable(row.first)
+                                onAcknowledge && !row.first.acknowledged && isAcknowledgeable(row.first)
                                   ? () =>
                                       // every finding of the row: one entry per file
                                       setAcknowledging(open.filter((f) => f.severity === sev && f.id === row.id && f.commit === row.commit))

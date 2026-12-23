@@ -252,6 +252,7 @@
         "title": "Acknowledged ({{count}})",
         "hint": "Acknowledged in .tara/audit-acknowledged.json — they do not fail the verification (except with Strict).",
         "strict": "Strict: acknowledged findings count at their severity.",
+        "countsStrict": "acknowledged — counts with Strict",
         "by": "{{by}}, {{at}}: {{rationale}}"
       },
       "failTitle": "Problems found",

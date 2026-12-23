@@ -67,5 +67,12 @@ describe("AuditVerifyPanel — acknowledged findings (AVE v3)", () => {
     render(<AuditVerifyPanel repoRoot="/r" anchor="anchor" branch="main" />);
     expect(screen.getByText("Problems found")).toBeTruthy();
     expect(screen.getByTestId("audit-verify-acknowledged").textContent).toContain("Strict: acknowledged findings count at their severity.");
+    // manual test 0.21 F1: with Strict it stands in its group again, marked, without "Acknowledge…"
+    const errors = screen.getByTestId("audit-verify-group-error");
+    expect(within(errors).getByText("Errors (1)")).toBeTruthy();
+    const row = within(errors).getByTestId("audit-verify-row");
+    expect(row.textContent).toContain("c1aaaaaaaa");
+    expect(within(row).getByTestId("audit-verify-row-acknowledged").textContent).toBe("acknowledged — counts with Strict");
+    expect(within(row).queryByText(/Acknowledge/)).toBeNull();
   });
 });

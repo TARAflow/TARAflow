@@ -252,6 +252,7 @@
         "title": "Quittiert ({{count}})",
         "hint": "Quittiert in .tara/audit-acknowledged.json — sie lassen die Prüfung nicht scheitern (ausser mit «Streng»).",
         "strict": "Streng: quittierte Befunde zählen mit ihrem Schweregrad.",
+        "countsStrict": "quittiert — zählt mit «Streng»",
         "by": "{{by}}, {{at}}: {{rationale}}"
       },
       "failTitle": "Probleme gefunden",
