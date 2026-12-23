@@ -143,6 +143,32 @@ describe("Compliance frame", () => {
     expect(screen.getByTestId("compliance-todo-project").textContent).toContain("operational environment");
   });
 
+  it("EN 50742 A: safety functions from the S6 fallback carry a warning; from mitigates edges none (barrier step 4)", () => {
+    const view = (source?: "mitigates" | "physicalImpact", ignoredMitigates = false) => ({
+      windowOfOpportunity: "limited",
+      systemDefinition: { boundary: true, environment: true },
+      hazards: { total: 1, unlinked: [] },
+      safetyFunctions: [{ id: "sf1", name: "Emergency stop", linked: true, interfaces: [] }],
+      ...(source ? { safetyFunctionSource: source } : {}),
+      ...(ignoredMitigates ? { ignoredMitigates } : {}),
+      interfaces: { exposed: [], unrated: [] },
+      anchorThreats: new Map(),
+      risks: [],
+    });
+    renderFrame(activeStandards({ regulation: [TAG_EN_50742_A] }), view("physicalImpact"));
+    expect(screen.getByTestId("compliance-srsl-fallback").textContent).toContain("Safety functions derived from physical impact — link the hazards they mitigate");
+    // the rows are assets with a physical impact, not safety functions (manual test 0.21, C7)
+    expect(screen.getByTestId("compliance-srsl").querySelector("thead")!.textContent).toContain("Asset (physical impact)");
+    cleanup();
+    renderFrame(activeStandards({ regulation: [TAG_EN_50742_A] }), view("mitigates"));
+    expect(screen.queryByTestId("compliance-srsl-fallback")).toBeNull();
+    expect(screen.getByTestId("compliance-srsl").querySelector("thead")!.textContent).toContain("Safety function");
+    cleanup();
+    // mitigates edges that make no safety function (dangling, guards only): its own warning
+    renderFrame(activeStandards({ regulation: [TAG_EN_50742_A] }), view("physicalImpact", true));
+    expect(screen.getByTestId("compliance-srsl-fallback").textContent).toContain("Mitigates links found, but none from a function asset");
+  });
+
   it("one standard: no sub-tab bar", () => {
     renderFrame(activeStandards({ regulation: [TAG_IEC_62443] }));
     expect(screen.queryByRole("tablist")).toBeNull();

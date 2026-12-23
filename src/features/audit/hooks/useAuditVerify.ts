@@ -11,6 +11,7 @@
 // Lives at: src/features/audit/hooks/useAuditVerify.ts
 
 import { useCallback, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { verifyAuditRepo } from "../services/audit-verify-renderer";
 import type { FindingsResult } from "../services/verify/findings";
 
@@ -36,13 +37,18 @@ export function useAuditVerify(
   const [result, setResult] = useState<FindingsResult | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const { t } = useTranslation();
   const [strict, setStrict] = useState(false);
 
   const canRun = !!repoRoot && !!anchor;
 
   const run = useCallback(async () => {
     if (!repoRoot || !anchor) {
-      setError("No audit repo or anchor available to verify.");
+      setError(
+        t("audit.errors.verifyUnavailable", {
+          defaultValue: "No audit repo or anchor available to verify.",
+        }),
+      );
       return;
     }
     setLoading(true);
@@ -55,12 +61,16 @@ export function useAuditVerify(
       setResult(res);
     } catch (e) {
       // Engine could not run (no repo bound, git failure, bad policy).
-      setError(e instanceof Error ? e.message : "Verification failed to run.");
+      setError(
+        e instanceof Error
+          ? e.message
+          : t("audit.errors.verifyFailed", { defaultValue: "Verification failed to run." }),
+      );
       setResult(null);
     } finally {
       setLoading(false);
     }
-  }, [repoRoot, anchor, branch, strict]);
+  }, [repoRoot, anchor, branch, strict, t]);
 
   const reset = useCallback(() => {
     setResult(null);

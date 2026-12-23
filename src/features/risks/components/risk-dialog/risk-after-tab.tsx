@@ -86,7 +86,7 @@ export function RiskAfterTab({ m }: { m: RiskDialogModel }) {
       {linkedAssets.length > 0 && (
         <Box>
           <Typography variant="subtitle2" gutterBottom>
-            Assets
+            {t("tabs.risks.dialog.linkedAssets", { defaultValue: "Assets" })}
           </Typography>
           <Stack
             direction="row"

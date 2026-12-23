@@ -8,6 +8,7 @@
 import { describe, expect, it } from "vitest";
 import type { Project } from "app/models/project-types";
 import { parseAndRepair } from "app/services/migration-service";
+import { CURRENT_SCHEMA_VERSION } from "app/services/schema-version";
 import { loadProjectFixture } from "../../../../fixtures/load-fixture";
 import {
   componentIdsOf,
@@ -60,7 +61,7 @@ describe("readComponentSource — accepted", () => {
     expect(r.methodology?.likelihoodMethod).toBe("iso-21434");
     expect(r.source).toEqual({
       commitSha: "0123456789abcdef0123456789abcdef01234567",
-      schemaVersion: 14,
+      schemaVersion: CURRENT_SCHEMA_VERSION,
       repoUrl: "https://git.example.com/camera.git",
       path: "components/camera.tara.json",
       branch: "main",
@@ -86,7 +87,7 @@ describe("readComponentSource — accepted", () => {
     const r = await readComponentSource(PATH, reader(currentFile()), git);
     expect(r.ok && r.source).toEqual({
       commitSha: "0123456789abcdef0123456789abcdef01234567",
-      schemaVersion: 14,
+      schemaVersion: CURRENT_SCHEMA_VERSION,
       path: "components/camera.tara.json",
     });
   });
@@ -129,14 +130,14 @@ describe("readComponentSource — unpinned (user 2026-11-07: imported with a cle
 
   it("outside a git working copy: only the schema and the reason", async () => {
     expect(await sourceWith({ "rev-parse --show-toplevel": { code: 128, stderr: "not a git repository" } })).toEqual({
-      schemaVersion: 14,
+      schemaVersion: CURRENT_SCHEMA_VERSION,
       unpinned: "no_repo",
     });
   });
 
   it("not tracked: the repository is named, no commit", async () => {
     expect(await sourceWith({ "ls-files --error-unmatch -- camera.tara.json": { code: 1 } })).toEqual({
-      schemaVersion: 14,
+      schemaVersion: CURRENT_SCHEMA_VERSION,
       repoUrl: "https://git.example.com/camera.git",
       path: "components/camera.tara.json",
       unpinned: "untracked",

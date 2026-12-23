@@ -146,7 +146,9 @@
       "strideCategory": "D",
       "context": {},
       "isCustom": false,
-      "affectsProperties": [],
+      "affectsProperties": [
+        {"targetType": "Sensor", "property": "lossDetection", "expectedValue": "detected_failsafe", "confidence": "heuristic"}
+      ],
       "verifications": ["V-D-009"]
     },
     {
@@ -173,7 +175,9 @@
       "context": {},
       "isCustom": false,
       "iec62443": ["cr-3.6"],
-      "affectsProperties": [],
+      "affectsProperties": [
+        {"targetType": "Actuator", "property": "failBehavior", "expectedValue": "fail_safe", "confidence": "heuristic"}
+      ],
       "verifications": ["V-D-010"]
     },
     {

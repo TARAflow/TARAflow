@@ -10,6 +10,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import {
   rememberLocalSettings,
   withLocalAudit,
+  withLocalAuditOrDefault,
   withLocalIntegration,
 } from "app/services/local-user-settings";
 import type { Project } from "app/models/project-types";
@@ -104,6 +105,35 @@ describe("local user settings — the user's keys", () => {
     const reopened = withLocalAudit("p1", withKeys({ enabled: true, format: "ssh" }, { auth: { method: "ssh" } }))!;
     expect(reopened.config.signing).not.toHaveProperty("sshSigningKeyPath");
     expect(reopened.config.auth).not.toHaveProperty("sshKeyPath");
+  });
+
+  // Manual test 0.21, C7: "Discard changes" restored a commit without an audit
+  // block; the tab opened with the default config, and saving it forgot the key.
+  it("a key that was not shown is not removed by an edit without it", () => {
+    rememberLocalSettings("p1", withKeys({ enabled: true, format: "ssh", sshSigningKeyPath: "/k.pub" }, { auth: { method: "ssh", sshKeyPath: "/id_k" } }), null);
+    // the reloaded file has no audit block: the tab showed nothing of this user
+    const shown = withLocalAudit("p1", null as unknown as Audit);
+    rememberLocalSettings("p1", withKeys({ enabled: true, format: "ssh" }, { auth: { method: "ssh" } }), null, { shown });
+    const reopened = withLocalAudit("p1", withKeys({ enabled: true, format: "ssh" }, { auth: { method: "ssh" } }))!;
+    expect(reopened.config.auth?.sshKeyPath).toBe("/id_k");
+    expect(reopened.config.signing?.sshSigningKeyPath).toBe("/k.pub");
+    // shown and cleared: forgotten, as before
+    const shownWithKey = withLocalAudit("p1", withKeys({ enabled: true, format: "ssh" }, { auth: { method: "ssh" } }));
+    rememberLocalSettings("p1", withKeys({ enabled: true, format: "ssh" }, { auth: { method: "ssh" } }), null, { shown: shownWithKey });
+    expect(withLocalAudit("p1", withKeys({ enabled: true, format: "ssh" }, { auth: { method: "ssh" } }))!.config.auth).not.toHaveProperty("sshKeyPath");
+  });
+
+  // Manual test 0.21, C7: after "Discard changes" the file had no audit block —
+  // the tab showed an empty author ("git configuration incomplete").
+  it("a file without an audit block shows the default block with this user's values", () => {
+    expect(withLocalAuditOrDefault("p1", null as unknown as Audit)).toBeNull();
+    rememberLocalSettings("p1", withKeys({ enabled: false, format: "ssh" }, { author: { name: "Ann", email: "ann@x" }, auth: { method: "ssh", sshKeyPath: "/id_k" } }), null);
+    const shown = withLocalAuditOrDefault("p1", null as unknown as Audit)!;
+    expect(shown.config.author).toEqual({ name: "Ann", email: "ann@x" });
+    expect(shown.config.auth.sshKeyPath).toBe("/id_k");
+    // the shared values are the file's: defaults until configured
+    expect(shown.config.remoteUrl).toBeUndefined();
+    expect(withLocalAuditOrDefault("p2", null as unknown as Audit)).toBeNull();
   });
 
   it("adopting from a file or git config (onlyMissing) and other updates do not remove a key", () => {

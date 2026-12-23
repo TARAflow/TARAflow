@@ -1,5 +1,5 @@
 import React, { useState, useRef } from 'react';
-import { X, Upload, File, AlertCircle, CheckCircle } from 'lucide-react';
+import { X, FileInput, File, AlertCircle, CheckCircle } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { flattenProjectTags, isProjectTags } from "shared";
 
@@ -152,7 +152,7 @@ export const ImportProjectDialog: React.FC<ImportProjectDialogProps> = ({
                     : "border-gray-300 hover:border-gray-400"
                 }`}
               >
-                <Upload
+                <FileInput
                   className={`w-16 h-16 mx-auto mb-4 ${
                     isDragging ? "text-blue-500" : "text-gray-400"
                   }`}

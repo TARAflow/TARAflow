@@ -1,6 +1,15 @@
 {
   "tabs": {
     "threats": {
+      "impactCell": {
+        "business": "Geschäftlich:",
+        "hva": {
+          "critical": "Kritisch",
+          "high": "Hoch",
+          "medium": "Mittel",
+          "low": "Niedrig"
+        }
+      },
       "title": "Bedrohungsanalyse",
       "description": "Identifizieren und dokumentieren Sie Bedrohungen mit der STRIDE-Methodik",
       "generate": "Bedrohungen generieren",
@@ -18,7 +27,7 @@
       "perInteraction": "STRIDE per Interaction",
       "perInteractionDisabled": "STRIDE per Interaction ist durch das aktive Regulierungs-Preset deaktiviert",
       "methodOutOfSync": "Bedrohungen passen nicht zum DFD: diese Methode öffnen und neu generieren",
-      "methodDrifting": "Neu generieren würde Bedrohungen hinzufügen oder entfernen: diese Methode öffnen und prüfen",
+      "methodDrifting": "Neu generieren würde Bedrohungen hinzufügen, entfernen oder aktualisieren: diese Methode öffnen und prüfen",
       "dfdPageLayoutUnsupported": "Das DFD hat eine komprimierte Seite oder Seiten, die noch nicht in den Seitenbaum übernommen sind — Generierung und Synchronisation der Bedrohungen sind deaktiviert, bis alle Seiten unkomprimiert und übernommen sind (\"Seiten übernehmen…\" im DFD-Tab).",
       "notifications": {
         "title": "{{count}} Meldung(en)",
@@ -33,6 +42,7 @@
         "orphaned": "{{id}}: sein Element oder Datenfluss ist nicht mehr im DFD — als manuelle Bedrohung behalten oder löschen — {{description}}",
         "en50742Unjustified": "{{id}}: ohne Begründung verworfen, liegt aber auf einem EN-50742-relevanten Interface oder Datenfluss — begründe, warum sie nicht zutrifft — {{description}}",
         "catalog": "Bedrohungskatalog geändert (v{{stored}} → v{{current}}): neu generieren, um die Bedrohungen neu zu bewerten — Relevanz und Notizen bleiben erhalten",
+        "driftChanged": "Modell geändert: Neu generieren würde {{count}} Bedrohung(en) aktualisieren — Relevanz und Notizen bleiben erhalten, sie werden zur Prüfung markiert",
         "drift": "Generierungsregeln geändert: {{obsolete}} gespeicherte Bedrohung(en) würden nicht mehr erzeugt, {{added}} kämen hinzu"
       },
       "groups": {
@@ -149,6 +159,8 @@
         "status": "Status"
       },
       "config": {
+        "phaseE1": "Phase E1",
+        "phaseE2": "Phase E2",
         "title": "Bedrohungsanalyse-Konfiguration",
         "methodTab": "Methode",
         "threatsTab": "Bedrohungen",
@@ -274,6 +286,19 @@
         "applyEdit": "Übernehmen",
         "cancelEdit": "Abbrechen",
         "customized": "angepasst",
+        "safetyFunctions": "Kann Sicherheitsfunktion aushebeln: {{list}}",
+        "dismiss": {
+          "action": "Nicht anwendbar…",
+          "tooltip": "Dieser Vorschlag passt nicht zum Produkt — mit Begründung aus der Behandlung nehmen",
+          "reason": "Warum trifft er nicht zu?",
+          "implementedBlocked": "Nicht möglich: Laut DFD ist diese Massnahme bereits umgesetzt ({{setting}}). Trifft sie nicht zu, das DFD anpassen.",
+          "selectedInRisk": "Nicht möglich: im Risiko {{risk}} ausgewählt ({{status}}). Zuerst dort abwählen.",
+          "selectedInRiskTicket": "Nicht möglich: im Risiko {{risk}} ausgewählt ({{status}}, Ticket {{ticket}}). Zuerst dort abwählen.",
+          "group": "Nicht anwendbar ({{count}})",
+          "editReason": "Begründung bearbeiten",
+          "restore": "Wiederherstellen",
+          "reasonLine": "{{reason}} ({{date}})"
+        },
         "proposedMitigations": "Vorgeschlagene Gegenmassnahmen",
         "proposedVerifications": "Vorgeschlagene Verifizierungen",
         "followsMitigations": "folgen den Massnahmen automatisch",
@@ -346,17 +371,12 @@
         "progress": "{{reviewed}} / {{total}} bewertet"
       },
       "strategy": {
-        "relation": "RelationStrategie",
-        "hybrid": "HybridStrategie",
-        "classic": "KlassischeStrategie",
-        "override": "Manuell",
         "tooltip": "Aktive Threat-Generierungsstrategie",
-        "overrideTooltip": "Strategie wurde manuell gesetzt — automatische Erkennung deaktiviert",
-        "reasonRelation": "Alle {{count}} Elemente haben verknüpfte Assets mit CIANAAA-Bewertung → STRIDE aus Schutzzielen abgeleitet",
-        "reasonHybridAssets": "{{covered}}/{{total}} Elemente mit Assets ({{pct}}%)",
-        "reasonHybridTags": "Projekt-Tags gesetzt",
-        "reasonClassic": "Keine Assets verknüpft, keine Projekt-Tags → generisches STRIDE pro Element-Typ",
-        "reasonOverride": "Manuelle Überschreibung — automatische Erkennung deaktiviert"
+        "classicMode": "Klassischer Modus",
+        "unified": "UnifiedStrategy",
+        "reasonClassicForced": "Erzwungen — jede STRIDE-Modulation deaktiviert",
+        "reasonUnified": "Additive Pipeline — Element-Eigenschaften + CIANAAA-Schutzziele der Assets",
+        "sourceHint": "Quelle je Threat als Badge in der ID-Spalte sichtbar"
       },
       "sourceBadge": {
         "auto": "Automatisch generiert (veraltet)",
@@ -378,6 +398,8 @@
           "withRisk_other": "davon {{count}} mit Risikobewertung",
           "added_one": "{{count}} Bedrohung käme hinzu",
           "added_other": "{{count}} Bedrohungen kämen hinzu",
+          "changed_one": "{{count}} Bedrohung würde aktualisiert (eine andere Vorlage passt jetzt; Relevanz und Notizen bleiben erhalten)",
+          "changed_other": "{{count}} Bedrohungen würden aktualisiert (eine andere Vorlage passt jetzt; Relevanz und Notizen bleiben erhalten)",
           "catalog": "mit Bedrohungskatalog v{{stored}} erzeugt, aktuell ist v{{current}} — neu generieren, um sie neu zu bewerten; Relevanz und Notizen bleiben erhalten",
           "review": "Prüfen"
         },
@@ -423,6 +445,12 @@
         "from": "von",
         "to": "nach",
         "assets": "Assets"
+      },
+      "syncConfirmTitle": "Threats synchronisieren",
+      "toolbar": {
+        "classicMode": "Klassischer Modus",
+        "hideStrategy": "Strategie-Anzeige ausblenden",
+        "showStrategy": "Strategie-Anzeige einblenden"
       }
     }
   }

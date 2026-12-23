@@ -1,0 +1,38 @@
+{
+  "V-TD-T-001": {
+    "verification": "Out-of-band susceptibility sweep in the sensor's stimulus domain beyond the product-standard EMC levels and frequency range (e.g. amplitude-modulated ultrasound, RF incl. lead resonances, modulated light); record the output deviation"
+  },
+  "V-TD-T-003": {
+    "verification": "Inject a controlled deviation into one channel of the diverse pair; verify the detection and the specified reaction"
+  },
+  "V-TD-T-004": {
+    "verification": "Feed physically implausible profiles (step, excessive rate, frozen value, inconsistent correlated quantity); verify the rejection"
+  },
+  "V-TD-T-005": {
+    "verification": "Incoming inspection on a sample basis against the reference sample and the HBOM (component values, visual / X-ray, impedance profile)"
+  },
+  "V-TD-S-001": {
+    "verification": "Replay or forge echoes against the active sensor; verify the detection"
+  },
+  "V-TD-D-001": {
+    "verification": "Drive the sensor into saturation / blinding; verify that the loss detection triggers instead of a stuck plausible value"
+  },
+  "V-TD-T-006": {
+    "verification": "Attempt to install unsigned, modified and older firmware; verify the rejection"
+  },
+  "V-TD-T-007": {
+    "verification": "Attempt an unauthorized and an out-of-range calibration; verify the rejection and the logging"
+  },
+  "V-TD-I-001": {
+    "verification": "Access the diagnostic / health interface unauthenticated and in operation; verify the restriction"
+  },
+  "V-TD-T-008": {
+    "verification": "With the controller assumed compromised (HIL / test bench), command beyond the limits; verify that the independent physical limit holds"
+  },
+  "V-TD-T-009": {
+    "verification": "Freeze or falsify the indication path; verify that the operator can detect it (liveness indicator)"
+  },
+  "V-TD-D-002": {
+    "verification": "Safe-state test per actuator class under power loss, command loss and controller reset; verify that the load is held or released safely"
+  }
+}

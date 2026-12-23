@@ -21,6 +21,7 @@ import type {
   PhysicalBoundaryProperties,
   ProcessProperties,
 } from "./element-properties";
+import type { ActuatorProperties, SensorProperties } from "./transducer-properties";
 
 type Controls = NonNullable<InterfaceProperties["implementedControls"]>;
 /** The listed values must be options of T. */
@@ -32,7 +33,7 @@ export const CONTROL_PROPERTY_OPTIONS: Readonly<Record<string, readonly unknown[
     "not_specified", "no", "yes", "optional", "oauth", "saml", "certificate", "apikey", "jwt", "mtls",
   ]),
   "Process.authenticatorStorage": o<ProcessProperties["authenticatorStorage"]>([
-    "software_only", "tpm", "secure_element", "hsm", "keychain_os", "custom",
+    "none", "software_only", "tpm", "secure_element", "hsm", "keychain_os", "custom",
   ]),
   "Process.authorizationModel": o<ProcessProperties["authorizationModel"]>(["not_specified", "none", "rbac", "abac", "acl", "custom"]),
   "Process.malwareProtection": o<MalwareProtection>([
@@ -48,7 +49,7 @@ export const CONTROL_PROPERTY_OPTIONS: Readonly<Record<string, readonly unknown[
   ]),
 
   "Multiprocess.authenticatorStorage": o<MultiprocessProperties["authenticatorStorage"]>([
-    "system_software", "tpm", "secure_element", "hsm", "custom",
+    "none", "system_software", "tpm", "secure_element", "hsm", "custom",
   ]),
   "Multiprocess.authorizationModel": o<MultiprocessProperties["authorizationModel"]>([
     "not_specified", "none", "rbac", "abac", "acl", "capability_based",
@@ -143,6 +144,23 @@ export const CONTROL_PROPERTY_OPTIONS: Readonly<Record<string, readonly unknown[
   "PhysicalBoundary.monitoringType": o<PhysicalBoundaryProperties["monitoringType"]>([
     "none", "camera", "alarm", "soc", "guard_patrol", "tamper_monitoring",
   ]),
+
+  // Sensor / Actuator (0.21, transducer phase 2, design §8.2)
+  "Sensor.signalAuthentication": o<SensorProperties["signalAuthentication"]>([
+    "none", "plausibility_only", "source_authenticated", "cryptographic",
+  ]),
+  "Sensor.plausibilityCheck": o<SensorProperties["plausibilityCheck"]>(["none", "range", "range_rate", "model_based"]),
+  "Sensor.redundancy": o<SensorProperties["redundancy"]>(["none", "homogeneous", "diverse"]),
+  "Sensor.lossDetection": o<SensorProperties["lossDetection"]>(["none", "detected_degraded", "detected_failsafe"]),
+  "Sensor.sensingExposure": o<SensorProperties["sensingExposure"]>(["shielded", "partially_exposed", "exposed"]),
+  "Actuator.commandAuthentication": o<ActuatorProperties["commandAuthentication"]>([
+    "none", "integrity_checked", "source_authenticated", "cryptographic",
+  ]),
+  "Actuator.feedbackVerification": o<ActuatorProperties["feedbackVerification"]>([
+    "none", "closed_loop_shared", "closed_loop_independent",
+  ]),
+  "Actuator.hardwareInterlock": o<ActuatorProperties["hardwareInterlock"]>(["none", "sw_bypassable", "independent"]),
+  "Actuator.failBehavior": o<ActuatorProperties["failBehavior"]>(["unassessed", "fail_dangerous", "fail_safe", "fail_operational"]),
 };
 
 export function controlPropertyOptions(targetType: string, property: string): readonly unknown[] | undefined {

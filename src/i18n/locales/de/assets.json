@@ -1,6 +1,7 @@
 {
   "tabs": {
     "assets": {
+      "linkQualifier": "Qualifier: {{qualifier}}",
       "deleteWithInstance": "Wird mit seiner Komponenten-Instanz entfernt (Instanz im DFD löschen)",
       "title": "Assets-Verwaltung",
       "description": "Definieren und verwalten Sie hier Ihre System-Assets.",
@@ -16,7 +17,18 @@
         "topLevel": "Oberste Ebene",
         "shared": "Gemeinsam",
         "sharedHint": "in mehreren Multiprozessen gehalten",
-        "notInDfd": "Nicht im DFD"
+        "notInDfd": "Nicht im DFD",
+        "grouping": "Gruppierung",
+        "byDiagram": "Nach Diagramm",
+        "bySystem": "Nach System",
+        "byDiagramHint": "Abschnitte wie im DFD (einer je zerlegtem Multiprozess; eine Tabelle bei einem klassischen DFD)",
+        "bySystemHint": "Abschnitte je System-Asset: seine Funktionen (implements), Prozesse (runs_on) und Daten (held_by)",
+        "sharedSystemsHint": "in mehreren Systemen",
+        "sharedMark": "gemeinsam",
+        "sharedMarkHint": "Mehr als einem System zugeordnet — steht auch unter Gemeinsam",
+        "notAssigned": "Nicht zugeordnet",
+        "notAssignedHint": "noch kein System — eine Funktion braucht implemented_by, ein Prozess runs_on, Daten held_by",
+        "instanceHint": "importierte Komponente, kein System zugeordnet"
       },
       "noAssetsHint": "Fügen Sie Assets manuell hinzu oder synchronisieren Sie aus dem DFD.",
       "noDFDImage": "Kein DFD-Bild verfügbar",
@@ -277,7 +289,8 @@
       "tooltips": {
         "hazards": {
           "endangeredBy": "Gefährdet durch",
-          "contributesTo": "Trägt bei zu"
+          "contributesTo": "Trägt bei zu",
+          "mitigates": "Mindert (Sicherheitsfunktion)"
         },
         "safetyImpact": {
           "title": "Safety / Physischer Impact",
@@ -285,6 +298,7 @@
           "manual": "Manuell (Override)",
           "description": "Abgeleitet aus DFD SafetyAnnotation via Graph-Traversierung. Manueller Override erfordert Rationale.",
           "hazard": "Aus Gefährdung abgeleitet",
+          "barrier": "Abgeleitet aus der geminderten Gefährdung (Sicherheitsfunktion)",
           "conflict": "Hazard Item und Safety-Annotation bewerten dieses Asset beide — die schlechtere Bewertung gilt."
         },
         "overallImpact": {
@@ -338,7 +352,25 @@
         "supply_chain": "Lieferkette"
       },
       "dialog": {
+        "leadTimeOption": {
+          "lt3m": "<3 Monate — niedrig",
+          "m3to6": "3–6 Monate — mittel",
+          "m6to12": "6–12 Monate — hoch",
+          "gt12m": ">12 Monate — kritisch"
+        },
+        "vendorOption": {
+          "multiVendor": "Mehrere Anbieter",
+          "limited": "Wenige Lieferanten",
+          "singleSource": "Einzige Bezugsquelle"
+        },
+        "spareOption": {
+          "onSite": "Ersatzteil vor Ort",
+          "supplier": "Beim Lieferanten bestellbar",
+          "none": "Kein Ersatzteil verfügbar"
+        },
+        "hvaLeadTimeNotePlaceholder": "z. B. 18–24 Monate, ASML-Zuteilungswarteschlange",
         "importedFrom": "Aus {{component}}: Name, Beschreibung, DFD-Verknüpfungen und die Schutzziele der Komponente sind hier schreibgeschützt. Impact, Schadensszenarien und weitere Ziele bewertet diese Maschine.",
+        "notes": "Notizen",
         "protectionStrength": "Schutzstärke:",
         "levelRationale": "Begründung (Abweichung)",
         "levelRationalePlaceholder": "Warum weicht diese Schutzstärke vom Systemvorschlag ab?",
@@ -381,7 +413,8 @@
         "hvaRationalePlaceholder": "Warum ist dieses Asset schwer ersetzbar?",
         "securityGoalRequirements": "Schutzanforderungen",
         "securityGoalRequirementsDescription": "Formuliere für jedes aktive Schutzziel eine verbindliche Anforderung (Audit-relevant).",
-        "selectDamageCause": "Wähle mindestens eine Schadensursache oben aus."
+        "selectDamageCause": "Wähle mindestens eine Schadensursache oben aus.",
+        "tooManyCriteria": "Sie haben mehr als 6 Kriterien ausgewählt..."
       },
       "safetyScale": {
         "1": {
@@ -398,6 +431,8 @@
         }
       },
       "config": {
+        "formulaMax": "Gesamt = MAX(alle Kriterien)",
+        "formulaAverage": "Gesamt = Σ(Wert × Gewicht) / Σ(Gewicht)",
         "title": "Asset Impact-Konfiguration",
         "info": "Wählen Sie 4-6 Impact-Kriterien, die für Ihr Projekt relevant sind. Diese Konfiguration gilt für alle Assets.",
         "impactScale": "Impact-Skala",
@@ -414,7 +449,6 @@
         "impactCriteria": "Impact-Kriterien",
         "businessCriteria": "Geschäftlich / Organisatorisch",
         "physicalCriteria": "Physisch",
-        "tooManyCriteria": "Sie haben mehr als 6 Kriterien ausgewählt...",
         "roundingMethod": "Schwellenwert-Berechnung",
         "roundingRound": "Standard",
         "roundingRoundTitle": "Standard-Rundung (Math.round)",

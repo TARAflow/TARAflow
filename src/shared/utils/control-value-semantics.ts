@@ -39,6 +39,20 @@ export function isEmptyControlValue(value: unknown): boolean {
  * catalog test checks every value against the DFD options.
  */
 export const CONTROL_VALUE_MEETS: Readonly<Record<string, Readonly<Record<string, readonly unknown[]>>>> = {
+  // Sensor / Actuator (0.21, transducer phase 2): a stronger value meets the
+  // expected one, as the implemented-controls mapper reads them
+  signalAuthentication: {
+    source_authenticated: ["cryptographic"],
+  },
+  plausibilityCheck: {
+    range_rate: ["model_based"],
+  },
+  redundancy: {
+    homogeneous: ["diverse"],
+  },
+  lossDetection: {
+    detected_degraded: ["detected_failsafe"],
+  },
   integrityProtection: {
     // a MAC or better; aead authenticates too. A signature needs a signature
     // (non-repudiation), aead does not give it.

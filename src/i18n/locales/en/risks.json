@@ -72,7 +72,7 @@
       "progressTooltip": "{{done}} of {{total}} risks done: a treatment without implementation of its own (accept, transfer / share, won't) or every selected mitigation implemented, verified or rejected.",
       "progressSrslOpen": "{{count}} stay open: their SRSL controls are missing (EN 50742).",
       "openReasons": {
-        "summary": "{{done}} of {{total}} risks done. Open:",
+        "counts": "{{done}}/{{total}} done, {{open}} open",
         "srslOpen": "SRSL controls missing (EN 50742) ({{count}}): {{list}}",
         "noMitigation": "to reduce, no mitigation selected yet ({{count}}): {{list}}",
         "mitigationsOpen": "mitigations not implemented yet ({{count}}): {{list}}"
@@ -131,6 +131,8 @@
         "safetyRelevant": "Safety",
         "safetyRelevantTooltip": "EN 50742 relevant: on an interface or data flow of the safety zone / on a path to a safety function",
         "safetyRelevantYes": "safety",
+        "factorBreakdown": "Factor Breakdown",
+        "notSafetyRelevant": "not safety-relevant",
         "srslPending": "Not yet determined (no exposure anchor or severity)",
         "feasibility": "Feasibility",
         "riskValue": "Risk (1–5)",
@@ -236,6 +238,18 @@
         "overallRisk": "Overall Risk",
         "residualRisk": "Residual Risk",
         "copyFromBefore": "Copy from Before",
+        "linkedAssets": "Assets",
+        "riskScore": "Risk Score",
+        "scope": {
+          "label": "Applies to:",
+          "overridden": "(overridden)",
+          "source": "Sender",
+          "sourceTooltip": "Applies to the sending element (source process or external entity)",
+          "target": "Receiver",
+          "targetTooltip": "Applies to the receiving element (target process or external entity)",
+          "channel": "Channel",
+          "channelTooltip": "Applies to the data flow channel itself"
+        },
         "selectedMitigations": "Selected Mitigations",
         "mitigationStatus": "Status:",
         "mitigationPlaceholder": "Describe the mitigation...",
@@ -337,6 +351,11 @@
         "factorOverrideRationale": "Why this differs from the component's rating (required)",
         "rationaleExpand": "Edit rationale",
         "reliesOn": "relies on {{list}}",
+        "showDismissed": "Show not applicable ({{count}})",
+        "dismissedReason": "Not applicable: {{reason}}",
+        "selectedDismissed": "not applicable on the threat",
+        "implementedByDfd": "Already implemented according to the DFD ({{setting}}) — nothing to select. If it does not apply, change the DFD.",
+        "selectedDismissedHint": "Marked not applicable on the threat: {{reason}}. Deselect it here or restore the proposal in the threat dialog.",
         "rationaleCollapse": "Collapse",
         "apLabel": "Attack Potential (AP)",
         "apNotDetermined": "Not yet determined",
@@ -417,6 +436,7 @@
         "roundingCeil": "Conservative",
         "roundingCeilTitle": "Conservative Rounding (Math.ceil)",
         "roundingCeilDesc": "Always rounds up to higher risk level",
+        "noUpperBound": "R > prev (no upper bound)",
         "assetImpact": "Asset Impact",
         "useAssetImpact": "Pre-fill Impact from Asset Tab data",
         "useAssetImpactDesc": "Impact factors are pre-filled from linked asset criteria (1:1 match by ID). The analyst can override any value — an 'Overridden' chip marks values that differ from the derived value.",
@@ -467,6 +487,7 @@
         "showingBefore": "Before Mitigation",
         "showingAfter": "After Mitigation (where rated)",
         "mitigationProgress": "Mitigation Progress",
+        "wontFix": "Won't Fix",
         "rated": "rated"
       },
       "status": {
@@ -515,7 +536,13 @@
         "uncertainThreats_one": "{{count}} risk is based on an uncertain threat — confirm relevance in Threat Eval",
         "uncertainThreats_other": "{{count}} risks are based on uncertain threats — confirm relevance in Threat Eval",
         "doneWithoutEvidence_one": "{{count}} risk has a mitigation done without ticket or evidence ({{list}})",
-        "doneWithoutEvidence_other": "{{count}} risks have a mitigation done without ticket or evidence ({{list}})"
+        "doneWithoutEvidence_other": "{{count}} risks have a mitigation done without ticket or evidence ({{list}})",
+        "selectedDismissed_one": "{{count}} risk selects a measure the threat marks not applicable ({{list}}) — deselect it or restore the proposal",
+        "selectedDismissed_other": "{{count}} risks select a measure the threat marks not applicable ({{list}}) — deselect it or restore the proposal",
+        "mitigationsOpen_one": "{{count}} risk has mitigations not implemented yet ({{list}})",
+        "mitigationsOpen_other": "{{count}} risks have mitigations not implemented yet ({{list}})",
+        "doneWithoutEvidenceOffline_one": "{{count}} risk has a mitigation done without ticket, evidence or reference ({{list}})",
+        "doneWithoutEvidenceOffline_other": "{{count}} risks have a mitigation done without ticket, evidence or reference ({{list}})"
       },
       "validation": {
         "required": "Required"
@@ -574,6 +601,10 @@
         "rejectedByTicket": "Ticket {{key}} closed as {{resolution}}",
         "rejectionPlaceholder": "Reason for not implementing this mitigation...",
         "rejectionRequired": "Required for audit trail",
+        "openLink": "Open link",
+        "customMitigation": "Custom mitigation",
+        "previous": "Previous risk",
+        "next": "Next risk",
         "verifications": "Verifications (for testing reference)"
       },
       "residual": {
@@ -815,6 +846,9 @@
       },
       "verified": {
         "label": "Verified"
+      },
+      "partial": {
+        "label": "Partial"
       },
       "rejected": {
         "label": "Rejected"

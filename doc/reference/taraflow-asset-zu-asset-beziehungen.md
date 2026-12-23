@@ -242,6 +242,22 @@ Stufe 2: Domain Extensions
 | `required_by` **[KERN]** | Daten werden für Funktionsausführung benötigt | Tampering, DoS | transitiv via Function |
 | `configures` **[KERN]** | Daten konfigurieren das Verhalten einer Function | Tampering | direct wenn Function safety-kritisch |
 
+**Data → System:**
+
+| Beziehung | Semantik | STRIDE-Relevanz | Safety-Relevanz |
+|---|---|---|---|
+| `configures` **[KERN]** | Daten konfigurieren das Verhalten eines Systems | Tampering | direct wenn System safety-kritisch |
+| `held_by` | Das System hält die Daten und ist für ihren Schutz zuständig (Speicher, Schlüssel, auf dem System abgelegte Konfiguration); vom System aus gelesen: *holds* | InfoDisc, Tampering, DoS — was das System kompromittiert, erreicht die Daten | transitiv via System |
+
+> `held_by` sagt, *wer* die Daten verwahrt — nicht, wer sie nutzt (`required_by`,
+> `configures`), und nicht, wem sie im Sinn einer Person oder Organisation gehören (nicht
+> modelliert). Abhängigkeitsrichtung: die Daten hängen vom System ab (Quelle hängt vom Ziel
+> ab, wie `hosted_on`). Die Gruppierung des Asset-Tabs nach System ordnet Daten nur über
+> `held_by` zu; Daten ohne diese Beziehung erscheinen als *nicht zugeordnet*
+> (`asset-tab-system-grouping-design.md`, R5). In
+> 0.21 ohne Schema-Version ergänzt: ältere Versionen behalten die Kante und melden sie als
+> unzulässig.
+
 **Data → Human:**
 
 | Beziehung | Semantik | STRIDE-Relevanz | Safety-Relevanz |
@@ -271,6 +287,14 @@ Stufe 2: Domain Extensions
 |---|---|---|---|
 | `implemented_by` | Function wird durch System bereitgestellt | Tampering | direct wenn Function safety-kritisch |
 | `depends_on` | Function benötigt System zur Ausführung | DoS | transitiv |
+
+**Function → Physical:** *(0.21)*
+
+| Beziehung | Semantik | STRIDE-Relevanz | Safety-Relevanz |
+|---|---|---|---|
+| `implemented_by` | Ein Gerät der Funktionskette realisiert die Function — Ein- oder Ausgabegerät einer Sicherheitsfunktion (Lichtgitter, Türschalter, Schütz, Not-Halt-Taster) | Tampering, DoS | direct wenn die Function eine Sicherheitsfunktion ist |
+
+> **`implemented_by` vs. `enables`:** `implemented_by` benennt ein Gerät, das *Teil* der Kette Sensor → Logik → Aktor der Function ist; sein Ausfall oder seine Manipulation ist der Ausfall der Function. `enables` (Physical → Function) benennt eine passive Voraussetzung. Nur eine Richtung — ein Physical Asset führt nichts aus, deshalb gibt es kein `implements` von Physical. Über diese Kante erreicht der Barrier-Kontext das Gerät: eine Bedrohung des Lichtgitters trägt die Sicherheitsfunktion, die es realisiert (Safety-Function-Barrier-Design S8).
 
 **Function → Human:**
 
@@ -350,7 +374,7 @@ Stufe 2: Domain Extensions
 | `enables` | Physisches Asset ermöglicht die Ausführung der Function | Tampering | **direct** |
 | `triggers` | Physisches Event löst Function aus | Spoofing | direct wenn Function safety-kritisch |
 
-> **`enables` statt `executes`:** Ein rein passives Physical Asset führt nichts aus — es *ermöglicht* eine Funktion durch seine physische Präsenz oder seinen Zustand. Ein hydraulischer Bremsaktuator ermöglicht die Bremsfunktion; ein mechanischer Schlüssel ermöglicht die Zutrittsfunktion. `executes` bleibt DFD-Elementen und Process Assets vorbehalten.
+> **`enables` statt `executes`:** Ein rein passives Physical Asset führt nichts aus — es *ermöglicht* eine Funktion durch seine physische Präsenz oder seinen Zustand. Ein hydraulischer Bremsaktuator ermöglicht die Bremsfunktion; ein mechanischer Schlüssel ermöglicht die Zutrittsfunktion. `executes` bleibt DFD-Elementen und Process Assets vorbehalten. Ein Gerät, das Teil der Kette einer Sicherheitsfunktion ist, wird von der Function aus modelliert: Function ─implemented_by─► Physical (siehe Function → Physical).
 
 **Physical → System:**
 

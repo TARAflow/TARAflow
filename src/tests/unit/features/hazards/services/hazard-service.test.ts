@@ -67,6 +67,13 @@ describe("hazardService — CRUD + referential integrity", () => {
   });
 });
 
+describe("hazardService — phaseStatusOf", () => {
+  it("complete only for a complete validation, else in progress", () => {
+    expect(hazardService.phaseStatusOf({ isComplete: true })).toBe("complete");
+    expect(hazardService.phaseStatusOf({ isComplete: false })).toBe("in-progress");
+  });
+});
+
 describe("hazardService — deriveHazardPhaseStatus", () => {
   it("not-started with no hazards", () => {
     expect(hazardService.deriveHazardPhaseStatus(createEmptyHazardData())).toBe("not-started");

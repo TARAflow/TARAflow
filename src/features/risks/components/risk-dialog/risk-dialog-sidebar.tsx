@@ -72,6 +72,11 @@ export function RiskDialogSidebar({ m }: { m: RiskDialogModel }) {
                 : risk,
             );
             const afterScore = credited.riskAfter;
+            // Risk level word of the configured scale ("High" …) in the UI language.
+            const riskLevelWord = (label: string) =>
+              t(`risks.scales.impact.${label.toLowerCase().replace(/ /g, "_")}`, {
+                defaultValue: label,
+              });
             const isoWord = (v: number) =>
               t(isoRiskValueI18nKey(v), { defaultValue: isoRiskValueFallback(v) });
             const before = isISO
@@ -85,7 +90,7 @@ export function RiskDialogSidebar({ m }: { m: RiskDialogModel }) {
                   show: true,
                   label: beforeScore > 0 ? beforeScore.toFixed(1) : "–",
                   color: getRiskColor(beforeScore, configuration),
-                  tip: beforeScore > 0 ? getRiskLabel(beforeScore, configuration) : "",
+                  tip: beforeScore > 0 ? riskLevelWord(getRiskLabel(beforeScore, configuration)) : "",
                 };
             const residualValue = isISO ? credited.isoResidual?.value : undefined;
             const after = isISO
@@ -99,7 +104,7 @@ export function RiskDialogSidebar({ m }: { m: RiskDialogModel }) {
                   show: afterScore > 0,
                   label: afterScore.toFixed(1),
                   color: getRiskColor(afterScore, configuration),
-                  tip: getRiskLabel(afterScore, configuration),
+                  tip: afterScore > 0 ? riskLevelWord(getRiskLabel(afterScore, configuration)) : "-",
                 };
             const uncertain = risk.threatRelevance === "uncertain";
             return (

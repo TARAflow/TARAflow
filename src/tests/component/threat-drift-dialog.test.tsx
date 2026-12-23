@@ -108,7 +108,7 @@ describe("ThreatDriftBanner", () => {
     const onReview = vi.fn();
     render(
       <ThreatDriftBanner
-        drift={{ obsolete, addedCount: 1 }}
+        drift={{ obsolete, addedCount: 1, changed: [] }}
         riskAttachments={risks}
         onReview={onReview}
         onRegenerate={() => {}}
@@ -125,7 +125,7 @@ describe("ThreatDriftBanner", () => {
     const onRegenerate = vi.fn();
     render(
       <ThreatDriftBanner
-        drift={{ obsolete: [], addedCount: 3 }}
+        drift={{ obsolete: [], addedCount: 3, changed: [] }}
         onReview={() => {}}
         onRegenerate={onRegenerate}
         onDismiss={() => {}}

@@ -40,7 +40,11 @@
       "signerManifestEmpty": "Signing is enabled but the signer manifest is empty. Add yourself as a signer first (Config → Signers).",
       "signerNotAuthorized": "Your author email ({{email}}) is not authorized in the committed signer manifest. Add your key under this email (Config → Signers) and commit the manifest.",
       "commit": "Commit",
-      "committing": "Committing..."
+      "committing": "Committing...",
+      "customBranchRequired": "Custom branch name is required",
+      "invalidBranchName": "Invalid branch name. Use only alphanumeric characters, hyphens, and slashes.",
+      "customRound": "(custom)",
+      "reviewerPlaceholder": "Enter reviewer name"
     },
     "config": {
       "verificationMaxAgeDays": "Verification counts as outdated after (days)",
@@ -90,12 +94,21 @@
       "gpgPrivateKeyHelp": "Paste your armored private key. Leave empty to keep existing key or generate new one.",
       "generateGPGKey": "Generate GPG Key (Coming Soon)",
       "signFormat": "Signature format",
+      "signingKeyFromGit": "From the repository's git config (user.signingkey) — git signs with it.",
       "sshSigningKey": "SSH signing key path",
       "browse": "Browse…",
       "defaultRoundsHelp": "Shown in your language; always committed in English so the trail stays language-independent.",
       "committedAs": "committed as \"{{label}}\"",
       "customRoundsHelp": "One label in the wording you choose. It is shown and committed exactly as typed — never translated.",
       "customRoundPlaceholder": "Round name",
+      "authorRequired": "Author name and email are required",
+      "pickSigningKeyTitle": "Select SSH signing key",
+      "pickAuthKeyTitle": "Select SSH key",
+      "pickSignerPubkeyTitle": "Select signer public key (.pub)",
+      "pickButton": "Select",
+      "filterSshPublicKeys": "SSH public keys",
+      "filterAllFiles": "All files",
+      "recommended": "(recommended)",
       "signing": {
         "section": "Commit Signing",
         "help": "Sign audit commits cryptographically so their authenticity can be verified.",
@@ -120,7 +133,8 @@
         "maintainerAdd": "Grant maintainer role (may change the manifest)",
         "maintainerFirst": "Maintainer (required for the first signer)",
         "noMaintainer": "This manifest has no maintainer — no one can change it. Promote a signer to maintainer.",
-        "fixMaintainer": "Make me maintainer"
+        "fixMaintainer": "Make me maintainer",
+        "remove": "remove signer"
       }
     },
     "diff": {
@@ -149,12 +163,31 @@
     "warnings": {
       "notConfigured": "Git configuration incomplete. Please configure Git settings before committing."
     },
+    "errors": {
+      "gitInitFailed": "Failed to initialize Git. Make sure Git is installed.",
+      "gitInitFailedRepo": "Failed to initialize Git. Make sure Git is installed and the audit repo is selected.",
+      "gitRepoInitFailed": "Failed to initialize Git repository",
+      "detectChangesFailed": "Failed to detect changes",
+      "cannotCommit": "Cannot commit: Configuration incomplete or no changes detected",
+      "repoNotBound": "Audit repo not bound",
+      "saveConfigFailed": "Failed to save configuration",
+      "stageFailed": "Failed to stage changes",
+      "createBranchFailed": "Failed to create branch",
+      "checkoutBranchFailed": "Failed to checkout branch",
+      "commitFailed": "Commit failed",
+      "pushFailedAfterCommit": "Commit succeeded, but push failed: {{error}}",
+      "verifyUnavailable": "No audit repo or anchor available to verify.",
+      "verifyFailed": "Verification failed to run.",
+      "readSignerManifestFailed": "Failed to read signer manifest"
+    },
     "toolbar": {
       "configure": "Git Configuration",
       "refresh": "Refresh Changes",
       "showDetail": "Show Details",
       "commit": "Commit",
-      "hideDetail": "Hide Details"
+      "hideDetail": "Hide Details",
+      "discard": "Discard changes",
+      "branchTooltip": "Current git branch — commits from this tab go to this branch"
     },
     "status": {
       "notConfigured": "Not Configured",
@@ -183,7 +216,7 @@
       "noAnchor": "No audit anchor yet — add a signer manifest (Signers tab) first.",
       "run": "Verify audit trail",
       "running": "Verifying…",
-      "strict": "Strict (treat warnings as errors)",
+      "strict": "Strict (warnings as errors, acknowledgements ignored)",
       "ref": "ref",
       "anchor": "anchor",
       "engineError": "Could not run verification",
@@ -203,9 +236,27 @@
       "notRun": "Not verified yet.",
       "passTitle": "Trail verified",
       "passBody": "Every change is signed and in order.",
+      "passBodyAcknowledged_one": "Every open check passed — {{count}} acknowledged finding below.",
+      "passBodyAcknowledged_other": "Every open check passed — {{count}} acknowledged findings below.",
+      "acknowledge": {
+        "action": "Acknowledge…",
+        "title": "Acknowledge finding",
+        "files": "{{count}} files",
+        "explain": "The entry goes to .tara/audit-acknowledged.json in a signed audit: commit. The finding then no longer fails the verification (except with Strict); a new finding of the same kind is not covered.",
+        "rationale": "Rationale",
+        "as": "Recorded as {{as}}",
+        "cancel": "Cancel",
+        "confirm": "Acknowledge and commit"
+      },
+      "acknowledged": {
+        "title": "Acknowledged ({{count}})",
+        "hint": "Acknowledged in .tara/audit-acknowledged.json — they do not fail the verification (except with Strict).",
+        "strict": "Strict: acknowledged findings count at their severity.",
+        "countsStrict": "acknowledged — counts with Strict",
+        "by": "{{by}}, {{at}}: {{rationale}}"
+      },
       "failTitle": "Problems found",
       "failBody": "Some checks did not pass — see the details below.",
-      "details": "Details",
       "finding": {
         "ANCHOR_NOT_FOUND": {
           "title": "No signer manifest in the history",
@@ -315,6 +366,22 @@
           "title": "A round number was skipped",
           "hint": "Informational — usually harmless."
         },
+        "ACK_INVALID": {
+          "title": "An acknowledgement is malformed",
+          "hint": "An entry of .tara/audit-acknowledged.json lacks the rule code, commit, rationale, who or when, or names an unknown rule — it was ignored. Correct it in a signed audit: commit."
+        },
+        "ACK_NOT_ALLOWED": {
+          "title": "This finding cannot be acknowledged",
+          "hint": "A broken trust chain, a changed component snapshot or an invalid signature is to be fixed, not acknowledged. Remove the entry."
+        },
+        "ACK_UNTRUSTED": {
+          "title": "The acknowledgements are not trusted",
+          "hint": "The file .tara/audit-acknowledged.json was changed outside a signed, authorized audit: commit (or comes from before the audit start). No acknowledgement applies until it is committed again from the Audit tab."
+        },
+        "ACK_UNUSED": {
+          "title": "An acknowledgement matches no finding",
+          "hint": "The acknowledged finding no longer occurs (or names another commit). Remove the entry from .tara/audit-acknowledged.json."
+        },
         "ENGINE_ERROR": {
           "title": "A check couldn't complete",
           "hint": "One check failed to run; the technical message has details. The rest of the result is still valid."
@@ -358,6 +425,13 @@
       "refinement": "Refinement",
       "final": "Final Decision",
       "verification": "Verification"
+    },
+    "discard": {
+      "title": "Discard the changes?",
+      "intro": "{{file}} is restored to its last commit and the project is loaded again. These changes are lost:",
+      "warning": "Changes not saved yet are lost too. This cannot be undone — git keeps no copy of uncommitted changes.",
+      "cancel": "Cancel",
+      "confirm": "Discard and reload"
     }
   }
 }

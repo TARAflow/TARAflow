@@ -472,7 +472,12 @@ const AssignmentContent: React.FC<
                       size="small"
                       checked={choice[key] === "copy"}
                       onChange={() => set("copy")}
-                      inputProps={{ "aria-label": `copy ${a.displayId}` }}
+                      inputProps={{
+                        "aria-label": t("tabs.dfd.identityReview.copyAria", {
+                          defaultValue: "copy {{id}}",
+                          id: a.displayId,
+                        }),
+                      }}
                     />
                   </TableCell>
                   <TableCell align="center">
@@ -480,7 +485,12 @@ const AssignmentContent: React.FC<
                       size="small"
                       checked={choice[key] === "new"}
                       onChange={() => set("new")}
-                      inputProps={{ "aria-label": `new ${a.displayId}` }}
+                      inputProps={{
+                        "aria-label": t("tabs.dfd.identityReview.newAria", {
+                          defaultValue: "new {{id}}",
+                          id: a.displayId,
+                        }),
+                      }}
                     />
                   </TableCell>
                 </TableRow>

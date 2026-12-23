@@ -225,6 +225,29 @@ export async function runSetRole(
   return writeAndCommit(deps, config, absPath, after, subject);
 }
 
+// ── Always-signed infra commits ──────────────────────────────────────────────
+
+/** Error of an infra commit that cannot be signed — no unsigned fallback. */
+export const SIGNING_KEY_REQUIRED =
+  "A signing key is required for this commit — set it in the audit settings (Signing)";
+
+/**
+ * The config for an infra commit that is ALWAYS signed (signer manifest,
+ * acknowledgements): signing switched on whatever the project file says —
+ * the main process signs only with `signing.enabled` and drops the signature
+ * silently otherwise (manual test 0.21 F1: the acknowledgement commit of a
+ * project with the switch off was unsigned, in a repository that signs).
+ * Null when there is no key for the format: the commit must not happen.
+ */
+export function alwaysSignedConfig(config: AuditConfig): AuditConfig | null {
+  const s = config.signing;
+  const format = s?.format ?? (config.gpg?.enabled || config.gpg?.keyId ? "gpg" : "ssh");
+  const keyId = s?.keyId ?? config.gpg?.keyId;
+  const hasKey = format === "ssh" ? !!s?.sshSigningKeyPath : !!keyId;
+  if (!hasKey) return null;
+  return { ...config, signing: { ...(s ?? {}), enabled: true, format, ...(keyId ? { keyId } : {}) } };
+}
+
 // ── Shared write + commit ────────────────────────────────────────────────────
 
 async function writeAndCommit(
@@ -234,6 +257,8 @@ async function writeAndCommit(
   entries: SignerEntry[],
   subject: string,
 ): Promise<SignerFlowResult> {
+  const signed = alwaysSignedConfig(config);
+  if (!signed) return { ok: false, error: SIGNING_KEY_REQUIRED };
   try {
     await deps.fileIO.write(absPath, serializeAllowedSigners(entries));
   } catch (e) {
@@ -252,7 +277,7 @@ async function writeAndCommit(
 
   // Infra commit: ALWAYS signed (it changes the trust root), path-scoped to the
   // manifest, `audit:` category — never a `[TARA] <round>` commit.
-  const committed = await deps.commit(subject, config, true, rel);
+  const committed = await deps.commit(subject, signed, true, rel);
   if (!committed.success || !committed.data) {
     return { ok: false, error: committed.error ?? "Failed to commit manifest" };
   }

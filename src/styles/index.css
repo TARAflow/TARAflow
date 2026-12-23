@@ -1,3 +1,10 @@
+/* Tailwind, built by Vite through PostCSS (postcss.config.cjs, tailwind.config.cjs).
+   Before 0.21 it came from cdn.tailwindcss.com at run time — foreign code in the
+   renderer with access to the preload bridge, and no styles without network. */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
 body {
   margin: 0;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',

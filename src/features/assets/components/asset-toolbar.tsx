@@ -17,8 +17,8 @@ import {
   Sync as SyncIcon,
   ExpandMore as ExpandMoreIcon,
   ExpandLess as ExpandLessIcon,
-  Download as ExportIcon,
-  Upload as ImportIcon,
+  Output as ExportIcon,
+  ExitToApp as ImportIcon,
 } from "@mui/icons-material";
 
 import type { AssetValidation } from "../models/asset-types";
@@ -125,17 +125,6 @@ export const AssetsToolbar = React.memo<AssetsToolbarProps>(
 
         <Divider orientation="vertical" flexItem />
 
-        {/* Export */}
-        <Tooltip
-          title={t("tabs.assets.exportAssets", {
-            defaultValue: "Export Assets",
-          })}
-        >
-          <IconButton onClick={onExport} size="small">
-            <ExportIcon />
-          </IconButton>
-        </Tooltip>
-
         {/* Import */}
         <Tooltip
           title={t("tabs.assets.importAssets", {
@@ -144,6 +133,17 @@ export const AssetsToolbar = React.memo<AssetsToolbarProps>(
         >
           <IconButton onClick={onImport} size="small">
             <ImportIcon />
+          </IconButton>
+        </Tooltip>
+
+        {/* Export */}
+        <Tooltip
+          title={t("tabs.assets.exportAssets", {
+            defaultValue: "Export Assets",
+          })}
+        >
+          <IconButton onClick={onExport} size="small">
+            <ExportIcon />
           </IconButton>
         </Tooltip>
 

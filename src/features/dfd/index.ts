@@ -160,6 +160,7 @@ export { COMPONENT_TAB } from "./components/dfd-details-panel";
 export { DefaultDFDGraphBuilder } from "./services/dfd-graph-builder";
 export {
   buildDfdGraph,
+  buildDfdGraphWithRecords,
   buildAnalysisView,
   isLeveled,
   type AnalysisView,

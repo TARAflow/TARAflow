@@ -2,6 +2,16 @@
 
 > English version: [taraflow-asset-relations.md](taraflow-asset-relations.md) — beide Fassungen gemeinsam pflegen.
 
+> **In 0.21 entfernt** (field-retirement-0-21-plan.md): die Asset-Properties `exposure`,
+> `physicalAccessControl`, `location`, `portability`, `serviceType`, `role`,
+> `isSafetyFunction`, `domain`, `environmentalHazard`, `securityRelevant`,
+> `isProtectionTarget`, `isUnique` und `uniquenessRationale` sind nicht mehr im Modell —
+> der Kontext der Angriffsfläche kommt aus den DFD-Elementen, eine Sicherheitsfunktion ist
+> ein Funktions-Asset mit einer `mitigates`-Kante zur Gefährdung. Ältere Dateien behalten
+> einen Textwert als Zeile in den Notizen des Assets („Retired in 0.21: exposure =
+> internet“). Wo die Abschnitte unten diese Felder noch zeigen, beschreiben sie das frühere
+> Modell.
+
 ## Konzept
 
 Die Beziehungen zwischen DFD-Elementen und Assets folgen dem **"Active-Impact Modell"** für präzise Bedrohungsanalyse (TARA):
@@ -186,12 +196,14 @@ Kombinatorische Gefährdungen brauchen ein Hazard Item.
 
 1. `manual` — Analysten-Override mit Begründung gewinnt immer.
 2. Sonst **Worst-of** aus `hazard` (schlimmste Schwere der Hazard-Item-Kette,
-   Ursachenseite) und `annotation` (schlimmste Safety-Annotation). Bei Gleichstand
-   gilt `hazard` (reichere Audit-Spur); ist eine der beiden Quellen `direct`, gilt
-   die Wirkung als direkt.
+   Ursachenseite), `barrier` (ab 0.21: ein Funktions-Asset mit `mitigates` zu einer
+   Gefährdung — eine Sicherheitsfunktion — übernimmt deren schlimmste Schwere; eine
+   Barriere allein gilt als indirekt) und `annotation` (schlimmste Safety-Annotation).
+   Bei Gleichstand gilt `hazard`, dann `barrier` (reichere Audit-Spur); ist die Ursache
+   oder die Annotation `direct`, gilt die Wirkung als direkt.
 
 **Doppelte Modellierung wird gewarnt.** Hat ein Asset eine Safety-Annotation *und*
-hängt es an einem Hazard Item (als Ursache oder Schutzziel), meldet die
+hängt es an einem Hazard Item (als Ursache, Barriere oder Schutzziel), meldet die
 Asset-Validierung eine Warnung ("nur eines von beiden verwenden"). Bis sie behoben
 ist, gilt die schlechtere Bewertung — das Ignorieren der Warnung führt nie zu einer
 Unterbewertung. Die Herkunft (`hazard` / `annotation`) zeigt der Tooltip der
@@ -1304,18 +1316,34 @@ System "Safety Controller"
 
 ### Threat-Ableitung
 
-> **Nicht umgesetzt (korrigiert 2026-11-14, 0.19):** kein Code liest `isSafetyFunction`;
-> das Häkchen bewirkt nichts. Threats auf Safety-Funktionen werden stattdessen über
-> die Safety-Kette sortiert — Hazard-Ziel / physischer Impact des verknüpften Assets
-> (`getThreatPriority`, Safety-Modell v9). Die Absicht unten bleibt als Entwurf, siehe
-> `doc/design/Open/Risk/model-field-purpose-and-rating-context-design.md`.
+Seit 0.21 (Barrier-Design §4a, S10) ist eine Safety-Funktion ein Function Asset, das eine
+Gefährdung **`mitigates`** — kein Häkchen (`isSafetyFunction` ist stillgelegt). Sie ändert
+**keine STRIDE-Kategorie**: Ihr und ihren Elementen wird kein T-/D-/S-Satz aufgezwungen.
+Stattdessen markiert die App-Schicht sie und die Assets, die ihr dienen
+(`AssetReference.safetyFunction`, `servesSafetyFunctionIds`: die Assets, durch die sie
+`implemented_by` ist, und die Daten, die sie `configures` oder von ihr `required_by` sind,
+ein Schritt), und die Threat-Generierung liest das:
 
-Vorgesehen für Function Assets mit `isSafetyFunction: true` (nicht umgesetzt):
-folgende Threats automatisch priorisieren:
+> **Zeichnen (0.21):** Im Asset-Graphen des DFD-Tabs, Bearbeiten-Modus — einen Griff vom
+> Funktions-Asset auf die Raute der Gefährdung ziehen und *mindert (Barriere ⊣)* wählen. Die
+> Kante wird grün mit Balkenende gezeichnet; Entf oder *Barriere entfernen* in ihrer Karte
+> entfernt sie. Nur Funktions-, physische und Infrastruktur-Assets können Barriere sein (eine
+> Schutzeinrichtung ist eine Barriere, aber nur ein Funktions-Asset ist eine
+> Safety-Funktion). Ursachen und Schutzziele werden weiterhin im Hazard-Tab gesetzt. Eine
+> Safety-Funktion trägt ein grünes Schild am Knoten (Tooltip: SF-ID und Gefährdungen);
+> *Nur Sicherheitsfunktionen* zeigt sie mit den ausführenden Assets, ihren Daten und ihren
+> Gefährdungen.
 
-- **Tampering (Integrity):** Manipulation der Funktionslogik oder -parameter
-- **Denial of Service (Availability):** Deaktivierung oder Unterbrechung der Funktion
-- **Spoofing:** Vortäuschen einer validierten Safety Function
+- **Priorität:** Ein Threat auf einem Asset, das einer Safety-Funktion mit irreversibler
+  oder tödlicher Schwere dient, steht in der Safety-Stufe (`getThreatPriority`), wie einer
+  auf der Safety-Funktion selbst.
+- **Katalog-Kontext:** Ein Datenfluss, der mit so einem Asset verknüpft ist — oder an ein
+  damit verknüpftes Element liefert —, trifft die Templates für Safety-Funktions-Flüsse
+  (`safetyFunction`: T-010 / D-005 per Element, T-007 / D-004 per Interaktion) als
+  Annahme, solange sein eigenes `safetyFunction` leer ist; ein am Fluss gesetzter Wert
+  gewinnt, `none` eingeschlossen.
+- **Rückverfolgung:** Der Threat-Dialog nennt die Safety-Funktionen, die ein Threat
+  aushebeln kann.
 
 ### Hinweis zur Hierarchie
 
@@ -2022,6 +2050,7 @@ Alle Beziehungen zu Physical Assets sind in
 - `Infrastructure → Physical` (`houses`)
 - `Physical → Infrastructure` (`located_in`)
 - `Physical → Function` (`enables`, `triggers`)
+- `Function → Physical` (`implemented_by` — Ein-/Ausgabegerät einer Sicherheitsfunktion, 0.21)
 - `Physical → System` (`hosts`, `controlled_by`)
 - `Physical → Human` (`endangers`, `exposes`)
 

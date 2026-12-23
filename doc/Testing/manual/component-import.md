@@ -115,6 +115,12 @@ Clean up at the end (section 17).
    - A new multiprocess **Smoke Detector Case**. It may lie on top of other elements.
    - Around it, nested: **Smoke Detector Case [SD1:CASE]** (outer) and **Sensor
      Boundary [SD1:SB]** (inner). They are references to the component's boundaries.
+   - On the border of **Smoke Detector Case [SD1:CASE]**: the interface
+     **SD1:IF-1 RS485** (towards P-1), where its boundary flows cross the case
+     (0.21). **Not** SD1:IF-2 JTAG: it sits on the sensor chip's boundary inside
+     the case, so it is no port of the case. The copy is a reference too (drawing only — the analysis takes the interfaces from the
+     component's page). After moving the multiprocess they stay where they
+     are, like the boundaries; an update (section 12) lays them again.
    - To move it, select the multiprocess **and** both boundaries together. The
      boundaries can be resized.
    - **No** "Adopt pages…" notice above the diagram. If it appears: do **not**
@@ -351,6 +357,8 @@ Clean up at the end (section 17).
      imported state. **Update…** shows "No decision of this machine is affected
      — the update can be applied right away." **Apply update** changes no
      rating; the component pages show the new layout.
+   - The case, the sensor boundary and the interface on the case (SD1:IF-1
+     RS485, once) are laid around the multiprocess again (0.21); no JTAG copy.
 
 ### 12.2 Change the component
 

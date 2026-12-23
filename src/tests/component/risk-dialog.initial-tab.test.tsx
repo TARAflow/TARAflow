@@ -11,7 +11,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { RiskDialog } from "features/risks/components/risk-dialog";
 import { DEFAULT_CONFIGURATION } from "features/risks/models/risk-config-types";
 import type { Risk } from "features/risks/models/risk-assessment-types";
-import { RISK_FINDING_TAB } from "features/risks/services/risk-findings";
+import { RISK_FINDING_TARGET } from "features/risks/services/risk-findings";
 
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({
@@ -70,6 +70,11 @@ describe("risk dialog — the tab a finding opens", () => {
   });
 
   it("each finding names its tab: rating before, treatment and mitigations, residual after", () => {
-    expect(RISK_FINDING_TAB).toMatchObject({ unrated: "before", reduceUnmitigated: "mitigations", treatmentNoJustification: "mitigations", residualMissing: "after" });
+    expect(RISK_FINDING_TARGET).toMatchObject({
+      unrated: { kind: "riskDialog", tab: "before" },
+      reduceUnmitigated: { kind: "riskDialog", tab: "mitigations" },
+      treatmentNoJustification: { kind: "riskDialog", tab: "mitigations" },
+      residualMissing: { kind: "riskDialog", tab: "after" },
+    });
   });
 });

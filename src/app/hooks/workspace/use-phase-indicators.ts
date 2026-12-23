@@ -8,10 +8,10 @@ import { useMemo } from "react";
 import type { TFunction } from "i18next";
 import { EMPTY_PROJECT_TAGS, type AssetDataReference, type DFDReference } from "shared";
 import { verificationStatusText } from "features/overview";
-import { hazardValidator, hazardFindingLines } from "features/hazards";
+import { hazardValidator, hazardFindingLines, hazardService } from "features/hazards";
 import { dfdService, type DFDGraphAnalysisContext, type ValidationFinding } from "features/dfd";
 import { outdatedCatalog, projectGenerationDrift, NO_DRIFT, type ThreatProjectData } from "features/threats";
-import { openRiskReasonLines, openRiskReasons, riskFindingLines, riskFindings } from "features/risks";
+import { isTrackerConnected, openRiskReasonLines, openRiskReasons, riskFindingLines, riskFindings } from "features/risks";
 import { useAuditHints } from "features/audit";
 import type { Project } from "../../models/project-types";
 import { phaseIndicators } from "../../utils/phase-indicators";
@@ -86,7 +86,7 @@ export function usePhaseIndicators({
     } catch {
       // A badge must never break the workspace; the tab shows details.
     }
-    return { obsolete: drift.obsolete.length, added: drift.addedCount };
+    return { obsolete: drift.obsolete.length, added: drift.addedCount, changed: drift.changed.length };
     // The generator reads threats, the DFD, the tags and the references;
     // id, name and phaseStatus only label the call.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -125,6 +125,16 @@ export function usePhaseIndicators({
     return lines;
   }, [auditHints, t]);
 
+  // The Hazard tab's validation, only where the phase is shown.
+  const hazards = activeProject?.hazards;
+  const hazardCheck = useMemo(
+    () =>
+      activeProject?.info?.safetyRelevant && hazards?.hazards.length
+        ? hazardValidator.validate(hazards, assetDataRef?.assets)
+        : null,
+    [activeProject?.info?.safetyRelevant, hazards, assetDataRef],
+  );
+
   // ── One computation keyed by PhaseId (tabs + Overview phase progress) ────
   const indicators = useMemo(
     () =>
@@ -136,18 +146,13 @@ export function usePhaseIndicators({
             dfdStatus: dfdSavedValidation ? dfdService.phaseStatusOf(dfdSavedValidation) : undefined,
             componentFindings: componentFindings ?? null,
             sourceBindings: activeProject.sourceBindings ?? [],
-            // The Hazard tab's validation, only where the phase is shown.
-            hazardValidation:
-              activeProject.info?.safetyRelevant && activeProject.hazards?.hazards.length
-                ? hazardFindingLines(
-                    hazardValidator.validate(activeProject.hazards, assetDataRef?.assets).findings,
-                    t,
-                  )
-                : null,
+            // The Hazard tab's validation and the status it stands for, only where the phase is shown.
+            hazardValidation: hazardCheck ? hazardFindingLines(hazardCheck.findings, t) : null,
+            hazardStatus: hazardCheck ? hazardService.phaseStatusOf(hazardCheck) : undefined,
             riskValidation: activeProject.risks?.risks?.length
               ? (() => {
                   const lines = riskFindingLines(
-                    riskFindings(activeProject.risks, { trackerConnected: !!activeProject.integration?.connection?.projectName }),
+                    riskFindings(activeProject.risks, { trackerConnected: isTrackerConnected(activeProject.integration?.connection) }),
                     t,
                   );
                   // The component findings about risks count on the Risks
@@ -168,7 +173,7 @@ export function usePhaseIndicators({
             t,
           })
         : null,
-    [activeProject, dfdSavedValidation, threatDriftCounts, threatCatalog, assetDataRef, verification, componentFindings, srslOpenRiskIds, t],
+    [activeProject, dfdSavedValidation, threatDriftCounts, threatCatalog, assetDataRef, hazardCheck, verification, componentFindings, srslOpenRiskIds, t],
   );
 
   return { threatDriftCounts, auditHintLines, indicators };

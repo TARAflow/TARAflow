@@ -27,7 +27,7 @@ export const REASON_TEXTS = {
   noRemaining: "no remaining requirement",
   noHazardData: "no hazard data imported",
   hazardsUnlinked: "hazards without a contributing input: {{list}}",
-  noSafetyFunction: "no safety-function asset (asset with a physical impact)",
+  noSafetyFunction: "no safety function (function asset with a mitigates edge to a hazard)",
   safetyFunctionsWithoutRisks: "safety functions without risks: {{list}}",
   notSetYet: "not set yet: {{items}}",
   exposedWithoutSrsl: "on a path to a safety function, exposed, no risk with SRSL",

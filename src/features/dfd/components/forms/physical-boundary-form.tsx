@@ -118,10 +118,19 @@ export const PhysicalBoundaryDescriptionForm = React.memo<PhysicalBoundaryFormPr
     // Dynamic placeholder for notes
     const notesPlaceholder =
       props.boundaryType != null
-        ? (PHYSICAL_BOUNDARY_TYPE_SECURITY_ASSUMPTIONS_PLACEHOLDERS[
-            props.boundaryType
-          ] ?? "")
-        : "Select a boundary type for context-specific security guidance.";
+        ? t(
+            `tabs.dfd.element_description.physicalboundary.fields.notes.typePlaceholders.${props.boundaryType}`,
+            {
+              defaultValue:
+                PHYSICAL_BOUNDARY_TYPE_SECURITY_ASSUMPTIONS_PLACEHOLDERS[
+                  props.boundaryType
+                ] ?? "",
+            },
+          )
+        : t("tabs.dfd.element_description.physicalboundary.fields.notes.placeholder", {
+            defaultValue:
+              "Select a boundary type for context-specific security guidance.",
+          });
 
     return (
       <Box p={1}>
@@ -693,7 +702,10 @@ export const PhysicalBoundaryDescriptionForm = React.memo<PhysicalBoundaryFormPr
               )}
               value={props.safetyRationale ?? ""}
               onCommit={(v) => form.handlePropertyChange("safetyRationale", v)}
-              placeholder="e.g. Schaltschrank houses SIL-2 certified Safety PLC — physical access restricted to authorised personnel only"
+              placeholder={t(
+                "tabs.dfd.element_description.physicalboundary.fields.safetyRationale.placeholder",
+                { defaultValue: "e.g. Schaltschrank houses SIL-2 certified Safety PLC — physical access restricted to authorised personnel only" },
+              )}
               helperText={t(
                 "tabs.dfd.element_description.physicalboundary.fields.safetyRationale.helper",
                 {
@@ -720,7 +732,10 @@ export const PhysicalBoundaryDescriptionForm = React.memo<PhysicalBoundaryFormPr
             )}
             value={props.owner ?? ""}
             onCommit={(v) => form.handlePropertyChange("owner", v || undefined)}
-            placeholder="e.g. Facility Management, OT Team"
+            placeholder={t(
+              "tabs.dfd.element_description.physicalboundary.fields.owner.placeholder",
+              { defaultValue: "e.g. Facility Management, OT Team" },
+            )}
           />
 
           <TextField

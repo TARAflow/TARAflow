@@ -4,12 +4,98 @@
 
 import React from "react";
 import type { RiskDialogModel } from "./use-risk-dialog-model";
-import { Box, Typography, Chip, Stack, Divider, Tooltip, Alert, Paper, Checkbox, FormControlLabel, TextField } from "@mui/material";
+import { Box, Typography, Chip, Stack, Divider, Tooltip, Alert, Paper, Checkbox, FormControlLabel, TextField, Button, Collapse } from "@mui/material";
+import { ExpandLess as CollapseIcon, ExpandMore as ExpandIcon, Block as DismissedIcon } from "@mui/icons-material";
+import type { DismissedMarker } from "shared";
 import { isTreatmentToReview, offeredTreatments, treatmentFallbackLabel, treatmentI18nKey } from "../../models/risk-treatment-vocabulary";
 import { MoSCoWPriority, MOSCOW_PRIORITIES } from "../../models/risk-scale-types";
 import { MitigationScopeSelector } from "../mitigation-scope-selector";
 import { MitigationCoverageBadge } from "shared";
 import { mitigationSelectionKey } from "../../models/risk-mitigation-types";
+
+/** The "Not applicable" marker a proposal carries from the threat (FR-D5). */
+function dismissedOf(entry: object): DismissedMarker | undefined {
+  return "dismissed" in entry ? (entry.dismissed as DismissedMarker | undefined) : undefined;
+}
+
+/**
+ * Dismissal design §4 (FR-D5): proposals marked "Not applicable" on the
+ * threat are hidden and not selectable; this toggle shows them read-only
+ * with their reason.
+ */
+function DismissedProposals({
+  kind,
+  entries,
+  t,
+}: {
+  kind: "mitigation" | "verification";
+  entries: readonly { id?: string; text: string; dismissed: DismissedMarker }[];
+  t: RiskDialogModel["t"];
+}) {
+  const [open, setOpen] = React.useState(false);
+  if (entries.length === 0) return null;
+  return (
+    <Box sx={{ mt: 0.5 }} data-testid={`risk-dismissed-${kind}s`}>
+      <Button
+        size="small"
+        color="inherit"
+        onClick={() => setOpen(!open)}
+        startIcon={open ? <CollapseIcon fontSize="small" /> : <ExpandIcon fontSize="small" />}
+        data-testid={`risk-dismissed-${kind}s-toggle`}
+        sx={{ textTransform: "none", color: "text.secondary" }}
+      >
+        {t("tabs.risks.dialog.showDismissed", {
+          count: entries.length,
+          defaultValue: "Show not applicable ({{count}})",
+        })}
+      </Button>
+      <Collapse in={open} unmountOnExit>
+        <Stack spacing={0.5} sx={{ mt: 0.5 }}>
+          {entries.map((e) => (
+            <Paper
+              key={e.id}
+              variant="outlined"
+              sx={{ px: 1.5, py: 0.5, bgcolor: "grey.100" }}
+              data-testid={`risk-dismissed-${e.id}`}
+            >
+              <Typography variant="body2" color="text.secondary" sx={{ textDecoration: "line-through" }}>
+                {`${e.id}: ${e.text}`}
+              </Typography>
+              <Typography variant="caption" color="text.secondary">
+                {t("tabs.risks.dialog.dismissedReason", {
+                  reason: e.dismissed.reason,
+                  defaultValue: "Not applicable: {{reason}}",
+                })}
+              </Typography>
+            </Paper>
+          ))}
+        </Stack>
+      </Collapse>
+    </Box>
+  );
+}
+
+/** A selected proposal the threat marks "Not applicable" — kept selected, flagged (D1). */
+function SelectedButDismissed({ marker, t }: { marker: DismissedMarker; t: RiskDialogModel["t"] }) {
+  return (
+    <Tooltip
+      title={t("tabs.risks.dialog.selectedDismissedHint", {
+        reason: marker.reason,
+        defaultValue:
+          "Marked not applicable on the threat: {{reason}}. Deselect it here or restore the proposal in the threat dialog.",
+      })}
+    >
+      <Chip
+        icon={<DismissedIcon fontSize="small" />}
+        label={t("tabs.risks.dialog.selectedDismissed", { defaultValue: "not applicable on the threat" })}
+        size="small"
+        color="warning"
+        variant="outlined"
+        data-testid="risk-selected-dismissed"
+      />
+    </Tooltip>
+  );
+}
 
 export function RiskMitigationsTab({ m }: { m: RiskDialogModel }) {
   const { t, currentRisk, local, setLocal, vocabulary, resolvedVerifications, displayedMitigations, setScopeOverride, toggleVerification, mitigationCatalog, toggleMitigation, mitigationCoverage, isPerInteraction, isAccepted, passiveTreatment, extraSection, assumptions } = m;
@@ -18,6 +104,37 @@ export function RiskMitigationsTab({ m }: { m: RiskDialogModel }) {
   // at the assumption, but thought of when a measure is chosen.
   const reliesOn = (id: string | undefined) =>
     id ? (assumptions ?? []).filter((a) => a.mitigationIds?.includes(id)).map((a) => a.displayId) : [];
+  // Not applicable on the threat (FR-D5): hidden unless already selected —
+  // then it stays, flagged, until the analyst deselects it (D1).
+  const mitigationSelected = (entry: { id?: string; notes?: string }) =>
+    local.selectedMitigations.some((sel) => mitigationSelectionKey(sel) === mitigationSelectionKey(entry));
+  const shownMitigations = displayedMitigations.filter((x) => !dismissedOf(x) || mitigationSelected(x));
+  const hiddenMitigations = displayedMitigations.flatMap((x) => {
+    const d = dismissedOf(x);
+    return d && !mitigationSelected(x) ? [{ id: x.id, text: x.text, dismissed: d }] : [];
+  });
+  // A measure the DFD already implements (the setting from the last threat
+  // generation, or all its affected properties set) is shown ticked and
+  // locked — only measures still to be done are picked here (manual test
+  // 0.21, B4). Display only: it is not stored in the risk's selection, so no
+  // ticket, status or report line; counting it there is a 0.22 idea
+  // (roadmap R-16). A measure the analyst selected before stays editable.
+  const dfdImplementation = (entry: { id?: string; implementedBy?: { property: string; value: unknown } }): string | null => {
+    if (entry.implementedBy) return `${entry.implementedBy.property} = ${String(entry.implementedBy.value)}`;
+    const coverage = entry.id ? mitigationCoverage.get(entry.id) : undefined;
+    return coverage?.fullyImplemented
+      ? coverage.details.map((d: { property: string; currentValue: unknown }) => `${d.property} = ${String(d.currentValue)}`).join(", ")
+      : null;
+  };
+  const verificationKey = (v: { id?: string; notes?: string }) => v.id ?? v.notes ?? "";
+  const shownVerifications = resolvedVerifications.filter(
+    (v) => !v.dismissed || local.selectedVerifications.includes(verificationKey(v)),
+  );
+  const hiddenVerifications = resolvedVerifications.flatMap((v) =>
+    v.dismissed && !local.selectedVerifications.includes(verificationKey(v))
+      ? [{ id: v.id, text: v.text, dismissed: v.dismissed }]
+      : [],
+  );
   return (
     <Stack spacing={2.5}>
       {extraSection?.(currentRisk)}
@@ -178,8 +295,12 @@ export function RiskMitigationsTab({ m }: { m: RiskDialogModel }) {
             })}
           </Typography>
           <Stack spacing={0.5}>
-            {displayedMitigations.map((m) => {
+            {shownMitigations.map((m) => {
               const key = mitigationSelectionKey(m);
+              const selected = local.selectedMitigations.some(
+                (sel) => mitigationSelectionKey(sel) === key,
+              );
+              const dfdSetting = selected ? null : dfdImplementation(m);
               const isMandated =
                 "isMandated" in m && m.isMandated === true;
               const label = isMandated
@@ -198,16 +319,33 @@ export function RiskMitigationsTab({ m }: { m: RiskDialogModel }) {
                   }}
                 >
                   <FormControlLabel
-                    disabled={isAccepted}
+                    disabled={isAccepted || dfdSetting !== null}
                     control={
-                      <Checkbox
-                        size="small"
-                        checked={local.selectedMitigations.some(
-                          (sel) => mitigationSelectionKey(sel) === key,
-                        )}
-                        onChange={() => toggleMitigation(m)}
-                        disabled={isAccepted}
-                      />
+                      dfdSetting !== null ? (
+                        <Tooltip
+                          title={t("tabs.risks.dialog.implementedByDfd", {
+                            setting: dfdSetting,
+                            defaultValue:
+                              "Already implemented according to the DFD ({{setting}}) — nothing to select. If it does not apply, change the DFD.",
+                          })}
+                        >
+                          <span>
+                            <Checkbox
+                              size="small"
+                              checked
+                              disabled
+                              data-testid={`risk-mitigation-implemented-${m.id}`}
+                            />
+                          </span>
+                        </Tooltip>
+                      ) : (
+                        <Checkbox
+                          size="small"
+                          checked={selected}
+                          onChange={() => toggleMitigation(m)}
+                          disabled={isAccepted}
+                        />
+                      )
                     }
                     label={
                       <Box
@@ -235,7 +373,9 @@ export function RiskMitigationsTab({ m }: { m: RiskDialogModel }) {
                           coverage={
                             m.id ? mitigationCoverage.get(m.id) : undefined
                           }
+                          implementedBy={"implementedBy" in m ? m.implementedBy : undefined}
                         />
+                        {dismissedOf(m) && <SelectedButDismissed marker={dismissedOf(m)!} t={t} />}
                         {reliesOn(m.id).length > 0 && (
                           <Typography
                             variant="caption"
@@ -278,6 +418,7 @@ export function RiskMitigationsTab({ m }: { m: RiskDialogModel }) {
               );
             })}
           </Stack>
+          <DismissedProposals kind="mitigation" entries={hiddenMitigations} t={t} />
         </Box>
       )}
 
@@ -290,7 +431,7 @@ export function RiskMitigationsTab({ m }: { m: RiskDialogModel }) {
             })}
           </Typography>
           <Stack spacing={0.5}>
-            {resolvedVerifications.map((v) => {
+            {shownVerifications.map((v) => {
               const id = v.id ?? v.notes ?? "";
               const label = v.isCustom
                 ? `[custom] ${v.notes ?? ""}`
@@ -318,7 +459,10 @@ export function RiskMitigationsTab({ m }: { m: RiskDialogModel }) {
                       />
                     }
                     label={
-                      <Typography variant="body2">{label}</Typography>
+                      <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                        <Typography variant="body2">{label}</Typography>
+                        {v.dismissed && <SelectedButDismissed marker={v.dismissed} t={t} />}
+                      </Box>
                     }
                     sx={{ m: 0, width: "100%" }}
                   />
@@ -326,6 +470,7 @@ export function RiskMitigationsTab({ m }: { m: RiskDialogModel }) {
               );
             })}
           </Stack>
+          <DismissedProposals kind="verification" entries={hiddenVerifications} t={t} />
         </Box>
       )}
 

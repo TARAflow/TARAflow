@@ -200,7 +200,9 @@
       "context": {},
       "isCustom": false,
       "iec62443": ["cr-1.2", "cr-1.2-re1"],
-      "affectsProperties": [],
+      "affectsProperties": [
+        {"targetType": "Sensor", "property": "signalAuthentication", "expectedValue": "cryptographic", "confidence": "deterministic"}
+      ],
       "verifications": ["V-S-006", "V-S-007"]
     },
     {
@@ -209,7 +211,9 @@
       "context": {},
       "isCustom": false,
       "iec62443": ["cr-1.2-re1"],
-      "affectsProperties": [],
+      "affectsProperties": [
+        {"targetType": "Sensor", "property": "signalAuthentication", "expectedValue": "source_authenticated", "confidence": "heuristic"}
+      ],
       "verifications": ["V-S-006", "V-S-007"]
     },
     {
@@ -217,7 +221,9 @@
       "strideCategory": "S",
       "context": {},
       "isCustom": false,
-      "affectsProperties": [],
+      "affectsProperties": [
+        {"targetType": "Sensor", "property": "plausibilityCheck", "expectedValue": "range_rate", "confidence": "heuristic"}
+      ],
       "verifications": ["V-S-006", "V-S-007"]
     },
     {
@@ -226,7 +232,9 @@
       "context": {},
       "isCustom": false,
       "iec62443": ["cr-1.2"],
-      "affectsProperties": [],
+      "affectsProperties": [
+        {"targetType": "Actuator", "property": "commandAuthentication", "expectedValue": "cryptographic", "confidence": "deterministic"}
+      ],
       "verifications": ["V-S-008"]
     },
     {
@@ -243,7 +251,9 @@
       "strideCategory": "S",
       "context": {},
       "isCustom": false,
-      "affectsProperties": [],
+      "affectsProperties": [
+        {"targetType": "Actuator", "property": "feedbackVerification", "expectedValue": "closed_loop_independent", "confidence": "deterministic"}
+      ],
       "verifications": ["V-S-009"]
     },
     {

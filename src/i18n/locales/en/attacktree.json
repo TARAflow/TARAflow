@@ -4,6 +4,11 @@
       "title": "Attack Tree",
       "description": "Evaluate the likelihood of a threat with attack tree",
       "tab": {
+        "standaloneTrees": "Standalone Trees",
+        "treeCountChip": "{{n}} Trees",
+        "validChip": "Valid",
+        "errorCountChip": "{{n}} Errors",
+        "importFile": "Import attack tree file",
         "syncConfirmMessage": "Attack trees will be created for {{count}} missing security goals.",
         "noAttackTreesYet": "No Attack Trees yet",
         "clickSyncToCreateTreesForAllAsse": "Click 'Sync' to create trees for all assets",
@@ -39,6 +44,7 @@
         "deleteTreeGuardedMessage": "This tree has {{pathCount}} assessed path(s), which produced {{riskCount}} risk(s) in the Risk tab. Deleting the tree removes those decisions and risks. This cannot be undone."
       },
       "detail": {
+        "editorLine": "[Line {{line}}]",
         "editorView": "Editor",
         "tableView": "Table"
       },
@@ -73,6 +79,7 @@
         "relevance": "Relevance"
       },
       "toolbar": {
+        "assetsCoverage": "{{complete}}/{{total}} Assets",
         "overview": "Overview",
         "newAttackTree": "New Attack Tree",
         "syncFromAssets": "Sync from Assets",

@@ -137,6 +137,7 @@
           "open": "Im Hazard-Tab öffnen",
           "contributesTo": "Asset trägt zur Gefährdung bei",
           "endangers": "Gefährdung gefährdet Schutzziel",
+          "mitigates": "Asset mindert Gefährdung (Barriere)",
           "relevance": "Relevanz",
           "relevanceValue": {
             "direct": "direkt",
@@ -145,7 +146,28 @@
           },
           "severity": "Schwere",
           "systemRelevance": "Systemrelevanz",
-          "legend": "Raute: Gefährdung, eingefärbt nach der schlimmsten Schwere, mit der sie gefährdet · orange gestrichelt: Asset trägt zur Gefährdung bei (dicker: direkt) · orange durchgezogen: Gefährdung gefährdet, mit der Schwere"
+          "legend": "Raute: Gefährdung, eingefärbt nach der schlimmsten Schwere, mit der sie gefährdet · orange gestrichelt: Asset trägt zur Gefährdung bei (dicker: direkt) · orange durchgezogen: Gefährdung gefährdet, mit der Schwere · grün mit Balken (⊣): Asset mindert die Gefährdung (Sicherheitsfunktion oder Schutzeinrichtung; Bearbeiten: Asset auf eine Gefährdung ziehen)",
+          "role": "Rolle",
+          "roleValue": {
+            "preventive": "verhindernd",
+            "mitigative": "mindernd"
+          }
+        },
+        "barrier": {
+          "choose": "mindert (Barriere ⊣)",
+          "edgeLabel": "mindert",
+          "sentence": "{{asset}} mindert {{hazard}}",
+          "remove": "Barriere entfernen",
+          "elementNotAllowed": "Ein DFD-Element kann keine Gefährdung mindern — die Gefährdung mit einem Asset verknüpfen.",
+          "groupNotAllowed": "Nur ein Funktions-Asset (Sicherheitsfunktion), ein physisches oder ein Infrastruktur-Asset (Schutzeinrichtung) kann eine Gefährdung mindern ({{asset}} ist {{group}}).",
+          "exists": "{{asset}} mindert {{hazard}} bereits."
+        },
+        "safetyFunction": {
+          "only": "Nur Sicherheitsfunktionen",
+          "onlyTooltip": "Die Sicherheitsfunktionen mit den Assets, die sie ausführen, den Daten, von denen sie abhängen, den Gefährdungen, die sie mindern, und deren Schutzzielen",
+          "title": "Sicherheitsfunktion — mindert: {{hazards}}",
+          "titleWithId": "Sicherheitsfunktion {{ids}} — mindert: {{hazards}}",
+          "legend": "Grünes Schild: Sicherheitsfunktion — ein Funktions-Asset, das eine Gefährdung mindert (die ausführenden Assets und Daten sind mit ihm verknüpft)"
         }
       },
       "importErrors": {
@@ -300,7 +322,15 @@
         "label_property": {}
       },
       "descriptionView": {
-        "title": "DFD-Element-Beschreibungen"
+        "title": "DFD-Element-Beschreibungen",
+        "noSpecificForm": "Für {{type}} ist kein eigenes Formular verfügbar. Bitte ergänzen Sie das Formular oder verwenden Sie die allgemeine Beschreibung.",
+        "noElementSelected": "Kein Element ausgewählt. Klicken Sie auf ein Element im DFD oder wählen Sie es aus der Liste.",
+        "unknownElementType": "Unbekannter Elementtyp: {{type}}",
+        "noDescriptionForm": "Für diesen Elementtyp ist kein Beschreibungsformular verfügbar.",
+        "unnamedAsset": "Unbenanntes Asset",
+        "statsElements": "{{described}}/{{total}} Elemente",
+        "statsConnections": "{{described}}/{{total}} Verbindungen",
+        "statsAssets": "{{described}}/{{total}} Assets"
       },
       "detailsPanel": {
         "assetsTitle": "Asset-Liste",
@@ -325,7 +355,11 @@
         "system": "System",
         "process": "Prozess",
         "infrastructure": "Infrastruktur",
-        "human": "Menschen"
+        "human": "Menschen",
+        "function": "Funktion",
+        "physical": "Physisch",
+        "service": "Service",
+        "environment": "Umgebung"
       },
       "elementTypes": {
         "ExternalEntity": {
@@ -664,8 +698,23 @@
             "physicalHazardPotential": "Physisches Gefährdungspotenzial",
             "rationale": {
               "label": "Safety-Begründung",
-              "placeholder": "Erläutern, warum diese Beziehung sicherheitsrelevant ist…"
-            }
+              "placeholder": "Erläutern, warum diese Beziehung sicherheitsrelevant ist…",
+              "helperManual": "Erforderlich bei direkter Safety-Relevanz (IEC 62443-4-1)"
+            },
+            "relevanceOptions": {
+              "none": "Keine",
+              "indirect": "Indirekt — systemisch / kaskadierend",
+              "direct": "Direkt — steuert physische Aktion"
+            },
+            "physicalHazardPotentialOptions": {
+              "notSpecified": "Nicht angegeben",
+              "low": "Niedrig — minimales Risiko",
+              "medium": "Mittel — Konfiguration / systemisch",
+              "high": "Hoch — direkte Auswirkung auf Sicherheitsfunktion"
+            },
+            "protectionTarget": "Schutzziel (ISO 12100)",
+            "protectionTargetYes": "Ja",
+            "protectionTargetNo": "Nein"
           },
           "groupChange": {
             "title": "Asset-Gruppe ändern?",
@@ -681,14 +730,40 @@
               "name": "Asset-Name",
               "group": "Asset-Gruppe",
               "confirm": "Erstellen"
-            }
+            },
+            "noneInGroup": "Keine verfügbaren Assets in dieser Gruppe"
           },
           "degradationMode": {
             "label": "Abhängigkeitsmodus",
             "description": "Fallback-Beschreibung (erforderlich)",
             "placeholder": "z.B. Lokaler Cache für 24h verfügbar, dann Ausfall",
-            "required": "Erforderlich für Auditpfad (IEC 62443-4-1)"
-          }
+            "required": "Erforderlich für Auditpfad (IEC 62443-4-1)",
+            "total": "Totalausfall",
+            "totalHint": "Volle Weitergabe der Kritikalität",
+            "degraded": "Eingeschränkter Betrieb",
+            "degradedHint": "Läuft mit reduzierter Funktion weiter",
+            "fallback": "Fallback: {{description}}"
+          },
+          "groupLabel": {
+            "data": "Daten-Asset",
+            "function": "Funktions-Asset",
+            "system": "System-Asset",
+            "infrastructure": "Infrastruktur-Asset",
+            "process": "Prozess-Asset",
+            "physical": "Physisches Asset",
+            "service": "Service-Asset",
+            "human": "Personen-Asset",
+            "environment": "Umgebungs-Asset"
+          },
+          "isAnExclusiveDisabled": "Deaktiviert — is_an ist exklusiv",
+          "qualifierRequired": "Qualifier erforderlich",
+          "qualifierRequiredInline": "Qualifier erforderlich",
+          "safetyChipTooltip": "Safety: {{relevance}}",
+          "qualifier": {
+            "label": "Qualifier"
+          },
+          "a2aFrom": "Von",
+          "unnamedAsset": "Unbenannt"
         },
         "assetRollup": {
           "info": "Dieser Multiprozess ist zerlegt: Er hält die Assets seiner Teile. Bearbeiten Sie die Relationen an den Teilen.",
@@ -994,6 +1069,7 @@
             "authenticatorStorage": {
               "label": "Authenticator-Speicherung",
               "options": {
+                "none": "Keiner — speichert keinen Authenticator (prüft z. B. anderswo ausgestellte Tokens)",
                 "software_only": "Software (extrahierbar)",
                 "tpm": "TPM (Trusted Platform Module)",
                 "secure_element": "Secure Element (ATECC608 etc.)",
@@ -1158,7 +1234,8 @@
                 "helperManual": "Manuelle Überschreibung — Begründung für Auditpfad erforderlich"
               }
             }
-          }
+          },
+          "embeddedRunsAsTooltip": "Nicht anwendbar — Embedded-/Bare-Metal-Prozesse haben keinen OS-Benutzerkontext"
         },
         "multiprocess": {
           "fields": {
@@ -1330,6 +1407,7 @@
             "authenticatorStorage": {
               "label": "Authenticator-Speicherung",
               "options": {
+                "none": "Keiner — speichert keinen Authenticator (prüft z. B. anderswo ausgestellte Tokens)",
                 "system_software": "System-Software (extrahierbar)",
                 "software_only": "Nur Software",
                 "tpm": "TPM (Trusted Platform Module)",
@@ -1720,6 +1798,42 @@
             "title": "Dieser Datenfluss überquert eine Trust Boundary!",
             "hint": "Hohes Risiko für: Manipulation, Informationspreisgabe, Denial of Service"
           },
+          "physicalCoupling": {
+            "section": "Physische Kopplung",
+            "medium": {
+              "label": "Medium",
+              "helper": "Physisch: Über diesen Fluss erfasst der Sensor die Umgebung oder wirkt der Aktor auf sie. Threats ergeben sich aus dem physischen Angriff auf die Kopplung; Cyber-Threats und die Protokollfelder entfallen.",
+              "options": {
+                "logical": "Logisch (Daten, Signal)",
+                "physical": "Physisch (Reiz, Stellwirkung)"
+              }
+            },
+            "couplingMode": {
+              "label": "Kopplungsart",
+              "options": {
+                "passive_stimulus": "Passiver Reiz (Umgebung sendet, Sensor empfängt)",
+                "active_reflection": "Aktive Reflexion (Radar, LiDAR, Ultraschall)",
+                "emission": "Emission (Laser, Funksender, Lautsprecher)",
+                "actuation": "Stellwirkung (Motor, Ventil, Heizung)"
+              }
+            },
+            "injectability": {
+              "label": "Einkopplung eines Reizes",
+              "options": {
+                "none": "Nicht möglich",
+                "difficult": "Schwierig",
+                "feasible": "Machbar"
+              }
+            },
+            "controllability": {
+              "label": "Kontrolle der Umgebung",
+              "options": {
+                "controlled": "Kontrolliert (der Betreiber kontrolliert die Umgebung)",
+                "partially_controlled": "Teilweise kontrolliert",
+                "uncontrolled": "Unkontrolliert (jeder kann sie beeinflussen)"
+              }
+            }
+          },
           "fields": {
             "refines": {
               "label": "Verfeinert",
@@ -1737,7 +1851,8 @@
             "excludeFromThreatGenRationale": {
               "label": "Ausschlussbegründung (IEC 62443-4-1-Auditpfad)",
               "placeholder": "z.B. Internes Sensor-Polling im vertrauenswürdigen Safety-Bereich, kein externer Zugriffspfad vorhanden",
-              "error": "Begründung für IEC 62443-4-1-Auditpfad erforderlich"
+              "error": "Begründung für IEC 62443-4-1-Auditpfad erforderlich",
+              "helper": "Erforderlich für die Nachvollziehbarkeit nach IEC 62443-4-1"
             },
             "protocol_groups": {
               "it": "IT / Netzwerk",
@@ -2213,7 +2328,8 @@
           },
           "warnings": {
             "classification_no_encryption": "Als GEHEIM/EINGESCHRÄNKT klassifizierte Daten ohne Verschlüsselung im Ruhezustand — hohes Informationspreisgabe-Risiko",
-            "safety_no_integrity": "Safety-relevante Daten ohne Integritätsschutz — Manipulationsbedrohung (EN 50742)"
+            "safety_no_integrity": "Safety-relevante Daten ohne Integritätsschutz — Manipulationsbedrohung (EN 50742)",
+            "volatile_store": "Flüchtiger Speicher (Cache / Queue) — Verschlüsselung, Integritäts- und Löschkontrollen sind nicht anwendbar. Daten werden nicht persistiert."
           }
         },
         "trustboundary": {
@@ -2295,7 +2411,19 @@
             "securityAssumptions": {
               "label": "Sicherheitsannahmen",
               "placeholder": "z.B. Innen ist vertrauenswürdig, aussen ist feindlich",
-              "helper": "Was nehmen Sie über jede Seite dieser Grenze an?"
+              "helper": "Was nehmen Sie über jede Seite dieser Grenze an?",
+              "typePlaceholders": {
+                "network": "Das externe Netzwerk ist nicht vertrauenswürdig. Jeder ein- und ausgehende Verkehr erfordert Authentifizierung und Verschlüsselung.",
+                "cloud": "Der Cloud-Perimeter ist öffentlich. IAM-Richtlinien und Verschlüsselung sind Pflicht.",
+                "privilege": "Die Zone mit niedrigeren Rechten kann keine Verbindungen zur Zone mit höheren Rechten aufbauen.",
+                "device": "Gerätegrenze. Externe Schnittstellen erfordern Authentifizierung.",
+                "platform": "Vom OS-Hersteller kontrollierte Komponente (z.B. Browser-Broker des mobilen OS, Keychain/Keystore). Die Sicherheit beruht auf Plattformgarantien, nicht auf eigenem Code.",
+                "organization": "Organisationsgrenze. Vertragliche Kontrollen gelten.",
+                "legal": "Regulatorische Grenze. Compliance-Kontrollen gelten.",
+                "peripheral": "Grenze zwischen MCU und externem Chip. Das Busprotokoll hat keine Authentifizierung.",
+                "boot": "Grenze zwischen Bootloader und Anwendung. Secure-Boot-Kette wird durchgesetzt.",
+                "debug": "Grenze der Debug-Schnittstelle. Muss in der Produktion gesperrt oder deaktiviert sein."
+              }
             },
             "assumptionIds": {
               "label": "Annahmen (Item Definition)",
@@ -2418,6 +2546,19 @@
                 "active": "Aktive Manipulationserkennung: Spannungsimpuls, Temperatur oder Netz."
               }
             },
+            "sideChannelProtection": {
+              "label": "Seitenkanal-Schutz",
+              "options": {
+                "none": "Keiner",
+                "basic": "Basis",
+                "certified": "Zertifiziert"
+              },
+              "tooltips": {
+                "none": "Keine Gegenmassnahmen gegen Leistungs-, EM- oder Timing-Analyse.",
+                "basic": "Gegenmassnahmen des Herstellers ohne Evaluierung — allgemeine Seitenkanal-Härtung des Chips. Markiert die allgemeine Gegenmassnahme als umgesetzt; Kryptografie mit konstanter Laufzeit ist eine Eigenschaft der Firmware und wird nicht markiert. Die Seitenkanal-Bedrohungen bleiben.",
+                "certified": "Gegen Seitenkanal-Angriffe evaluiert (z. B. CC AVA_VAN.5, FIPS 140-3 Physical Security, PSA Certified Level 3, SESIP), einschliesslich der Krypto-Bibliothek des Herstellers — üblich bei einem zertifizierten Secure Element oder MCU. Markiert Leistungs- und EM-Analyse sowie Kryptografie mit konstanter Laufzeit als umgesetzt; die eigene Firmware und Verguss auf der Platine deckt die Zertifizierung nicht ab. Die Bedrohungen bleiben als Restrisiko mit der Zertifizierung als Nachweis."
+              }
+            },
             "supplyChainTrust": {
               "label": "Lieferketten-Vertrauen",
               "options": {
@@ -2431,10 +2572,20 @@
             },
             "safetyRationale": {
               "label": "Safety-Begründung",
-              "helper": "Erforderlich für EN 50742 / MVO 2027 Dokumentation"
+              "helper": "Erforderlich für EN 50742 / MVO 2027 Dokumentation",
+              "placeholder": "z.B. SIL-2-zertifizierter Mikrocontroller, der die Not-Halt-Funktion steuert"
             },
             "notes": {
-              "label": "Notizen"
+              "label": "Notizen",
+              "placeholder": "Wählen Sie einen Chiptyp für kontextspezifische Hinweise.",
+              "typePlaceholders": {
+                "mcu": "Die MCU ist annahmegemäss erst nach dem Öffnen des Gehäuses physisch zugänglich. JTAG/SWD muss vor der Serienfreigabe gesperrt sein.",
+                "som": "Das SOM ist ein Fremdmodul. Das Vertrauen in die Lieferkette muss geprüft werden. Die Debug-Schnittstelle muss in der Produktion gesperrt sein.",
+                "fpga": "Der FPGA-Bitstream muss verschlüsselt sein, um Auslesen und IP-Diebstahl zu verhindern. JTAG-Boundary-Scan sollte in der Produktion deaktiviert sein.",
+                "se": "Das Secure Element bietet hardwaregestützte Schlüsselspeicherung. Schlüssel sind konstruktionsbedingt nicht extrahierbar. Prüfen Sie, dass das Bauteil echt ist und von einem autorisierten Distributor stammt.",
+                "hsm": "Das HSM bietet die höchste Hardware-Vertrauenswürdigkeit. Physische Manipulationsreaktion aktiv. Prüfen Sie die Zertifizierung (FIPS 140-2 oder CC EAL4+).",
+                "dsp": "Bedrohungsprofil des DSP ähnlich wie bei einer MCU. Prüfen Sie, dass die Debug-Schnittstelle gesperrt und die Firmware integritätsgeschützt ist."
+              }
             },
             "description": {
               "label": "Beschreibung"
@@ -2557,21 +2708,33 @@
             },
             "requiresToolAccess": {
               "label": "Werkzeugzugang zum Öffnen erforderlich (Schraubenzieher, Inbusschlüssel)",
-              "options": { "ja": "Ja", "no": "Nein" }
+              "options": { "yes": "Ja", "no": "Nein" }
             },
             "safetyRelevant": {
               "label": "Schützt Safety-relevante Hardware oder Funktionen",
-              "options": { "ja": "Ja", "no": "Nein" }
+              "options": { "yes": "Ja", "no": "Nein" }
             },
             "safetyRationale": {
               "label": "Safety-Begründung",
-              "helper": "Erforderlich für EN 50742 / MVO 2027 Dokumentation"
+              "helper": "Erforderlich für EN 50742 / MVO 2027 Dokumentation",
+              "placeholder": "z.B. Schaltschrank enthält SIL-2-zertifizierte Sicherheits-SPS — physischer Zugang nur für autorisiertes Personal"
             },
             "owner": {
-              "label": "Verantwortlicher"
+              "label": "Verantwortlicher",
+              "placeholder": "z.B. Facility Management, OT-Team"
             },
             "notes": {
-              "label": "Sicherheitsannahmen / Notizen"
+              "label": "Sicherheitsannahmen / Notizen",
+              "placeholder": "Wählen Sie einen Grenztyp für kontextspezifische Sicherheitshinweise.",
+              "typePlaceholders": {
+                "device_enclosure": "Das Gerätegehäuse muss vor dem Einsatz verschlossen sein. Prüfen Sie, dass im Gehäuse keine zugänglichen Debug-Ports (JTAG/UART/SWD) offen bleiben. Erwägen Sie ein Manipulationssiegel auf den Schrauben.",
+                "cabinet": "Der Schaltschrank muss ausserhalb von Wartungsfenstern jederzeit verschlossen sein. Ein Verfahren zur Schlüsselverwaltung ist erforderlich. Prüfen Sie, dass keine USB-Ports oder Steckplätze für Wechselmedien zugänglich sind.",
+                "room": "Ein Zutrittsprotokoll ist erforderlich. Badge-Zutritt muss rollenbasiert eingeschränkt sein. Kameraüberwachung des Zugangs empfohlen. Prüfen Sie das Risiko von Tailgating.",
+                "building": "Zutrittskontrolle am Perimeter erforderlich. Ein Besuchermanagement muss eingerichtet sein. Lieferungen in gesicherte Bereiche müssen begleitet werden.",
+                "vehicle": "Der Zugang zum Fahrzeug muss kontrolliert werden, wenn es aktive Geräte enthält. Prüfen Sie die Unversehrtheit des Gehäuses vor dem Einsatz im Feld. Erwägen Sie GPS-Ortung zur Diebstahlerkennung.",
+                "tamper_zone": "Die Manipulationszone muss vor jedem Wartungsfenster auf Unversehrtheit geprüft werden. Ein Durchbruch von Verguss oder Schutzgitter muss eine Vorfallsreaktion auslösen. Prüfen Sie, dass die Zeroize-Reaktion funktioniert.",
+                "custom": "Dokumentieren Sie Zutrittskontrolle, Manipulationsschutz und Überwachungsmassnahmen. Bewerten Sie das Exposure Level anhand der Erreichbarkeit für Angreifer im Einsatzkontext."
+              }
             },
             "description": {
               "label": "Beschreibung"
@@ -2593,11 +2756,11 @@
             },
             "debugInterfaceAccessible": {
               "label": "Debug-/Programmierport physisch zugänglich (JTAG, SWD, UART)",
-              "options": { "ja": "Ja", "no": "Nein" }
+              "options": { "yes": "Ja", "no": "Nein" }
             },
             "removableMediaAccessible": {
               "label": "Wechselmedien physisch zugänglich (USB, SD-Karte)",
-              "options": { "ja": "Ja", "no": "Nein" }
+              "options": { "yes": "Ja", "no": "Nein" }
             }
           }
         },
@@ -2916,13 +3079,9 @@
           "categoryDetailsGuidance": "Zusätzliche Details spezifisch für diesen Asset-Typ. Optional aber hilfreich.",
           "dataType": "Datentyp",
           "lifecycle": "Lebenszyklus",
-          "exposure": "Exposition",
           "physicalAccess": "Physischer Zugriff möglich",
-          "location": "Standort",
           "automated": "Automatisiert",
           "changeFrequency": "Änderungshäufigkeit",
-          "role": "Rolle",
-          "securityRelevant": "Sicherheitsrelevant (hat Zugriff auf kritische Systeme)",
           "advanced": "Erweitert / Optional",
           "advancedGuidance": "Optionale Felder zur Verfeinerung. Für die erste Analyse nicht erforderlich.",
           "owner": "Verantwortlicher",
@@ -2947,21 +3106,76 @@
             "confirm": "Bestätigen",
             "cancel": "Abbrechen"
           },
-          "isSafetyFunction": "Safety-Funktion (ISO 12100 / IEC 61508)",
           "externalRef": "Externe Safety-Referenz (z.B. SF-001)",
           "externalRefHint": "ID aus begleitendem Safety-Analysedokument",
-          "domain": "Domäne / Regulatorischer Kontext",
           "isValidatedProcess": "Formal validierter / zertifizierter Prozess",
           "validationRationale": "Validierungsbegründung (erforderlich)",
-          "isUnique": "Einzigartig / unersetzbar (Kunstwerk, Prototyp, Einzelstück)",
-          "portability": "Portabilität",
-          "serviceType": "Dienstart",
           "responsibility": "Verantwortungsmodell",
-          "isProtectionTarget": "Schutzziel nach ISO 12100 / EN 50742 (gefährdete Person)",
           "isPhysicalBarrier": "Physische Schutzbarriere (Schutzgitter, Gehäuse, Zaun)",
-          "environmentalHazard": "Umweltgefährdung",
           "notReferenced": "Dieses Asset wird noch von keinem DFD-Element referenziert.",
-          "safetyDerivedHint": "Safety-Relevanz und Schwere werden aus den Safety-Annotationen und Hazard Items dieses Assets abgeleitet (Asset-Tabelle: Safety Impact)."
+          "safetyDerivedHint": "Safety-Relevanz und Schwere werden aus den Safety-Annotationen und Hazard Items dieses Assets abgeleitet (Asset-Tabelle: Safety Impact).",
+          "lifecycleOptions": {
+            "transient": "Flüchtig (im Speicher)",
+            "stored": "Gespeichert (persistent)",
+            "archived": "Archiviert (langfristig)"
+          },
+          "changeFrequencyOptions": {
+            "rarely": "Selten",
+            "regular": "Regelmäßig",
+            "frequent": "Häufig"
+          },
+          "responsibilityOptions": {
+            "owner": "Eigentümer — volle technische Kontrolle",
+            "shared": "Geteilt — z. B. eigene App-Sicherheit, Betriebssystem beim Anbieter",
+            "thirdParty": "Drittanbieter — vollständig extern (CRA Art. 13)"
+          },
+          "regulatoryReferencePlaceholder": "z. B. IEC 61508 SIL-2, ISO 13485 §7.5, GMP Annex 11",
+          "validationRationalePlaceholder": "z. B. SIL-2-Validierung nach IEC 61508, Abnahmeprotokoll liegt vor",
+          "responsibilityScopePlaceholder": "z. B. Eigen: App-Sicherheit, Datenverschlüsselung. Anbieter: OS-Härtung, physische Sicherheit",
+          "providerNamePlaceholder": "z. B. AWS, Siemens MindSphere, SAP",
+          "slaReferencePlaceholder": "z. B. Vertrag #2024-OT-042, SLA v2.1",
+          "groupExamples": {
+            "data": "NC-Programm, Sicherheitsparameter, Zugangsdaten",
+            "function": "Not-Halt, Bremsensteuerung, Authentifizierungsfunktion",
+            "system": "CNC-Steuerung, Sicherheits-SPS, SCADA-Server",
+            "infrastructure": "Netzwerk-Switch, trennende Schutzeinrichtung, Gehäuse",
+            "process": "Firmware-Update, Inbetriebnahme, SOP",
+            "physical": "Hydraulischer Aktor, Werkzeug, Prototyp",
+            "service": "OTA-Update-Dienst, Cloud-Backend, LDAP",
+            "human": "Bediener, Instandhalter, Administrator"
+          },
+          "safetyAnnotations": "Safety-Annotationen",
+          "automationLevel": "Automatisierungsgrad",
+          "automationLevelOptions": {
+            "manual": "Manuell — von Menschen bedient",
+            "partly_automated": "Teilautomatisiert — Mensch im Regelkreis",
+            "fully_automated": "Vollautomatisiert — ohne menschlichen Eingriff"
+          }
+        },
+        "optionGroups": {
+          "securityChips": "Sicherheitschips",
+          "inProcessModule": "In-Process-Modul",
+          "embeddedRtos": "Embedded / RTOS",
+          "embeddedSpecific": "Embedded-spezifisch",
+          "embeddedOt": "Embedded / OT",
+          "itCloud": "IT / Cloud",
+          "linux": "Linux",
+          "windows": "Windows",
+          "mobile": "Mobil",
+          "iec62443SecurityLevel": "IEC 62443 Security Level",
+          "iec61508Sil": "IEC 61508 / SIL",
+          "other": "Sonstige",
+          "embeddedStorage": "Embedded-Speicher",
+          "directAccessMemory": "Direkt zugreifbarer Speicher"
+        },
+        "securityControls": {
+          "ownership": {
+            "title": "Angewandte Sicherheitskontrollen",
+            "appliedVia": "Angewandt über Massnahme",
+            "setManually": "Manuell vom Analysten gesetzt",
+            "suggested": "Vorgeschlagen",
+            "manual": "Manuell"
+          }
         }
       },
       "pageTabs": {
@@ -3102,7 +3316,9 @@
           "apply": "Übernehmen",
           "open": "Zuordnen…",
           "hint": "{{count}} eingefügte Zelle(n) sehen wie Kopien vorhandener Elemente aus."
-        }
+        },
+        "copyAria": "Kopie {{id}}",
+        "newAria": "neu {{id}}"
       },
       "notifications": {
         "title": "{{count}} Meldung(en)",
@@ -3130,7 +3346,31 @@
           "label": "Drift",
           "reverted": "Eigenschaft wurde nach dem Anwenden zurückgesetzt",
           "applied": "Angewendet {{date}}"
-        }
+        },
+        "driftCount": "{{n}} Drift",
+        "conflictCount": "{{n}} Konflikt",
+        "moreMitigations": "{{label}} +{{extra}} weitere"
+      },
+      "assetAssignment": {
+        "title": "Assets verwalten",
+        "elementLabel": "Element:",
+        "unknownType": "unbekannt",
+        "notAssignableBefore": "Elementen vom Typ",
+        "notAssignableAfter": "können keine Assets zugewiesen werden.",
+        "searchPlaceholder": "Assets suchen...",
+        "assigned": "Zugewiesen:",
+        "modified": "Geändert",
+        "noMatch": "Keine Assets entsprechen Ihrer Suche",
+        "noAssets": "Keine Assets verfügbar",
+        "noDescription": "Keine Beschreibung",
+        "group": "Gruppe",
+        "relation": "Beziehung",
+        "cancel": "Abbrechen",
+        "save": "Speichern ({{assigned}})"
+      },
+      "richText": {
+        "formatting": "Textformatierung",
+        "placeholder": "{{label}} eingeben..."
       }
     }
   },
@@ -3166,11 +3406,7 @@
     "assetMissingName": "Asset \"{{name}}\" hat keinen Namen gesetzt",
     "assetMissingDataType": "Asset \"{{name}}\" hat keinen Datentyp gesetzt — beim Asset erfasst; von keiner Berechnung verwendet, noch nicht im Report",
     "assetMissingLifecycle": "Asset \"{{name}}\" hat keinen Lebenszyklus gesetzt — Kontext für die Bewertung der Angriffsmachbarkeit; noch nicht automatisch ausgewertet und nicht im Report",
-    "assetMissingExposure": "Asset \"{{name}}\" hat keine Exposition gesetzt — beim Asset erfasst; ausgewertet wird das Expositionsniveau der Datenflüsse",
-    "assetMissingPhysicalAccess": "Asset \"{{name}}\" hat keine physische Zugangskontrolle gesetzt — beim Asset erfasst; ausgewertet wird die der physischen Grenze",
-    "assetMissingServiceType": "Asset \"{{name}}\" hat keinen Diensttyp gesetzt — beim Asset erfasst; von keiner Berechnung verwendet, noch nicht im Report",
     "assetMissingResponsibility": "Asset \"{{name}}\" hat keine Verantwortung gesetzt — Kontext (Dritte, Lieferkette); noch nicht automatisch ausgewertet und nicht im Report",
-    "assetMissingRole": "Asset \"{{name}}\" hat keine Rolle gesetzt — beim Asset erfasst; ausgewertet wird der Typ der externen Entität",
     "assetMissingAutomationLevel": "Asset \"{{name}}\" hat kein Automatisierungsniveau gesetzt — Kontext für die Bewertung der Angriffsmachbarkeit; noch nicht automatisch ausgewertet und nicht im Report",
     "physicalBoundaryInvalidConnection": "Physische Grenze ist nicht verbindbar — stattdessen Schnittstellen-Element am Grenzrand verwenden",
     "safetyZoneCrossingWithoutInterface": "{{name}} kreuzt die EN-50742-Safety-Zone ohne Interface — das passierte Interface zeichnen, sein Exposure Level ist, was EN 50742 bewertet",
@@ -3364,6 +3600,11 @@
           "indirect": "Nähe / Sensor",
           "remote": "Remote (vernetztes Bauteil)"
         }
+      },
+      "a2a": {
+        "readOnly": "Asset-Beziehungen können im DFD-Tab bearbeitet werden.",
+        "stepOrderHelper": "Laufende Nummer für Angriffspfad- / Ablaufanalyse",
+        "rationalePlaceholder": "Warum besteht diese Beziehung?"
       }
     }
   }

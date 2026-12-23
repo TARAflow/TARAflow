@@ -115,6 +115,9 @@ export interface ThreatTabProps {
 
 // ==================== COMPONENT ====================
 
+/** Browser-storage key prefix (+ ":<project id>") for the method the Threats tab shows. */
+export const THREATS_TAB_METHOD_KEY = "threats-tab-method";
+
 export const ThreatsTab: React.FC<ThreatTabProps> = ({
   project,
   dfdContext,
@@ -137,9 +140,21 @@ export const ThreatsTab: React.FC<ThreatTabProps> = ({
     [project.info?.tags],
   );
 
+  // The method the tab shows is a view choice, per project and viewer: kept in
+  // the browser storage, never written to the file by the switch (user
+  // 2026-12-23). The file value (set by generation) is the default.
+  const methodKey = `${THREATS_TAB_METHOD_KEY}:${project.id}`;
   const [activeMethod, setActiveMethod] = useState<StrideMethod>(() => {
-    const initial =
-      project.threats?.configuration?.activeMethod ?? "per-element";
+    let viewed: string | null = null;
+    try {
+      viewed = localStorage.getItem(methodKey);
+    } catch {
+      // no storage
+    }
+    const initial: StrideMethod =
+      viewed === "per-element" || viewed === "per-interaction"
+        ? viewed
+        : project.threats?.configuration?.activeMethod ?? "per-element";
     // A legacy/imported project may carry a now-disabled method — fall back to
     // per-element for display (view-only; no write forced here).
     return disabledMethods.includes(initial) ? "per-element" : initial;
@@ -318,12 +333,17 @@ export const ThreatsTab: React.FC<ThreatTabProps> = ({
     threatData,
   });
 
+  // Follow the file value only when it changes (e.g. a generation of the other
+  // method) — not on mount, where the viewer's remembered choice wins.
+  const fileMethod = project.threats?.configuration?.activeMethod;
+  const fileMethodRef = useRef(fileMethod);
   useEffect(() => {
-    const method = project.threats?.configuration?.activeMethod;
-    if (method && method !== activeMethod) {
-      setActiveMethod(method);
+    if (fileMethodRef.current === fileMethod) return;
+    fileMethodRef.current = fileMethod;
+    if (fileMethod && fileMethod !== activeMethod && !disabledMethods.includes(fileMethod)) {
+      setActiveMethod(fileMethod);
     }
-  }, [project.threats?.configuration?.activeMethod]);
+  }, [fileMethod]);
 
   // Reset showSyncWarning whenever the sync status flips back to out-of-sync.
   // Without this, a dismissed banner never reappears after a new DFD change.
@@ -338,15 +358,13 @@ export const ThreatsTab: React.FC<ThreatTabProps> = ({
   const handleMethodChange = useCallback(
     (method: StrideMethod) => {
       setActiveMethod(method);
-      handleUpdate({
-        ...threatData,
-        configuration: {
-          ...threatData.configuration, // nicht "configuration" aus useMemo verwenden
-          activeMethod: method,
-        },
-      });
+      try {
+        localStorage.setItem(methodKey, method);
+      } catch {
+        // storage unavailable: the choice holds for this session only
+      }
     },
-    [threatData, handleUpdate],
+    [methodKey],
   );
 
   const handleGenerateConfirm = useCallback(async () => {
@@ -689,7 +707,7 @@ export const ThreatsTab: React.FC<ThreatTabProps> = ({
       }),
       clickable: true,
     }));
-    if (hasDrift(drift)) {
+    if (drift.obsolete.length > 0 || drift.addedCount > 0) {
       rows.push({
         id: "threat-drift",
         severity: "info",
@@ -697,6 +715,19 @@ export const ThreatsTab: React.FC<ThreatTabProps> = ({
           obsolete: drift.obsolete.length,
           added: drift.addedCount,
           defaultValue: "Generation rules changed: {{obsolete}} stored threat(s) would no longer be generated, {{added}} would be added",
+        }),
+        clickable: true,
+      });
+    }
+    // Same key, another template / endpoint / boundary (manual test 0.21, B2):
+    // nothing to keep or remove — a regeneration updates them.
+    if (drift.changed.length > 0) {
+      rows.push({
+        id: "threat-drift-changed",
+        severity: "info",
+        text: t("tabs.threats.notifications.driftChanged", {
+          count: drift.changed.length,
+          defaultValue: "Model changed: a regeneration would update {{count}} threat(s) — relevance and notes are kept, they are marked for review",
         }),
         clickable: true,
       });
@@ -724,7 +755,7 @@ export const ThreatsTab: React.FC<ThreatTabProps> = ({
         setShowDriftDialog(true);
         return;
       }
-      if (id === "threat-catalog") {
+      if (id === "threat-catalog" || id === "threat-drift-changed") {
         openGenerateConfirm();
         return;
       }
@@ -739,7 +770,7 @@ export const ThreatsTab: React.FC<ThreatTabProps> = ({
   // A new drift (different counts) or catalogue state re-shows a dismissed banner.
   useEffect(() => {
     if (hasDrift(drift) || catalog) setShowDriftWarning(true);
-  }, [drift.obsolete.length, drift.addedCount, catalog?.stored, catalog?.current]);
+  }, [drift.obsolete.length, drift.addedCount, drift.changed.length, catalog?.stored, catalog?.current]);
 
   const handleDriftApply = useCallback(
     (keepIds: Set<string>, removeIds: Set<string>) => {
@@ -1026,6 +1057,7 @@ export const ThreatsTab: React.FC<ThreatTabProps> = ({
               dfdData={project.dfd ?? null}
               onSave={handleSaveThreat}
               onClose={handleCloseThreatDialog}
+              riskAttachments={project.riskAttachments}
               {...(project.en50742RelevantAnchorIds ? { en50742RelevantAnchorIds: project.en50742RelevantAnchorIds } : {})}
               isoMode={
                 regulationPresetFromTags(

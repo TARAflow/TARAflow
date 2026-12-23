@@ -111,9 +111,16 @@ const FAKE_GRAPH = { builtBy: "buildDfdGraph", nodes: [], edges: [] };
 const buildSpy = vi.fn().mockReturnValue(FAKE_GRAPH);
 vi.mock("features/dfd", () => ({
   // ensureProjectGraph builds through the one graph entry point (leveled
-  // DFD Phase 2c), which picks the single- or multi-page path itself.
+  // DFD Phase 2c), which picks the single- or multi-page path itself — since
+  // 0.21 the variant that also returns the records with the derived values
+  // (graph builder design G4).
   // Arrow, called lazily: vi.mock is hoisted above the buildSpy declaration.
   buildDfdGraph: (...args: unknown[]) => buildSpy(...args),
+  buildDfdGraphWithRecords: (source: { elements: unknown[]; connections: unknown[] }) => ({
+    graph: buildSpy(source),
+    elements: source.elements,
+    connections: source.connections,
+  }),
 }));
 
 vi.mock("app/utils/commit-asset-sync", () => ({

@@ -76,7 +76,7 @@ export const RiskScorePanel = ({
     <Box sx={{ width: "100%" }}>
       <Stack direction="row" spacing={1.5}>
         {renderBox(
-          "Likelihood",
+          t("tabs.risks.dialog.likelihood", { defaultValue: "Likelihood" }),
           likelihood,
           scaleLabel(
             "likelihood",
@@ -86,14 +86,14 @@ export const RiskScorePanel = ({
         )}
 
         {renderBox(
-          "Impact",
+          t("tabs.risks.dialog.impact", { defaultValue: "Impact" }),
           impact,
           scaleLabel("impact", getFactorLabel(impact, configuration.scale)),
           3,
         )}
 
         {renderBox(
-          "Risk Score",
+          t("tabs.risks.dialog.riskScore", { defaultValue: "Risk Score" }),
           risk,
           scaleLabel("impact", getRiskLabel(risk, configuration)),
           4,

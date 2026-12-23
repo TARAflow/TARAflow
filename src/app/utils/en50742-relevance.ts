@@ -10,7 +10,8 @@
 //          every flow that crosses its border (in either direction) is
 //          relevant, and so is every interface such a flow passes;
 //   path   without a safety zone: the interfaces and flows on a path to a
-//          safety function (an asset with a physical impact) — the search of
+//          safety function (safety-functions.ts: a function asset with a
+//          `mitigates` edge, or the S6 fallback on the physical impact) — the search of
 //          CM-12b (safety-function-paths.ts);
 //   none   neither a zone nor a safety function — nothing is relevant (the
 //          rows and risks that need it stay unknown, never met).
@@ -46,7 +47,7 @@ export interface En50742RelevanceInput {
   zoneIds: readonly string[];
   /** Flow id → the trust boundaries its source and its target lie in. */
   boundariesOf: (flowId: string) => { from: readonly string[]; to: readonly string[] } | undefined;
-  /** Safety functions: assets with a physical impact and their DFD elements. */
+  /** Safety functions (selectSafetyFunctions) and their DFD elements. */
   safetyFunctions: readonly { id: string; linkedIds: readonly string[] }[];
   /** The path search of CM-12b (flows, interfaces, one-way stops, containment). */
   paths: SafetyPathInput;

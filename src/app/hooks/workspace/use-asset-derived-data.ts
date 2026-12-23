@@ -13,11 +13,12 @@ import {
   EMPTY_PROJECT_TAGS,
   type AssetDataReference,
 } from "shared";
-import type { ThreatRiskAttachment } from "features/threats";
 import type { Project } from "../../models/project-types";
 import { buildAssetHazardLinks } from "../../utils/build-asset-hazard-links";
 import { buildAssetDataReference } from "../../utils/build-asset-data-reference";
 import { buildThreatGoalLinks } from "../../utils/build-threat-goal-links";
+import { buildBarrierCandidates } from "../../utils/barrier-candidates";
+import { buildRiskAttachments } from "../../utils/risk-attachments";
 import { withComponentThreats } from "../../utils/component-threats";
 
 export function useAssetDerivedData(activeProject: Project | undefined) {
@@ -42,6 +43,8 @@ export function useAssetDerivedData(activeProject: Project | undefined) {
               displayId: a.displayId,
               name: a.name,
               assetGroup: a.assetGroup,
+              // the SF-ID of a safety function for the asset graph's marker (barrier design step 6)
+              ...(a.properties?.externalRefs?.length ? { properties: { externalRefs: a.properties.externalRefs } } : {}),
             })),
             relations: assetStore.relations ?? [],
           }
@@ -56,13 +59,7 @@ export function useAssetDerivedData(activeProject: Project | undefined) {
   // Risk work per threat id — lets the Threats tab warn before an action
   // would drop a threat that carries a risk assessment.
   const risks = activeProject?.risks?.risks;
-  const riskAttachments = useMemo(() => {
-    const out: Record<string, ThreatRiskAttachment> = {};
-    for (const r of risks ?? []) {
-      out[r.threatId] = { mitigationCount: r.selectedMitigations?.length ?? 0 };
-    }
-    return out;
-  }, [risks]);
+  const riskAttachments = useMemo(() => buildRiskAttachments(risks), [risks]);
 
   // Threats → linked assets, for the threat ↔ goal cross-checks of the asset
   // tab. Same generators and link rule as the risk register.
@@ -93,10 +90,15 @@ export function useAssetDerivedData(activeProject: Project | undefined) {
 
   const impactScale = assetStore?.configuration?.impactScale;
   const impactCriteria = assetStore?.configuration?.impactCriteria;
+  const assetRelations = assetStore?.relations;
   const assetDataRef = useMemo((): AssetDataReference | undefined => {
     if (!assets || assets.length === 0) return undefined;
-    return buildAssetDataReference(assets, hazardRef, impactScale ?? "4-level", impactCriteria);
-  }, [assets, impactScale, impactCriteria, hazardRef]);
+    return buildAssetDataReference(assets, hazardRef, impactScale ?? "4-level", impactCriteria, assetRelations);
+  }, [assets, impactScale, impactCriteria, hazardRef, assetRelations]);
 
-  return { graphHazards, graphRegistry, hazardRef, riskAttachments, threatGoalLinks, assetDataRef };
+  // The function assets and their SF-IDs for the Hazard tab's barrier
+  // proposals from the imported "Safety function" column (barrier design S7 (b)).
+  const barrierCandidates = useMemo(() => buildBarrierCandidates(assetStore?.assets), [assetStore]);
+
+  return { graphHazards, graphRegistry, hazardRef, riskAttachments, threatGoalLinks, assetDataRef, barrierCandidates };
 }

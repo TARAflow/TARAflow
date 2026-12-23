@@ -848,6 +848,31 @@ export const AssetDialog: React.FC<AssetDialogProps> = ({
                     size="small"
                   />
                 </Grid>
+                {/* Notes (manual test 0.21: the conversion keeps retired
+                    values and the safety-function task as lines here — the
+                    dialog showed no notes, so they were invisible) */}
+                <Grid item xs={12}>
+                  <TextField
+                    label={t("tabs.assets.dialog.notes", { defaultValue: "Notes" })}
+                    value={editedAsset.properties?.notes ?? ""}
+                    onChange={(e) =>
+                      setEditedAsset({
+                        ...editedAsset,
+                        properties: {
+                          ...editedAsset.properties,
+                          notes: e.target.value,
+                        },
+                      })
+                    }
+                    disabled={!!editedAsset.importedFrom}
+                    inputProps={{ "data-testid": "asset-notes" }}
+                    fullWidth
+                    multiline
+                    minRows={2}
+                    maxRows={8}
+                    size="small"
+                  />
+                </Grid>
               </Grid>
             </Box>
 
@@ -996,6 +1021,19 @@ export const AssetDialog: React.FC<AssetDialogProps> = ({
                   />
                 )}
               </Stack>
+              {/* Provenance of a hazard-chain value (cause or barrier, FR-S2) */}
+              {!isPhysicalManual &&
+                editedAsset.physicalImpactSource === "hazard" &&
+                editedAsset.physicalImpactRationale && (
+                  <Typography
+                    variant="caption"
+                    color="text.secondary"
+                    display="block"
+                    data-testid="physical-impact-provenance"
+                  >
+                    {editedAsset.physicalImpactRationale}
+                  </Typography>
+                )}
             </Box>
 
             {/* Overall Impact — compact summary bar above factors */}
@@ -1357,16 +1395,24 @@ export const AssetDialog: React.FC<AssetDialogProps> = ({
                           </em>
                         </MenuItem>
                         <MenuItem value="<3m (low)">
-                          &lt;3 months — low
+                          {t("tabs.assets.dialog.leadTimeOption.lt3m", {
+                            defaultValue: "<3 months — low",
+                          })}
                         </MenuItem>
                         <MenuItem value="3-6m (medium)">
-                          3–6 months — medium
+                          {t("tabs.assets.dialog.leadTimeOption.m3to6", {
+                            defaultValue: "3–6 months — medium",
+                          })}
                         </MenuItem>
                         <MenuItem value="6-12m (high)">
-                          6–12 months — high
+                          {t("tabs.assets.dialog.leadTimeOption.m6to12", {
+                            defaultValue: "6–12 months — high",
+                          })}
                         </MenuItem>
                         <MenuItem value=">12m (critical)">
-                          &gt;12 months — critical
+                          {t("tabs.assets.dialog.leadTimeOption.gt12m", {
+                            defaultValue: ">12 months — critical",
+                          })}
                         </MenuItem>
                       </Select>
                     </FormControl>
@@ -1406,9 +1452,21 @@ export const AssetDialog: React.FC<AssetDialogProps> = ({
                             })}
                           </em>
                         </MenuItem>
-                        <MenuItem value="multi_vendor">Multi-vendor</MenuItem>
-                        <MenuItem value="limited">Limited suppliers</MenuItem>
-                        <MenuItem value="single_source">Single source</MenuItem>
+                        <MenuItem value="multi_vendor">
+                          {t("tabs.assets.dialog.vendorOption.multiVendor", {
+                            defaultValue: "Multi-vendor",
+                          })}
+                        </MenuItem>
+                        <MenuItem value="limited">
+                          {t("tabs.assets.dialog.vendorOption.limited", {
+                            defaultValue: "Limited suppliers",
+                          })}
+                        </MenuItem>
+                        <MenuItem value="single_source">
+                          {t("tabs.assets.dialog.vendorOption.singleSource", {
+                            defaultValue: "Single source",
+                          })}
+                        </MenuItem>
                       </Select>
                     </FormControl>
                   </Grid>
@@ -1447,11 +1505,21 @@ export const AssetDialog: React.FC<AssetDialogProps> = ({
                             })}
                           </em>
                         </MenuItem>
-                        <MenuItem value="on_site">On-site spare</MenuItem>
-                        <MenuItem value="supplier">
-                          Orderable from supplier
+                        <MenuItem value="on_site">
+                          {t("tabs.assets.dialog.spareOption.onSite", {
+                            defaultValue: "On-site spare",
+                          })}
                         </MenuItem>
-                        <MenuItem value="none">No spare available</MenuItem>
+                        <MenuItem value="supplier">
+                          {t("tabs.assets.dialog.spareOption.supplier", {
+                            defaultValue: "Orderable from supplier",
+                          })}
+                        </MenuItem>
+                        <MenuItem value="none">
+                          {t("tabs.assets.dialog.spareOption.none", {
+                            defaultValue: "No spare available",
+                          })}
+                        </MenuItem>
                       </Select>
                     </FormControl>
                   </Grid>
@@ -1476,7 +1544,9 @@ export const AssetDialog: React.FC<AssetDialogProps> = ({
                           },
                         }))
                       }
-                      placeholder="e.g. 18–24 months, ASML allocation queue"
+                      placeholder={t("tabs.assets.dialog.hvaLeadTimeNotePlaceholder", {
+                        defaultValue: "e.g. 18–24 months, ASML allocation queue",
+                      })}
                     />
                   </Grid>
 

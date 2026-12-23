@@ -59,6 +59,7 @@ import type {
   GitProvider,
   AuthMethod,
   RoundName,
+  SigningFormat,
 } from "../models/audit-types";
 
 import {
@@ -71,7 +72,9 @@ import {
 import {
   readGitDerivedInfo,
   deriveAuditConfigFromGit,
+  gitSigningKeyFor,
   type GitConfigReader,
+  type GitDerivedInfo,
 } from "../services/derive-audit-config";
 
 // ==================== PROPS ====================
@@ -138,6 +141,8 @@ export const AuditConfigDialog: React.FC<AuditConfigDialogProps> = ({
   const [newPrincipal, setNewPrincipal] = useState("");
   const [newPubkey, setNewPubkey] = useState("");
   const [newMaintainer, setNewMaintainer] = useState(false);
+  /** What the repository's git config says about signing (0.21 item 38). */
+  const [gitSigning, setGitSigning] = useState<GitDerivedInfo["signing"]>(undefined);
 
   // ==================== SIGNERS ====================
 
@@ -171,6 +176,7 @@ export const AuditConfigDialog: React.FC<AuditConfigDialogProps> = ({
 
     setError(null);
     setPatToken("");
+    setGitSigning(undefined);
 
     // Always start on General when opening the dialog.
     setActiveTab(0);
@@ -194,6 +200,7 @@ export const AuditConfigDialog: React.FC<AuditConfigDialogProps> = ({
       const info = await readGitDerivedInfo({ raw });
 
       if (!cancelled) {
+        setGitSigning(info.signing);
         setLocalConfig((prev) => deriveAuditConfigFromGit(prev, info));
       }
     })();
@@ -202,6 +209,16 @@ export const AuditConfigDialog: React.FC<AuditConfigDialogProps> = ({
       cancelled = true;
     };
   }, [open, config, gitService, signingRequired]);
+
+  /** "From the repository's git config" when the field shows git's key. */
+  const fromGitHint = (format: SigningFormat, value: string | undefined): string | undefined => {
+    const fromGit = gitSigningKeyFor(gitSigning, format);
+    return fromGit && value === fromGit
+      ? t("audit.config.signingKeyFromGit", {
+          defaultValue: "From the repository's git config (user.signingkey) — git signs with it.",
+        })
+      : undefined;
+  };
 
   // ==================== HANDLERS ====================
 
@@ -212,7 +229,11 @@ export const AuditConfigDialog: React.FC<AuditConfigDialogProps> = ({
     try {
       // Validate configuration
       if (!localConfig.author.name || !localConfig.author.email) {
-        throw new Error("Author name and email are required");
+        throw new Error(
+          t("audit.config.authorRequired", {
+            defaultValue: "Author name and email are required",
+          }),
+        );
       }
 
       // Save PAT if provided
@@ -228,7 +249,11 @@ export const AuditConfigDialog: React.FC<AuditConfigDialogProps> = ({
       onClose();
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "Failed to save configuration",
+        err instanceof Error
+          ? err.message
+          : t("audit.errors.saveConfigFailed", {
+              defaultValue: "Failed to save configuration",
+            }),
       );
     } finally {
       setIsSaving(false);
@@ -275,16 +300,20 @@ export const AuditConfigDialog: React.FC<AuditConfigDialogProps> = ({
     if (!api?.pickFile) return;
 
     const res = await api.pickFile({
-      title: "Select SSH signing key",
+      title: t("audit.config.pickSigningKeyTitle", {
+        defaultValue: "Select SSH signing key",
+      }),
       defaultPath: "~/.ssh",
-      buttonLabel: "Select",
+      buttonLabel: t("audit.config.pickButton", { defaultValue: "Select" }),
       filters: [
         {
-          name: "SSH public keys",
+          name: t("audit.config.filterSshPublicKeys", {
+            defaultValue: "SSH public keys",
+          }),
           extensions: ["pub"],
         },
         {
-          name: "All files",
+          name: t("audit.config.filterAllFiles", { defaultValue: "All files" }),
           extensions: ["*"],
         },
       ],
@@ -332,12 +361,14 @@ export const AuditConfigDialog: React.FC<AuditConfigDialogProps> = ({
     if (!api?.pickFile) return;
 
     const res = await api.pickFile({
-      title: "Select SSH key",
+      title: t("audit.config.pickAuthKeyTitle", {
+        defaultValue: "Select SSH key",
+      }),
       defaultPath: "~/.ssh",
-      buttonLabel: "Select",
+      buttonLabel: t("audit.config.pickButton", { defaultValue: "Select" }),
       filters: [
         {
-          name: "All files",
+          name: t("audit.config.filterAllFiles", { defaultValue: "All files" }),
           extensions: ["*"],
         },
       ],
@@ -364,16 +395,20 @@ export const AuditConfigDialog: React.FC<AuditConfigDialogProps> = ({
     if (!api?.pickFile || !api?.readText) return;
 
     const picked = await api.pickFile({
-      title: "Select signer public key (.pub)",
+      title: t("audit.config.pickSignerPubkeyTitle", {
+        defaultValue: "Select signer public key (.pub)",
+      }),
       defaultPath: "~/.ssh",
-      buttonLabel: "Select",
+      buttonLabel: t("audit.config.pickButton", { defaultValue: "Select" }),
       filters: [
         {
-          name: "SSH public keys",
+          name: t("audit.config.filterSshPublicKeys", {
+            defaultValue: "SSH public keys",
+          }),
           extensions: ["pub"],
         },
         {
-          name: "All files",
+          name: t("audit.config.filterAllFiles", { defaultValue: "All files" }),
           extensions: ["*"],
         },
       ],
@@ -433,56 +468,59 @@ export const AuditConfigDialog: React.FC<AuditConfigDialogProps> = ({
         })}
       </DialogTitle>
 
-      <DialogContent
+      {/* ==================== TABS ==================== */}
+      {/* Outside DialogContent: the tab bar stays, only the content below
+          scrolls (manual test 0.21 F1). */}
+
+      <Box
         sx={{
-          height: 520,
-          overflowY: "auto",
+          borderBottom: 1,
+          borderColor: "divider",
+          px: 3,
         }}
       >
-        {/* ==================== TABS ==================== */}
+        <Tabs value={activeTab} onChange={(_, value) => setActiveTab(value)}>
+          <Tab
+            label={t("audit.config.tabs.general", {
+              defaultValue: "General",
+            })}
+          />
 
-        <Box
-          sx={{
-            borderBottom: 1,
-            borderColor: "divider",
-            mb: 2,
-          }}
-        >
-          <Tabs value={activeTab} onChange={(_, value) => setActiveTab(value)}>
+          <Tab
+            label={t("audit.config.tabs.auth", {
+              defaultValue: "Authentication",
+            })}
+          />
+
+          <Tab
+            label={t("audit.config.tabs.rounds", {
+              defaultValue: "Round Names",
+            })}
+          />
+
+          <Tab
+            label={t("audit.config.tabs.signing", {
+              defaultValue: "Signing",
+            })}
+          />
+
+          {localConfig.signing?.enabled && (
             <Tab
-              label={t("audit.config.tabs.general", {
-                defaultValue: "General",
+              label={t("audit.config.tabs.protection", {
+                defaultValue: "Protection",
               })}
             />
+          )}
+        </Tabs>
+      </Box>
 
-            <Tab
-              label={t("audit.config.tabs.auth", {
-                defaultValue: "Authentication",
-              })}
-            />
-
-            <Tab
-              label={t("audit.config.tabs.rounds", {
-                defaultValue: "Round Names",
-              })}
-            />
-
-            <Tab
-              label={t("audit.config.tabs.signing", {
-                defaultValue: "Signing",
-              })}
-            />
-
-            {localConfig.signing?.enabled && (
-              <Tab
-                label={t("audit.config.tabs.protection", {
-                  defaultValue: "Protection",
-                })}
-              />
-            )}
-          </Tabs>
-        </Box>
-
+      <DialogContent
+        sx={{
+          height: 472,
+          overflowY: "auto",
+          pt: "16px !important",
+        }}
+      >
         {/* ==================== ERROR ==================== */}
 
         {error && (
@@ -1006,7 +1044,7 @@ export const AuditConfigDialog: React.FC<AuditConfigDialogProps> = ({
                     <FormControlLabel
                       value="ssh"
                       control={<Radio />}
-                      label="SSH (recommended)"
+                      label={`SSH ${t("audit.config.recommended", { defaultValue: "(recommended)" })}`}
                     />
 
                     <FormControlLabel
@@ -1042,6 +1080,9 @@ export const AuditConfigDialog: React.FC<AuditConfigDialogProps> = ({
                         }))
                       }
                       placeholder="~/.ssh/taraflow_signing.pub"
+                      helperText={fromGitHint("ssh", localConfig.signing?.sshSigningKeyPath)}
+                      FormHelperTextProps={{ "data-testid": "signing-key-from-git" } as object}
+                      inputProps={{ "data-testid": "ssh-signing-key-path" }}
                       size="small"
                       fullWidth
                     />
@@ -1076,6 +1117,9 @@ export const AuditConfigDialog: React.FC<AuditConfigDialogProps> = ({
                       }))
                     }
                     placeholder="ABCD1234"
+                    helperText={fromGitHint("gpg", localConfig.signing?.keyId)}
+                    FormHelperTextProps={{ "data-testid": "signing-key-from-git" } as object}
+                    inputProps={{ "data-testid": "gpg-signing-key-id" }}
                     size="small"
                     fullWidth
                   />
@@ -1211,7 +1255,9 @@ export const AuditConfigDialog: React.FC<AuditConfigDialogProps> = ({
 
                             <IconButton
                               edge="end"
-                              aria-label="remove signer"
+                              aria-label={t("audit.config.signers.remove", {
+                                defaultValue: "remove signer",
+                              })}
                               disabled={signers.loading || !repoRoot}
                               onClick={() =>
                                 signers.removeSigner(

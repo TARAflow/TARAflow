@@ -41,3 +41,29 @@ describe("PhaseDiffViewer — category of a DFD change", () => {
     expect(screen.queryAllByTestId(/change-category-/)).toHaveLength(2);
   });
 });
+
+// 0.21 item 39: an internal id says nothing to the analyst — the ID column
+// stays empty, the name carries the id the analyst knows.
+describe("PhaseDiffViewer — internal ids", () => {
+  it("no uuid in the ID column; an analyst's id stays", () => {
+    const uuid = "R-fded5d2a-1b2c-4d5e-8f90-123456789abc";
+    render(
+      <PhaseDiffViewer
+        changes={[
+          {
+            phase: "risks",
+            phaseLabel: "Risks",
+            changeCount: 2,
+            changes: [
+              { type: "modified", id: uuid, internalId: true, name: "R-P1-T-1 (T)", description: "Risk modified" },
+              { type: "modified", id: "DF-9", name: "pull debug commands", description: "DFD element modified" },
+            ],
+          },
+        ]}
+      />,
+    );
+    expect(document.body.textContent).not.toContain(uuid);
+    expect(screen.getByText("R-P1-T-1 (T)")).toBeTruthy();
+    expect(screen.getByText("DF-9")).toBeTruthy();
+  });
+});

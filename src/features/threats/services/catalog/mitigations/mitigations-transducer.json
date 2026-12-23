@@ -1,0 +1,251 @@
+{
+  "version": "1.0.0",
+  "description": "Sensor / actuator mitigations (M-TD-*), transducer-threat-catalogue-design.md §8.1: physical signal injection, active sensors, saturation, firmware and calibration, diagnostic read-out, indication, safe state. M-TD-D-002 has no property effect: any defined safe state counts, set per actuator class — the implemented-controls mapper marks it.",
+  "mitigations": [
+    {
+      "id": "M-TD-T-001",
+      "strideCategory": "T",
+      "context": {},
+      "attackVectors": [
+        "physical"
+      ],
+      "isCustom": false,
+      "affectsProperties": [],
+      "verifications": [
+        "V-TD-T-001"
+      ]
+    },
+    {
+      "id": "M-TD-T-002",
+      "strideCategory": "T",
+      "context": {},
+      "attackVectors": [
+        "physical"
+      ],
+      "isCustom": false,
+      "affectsProperties": [
+        {
+          "targetType": "Sensor",
+          "property": "sensingExposure",
+          "expectedValue": "shielded",
+          "confidence": "heuristic"
+        }
+      ],
+      "verifications": [
+        "V-TD-T-001"
+      ]
+    },
+    {
+      "id": "M-TD-T-003",
+      "strideCategory": "T",
+      "context": {},
+      "attackVectors": [
+        "physical"
+      ],
+      "isCustom": false,
+      "iec62443": [
+        "cr-3.4"
+      ],
+      "affectsProperties": [],
+      "verifications": [
+        "V-TD-T-001"
+      ]
+    },
+    {
+      "id": "M-TD-T-004",
+      "strideCategory": "T",
+      "context": {},
+      "attackVectors": [
+        "physical"
+      ],
+      "isCustom": false,
+      "affectsProperties": [
+        {
+          "targetType": "Sensor",
+          "property": "redundancy",
+          "expectedValue": "diverse",
+          "confidence": "deterministic"
+        }
+      ],
+      "verifications": [
+        "V-TD-T-003"
+      ]
+    },
+    {
+      "id": "M-TD-T-005",
+      "strideCategory": "T",
+      "context": {},
+      "attackVectors": [
+        "physical"
+      ],
+      "isCustom": false,
+      "iec62443": [
+        "cr-3.5"
+      ],
+      "affectsProperties": [
+        {
+          "targetType": "Sensor",
+          "property": "plausibilityCheck",
+          "expectedValue": "model_based",
+          "confidence": "deterministic"
+        }
+      ],
+      "verifications": [
+        "V-TD-T-004"
+      ]
+    },
+    {
+      "id": "M-TD-T-006",
+      "strideCategory": "T",
+      "context": {},
+      "attackVectors": [
+        "physical"
+      ],
+      "isCustom": false,
+      "affectsProperties": [],
+      "verifications": [
+        "V-TD-T-005"
+      ]
+    },
+    {
+      "id": "M-TD-S-001",
+      "strideCategory": "S",
+      "context": {},
+      "attackVectors": [
+        "physical"
+      ],
+      "isCustom": false,
+      "affectsProperties": [],
+      "verifications": [
+        "V-TD-S-001"
+      ]
+    },
+    {
+      "id": "M-TD-D-001",
+      "strideCategory": "D",
+      "context": {},
+      "attackVectors": [
+        "physical"
+      ],
+      "isCustom": false,
+      "iec62443": [
+        "cr-3.4"
+      ],
+      "affectsProperties": [
+        {
+          "targetType": "Sensor",
+          "property": "lossDetection",
+          "expectedValue": "detected_degraded",
+          "confidence": "heuristic"
+        }
+      ],
+      "verifications": [
+        "V-TD-D-001"
+      ]
+    },
+    {
+      "id": "M-TD-T-007",
+      "strideCategory": "T",
+      "context": {},
+      "attackVectors": [
+        "network",
+        "local"
+      ],
+      "isCustom": false,
+      "iec62443": [
+        "cr-3.4",
+        "cr-3.14"
+      ],
+      "affectsProperties": [],
+      "verifications": [
+        "V-TD-T-006"
+      ]
+    },
+    {
+      "id": "M-TD-T-008",
+      "strideCategory": "T",
+      "context": {},
+      "attackVectors": [
+        "network",
+        "local"
+      ],
+      "isCustom": false,
+      "iec62443": [
+        "cr-2.1",
+        "cr-3.1"
+      ],
+      "affectsProperties": [],
+      "verifications": [
+        "V-TD-T-007"
+      ]
+    },
+    {
+      "id": "M-TD-I-001",
+      "strideCategory": "I",
+      "context": {},
+      "attackVectors": [
+        "network",
+        "local"
+      ],
+      "isCustom": false,
+      "iec62443": [
+        "cr-2.1",
+        "cr-4.1-transit"
+      ],
+      "affectsProperties": [],
+      "verifications": [
+        "V-TD-I-001"
+      ]
+    },
+    {
+      "id": "M-TD-T-011",
+      "strideCategory": "T",
+      "context": {},
+      "attackVectors": [
+        "network",
+        "local"
+      ],
+      "isCustom": false,
+      "affectsProperties": [],
+      "verifications": [
+        "V-TD-T-009"
+      ]
+    },
+    {
+      "id": "M-TD-D-002",
+      "strideCategory": "D",
+      "context": {},
+      "attackVectors": [
+        "physical"
+      ],
+      "isCustom": false,
+      "iec62443": [
+        "cr-3.6"
+      ],
+      "affectsProperties": [],
+      "verifications": [
+        "V-TD-D-002"
+      ]
+    },
+    {
+      "id": "M-TD-D-003",
+      "strideCategory": "D",
+      "context": {},
+      "attackVectors": [
+        "physical"
+      ],
+      "isCustom": false,
+      "affectsProperties": [
+        {
+          "targetType": "Actuator",
+          "property": "hardwareInterlock",
+          "expectedValue": "independent",
+          "confidence": "heuristic"
+        }
+      ],
+      "verifications": [
+        "V-TD-T-008"
+      ]
+    }
+  ]
+}

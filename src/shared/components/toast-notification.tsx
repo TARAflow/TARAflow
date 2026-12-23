@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { X, CheckCircle, AlertCircle, Info, AlertTriangle } from 'lucide-react';
 
 // ==================== TOAST NOTIFICATION ====================
@@ -18,6 +19,7 @@ export const Toast: React.FC<ToastProps> = ({
   duration = 3000,
   onClose,
 }) => {
+  const { t } = useTranslation();
   useEffect(() => {
     if (duration > 0) {
       const timer = setTimeout(() => {
@@ -63,7 +65,9 @@ export const Toast: React.FC<ToastProps> = ({
       <button
         onClick={onClose}
         className="hover:opacity-70 transition-opacity"
-        aria-label="Close notification"
+        aria-label={t("common.closeNotification", {
+          defaultValue: "Close notification",
+        })}
       >
         <X className="w-4 h-4" />
       </button>

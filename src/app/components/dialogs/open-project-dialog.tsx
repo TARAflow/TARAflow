@@ -1,5 +1,5 @@
 import React, { useState, useRef } from "react";
-import { Search, FolderOpen, Upload } from "lucide-react";
+import { Search, FolderOpen, FileInput } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { ProjectMetadata } from "../../models/project-types";
 import { Button } from "shared";
@@ -107,7 +107,12 @@ export const OpenProjectDialog: React.FC<OpenProjectDialogProps> = ({
       }
     } catch (error: any) {
       console.error("Failed to load file:", error);
-      alert(`Failed to load project file: ${error.message}`);
+      alert(
+        t("dialogs.openProject.loadFailed", {
+          error: error.message,
+          defaultValue: "Failed to load project file: {{error}}",
+        }),
+      );
     }
   };
 
@@ -140,7 +145,9 @@ export const OpenProjectDialog: React.FC<OpenProjectDialogProps> = ({
             {!isElectron && onImportFile && (
               <>
                 <input
-                  aria-label="Upload project file"
+                  aria-label={t("dialogs.openProject.uploadFile", {
+                    defaultValue: "Upload project file",
+                  })}
                   ref={fileInputRef}
                   type="file"
                   accept=".tara.json,.json"
@@ -152,7 +159,7 @@ export const OpenProjectDialog: React.FC<OpenProjectDialogProps> = ({
                   onClick={handleUploadClick}
                   className="flex items-center gap-2"
                 >
-                  <Upload className="w-4 h-4" />
+                  <FileInput className="w-4 h-4" />
                   {t("dialogs.openProject.uploadFile", {
                     defaultValue: "Upload File...",
                   })}

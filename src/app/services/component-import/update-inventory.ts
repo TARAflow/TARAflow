@@ -23,7 +23,7 @@
 // removes the entry. Nothing is stored for unchanged decisions (review
 // 2026-11-09). Pure.
 
-import { isContributesTo, type ComponentInstance } from "shared";
+import { hazardRelationAssetId, type ComponentInstance } from "shared";
 import { canonicalStringify } from "shared/utils/tcs-canonical";
 import { fnv1aHex12 } from "shared/utils/fnv1a";
 import { buildThreatId } from "features/attacktree";
@@ -275,12 +275,12 @@ export const DECISION_KINDS: Record<DecisionKind, DecisionRule> = {
     orphaned: "drop",
   },
   hazardLink: {
-    // hazard ↔ asset links live in hazards.relations (contributes_to: asset → hazard;
-    // endangers: hazard → asset) — review of patch 57: a cast had read a field
+    // hazard ↔ asset links live in hazards.relations (contributes_to, mitigates:
+    // asset → hazard; endangers: hazard → asset — read through hazardRelationAssetId) — review of patch 57: a cast had read a field
     // that only the import format has (affectedAssets), so nothing was found
     decided: (m, i, s) => {
       const ids = new Map(s.assets.map((a) => [instanceAssetId(i.id, a.id), a.id]));
-      const linked = (m.hazards?.relations ?? []).map((r) => (isContributesTo(r) ? r.from : r.to));
+      const linked = (m.hazards?.relations ?? []).map(hazardRelationAssetId);
       return [...new Set(linked.map((id) => ids.get(id)).filter((x): x is string => !!x))];
     },
     basis: (s, id) => (assetOf(s, id) ? EXISTS : undefined),

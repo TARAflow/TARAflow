@@ -21,8 +21,8 @@ import {
   ExpandMore as ExpandMoreIcon,
   ExpandLess as ExpandLessIcon,
   Warning as WarningIcon,
-  Download as ExportIcon,
-  Upload as ImportIcon,
+  Output as ExportIcon,
+  ExitToApp as ImportIcon,
   DeleteSweep as DeleteAllIcon,
   GridView as PerElementIcon,
   AccountTree as PerInteractionIcon,
@@ -282,6 +282,13 @@ export const ThreatToolbar = React.memo<ThreatToolbarProps>(
           </IconButton>
         </Tooltip>
 
+        {/* Import */}
+        <Tooltip title={t("common.import", { defaultValue: "Import" })}>
+          <IconButton onClick={onImport} size="small">
+            <ImportIcon />
+          </IconButton>
+        </Tooltip>
+
         {/* Export */}
         <Tooltip title={t("common.export", { defaultValue: "Export" })}>
           <span>
@@ -289,13 +296,6 @@ export const ThreatToolbar = React.memo<ThreatToolbarProps>(
               <ExportIcon />
             </IconButton>
           </span>
-        </Tooltip>
-
-        {/* Import */}
-        <Tooltip title={t("common.import", { defaultValue: "Import" })}>
-          <IconButton onClick={onImport} size="small">
-            <ImportIcon />
-          </IconButton>
         </Tooltip>
 
         {/* Filters Toggle */}

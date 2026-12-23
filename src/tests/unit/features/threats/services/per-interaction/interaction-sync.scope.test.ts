@@ -23,6 +23,13 @@ describe("isInteractionFlowInScope", () => {
   it("exception: a flow terminating at a ChipBoundary", () => {
     expect(isInteractionFlowInScope(null, null, "ChipBoundary")).toBe(true);
   });
+  it("F5: a sensor or actuator at either end outside every boundary — per element covers it too", () => {
+    expect(isInteractionFlowInScope(null, null, "Actuator", "Sensor")).toBe(true);
+    expect(isInteractionFlowInScope(null, null, "ExternalEntity", "Sensor")).toBe(true);
+    expect(isInteractionFlowInScope(null, null, "Actuator", "ExternalEntity")).toBe(true);
+    // not (yet) for processes / data stores — transducer design §12
+    expect(isInteractionFlowInScope(null, null, "Process", "ExternalEntity")).toBe(false);
+  });
 });
 
 describe("checkSyncStatus ignores out-of-scope flows", () => {

@@ -166,6 +166,36 @@ describe("buildDocCompliance", () => {
     const smoke = en.srsl!.safetyFunctions.find((s) => s.name === "smoke meas data")!;
     expect(smoke.srsl).toBeUndefined(); // the fixture's risks carry no SRSL
     expect(smoke.interfaces.some((n) => n.startsWith("IF-7"))).toBe(true);
+    // no function asset mitigates a hazard: the S6 fallback, said in the report
+    expect(en.srsl!.derivedFromPhysicalImpact).toBe(true);
+    expect(smoke.mitigates).toBeUndefined();
+  });
+
+  it("EN 50742 A (FR-S8, barrier step 9): per safety function its SF-ID, mitigated hazards and implementing assets", () => {
+    const p: Any = smokeDetector(["EN 50742 A"]);
+    const fire = p.hazards.hazards.find((h: Any) => h.externalRef === "00.19");
+    const alarm = p.assets.assets.find((a: Any) => a.name === "alarm trigger");
+    const system = p.assets.assets.find((a: Any) => a.name === "Test");
+    const config = p.assets.assets.find((a: Any) => a.name === "alarm configuration");
+    alarm.properties = { ...alarm.properties, externalRefs: [{ id: "SF-01", standard: "ISO 13849" }] };
+    p.assets.assets.push({ ...alarm, id: "PH-1", displayId: "PH-1", name: "Siren", assetGroup: "physical", properties: {} });
+    p.assets.relations = [
+      { id: "r1", sourceAssetId: alarm.id, targetAssetId: "PH-1", relationType: "implemented_by" },
+      { id: "r2", sourceAssetId: system.id, targetAssetId: alarm.id, relationType: "implements" },
+      { id: "r3", sourceAssetId: config.id, targetAssetId: alarm.id, relationType: "configures" },
+    ];
+    p.hazards.relations = [...p.hazards.relations, { type: "mitigates", from: alarm.id, to: fire.id }];
+    const [en] = buildDocCompliance(p)!;
+    expect(en.srsl!.derivedFromPhysicalImpact).toBeUndefined();
+    expect(en.srsl!.safetyFunctions).toEqual([
+      {
+        name: "alarm trigger",
+        interfaces: [],
+        sfIds: ["SF-01"],
+        mitigates: ["00.19 Gefährdung durch Feuer und Explosionen"],
+        implementedBy: ["PH-1 Siren", "SY-001 Test"],
+      },
+    ]);
   });
 
   it("classic edition: device rows wait for a confirmed category (K-C1)", () => {

@@ -10,7 +10,7 @@ remain in `taraflow-asset-relations.md` and `taraflow-asset-to-asset-relations.m
 If they disagree, this document governs the safety rating, the asset documents govern
 the graph structure.
 
-State: schema v9.
+State: schema v9; section 5 describes the model from 0.21 (`mitigates`).
 
 ---
 
@@ -44,13 +44,14 @@ of the attack. They belong in the accompanying safety analysis; TARAflow referen
   relation)              │   manual, else worst-of      │      │
  Hazard Item ───────────►│                              │      ├─► aggregatedImpact (override rule)
  (contributes_to /       └──────────────────────────────┘      ├─► risk factor "Safety" (Se1–Se4)
-  endangers)                         ▲                         └─► EN 50742 severity
+  mitigates / endangers)             ▲                         └─► EN 50742 severity
  Manual override ────────────────────┘
  (asset dialog, with rationale)
 ```
 
-Three sources rate an **asset**. Separately, **element properties** in the DFD (e.g.
-`safetyRelevant` on an interface) drive threat generation (section 8).
+Three sources rate an **asset** (the Hazard Item from two sides: cause and, from 0.21,
+barrier). Separately, **element properties** in the DFD (e.g.
+`safetyRelevant` on an interface) drive threat generation (section 9).
 
 ---
 
@@ -111,26 +112,74 @@ implemented.
 
 *Why not build the collapsed node:* an internal Hazard Item would need a protection
 target and a stable id that survives expansion — effort without analytical gain, as long
-as the worst-of rule (section 5) combines both paths correctly.
+as the worst-of rule (section 6) combines both paths correctly.
 
 ---
 
-## 5. Rating an asset: manual, else worst-of
+## 5. Cause, barrier, independence: the safety–security chain (from 0.21)
+
+![Safety–security chain in TARAflow, example robot arm](../images/safety-security-chain-robot-arm.svg)
+
+*Figure 1 — The chain functional safety → potential hazard → safety goal → safety
+function → cybersecurity asset → cybersecurity requirement (after J. and T. Liedtke,
+"When Cybersecurity Affects Safety", ESE Kongress 2026), drawn with TARAflow's relations.
+The numbers on the nodes are the stages of the chain. The SVG is the source (plain
+text, edit it directly); design: `doc/design/Open/Hazard/safety-function-barrier-design.md`.*
+
+**Cause and barrier are different edges.** The robot arm `contributes_to` the hazard
+*Collision* — it is the cause. The safety function *Collision detection* `mitigates` the
+same hazard — it is the barrier. A safety function is never modelled as a cause:
+corrupting it removes the barrier, the arm stays the cause.
+
+**The safety function is stage 4 and stage 5 at once.** It is the barrier against the
+hazard and itself a cybersecurity asset ("safety functions as assets"), together with the
+assets that implement it (sensor, safety PLC — `implemented_by`) and the data that
+configures it (force / zone limits — `configures`).
+
+**Integrity first.** Safety functions are designed fail-safe: when one fails, the machine
+goes to the safe state — a production stop, not a harm. A *manipulated* safety function
+(raised limits, a bypassed zone, a spoofed sensor) keeps the machine running unnoticed.
+The safety function, its implementing assets and its parameters therefore carry **I and
+A**, with I as the decisive one; the cause path (F-1, robot controller) carries **I**.
+
+**Independence is visible in the graph.** The arm is `controlled_by` two systems: the robot
+controller (cause path) and the safety PLC (barrier). There is no edge between F-1 and the
+safety function. How the stop is executed (STO, contactor, brake) is not part of the
+TARA; the `controlled_by` edge and the data flow between safety PLC and drive in the DFD
+are. No `system → physical` relation is needed: `controlled_by` carries the direction.
+
+**Not nodes in the graph:** the safety analysis (stage 1, per ISO 12100 / ISO 13849 —
+in TARAflow the hazard import) and the safety goal (stage 3 — no own object, barrier
+design S9: it lies in the hazard with its `endangers` edge and in the safety functions
+that mitigate it).
+
+---
+
+## 6. Rating an asset: manual, else worst-of
 
 `resolveAssetPhysicalImpact` (`src/app/utils/resolve-asset-physical-impact.ts`):
 
 1. **manual** — the override in the asset dialog, with rationale, always wins.
-2. Otherwise the **worse** of
+2. Otherwise the **worst** of
    - `hazard`: worst severity of the Hazard Items the asset `contributes_to` (cause side),
+   - `barrier` (from 0.21): for a **safety function** — a function asset that `mitigates`
+     a Hazard Item — the worst severity of the hazards it mitigates: corrupting it removes
+     the barrier (barrier design M4). A physical guard that mitigates a hazard is a barrier
+     but not a safety function a cyber attack removes (S5) — it takes no rating from it,
    - `annotation`: worst safety annotation on the asset's DFD relations.
-3. Tie → `hazard` (richer audit trail). If either source is `direct`, the impact counts
-   as direct.
+3. Tie → `hazard`, then `barrier` (richer audit trail). If the cause or the annotation is
+   `direct`, the impact counts as direct. **A barrier alone is indirect:** losing it harms
+   only when the cause acts as well (the arm has to move) — so a safety function reaches
+   HIGH+ for `irreversible_major` / `fatal`, not the CRITICAL override (section 7). Stored
+   as `physicalImpactSource: "hazard"` with the edge in the rationale ("mitigates
+   "Collision" (fatal) — corrupting the safety function removes the barrier"); the asset
+   table names the barrier as the source, the asset dialog shows the rationale.
 
 A **pure protection target** (only `endangers`, no `contributes_to`) is **not** rated by
 the Hazard Item: a person is a consequence, not an attack surface.
 
 **Double modeling raises a warning.** If an asset has an annotation **and** takes part
-in a Hazard Item (as cause or protection target), asset validation reports
+in a Hazard Item (as cause, barrier or protection target), asset validation reports
 `safetyDoubleModelling`. The asset table tooltip shows the conflict.
 
 **Why worst-of instead of a warning alone:** a warning can be ignored; the tool still
@@ -149,7 +198,7 @@ under-rating.
 
 ---
 
-## 6. Safety Override Rule
+## 7. Safety Override Rule
 
 `deriveAggregatedImpact` (`src/features/assets/services/asset-physical-impact-deriver.ts`):
 
@@ -178,7 +227,7 @@ is carried by `hazardDistance` on the `contributes_to` edge.
 
 ---
 
-## 7. An asset's safety relevance is derived
+## 8. An asset's safety relevance is derived
 
 An asset has **no** safety fields of its own any more (since schema v9
 `safetyRelevant`, `containsSafetyRelevantData`, `safetyImpact`, `safetyRationale` are
@@ -198,7 +247,7 @@ projects would change. See open points.
 
 ---
 
-## 8. Where safety acts in the rest of the analysis
+## 9. Where safety acts in the rest of the analysis
 
 | Effect | Input | Code |
 |---|---|---|
@@ -206,12 +255,14 @@ projects would change. See open points.
 | Risk factor "Safety" | worst `physicalImpact` of the linked assets → factor 1–4 | `deriveSafetyValue`, `risk-calculation-service.ts` |
 | Auto-enable the safety factor | safety data present in the project | `hasSafetyData`, `risk-sync-service.ts` |
 | EN 50742 severity (SRSL) | worst `physicalImpact` → reversible / non_reversible / fatal | `resolveEN50742Severity`, `en50742-risk-calculation.ts` |
+| EN 50742 scope (safety functions, paths) | from 0.21 the **safety functions**: function assets with a `mitigates` edge (barrier design M2 / M5) — a cause with a physical impact is no safety function. Fallback (S6): a project in which **no function asset** `mitigates` a hazard of the project still takes every asset with a physical impact, and the compliance tab warns "safety functions derived from physical impact — link the hazards they mitigate" (its own warning when `mitigates` edges exist but make no safety function: dangling, or physical guards only); removed before the RC (R-15) | `selectSafetyFunctions` (`safety-functions.ts`), `build-en50742-view.ts`, `compliance-report.ts` |
 | Threat generation (T+D escalation) | **element** properties (`safetyRelevant`, `containsSafetyRelevantData`, `systemClass`) | `stride-modifier.ts` |
+| Threat generation (safety-function context, from 0.21) | the safety function and the assets serving it (`AssetReference.safetyFunction`, `servesSafetyFunctionIds`): priority tier, the `safetyFunction` templates on flows linked to them or delivering to them (assumption; a value on the flow wins), trace in the threat dialog — **no STRIDE change** (barrier design §4a, S10) | `build-asset-data-reference.ts`, `threat-asset-utils.ts`, `threat-catalog-service.ts` |
 | Prioritization / display | `isIrreversibleOrWorse`, `isOverrideSeverity` | threat and risk tables |
 
 ---
 
-## 9. Migration
+## 10. Migration
 
 | Schema | Change | Why |
 |---|---|---|
@@ -222,7 +273,7 @@ projects would change. See open points.
 
 ---
 
-## 10. Where in the code
+## 11. Where in the code
 
 | Topic | File |
 |---|---|
@@ -244,7 +295,7 @@ projects would change. See open points.
 
 ---
 
-## 11. Open points
+## 12. Open points
 
 1. **Strict separation per asset.** As soon as an asset `contributes_to` a Hazard Item,
    its annotations become read-only; action "Convert to Hazard Item" (one
@@ -257,3 +308,14 @@ projects would change. See open points.
    Item. Long term only on the Hazard Item.
 4. **Scale labels per mode.** One internal scale; ISO 21434 mode shows S1–S3, machinery
    / EN 50742 mode ISO 12100. Belongs to the ISO 21434 conformance plan.
+5. **Cause and barrier on one system** (2026-12-05, from the robot arm example,
+   section 5). When the cause path and the safety function that mitigates the same
+   hazard are implemented by the **same** system (e.g. a combined standard / safety
+   PLC), the arm's two `controlled_by` edges collapse onto one node. That is no modelling
+   error but a finding: a common cause for cause and barrier — an attacker on that system
+   defeats both. Idea: a validator warning "hazard cause and mitigating safety function
+   share a system" (cause side: `contributes_to` asset → `controlled_by` /
+   `implemented_by` system; barrier side: `mitigates` function → `implemented_by`
+   system). Belongs with M6 and the Phase 6 independence analysis
+   (`IMPLEMENTATION-hazard-item-safety-independence.md`); not in 0.21 — a warning only,
+   no result change, so it may come after 1.0.

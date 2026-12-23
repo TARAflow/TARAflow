@@ -391,7 +391,7 @@ export const DFDPreviewPanel: React.FC<DFDPreviewPanelProps> = ({
         <img
           ref={imageRef}
           src={imageSrc}
-          alt="DFD Preview"
+          alt={t("tabs.dfd.preview.title", { defaultValue: "DFD Preview" })}
           draggable={false}
           style={{
             transform: `translate(${position.x}px, ${position.y}px) scale(${zoom})`,

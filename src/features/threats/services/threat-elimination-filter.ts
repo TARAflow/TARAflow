@@ -51,19 +51,10 @@ export function shouldEliminateThreat(
       return ["S", "E"].includes(strideCategory);
   }
 
-  // ── ChipBoundary ──────────────────────────────────────────────────────────
-
-  if (elementType === "ChipBoundary") {
-    // sideChannelProtection === "certified": chip is certified against SCA
-    // (e.g. CC EAL4+, FIPS 140-3 physical security).
-    // No residual side-channel attack path at the model level — eliminate all
-    // I-CB-SCA-* threats. Standard I threats (readback, key extraction) remain.
-    if (
-      props["sideChannelProtection"] === "certified" &&
-      strideCategory === "I"
-    )
-      return true;
-  }
+  // ChipBoundary: no elimination. A side-channel certification lowers the
+  // feasibility, the attack stays possible — the countermeasures are marked
+  // implemented instead (implemented-controls-mapper.ts, 0.21 ChipBoundary F-2;
+  // the former rule here dropped every I threat of a certified chip).
 
   // ── DataFlow ──────────────────────────────────────────────────────────────
 

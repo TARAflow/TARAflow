@@ -52,6 +52,7 @@ import type {
 import {
   findElementTemplate,
   findInteractionTemplate,
+  type MatchScope,
 } from "../threat-catalog-service";
 
 // ==================== LEVEL ORDERING ====================
@@ -273,8 +274,9 @@ export class UnifiedStrategy implements IGeneratorStrategy {
     elementType: string,
     project: ThreatProjectData,
     elementProps: Record<string, unknown> | null,
+    scope?: MatchScope,
   ): ElementTemplate | undefined {
-    return findElementTemplate(strideCategory, elementType, project, elementProps ?? undefined);
+    return findElementTemplate(strideCategory, elementType, project, elementProps ?? undefined, scope);
   }
 
   selectInteractionTemplate(
@@ -282,7 +284,8 @@ export class UnifiedStrategy implements IGeneratorStrategy {
     perspective: "sender" | "receiver",
     project: ThreatProjectData,
     elementProps: Record<string, unknown>,
+    scope?: MatchScope,
   ): InteractionTemplate | undefined {
-    return findInteractionTemplate(strideCategory, perspective, project, elementProps);
+    return findInteractionTemplate(strideCategory, perspective, project, elementProps, scope);
   }
 }

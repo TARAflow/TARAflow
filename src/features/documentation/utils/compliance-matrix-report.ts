@@ -325,14 +325,35 @@ function srslStandardSections(c: DocCompliance, t: TranslateFn): ReportSection[]
       paragraphs: [
         t(
           `${K}.srslText`,
-          "The highest SRSL the rated risks give for each safety function (an asset with a physical impact), and the interfaces on a path to it — found backwards along the data flows from the safety function's elements. The SRSL is derived in the risk assessment; it is not entered here.",
+          "Per safety function (a function asset that mitigates a hazard): its SF-ID, the hazards it mitigates, the assets implementing it, the highest SRSL the rated risks give, and the interfaces on a path to it — found backwards along the data flows from the safety function's elements. The SRSL is derived in the risk assessment; it is not entered here.",
         ),
+        // the S6 fallback of the scope (barrier design step 4): said in the report, not only in the tab
+        ...(c.srsl.derivedFromPhysicalImpact
+          ? [
+              t(
+                `${K}.srslFallback`,
+                "No function asset of this model mitigates a hazard yet — until then the table lists the assets with a physical impact in their place (transitional rule). Link each safety function to the hazards it mitigates.",
+              ),
+            ]
+          : []),
       ],
       facts: [],
       table: {
-        headers: [t(`${K}.safetyFunction`, "Safety function"), t(`${K}.highestSrsl`, "Highest SRSL"), t(`${K}.pathInterfaces`, "Interfaces on the path")],
+        headers: [
+          // the fallback lists assets with a physical impact, not safety
+          // functions — the column says so (manual test 0.21, C7: "Config Data")
+          c.srsl.derivedFromPhysicalImpact
+            ? t(`${K}.physicalImpactAsset`, "Asset (physical impact)")
+            : t(`${K}.safetyFunction`, "Safety function"),
+          t(`${K}.mitigatesColumn`, "Mitigates"),
+          t(`${K}.implementedByColumn`, "Implemented by"),
+          t(`${K}.highestSrsl`, "Highest SRSL"),
+          t(`${K}.pathInterfaces`, "Interfaces on the path"),
+        ],
         rows: c.srsl.safetyFunctions.map((sf) => [
-          sf.name,
+          sf.sfIds?.length ? `${sf.name} (${sf.sfIds.join(", ")})` : sf.name,
+          sf.mitigates?.join(", ") || "—",
+          sf.implementedBy?.join(", ") || "—",
           sf.srsl === undefined ? t(`${K}.notRated`, "not rated") : `SRSL${sf.srsl}`,
           sf.interfaces.join(", ") || "—",
         ]),

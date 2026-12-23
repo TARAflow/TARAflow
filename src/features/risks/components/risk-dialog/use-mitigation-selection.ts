@@ -10,6 +10,13 @@ import { useMitigationCatalogVersion } from "shared/hooks/use-mitigation-catalog
 import { computeAllMitigationCoverage } from "shared";
 import { mitigationSelectionKey, toSelectedMitigation } from "../../models/risk-mitigation-types";
 
+/** Catalogue ids of the proposals marked "Not applicable" on the threat. */
+export function dismissedIds(
+  drafts: readonly { id?: string; dismissed?: unknown }[] | undefined,
+): Set<string> {
+  return new Set((drafts ?? []).flatMap((d) => (d.id && d.dismissed ? [d.id] : [])));
+}
+
 export type UseMitigationSelectionInput = Pick<RiskDialogProps, "threats" | "dfdData"> &
   Pick<ReturnType<typeof useRiskDialogState>, "currentRisk" | "setLocal">;
 
@@ -24,6 +31,17 @@ export function useMitigationSelection({
   // whenever the project mitigations change.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const mitigationCatalog = useMemo(() => getAllMitigations(), [catalogVersion]);
+
+  // Proposals marked "Not applicable" on the threat (dismissal design §4,
+  // FR-D5): never auto-selected with a mitigation, no coverage (D4).
+  const dismissedMitigationIds = useMemo(
+    () => dismissedIds(currentRisk?.proposedMitigations),
+    [currentRisk?.proposedMitigations],
+  );
+  const dismissedVerificationIds = useMemo(
+    () => dismissedIds(currentRisk?.proposedVerifications),
+    [currentRisk?.proposedVerifications],
+  );
 
   // Custom (non-catalog) mitigations are selected as { notes } WITHOUT an id;
   // only catalog entries carry an id. See mitigationSelectionKey.
@@ -52,7 +70,7 @@ export function useMitigationSelection({
         if (!has && linkedVerifications.length > 0) {
           // Selecting: add verifications not already present
           const toAdd = linkedVerifications.filter(
-            (v) => !updatedVerifications.includes(v),
+            (v) => !updatedVerifications.includes(v) && !dismissedVerificationIds.has(v),
           );
           updatedVerifications = [...updatedVerifications, ...toAdd];
         } else if (has && linkedVerifications.length > 0) {
@@ -78,7 +96,7 @@ export function useMitigationSelection({
         };
       });
     },
-    [mitigationCatalog],
+    [mitigationCatalog, dismissedVerificationIds],
   );
 
   // Coverage: check which mitigations are already implemented in DFD
@@ -89,14 +107,14 @@ export function useMitigationSelection({
     if (!threat) return new Map();
     const ids = (currentRisk.proposedMitigations ?? [])
       .map((m) => m.id ?? "")
-      .filter(Boolean);
+      .filter((id) => !!id && !dismissedMitigationIds.has(id));
     return computeAllMitigationCoverage(
       ids,
       threat,
       dfdData,
       mitigationCatalog,
     );
-  }, [currentRisk, dfdData, mitigationCatalog, threats]);
+  }, [currentRisk, dfdData, mitigationCatalog, threats, dismissedMitigationIds]);
 
   return {
     mitigationCatalog,

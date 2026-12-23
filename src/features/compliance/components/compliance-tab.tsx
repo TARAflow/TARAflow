@@ -307,7 +307,7 @@ export const ComplianceTab: React.FC<ComplianceTabProps> = ({
           })
         : en50742Scope.mode === "path"
           ? t("scopePath", "Scope: the interfaces and flows on the paths to the safety functions")
-          : t("scopeUnknown", "Scope not known yet — mark a safety zone or give an asset a physical impact")
+          : t("scopeUnknown", "Scope not known yet — mark a safety zone or link a safety function to the hazard it mitigates")
       : t("wholeMachine", "Scope: the whole machine");
   // D-31: one statement per requirement, shared by the editions of the family.
   // EN 50742 B: the IEC 62443-4-2 rows read and write the statements of their own family (K-6).
@@ -511,15 +511,32 @@ export const ComplianceTab: React.FC<ComplianceTabProps> = ({
                 <Typography variant="body2" sx={{ mb: 0.5 }}>
                   {t("woo", "Window of opportunity")}: {wooLabel(srsl.windowOfOpportunity) ?? t("notSet", "not set")}
                 </Typography>
+                {srsl.safetyFunctionSource === "physicalImpact" && (srsl.safetyFunctions.length > 0 || srsl.ignoredMitigates) && (
+                  <Alert severity="warning" sx={{ my: 1 }} data-testid="compliance-srsl-fallback">
+                    {srsl.ignoredMitigates
+                      ? t(
+                          "safetyFunctionsIgnoredMitigates",
+                          "Mitigates links found, but none from a function asset to a hazard of the project (dangling links, or physical guards only) — safety functions are still derived from physical impact. Link each safety function (a function asset) to the hazard it mitigates.",
+                        )
+                      : t(
+                          "safetyFunctionsFallback",
+                          "Safety functions derived from physical impact — link the hazards they mitigate. Until a function asset mitigates a hazard, every asset with a physical impact counts as a safety function; this fallback is removed before the 1.0 release candidate.",
+                        )}
+                  </Alert>
+                )}
                 {srsl.safetyFunctions.length === 0 ? (
                   <Typography variant="body2" color="text.secondary">
-                    {t("noSafetyFunctions", "No safety function yet — mark the safety functions as assets with a physical impact.")}
+                    {t("noSafetyFunctions", "No safety function yet — in the hazards tab, link each safety function (a function asset) to the hazard it mitigates.")}
                   </Typography>
                 ) : (
                   <Table size="small">
                     <TableHead>
                       <TableRow>
-                        <TableCell>{t("safetyFunction", "Safety function")}</TableCell>
+                        <TableCell>
+                          {srsl.safetyFunctionSource === "physicalImpact"
+                            ? t("physicalImpactAsset", "Asset (physical impact)")
+                            : t("safetyFunction", "Safety function")}
+                        </TableCell>
                         <TableCell>{t("highestSrsl", "Highest SRSL (from the risks)")}</TableCell>
                         <TableCell>{t("pathInterfaces", "Interfaces on the path")}</TableCell>
                       </TableRow>

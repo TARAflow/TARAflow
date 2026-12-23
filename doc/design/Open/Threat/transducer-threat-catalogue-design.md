@@ -1,6 +1,6 @@
 # TARAflow — Sensor & Actuator Threat Catalogue and Generator Support (per-element + per-interaction)
 
-**Version:** 0.1 · **Status:** proposed — not implemented · **Date:** 2026-11-09
+**Version:** 0.2 · **Status:** phase 0 in work (0.21, roadmap §3.2 cut line row 1, R-3: phases 0 – 4 in 0.21) — phases 0 – 3 done (§12) · **Date:** 2026-11-09 · v0.2 2026-12-04
 **Extends / supersedes:** §8 ("Threat coupling") and the threat-related open points in §10 of `ELEMENT-sensor-actuator_v0_5.md`. The element model (§1–§7 there) is unchanged and assumed.
 **Baseline:** `main` @ `28f41fb`.
 
@@ -429,3 +429,202 @@ Phase 3 without phase 4 temporarily recreates the asymmetry this document wants 
 - ⬜ **Active-sensor authoring affordance** (dual-role element, v0.5 §2.2).
 - ⬜ **Slots for other element types** (e.g. Process firmware update). The mechanism is generic, but the rollout is a separate decision.
 - ⬜ **Template ID collision hygiene**: IDs are scoped by domain and by per-element vs per-interaction locale path (`S-003` exists in three places). Works today; a later catalogue-wide prefix scheme would make cross-references in reports unambiguous.
+
+## 12. Implementation status
+
+**Golden test first** (0.21 patch 07, roadmap §3.2): `src/tests/regression/transducer-threats.golden.test.ts`
+— a model built for the test (TB with process, sensor, actuator; the physical world;
+a sensor and an actuator outside every boundary; three physical couplings, four field-cable
+flows) and the full output of both generators, `<anchor>|<STRIDE>|<flow end>|<template>|<source>`.
+The wrong results of today are marked F1 – F5; every phase-0 commit changes its lines there.
+Checked at `3945daa8` (2026-12-04), §2 holds for the current code: F2 at
+`interaction-generator.ts` (`{ ...connectionProps, ...sourceProps }` / `targetProps`) — the
+field-cable flow DF-7 into an actuator with `location: external` gets T-001 / D-001 instead of
+T-006 / D-003; F3 — the physical couplings get per-element T / I / D and per interaction up to
+twelve general templates; F4 — "Physical World" gets S / R; F5 — DF-5 (world → sensor, no
+boundary at either end) gets no per-interaction threat.
+
+**F1** (0.21 patch 08): `modifySensorStride` / `modifyActuatorStride` return the base set; the
+props they read (`failSafeState`, `physicalImpact`, `isHazardTarget`, `safetyClassification`,
+`plausibilityCheck`, …) are gone from the modifier types. Found on the way:
+
+- The rules were no-ops for the STRIDE set, but **not for the provenance badge**: the generator
+  calls the modifier with smaller bases (per category, per interaction end), where re-adding T /
+  D counted as "properties applied" — the categories were cut back to the base afterwards. The
+  results dump of the examples (Headlamp, the ESE laser cell) shows exactly that: 8 threats
+  change `source` (`generated:properties` → `generated:classic`, `generated:full` →
+  `generated:cianaaa`), no threat added or removed, no other value. On regeneration the badge
+  of such threats changes (P → C, F → G) — the new one is true; release note.
+- Field register: `physicalImpact` drops `stride-modifier.ts` as reader and names
+  `threat-asset-utils.ts` (`getThreatPriority`) — retirement plan RC-8. The guard then found
+  `DataFlow.redundancy` listing `stride-modifier.ts` as reader too: only the Sensor rule read
+  a `redundancy` there (the sensor's own); the flow field is read by the catalogue context alone.
+
+**F3 + F4** (0.21 patch 09): `features/threats/services/physical-coupling-scope.ts` —
+`isPhysicalCoupling` (a flow with `medium: "physical"`) and `isPhysicalWorld` (an external
+entity whose every flow is a physical coupling; one cyber flow makes it an actor again).
+Not a STRIDE modifier but a scope rule at generator level, like `excludeFromThreatGen`, so it
+also holds in classic mode (`forceClassicMode` skips the modifiers); applied in both
+generators and in both sync checks — otherwise the sync would report the couplings and the
+physical world as "without threats" for ever (the sync can never add them). Golden test: the
+marked F3 / F4 lines disappear (per element 9 on the couplings and 2 on the physical world, per interaction 24), nothing else changes. The
+examples have no physical coupling — their results dump is unchanged. On regeneration,
+threats on physical couplings and on a physical-world entity disappear; ones carrying analyst
+data surface through the reconciliation (release note).
+
+Note for the results dump: two inputs with the same file name (e.g.
+`TARAflow_Examples/SmokeDetector.tara.json` and `src/tests/fixtures/SmokeDetector.tara.json`)
+write the same output file, and `--compare` then pairs different projects — dump them into
+separate output folders.
+
+**F2** (0.21 patch 10): `FLOW_SCOPED_FLAT_KEYS` and `interactionContextProps`
+(`interaction-generator.ts`) replace `{ ...connectionProps, ...endpointProps }` for the sender
+and the receiver perspective: `location`, `redundancy`, `protocol`, `safetyFunction`,
+`accessMode`, `encryptionInTransit`, `physicalPathProtection` come from the flow alone (absent
+on the flow = absent, never the endpoint's value); every other key as before. Only embedded
+interaction templates use these keys, and the endpoint fields of the same name (transducer
+`location` internal / external, `redundancy` none / homogeneous / diverse) have another
+meaning — so nothing that matched on purpose stops matching (P6). Golden test: DF-7 into the
+actuator AC-2 now gets T-006 / D-003 instead of T-001 / D-001, nothing else. Examples:
+results dump unchanged.
+
+Found, not changed: the ChipBoundary receiver case (a flow ending at a chip boundary,
+neither end in a trust boundary) matches templates on the chip boundary's properties only —
+the flow's keys (e.g. `protocol: jtag`) never reach it. Making it consistent would change
+results outside phase 0 — to decide with the ChipBoundary fixes F-1 – F-3 (roadmap §3.2,
+row 2).
+
+**F5** (0.21 patch 11): `isInteractionFlowInScope` takes the source type too — a flow with no
+trust boundary at either end is in scope when one end is a sensor or actuator
+(`UNBOUNDED_INTERACTION_TYPES`); both perspectives are filed in "Unbounded Elements" (`[UB]`,
+trust boundary id `null`), the table per element uses for such elements. The sync check reads
+the same rule. After F3 a physical stimulus edge stays empty (phase 4 brings its receiver-end
+threats), so the case that remains is a cyber flow between transducers outside every
+boundary, or between such a transducer and an external entity. Golden test: the model gains
+DF-8 (SE-2 → AC-2, field cable); per element had its T / I / D already, per interaction now
+has both perspectives (receiver T-006 / D-003 through F2). Examples: results dump unchanged.
+Found, not changed: Process, Multiprocess and DataStore outside every boundary have the same
+asymmetry (per element "Unbounded Elements", per interaction nothing) — widening the rule
+changes results of ordinary models; to decide separately — roadmap R-14 (before the RC). The table
+name "Unbounded Elements" is an English literal like the existing "Physical Interfaces" and
+"External Entities" — not through i18n; a maintenance point for all table names together
+(review of patch 11).
+
+Phase 0 is complete. Phases 1 – 4 follow in 0.21 (R-3), 3 and 4 in the same release.
+
+**Phase 1, part 1 — the context model in the matcher (0.21 patch 25).** Checked against the code
+at `83e8e8c2`: every property of §4.1 and §4.2 exists in the model, and every weak value is a
+model value (`none`, `none_defined`, `passive_stimulus`, `feasible`, `uncontrolled`).
+`TemplateContext` gains the twelve transducer keys, `elementType`, `edge` (`EdgeContext`) and
+`peer` (`PeerContext`); `contextMatch` takes an optional `MatchScope` (`elementType`, `edge`,
+`peer`) — a template that asks for a scope part the call does not have does not match (a fact is
+never assumed). Table-driven (`TRANSDUCER_CONTEXT_KEYS`, `EDGE_CONTEXT_KEYS`, `PEER_CONTEXT_KEYS`);
+the specificity counts the nested keys. The guard test checks nested catalogue keys and that every
+`EdgeContext` / `PeerContext` key has a matcher entry. No template uses the keys yet — golden
+tests and the catalogue guard unchanged.
+
+
+
+**Phase 1, part 2 — transducer context and scope wiring (0.21 patch 26).**
+`services/transducer/transducer-context.ts` `buildTransducerContext` as in §4.3 (role, inbound /
+outbound physical couplings, the worst-case `inboundEdge` — coupling modes as a union, the worst
+injectability and controllability, a value unset on any coupling stays unset so the matcher takes
+the weak value as an assumption — and the declared secondary channels no logical flow models:
+`firmware_update` ↔ `firmware`, `config` / `calibration` ↔ `config` towards the transducer,
+`diagnostics` / `health_status` ↔ `status` / `telemetry` from it; there is no `calibration` message
+type). The scope reaches the matcher: per element `elementMatchScope` (a transducer's inbound edge;
+the template lookup adds the element type), per interaction the perspective's own type, the flow
+as `edge` and the other end as `peer`. Golden tests unchanged; phase 1 complete.
+
+
+**Phase 2 — mitigations and verifications (0.21 patch 27).** `mitigations-transducer.json`
+(14 `M-TD-…`, §8.1) and `verifications-transducer.json` (12 `V-TD-…`, §8.3), texts en + de,
+registered in the catalogue service and both i18n loaders. The design gives no pairing; each
+mitigation names the verification of its content (e.g. M-TD-T-004 diverse redundancy ↔ V-TD-T-003).
+§8.2 effects on the existing mitigations; `MitigationTargetType` gains Sensor and Actuator, the
+control-property options list their values, the "meets" table the stronger values. Two
+deviations from the table, both because one expected value cannot say it: M-TD-D-002 (*any*
+defined safe state) has no property effect — Apply would write one value whatever the actuator
+class — the mapper marks it for every `safeState` other than `none_defined`; and the mapper reads
+the stronger values as meeting the weaker ones (cryptographic signal authentication marks M-S-010
+too). The reverse direction in `implemented-controls-mapper.ts` for every §8.2 row and the new
+mitigations with an effect. M-T-016's text says that homogeneous redundancy does not cover
+common-mode injection. IEC 62443: seven references of §8.1 in the IEC design §10; nine
+references wider than their sensor / actuator effects listed with their reasons (D-29).
+Examples: one threat changes — the Headlamp actuator AC1 with a defined safe state shows
+M-TD-D-002 as implemented.
+
+**Phase 3 — per-element templates (0.21 patch 28).** The 17 templates of §6.2 in the embedded
+per-element catalogue, texts en + de: S-005 (false echo, `edge.couplingMode: active_reflection`),
+T-017 – T-022 by `stimulusDomain`, T-025 – T-030 by `actuatorClass`, I-006 (`secondaryChannel`:
+diagnostics / health_status / config), D-009 (blinding with `lossDetection: none`, for the
+stimulus domains that can be saturated from a distance), D-010 (`safeState` none_defined /
+hold_last), D-011 (motion axis whose de-energized state releases the load). The generic S-003 /
+S-004 / T-015 / T-016 / D-007 / D-008 stay the fallbacks; the most specific match wins per
+category (`bySpecificity`). One deviation from §6.1: the I of a transducer with a disclosing
+channel is not added by the STRIDE modifier but by the base set (`strideBaseFor`,
+`transducer-context.ts`, read by generation and by `getEffectiveStrideCategories`) — the
+strategy filters its result to the base set and classic mode skips the modifiers, so a modifier
+rule would have been a no-op again (F1). The channel is an identity fact of the element, not a
+control (P7). Golden test: the phase-0 model changes in two lines — AC-1 / AC-2 have no
+`safeState`, the weak value `none_defined` picks D-010 instead of D-008; a second model (LiDAR
+with active reflection and a diagnostics channel, a magnetic door sensor, a motion axis, a valve
+that holds its last state) pins S-005, T-018, T-020, T-025, T-026, I-006, D-009 – D-011, the
+widened STRIDE set and classic mode. Examples (dump against patch 27): two projects change — the
+ESE laser cell SE1 (optical, no loss detection: T-018, D-009) and the Headlamp SE1 (thermal:
+T-021) and AC1 (`actuatorClass: signaling`: T-030 misleading indication); nothing else.
+
+**Phase 4, part 1 — per-interaction templates and the stimulus edge (0.21 patch 34).**
+`services/transducer/transducer-interaction.ts`: `classifyTransducerInteraction` (§7.1) and
+`physicalStimulusStride` (§7.2). The interaction generator gives a physical stimulus edge
+(external entity → sensor, `medium: physical`) its receiver-side threats — T and D, S only with
+`couplingMode: active_reflection` — filed under the sensor's trust boundary or "Unbounded
+Elements" (the per-element fallback, not the PhysicalBoundary of §7.2: parity with the
+per-element tables); every other physical coupling stays empty (F3, P4). The sync check expects
+the stimulus edge. The 26 non-slotted templates of §7.3 (domain `embedded`, texts en + de; the
+table counts 26, not 28): S-004, T-011 – T-017, D-006, D-007 on the stimulus edge; S-005, T-018
+(sensor end of a readout), T-019, D-008 (its consumer), S-006, S-007, T-020 – T-026, D-009 –
+D-011 (actuator end). Deviations from §7.3: `self.elementType` is the scope key `elementType`;
+`edge.medium: [logical]` and `edge.messageType: [command]` are dropped — neither has a weak value,
+so an unset medium or message type (the usual case) would not match, and a physical edge never
+reaches these templates; instead the logical-flow templates ask for the other end
+(`peer.elementType` Process / Multiprocess / Interface / PhysicalInterface, or the consumer
+`elementType` with `peer.elementType: Sensor`), so a sensor → actuator coupling stays generic
+(§7.1). Measures mirror the per-element templates 1:1 (P1, as of patch 31); T-019 takes M-S-011,
+M-TD-T-004, M-TD-T-005 with V-S-007, V-TD-T-003. Displacement rule (item 49): the logical-flow
+templates inherit the line measures of the general interaction templates (S-001 / S-002, T-001 /
+T-002, D-001 — 16 templates); a template on a physical coupling inherits only from templates on
+physical couplings (rule in `src/tests/template-displacement.ts` — the cyber templates of a line
+were never candidates there); D-007 / D-011 do not inherit M-D-012 / M-D-015, as per element.
+
+Found: on a field-cable readout or command flow the transducer templates win the T slot over the
+cable template T-006 (golden DF-6 / DF-7; D stays with D-003 where it has more facts) — siblings,
+so the cable measures are not inherited (roadmap §5, several threats per slot). An internal flow
+(both ends in one trust boundary) has the sender perspective only, as before §7.2 — an actuator in
+the same boundary as its controller gets no actuator-end threat per interaction; the parity check
+of phase 6 has to cover it. Examples (dump against patch 31): one threat changes — the ESE laser
+cell's sensor readout gets T-018 instead of T-002.
+
+**Phase 4, part 2 — Variant B and the impact anchor (0.21 patch 35).** Variant B (§7.4, case
+1): a sensor no physical coupling feeds (`isVariantBSensor`, `physicalInbound` empty) gets its
+physical surface per interaction anchored on the sensor —
+`ElementThreatGenerator.generateSensorSurfaceThreats`, the per-element templates restricted to
+`SENSOR_SURFACE_STRIDE` = T, D (the set of a stimulus edge with the coupling mode unset, §7.2;
+the false echo needs an edge that declares an active coupling, the rogue sensor is the sender
+spoofing of the readout). Natural key `el::<id>::<stride>` (the interface key); table: the
+sensor's trust boundary, else "Unbounded Elements", as for the stimulus edge. Case 2 of §7.4
+(unmodelled secondary channels) belongs to the slots, phase 5. The sync check expects the surface
+threats of every Variant-B sensor (missing → "add missing" generates them) and reports them stale
+when the sensor is gone, a stimulus edge now carries the surface, or the category no longer
+applies. Impact anchor (§7.2): `impactAnchorIds` (transducer-context.ts) — a threat on an
+actuator, or on an `actuation-command` flow into one, also takes the assets linked to the
+actuator's outbound physical couplings and to the elements they reach; not the threats of the
+flow's ends (a feedback flow out of the actuator gets nothing). Both methods (the per-element
+flow threat too) and the asset refresh of every graph sync (`refreshLinkedAssets`, now with the
+graph) read the same function — the refresh dropped the anchor otherwise. Tests: golden model 4
+in `transducer-threats.golden.test.ts` (instead of the `interaction-transducer.test.ts` of §9),
+mutation-checked (refresh without the graph, no Variant-B pass, no missing report each fail a
+test). Examples (dump against patch 34): the ESE laser cell's sensor has no stimulus edge — two
+new threats per interaction (`el::SE1::T`, `el::SE1::D`); the stored example shows them as
+missing until it is regenerated (phase 6, examples). No example models an actuation with assets.
+Phase 4 complete; the parity gap of internal flows stays with phase 6.

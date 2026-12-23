@@ -25,6 +25,7 @@
 // Everything DERIVED recomputes from the new snapshot by itself.
 
 import type { ComponentInstance } from "shared";
+import { hazardRelationAssetId, hazardRelationHazardId, isMitigates } from "shared";
 import { replaceComponentInstance, componentInstanceTfId, instanceAssetId } from "features/dfd";
 import { buildThreatId } from "features/attacktree";
 import { generateRiskId } from "features/risks";
@@ -434,7 +435,8 @@ export function applyComponentUpdate(input: ComponentUpdateInput): ComponentUpda
   };
   const hazardLabel = (id: string) => {
     const h = before.hazards?.hazards.find((x) => x.id === id);
-    return h ? `${h.label}` : id;
+    // id + name as everywhere: the external reference, else the id (H-01)
+    return h ? [h.externalRef?.trim() || h.id, h.label].filter(Boolean).join(" ") : id;
   };
   const commitLines: string[] = [];
   for (const s of summaries) {
@@ -442,8 +444,14 @@ export function applyComponentUpdate(input: ComponentUpdateInput): ComponentUpda
       if (d.kind === "hazardLink") {
         const assetId = instanceAssetId(s.instanceId, d.key);
         for (const r of before.hazards?.relations ?? []) {
-          const [hazard, asset] = r.type === "contributes_to" ? [r.to, r.from] : [r.from, r.to];
-          if (asset === assetId) commitLines.push(`${s.label}: hazard ${hazardLabel(hazard)} loses its link to ${assetLabel(assetId)}`);
+          const [hazard, asset] = [hazardRelationHazardId(r), hazardRelationAssetId(r)];
+          if (asset !== assetId) continue;
+          // a barrier (FR-S7): the hazard loses a safety function or guard, said as such
+          commitLines.push(
+            isMitigates(r)
+              ? `${s.label}: hazard ${hazardLabel(hazard)} loses its barrier ${assetLabel(assetId)}`
+              : `${s.label}: hazard ${hazardLabel(hazard)} loses its link to ${assetLabel(assetId)}`,
+          );
         }
         continue;
       }

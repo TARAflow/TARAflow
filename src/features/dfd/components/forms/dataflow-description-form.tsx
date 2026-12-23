@@ -57,6 +57,7 @@ import {
 } from "../../models/element-property-defaults";
 import { PROTOCOL_META } from "../../models/protocol-registry";
 import { computeDataFlowCoverage } from "../../models/dataflow-coverage";
+import { PhysicalCouplingFields, canBePhysicalCoupling } from "./physical-coupling-fields";
 
 // ==================== PROPS ====================
 
@@ -141,6 +142,12 @@ const DataFlowGeneralTab: React.FC<DataFlowGeneralTabProps> = ({
   // flow from or to an external entity (needs the DFD tab's model).
   const flowContext = useElementVisibilityContext({ id: connection.id, type: "DataFlow", properties: props as Record<string, unknown> });
   const reachesExternal = [flowContext?.endpoints?.from, flowContext?.endpoints?.to].some((e) => e?.type === "ExternalEntity");
+  // Physical coupling (B2): only a sensor / actuator ↔ external entity flow,
+  // or one that already is physical (so it can be changed back).
+  const isPhysicalCoupling = props.medium === "physical";
+  const showMediumField =
+    isPhysicalCoupling ||
+    canBePhysicalCoupling(flowContext?.endpoints?.from?.type, flowContext?.endpoints?.to?.type);
 
   const PROTOCOL_LIST: Protocol[] = Object.keys(PROTOCOL_META) as Protocol[];
   const PROTOCOL_GROUPS = groupBy(PROTOCOL_LIST, (p) => PROTOCOL_META[p].group);
@@ -284,6 +291,66 @@ const DataFlowGeneralTab: React.FC<DataFlowGeneralTabProps> = ({
         defaultValue: "Protocol",
       });
 
+  // Documentation: also the whole form of a physical coupling (below).
+  const documentationSection = (
+    <>
+      {/* ── Documentation ───────────────────────── */}
+      <SectionLabel
+        label={t("tabs.dfd.element_description.sections.documentation", {
+          defaultValue: "Documentation",
+        })}
+      />
+
+      <TextField
+        fullWidth
+        size="small"
+        multiline
+        rows={2}
+        label={t("tabs.dfd.element_description.dataflow.fields.notes.label", {
+          defaultValue: "Notes",
+        })}
+        value={form.localNotes}
+        onChange={(e) => form.setLocalNotes(e.target.value)}
+        onBlur={form.commitNotes}
+      />
+
+      <SecurityControlOwnershipDisplay
+        records={(props as any).securityControlOwnership ?? []}
+      />
+
+      <Box>
+        <Typography variant="subtitle2" color="text.secondary" gutterBottom>
+          {t("tabs.dfd.element_description.dataflow.fields.description.label", {
+            defaultValue: "Description",
+          })}
+        </Typography>
+        <RichTextEditor
+          label={t(
+            "tabs.dfd.element_description.dataflow.fields.description.label",
+            { defaultValue: "Description" },
+          )}
+          value={form.localDescription}
+          onChange={form.setLocalDescription}
+          onBlur={form.commitDescription}
+        />
+      </Box>
+    </>
+  );
+
+  // A physical coupling (sensor / actuator ↔ the world) carries no message:
+  // protocol, cryptography, routing and the other cyber fields do not apply.
+  if (isPhysicalCoupling) {
+    return (
+      <Stack spacing={2}>
+        <SectionLabel
+          label={t("tabs.dfd.element_description.dataflow.physicalCoupling.section")}
+        />
+        <PhysicalCouplingFields props={props} onPropertyChange={form.handlePropertyChange} />
+        {documentationSection}
+      </Stack>
+    );
+  }
+
   return (
     <Stack spacing={2}>
       {/* Trust Boundary Warning */}
@@ -313,6 +380,10 @@ const DataFlowGeneralTab: React.FC<DataFlowGeneralTabProps> = ({
           defaultValue: "Context",
         })}
       />
+
+      {showMediumField && (
+        <PhysicalCouplingFields props={props} onPropertyChange={form.handlePropertyChange} />
+      )}
 
       <Grid container rowSpacing={2} columnSpacing={2}>
         {/* Protocol */}
@@ -1423,46 +1494,7 @@ const DataFlowGeneralTab: React.FC<DataFlowGeneralTabProps> = ({
         </>
       )}
 
-      {/* ── Documentation ───────────────────────── */}
-      <SectionLabel
-        label={t("tabs.dfd.element_description.sections.documentation", {
-          defaultValue: "Documentation",
-        })}
-      />
-
-      <TextField
-        fullWidth
-        size="small"
-        multiline
-        rows={2}
-        label={t("tabs.dfd.element_description.dataflow.fields.notes.label", {
-          defaultValue: "Notes",
-        })}
-        value={form.localNotes}
-        onChange={(e) => form.setLocalNotes(e.target.value)}
-        onBlur={form.commitNotes}
-      />
-
-      <SecurityControlOwnershipDisplay
-        records={(props as any).securityControlOwnership ?? []}
-      />
-
-      <Box>
-        <Typography variant="subtitle2" color="text.secondary" gutterBottom>
-          {t("tabs.dfd.element_description.dataflow.fields.description.label", {
-            defaultValue: "Description",
-          })}
-        </Typography>
-        <RichTextEditor
-          label={t(
-            "tabs.dfd.element_description.dataflow.fields.description.label",
-            { defaultValue: "Description" },
-          )}
-          value={form.localDescription}
-          onChange={form.setLocalDescription}
-          onBlur={form.commitDescription}
-        />
-      </Box>
+      {documentationSection}
     </Stack>
   );
 }

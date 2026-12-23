@@ -30,8 +30,28 @@ import type { ThreatData } from "../models/threat-types";
 /**
  * Version of the threat catalogue and generation rules.
  *   1 — the catalogue of 0.19 (stamp introduced in 0.20)
+ *   2 — 0.21: transducer phase 0 (F1 sensor / actuator STRIDE rules removed —
+ *       the provenance badge of some threats changes; F2 flow fields win over
+ *       endpoint fields of the same name; F3 / F4 no cyber threats on physical
+ *       couplings and on the physical world; F5 flows of transducers outside
+ *       every boundary per interaction); gap template I-001 without the chip
+ *       countermeasure M-CB-I-001 / V-CB-I-001, and matching the multiprocess
+ *       weak value system_software (R-11, D5); later in 0.21 (hashes only):
+ *       ChipBoundary F-1 (chipType se) and F-2 (side-channel protection marks
+ *       countermeasures), one side-channel template per chip type (I-013 se,
+ *       I-014 fpga, I-015 mcu — item 47), the measures of unreachable
+ *       templates merged into their winners (item 48), a winner proposes the
+ *       measures of the more general templates it displaces (item 49),
+ *       transducer phases 2 – 4, a flow out of a physical boundary counts as
+ *       a field cable while its location is unset (R-4), the EMB3D hardware
+ *       templates (microarchitectural side channel, fault injection, USB
+ *       electrical overstress — EMB-2a)
+ *
+ * One bump per release, at its first change of the generation: later changes
+ * in the same (unreleased) release update the pinned hashes of the guard test
+ * only — no released file carries an intermediate stamp.
  */
-export const THREAT_CATALOG_VERSION = 1;
+export const THREAT_CATALOG_VERSION = 2;
 
 /** True when the method's stored threats were generated with an older catalogue. */
 export function isCatalogOutdated(

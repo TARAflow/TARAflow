@@ -207,3 +207,42 @@ describe("step order types", () => {
     expect(a2aTypeHasStep("required_by")).toBe(false);
   });
 });
+
+describe("A2A rules — held_by (asset-tab-system-grouping-design.md G2, FR-G5)", () => {
+  it("is allowed from data to system only", () => {
+    for (const s of GROUPS) {
+      for (const t of GROUPS) {
+        const allowed = getAllowedA2ARelations(s, t).includes("held_by");
+        expect(allowed, `${s} → ${t}`).toBe(s === "data" && t === "system");
+      }
+    }
+  });
+
+  it("is not a KERN relation and reads as holds from the system", () => {
+    expect(isKernA2ARelation("data", "system", "held_by")).toBe(false);
+    expect(getA2ARelationOptions("data", "system")).toEqual([
+      { relationType: "configures", kern: true },
+      { relationType: "held_by", kern: false },
+    ]);
+    expect(a2aRelationName("held_by", "out")).toBe("held_by");
+    expect(a2aRelationName("held_by", "in")).toBe("holds");
+    // holds is a name for the target's side, not a second stored type
+    expect(Object.keys(A2A_INVERSE_NAMES)).not.toContain("holds");
+  });
+});
+
+describe("A2A rules — function implemented_by physical (safety-function barrier design S8 b)", () => {
+  it("a function may be implemented by a physical device, in that direction only", () => {
+    expect(getAllowedA2ARelations("function", "physical")).toEqual(["implemented_by"]);
+    // a passive physical asset executes nothing: no implements back
+    expect(getAllowedA2ARelations("physical", "function")).not.toContain("implements");
+    expect(classifyA2ATargetGroup("function", "physical").targetClass).toBe("valid");
+    expect(classifyA2ATargetGroup("physical", "function").targetClass).toBe("valid");
+  });
+
+  it("is not a KERN relation and has no mirror pair", () => {
+    expect(isKernA2ARelation("function", "physical", "implemented_by")).toBe(false);
+    expect(getA2AMirror({ sourceGroup: "function", targetGroup: "physical", relationType: "implemented_by" })).toBeUndefined();
+    expect(a2aRelationName("implemented_by", "in")).toBe("implements");
+  });
+});

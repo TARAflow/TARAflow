@@ -137,6 +137,9 @@ interface TabPanelProps {
   index: number;
 }
 
+/** Asset groups whose form still has fields of their own (see the category-specific section). */
+const CATEGORIES_WITH_DETAILS: ReadonlySet<string> = new Set(["data", "process", "function", "service"]);
+
 const TabPanel: React.FC<TabPanelProps> = ({ children, value, index }) => (
   <Box role="tabpanel" hidden={value !== index} sx={{ pt: 2 }}>
     {value === index && children}
@@ -558,7 +561,11 @@ export const AssetDescriptionForm: React.FC<AssetDescriptionFormProps> = ({
           "human",
         ] as const;
         const currentIcon = GROUP_ICONS[category];
-        const currentExamples = category ? GROUP_EXAMPLES[category] : null;
+        const currentExamples = category
+          ? t(`tabs.dfd.element_description.asset.groupExamples.${category}`, {
+              defaultValue: GROUP_EXAMPLES[category],
+            })
+          : null;
         return (
           <Accordion
             defaultExpanded={false}
@@ -682,7 +689,9 @@ export const AssetDescriptionForm: React.FC<AssetDescriptionFormProps> = ({
                             {t(`assets.groups.${cat}`, { defaultValue: cat })}
                           </Typography>
                           <Typography variant="caption" color="text.secondary">
-                            {GROUP_EXAMPLES[cat]}
+                            {t(`tabs.dfd.element_description.asset.groupExamples.${cat}`, {
+                              defaultValue: GROUP_EXAMPLES[cat],
+                            })}
                           </Typography>
                         </Box>
                       </Stack>
@@ -695,8 +704,10 @@ export const AssetDescriptionForm: React.FC<AssetDescriptionFormProps> = ({
         );
       })()}
 
-      {/* Category-specific fields */}
-      {category && (
+      {/* Category-specific fields — the groups that still have some (0.21:
+          the system, infrastructure, human and physical fields are retired,
+          shared/models/retired-asset-fields.ts) */}
+      {category && CATEGORIES_WITH_DETAILS.has(category) && (
         <>
           <Divider />
           <Box>
@@ -751,145 +762,14 @@ export const AssetDescriptionForm: React.FC<AssetDescriptionFormProps> = ({
                     }
                     label={t("tabs.dfd.element_description.asset.lifecycle")}
                   >
-                    <MenuItem value="transient">Transient (In-Memory)</MenuItem>
-                    <MenuItem value="stored">Stored (Persistent)</MenuItem>
-                    <MenuItem value="archived">Archived (Long-term)</MenuItem>
-                  </Select>
-                </FormControl>
-              </Stack>
-            )}
-
-            {category === "system" && (
-              <Stack spacing={2}>
-                <FormControl fullWidth>
-                  <InputLabel>
-                    {t("tabs.dfd.element_description.asset.exposure")}
-                  </InputLabel>
-                  <Select
-                    value={asset.properties?.exposure || ""}
-                    onChange={(e) =>
-                      handlePropertyChange("exposure", e.target.value)
-                    }
-                    label={t("tabs.dfd.element_description.asset.exposure")}
-                  >
-                    <MenuItem value="internal">Internal</MenuItem>
-                    <MenuItem value="dmz">DMZ</MenuItem>
-                    <MenuItem value="internet">Internet</MenuItem>
-                  </Select>
-                </FormControl>
-              </Stack>
-            )}
-
-            {category === "infrastructure" && (
-              <Stack spacing={2}>
-                <FormControl fullWidth>
-                  <InputLabel>
-                    {t(
-                      "tabs.dfd.element_description.asset.physicalAccessControl",
-                      {
-                        defaultValue: "Physical Access Control",
-                      },
-                    )}
-                  </InputLabel>
-                  <Select
-                    value={asset.properties?.physicalAccessControl || ""}
-                    onChange={(e) =>
-                      handlePropertyChange(
-                        "physicalAccessControl",
-                        e.target.value,
-                      )
-                    }
-                    label={t(
-                      "tabs.dfd.element_description.asset.physicalAccessControl",
-                      {
-                        defaultValue: "Physical Access Control",
-                      },
-                    )}
-                  >
-                    <MenuItem value="none">
-                      {t(
-                        "tabs.dfd.element_description.asset.physicalAccessControlOptions.none",
-                        { defaultValue: "None — uncontrolled access" },
-                      )}
+                    <MenuItem value="transient">
+                      {t("tabs.dfd.element_description.asset.lifecycleOptions.transient", { defaultValue: "Transient (In-Memory)" })}
                     </MenuItem>
-                    <MenuItem value="lock">
-                      {t(
-                        "tabs.dfd.element_description.asset.physicalAccessControlOptions.lock",
-                        { defaultValue: "Lock" },
-                      )}
+                    <MenuItem value="stored">
+                      {t("tabs.dfd.element_description.asset.lifecycleOptions.stored", { defaultValue: "Stored (Persistent)" })}
                     </MenuItem>
-                    <MenuItem value="biometric">
-                      {t(
-                        "tabs.dfd.element_description.asset.physicalAccessControlOptions.biometric",
-                        { defaultValue: "Biometric" },
-                      )}
-                    </MenuItem>
-                    <MenuItem value="guard">
-                      {t(
-                        "tabs.dfd.element_description.asset.physicalAccessControlOptions.guard",
-                        { defaultValue: "Guard" },
-                      )}
-                    </MenuItem>
-                    <MenuItem value="barrier">
-                      {t(
-                        "tabs.dfd.element_description.asset.physicalAccessControlOptions.barrier",
-                        { defaultValue: "Physical Barrier" },
-                      )}
-                    </MenuItem>
-                    <MenuItem value="custom">
-                      {t(
-                        "tabs.dfd.element_description.asset.physicalAccessControlOptions.custom",
-                        { defaultValue: "Custom" },
-                      )}
-                    </MenuItem>
-                  </Select>
-                </FormControl>
-                <FormControl fullWidth>
-                  <InputLabel>
-                    {t("tabs.dfd.element_description.asset.location")}
-                  </InputLabel>
-                  <Select
-                    value={asset.properties?.location || ""}
-                    onChange={(e) =>
-                      handlePropertyChange("location", e.target.value)
-                    }
-                    label={t("tabs.dfd.element_description.asset.location")}
-                  >
-                    <MenuItem value="factory">Factory</MenuItem>
-                    <MenuItem value="datacenter">Data Center</MenuItem>
-                    <MenuItem value="field">Field / Remote</MenuItem>
-                    <MenuItem value="cloud">Cloud</MenuItem>
-                  </Select>
-                </FormControl>
-                <FormControl fullWidth>
-                  <InputLabel>
-                    {t(
-                      "tabs.dfd.element_description.asset.environmentalHazard",
-                      {
-                        defaultValue: "Environmental Hazard",
-                      },
-                    )}
-                  </InputLabel>
-                  <Select
-                    value={asset.properties?.environmentalHazard || ""}
-                    onChange={(e) =>
-                      handlePropertyChange(
-                        "environmentalHazard",
-                        e.target.value,
-                      )
-                    }
-                    label={t(
-                      "tabs.dfd.element_description.asset.environmentalHazard",
-                      {
-                        defaultValue: "Environmental Hazard",
-                      },
-                    )}
-                  >
-                    <MenuItem value="none">None</MenuItem>
-                    <MenuItem value="fire">Fire / Explosion hazard</MenuItem>
-                    <MenuItem value="chemical">Chemical hazard</MenuItem>
-                    <MenuItem value="mechanical">
-                      Mechanical hazard (robot, press, CNC)
+                    <MenuItem value="archived">
+                      {t("tabs.dfd.element_description.asset.lifecycleOptions.archived", { defaultValue: "Archived (Long-term)" })}
                     </MenuItem>
                   </Select>
                 </FormControl>
@@ -954,21 +834,17 @@ export const AssetDescriptionForm: React.FC<AssetDescriptionFormProps> = ({
                       "tabs.dfd.element_description.asset.changeFrequency",
                     )}
                   >
-                    <MenuItem value="rarely">Rarely</MenuItem>
-                    <MenuItem value="regular">Regular</MenuItem>
-                    <MenuItem value="frequent">Frequent</MenuItem>
+                    <MenuItem value="rarely">
+                      {t("tabs.dfd.element_description.asset.changeFrequencyOptions.rarely", { defaultValue: "Rarely" })}
+                    </MenuItem>
+                    <MenuItem value="regular">
+                      {t("tabs.dfd.element_description.asset.changeFrequencyOptions.regular", { defaultValue: "Regular" })}
+                    </MenuItem>
+                    <MenuItem value="frequent">
+                      {t("tabs.dfd.element_description.asset.changeFrequencyOptions.frequent", { defaultValue: "Frequent" })}
+                    </MenuItem>
                   </Select>
                 </FormControl>
-                <BufferedTextField
-                  fullWidth
-                  size="small"
-                  label={t("tabs.dfd.element_description.asset.domain", {
-                    defaultValue: "Domain / Regulatory context",
-                  })}
-                  value={asset.properties?.domain || ""}
-                  onCommit={(v) => handlePropertyChange("domain", v)}
-                  placeholder="e.g. OT-Manufacturing, Medical, Pharma, Automotive"
-                />
                 <FormControlLabel
                   control={
                     <Checkbox
@@ -1001,7 +877,7 @@ export const AssetDescriptionForm: React.FC<AssetDescriptionFormProps> = ({
                       onCommit={(v) =>
                         handlePropertyChange("regulatoryReference", v)
                       }
-                      placeholder="e.g. IEC 61508 SIL-2, ISO 13485 §7.5, GMP Annex 11"
+                      placeholder={t("tabs.dfd.element_description.asset.regulatoryReferencePlaceholder", { defaultValue: "e.g. IEC 61508 SIL-2, ISO 13485 §7.5, GMP Annex 11" })}
                     />
                     <BufferedTextField
                       fullWidth
@@ -1019,93 +895,16 @@ export const AssetDescriptionForm: React.FC<AssetDescriptionFormProps> = ({
                       onCommit={(v) =>
                         handlePropertyChange("validationRationale", v)
                       }
-                      placeholder="e.g. SIL-2 validation per IEC 61508, acceptance protocol on file"
+                      placeholder={t("tabs.dfd.element_description.asset.validationRationalePlaceholder", { defaultValue: "e.g. SIL-2 validation per IEC 61508, acceptance protocol on file" })}
                     />
                   </>
                 )}
               </Stack>
             )}
 
-            {category === "human" && (
-              <Stack spacing={2}>
-                <FormControl fullWidth>
-                  <InputLabel>
-                    {t("tabs.dfd.element_description.asset.role")}
-                  </InputLabel>
-                  <Select
-                    value={asset.properties?.role || ""}
-                    onChange={(e) =>
-                      handlePropertyChange("role", e.target.value)
-                    }
-                    label={t("tabs.dfd.element_description.asset.role")}
-                  >
-                    <MenuItem value="operator">Operator</MenuItem>
-                    <MenuItem value="admin">Administrator</MenuItem>
-                    <MenuItem value="developer">Developer</MenuItem>
-                    <MenuItem value="external">External (Contractor)</MenuItem>
-                  </Select>
-                </FormControl>
-                <FormControlLabel
-                  control={
-                    <Checkbox
-                      checked={asset.properties?.securityRelevant || false}
-                      onChange={(e) =>
-                        handlePropertyChange(
-                          "securityRelevant",
-                          e.target.checked,
-                        )
-                      }
-                    />
-                  }
-                  label={t(
-                    "tabs.dfd.element_description.asset.securityRelevant",
-                  )}
-                />
-                <FormControlLabel
-                  control={
-                    <Checkbox
-                      checked={asset.properties?.isProtectionTarget || false}
-                      onChange={(e) =>
-                        handlePropertyChange(
-                          "isProtectionTarget",
-                          e.target.checked,
-                        )
-                      }
-                    />
-                  }
-                  label={t(
-                    "tabs.dfd.element_description.asset.isProtectionTarget",
-                    {
-                      defaultValue:
-                        "Protection target per ISO 12100 / EN 50742 (person at risk)",
-                    },
-                  )}
-                />
-              </Stack>
-            )}
-
-            {/* function — safety function + external safety ref */}
+            {/* function — external safety ref */}
             {category === "function" && (
               <Stack spacing={2}>
-                <FormControlLabel
-                  control={
-                    <Checkbox
-                      checked={asset.properties?.isSafetyFunction || false}
-                      onChange={(e) =>
-                        handlePropertyChange(
-                          "isSafetyFunction",
-                          e.target.checked,
-                        )
-                      }
-                    />
-                  }
-                  label={t(
-                    "tabs.dfd.element_description.asset.isSafetyFunction",
-                    {
-                      defaultValue: "Safety function (ISO 12100 / IEC 61508)",
-                    },
-                  )}
-                />
                 <BufferedTextField
                   fullWidth
                   size="small"
@@ -1130,81 +929,9 @@ export const AssetDescriptionForm: React.FC<AssetDescriptionFormProps> = ({
               </Stack>
             )}
 
-            {/* physical — unique / portability */}
-            {category === "physical" && (
-              <Stack spacing={2}>
-                <FormControlLabel
-                  control={
-                    <Checkbox
-                      checked={asset.properties?.isUnique || false}
-                      onChange={(e) =>
-                        handlePropertyChange("isUnique", e.target.checked)
-                      }
-                    />
-                  }
-                  label={t("tabs.dfd.element_description.asset.isUnique", {
-                    defaultValue:
-                      "Unique / irreplaceable (artwork, prototype, one-of-a-kind)",
-                  })}
-                />
-                <FormControl fullWidth>
-                  <InputLabel>
-                    {t("tabs.dfd.element_description.asset.portability", {
-                      defaultValue: "Portability",
-                    })}
-                  </InputLabel>
-                  <Select
-                    value={asset.properties?.portability || ""}
-                    onChange={(e) =>
-                      handlePropertyChange("portability", e.target.value)
-                    }
-                    label={t("tabs.dfd.element_description.asset.portability", {
-                      defaultValue: "Portability",
-                    })}
-                  >
-                    <MenuItem value="fixed">
-                      Fixed (installed component)
-                    </MenuItem>
-                    <MenuItem value="portable">
-                      Portable (tool, key, prototype)
-                    </MenuItem>
-                  </Select>
-                </FormControl>
-              </Stack>
-            )}
-
-            {/* service — type + responsibility */}
+            {/* service — responsibility */}
             {category === "service" && (
               <Stack spacing={2}>
-                <FormControl fullWidth>
-                  <InputLabel>
-                    {t("tabs.dfd.element_description.asset.serviceType", {
-                      defaultValue: "Service type",
-                    })}
-                  </InputLabel>
-                  <Select
-                    value={asset.properties?.serviceType || ""}
-                    onChange={(e) =>
-                      handlePropertyChange("serviceType", e.target.value)
-                    }
-                    label={t("tabs.dfd.element_description.asset.serviceType", {
-                      defaultValue: "Service type",
-                    })}
-                  >
-                    <MenuItem value="internal">
-                      Internal (own team, shared boundary)
-                    </MenuItem>
-                    <MenuItem value="external">
-                      External (third-party operated)
-                    </MenuItem>
-                    <MenuItem value="cloud">
-                      Cloud (SaaS / PaaS / IaaS)
-                    </MenuItem>
-                    <MenuItem value="managed">
-                      Managed (no own API access)
-                    </MenuItem>
-                  </Select>
-                </FormControl>
                 <FormControl fullWidth required>
                   <InputLabel>
                     {t("tabs.dfd.element_description.asset.responsibility", {
@@ -1224,13 +951,13 @@ export const AssetDescriptionForm: React.FC<AssetDescriptionFormProps> = ({
                     )}
                   >
                     <MenuItem value="owner">
-                      Owner — full technical control
+                      {t("tabs.dfd.element_description.asset.responsibilityOptions.owner", { defaultValue: "Owner — full technical control" })}
                     </MenuItem>
                     <MenuItem value="shared">
-                      Shared — e.g. own app-security, provider OS
+                      {t("tabs.dfd.element_description.asset.responsibilityOptions.shared", { defaultValue: "Shared — e.g. own app-security, provider OS" })}
                     </MenuItem>
                     <MenuItem value="third-party">
-                      Third-party — fully external (CRA Art. 13)
+                      {t("tabs.dfd.element_description.asset.responsibilityOptions.thirdParty", { defaultValue: "Third-party — fully external (CRA Art. 13)" })}
                     </MenuItem>
                   </Select>
                 </FormControl>
@@ -1269,7 +996,7 @@ export const AssetDescriptionForm: React.FC<AssetDescriptionFormProps> = ({
                             },
                           )
                     }
-                    placeholder="e.g. Own: app-security, data encryption. Provider: OS hardening, physical security"
+                    placeholder={t("tabs.dfd.element_description.asset.responsibilityScopePlaceholder", { defaultValue: "e.g. Own: app-security, data encryption. Provider: OS hardening, physical security" })}
                   />
                 )}
                 <BufferedTextField
@@ -1279,7 +1006,7 @@ export const AssetDescriptionForm: React.FC<AssetDescriptionFormProps> = ({
                   })}
                   value={asset.properties?.providerName || ""}
                   onCommit={(v) => handlePropertyChange("providerName", v)}
-                  placeholder="e.g. AWS, Siemens MindSphere, SAP"
+                  placeholder={t("tabs.dfd.element_description.asset.providerNamePlaceholder", { defaultValue: "e.g. AWS, Siemens MindSphere, SAP" })}
                 />
                 <BufferedTextField
                   fullWidth
@@ -1288,7 +1015,7 @@ export const AssetDescriptionForm: React.FC<AssetDescriptionFormProps> = ({
                   })}
                   value={asset.properties?.slaReference || ""}
                   onCommit={(v) => handlePropertyChange("slaReference", v)}
-                  placeholder="e.g. Contract #2024-OT-042, SLA v2.1"
+                  placeholder={t("tabs.dfd.element_description.asset.slaReferencePlaceholder", { defaultValue: "e.g. Contract #2024-OT-042, SLA v2.1" })}
                 />
               </Stack>
             )}

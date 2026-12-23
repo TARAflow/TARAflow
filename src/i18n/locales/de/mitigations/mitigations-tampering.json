@@ -48,7 +48,7 @@
     "mitigation": "Manipulationssicheres Sensorgehäuse oder Siegel"
   },
   "M-T-016": {
-    "mitigation": "Sensorfusion oder Redundanz-Abgleich, um die Manipulation eines einzelnen Sensors zu erkennen"
+    "mitigation": "Sensorfusion oder Redundanz-Abgleich, um die Manipulation eines einzelnen Sensors zu erkennen; homogene Redundanz deckt Gleichtakt-Einkopplung nicht ab — siehe diversitäre Redundanz (M-TD-T-004)"
   },
   "M-T-017": {
     "mitigation": "Kommandopfad integritätsschützen (MAC/Signatur mit Replay-Schutz); wo kryptografische Integrität auf Legacy-/Analog-Feldgeräten nicht umsetzbar ist, mit Zonen/Conduits-Segmentierung und Verriegelungen kompensieren"

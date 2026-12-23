@@ -57,6 +57,7 @@ import enMitigationsDenial from "../locales/en/mitigations/mitigations-denial.js
 import enMitigationsElevation from "../locales/en/mitigations/mitigations-elevation.json";
 import enMitigationsInterface from "../locales/en/mitigations/mitigations-interface.json";
 import enMitigationsChipboundary from "../locales/en/mitigations/mitigations-chipboundary.json";
+import enMitigationsTransducer from "../locales/en/mitigations/mitigations-transducer.json";
 import enMitigationsPhysicalboundary from "../locales/en/mitigations/mitigations-physicalboundary.json";
 import enVerificationsSpoofing from "../locales/en/verifications/verifications-spoofing.json";
 import enVerificationsTampering from "../locales/en/verifications/verifications-tampering.json";
@@ -66,6 +67,7 @@ import enVerificationsDenial from "../locales/en/verifications/verifications-den
 import enVerificationsElevation from "../locales/en/verifications/verifications-elevation.json";
 import enVerificationsInterface from "../locales/en/verifications/verifications-interface.json";
 import enVerificationsChipboundary from "../locales/en/verifications/verifications-chipboundary.json";
+import enVerificationsTransducer from "../locales/en/verifications/verifications-transducer.json";
 import enVerificationsPhysicalboundary from "../locales/en/verifications/verifications-physicalboundary.json";
 
 // DE namespace imports
@@ -93,6 +95,7 @@ import deMitigationsDenial from "../locales/de/mitigations/mitigations-denial.js
 import deMitigationsElevation from "../locales/de/mitigations/mitigations-elevation.json";
 import deMitigationsInterface from "../locales/de/mitigations/mitigations-interface.json";
 import deMitigationsChipboundary from "../locales/de/mitigations/mitigations-chipboundary.json";
+import deMitigationsTransducer from "../locales/de/mitigations/mitigations-transducer.json";
 import deMitigationsPhysicalboundary from "../locales/de/mitigations/mitigations-physicalboundary.json";
 import deVerificationsSpoofing from "../locales/de/verifications/verifications-spoofing.json";
 import deVerificationsTampering from "../locales/de/verifications/verifications-tampering.json";
@@ -102,6 +105,7 @@ import deVerificationsDenial from "../locales/de/verifications/verifications-den
 import deVerificationsElevation from "../locales/de/verifications/verifications-elevation.json";
 import deVerificationsInterface from "../locales/de/verifications/verifications-interface.json";
 import deVerificationsChipboundary from "../locales/de/verifications/verifications-chipboundary.json";
+import deVerificationsTransducer from "../locales/de/verifications/verifications-transducer.json";
 import deVerificationsPhysicalboundary from "../locales/de/verifications/verifications-physicalboundary.json";
 
 // ── Namespace list ────────────────────────────────────────────────────────────
@@ -151,6 +155,7 @@ const resources = {
       ...enMitigationsElevation,
       ...enMitigationsInterface,
       ...enMitigationsChipboundary,
+      ...enMitigationsTransducer,
       ...enMitigationsPhysicalboundary,
     },
     verifications: {
@@ -162,6 +167,7 @@ const resources = {
       ...enVerificationsElevation,
       ...enVerificationsInterface,
       ...enVerificationsChipboundary,
+      ...enVerificationsTransducer,
       ...enVerificationsPhysicalboundary,
     },
   },
@@ -189,6 +195,7 @@ const resources = {
       ...deMitigationsElevation,
       ...deMitigationsInterface,
       ...deMitigationsChipboundary,
+      ...deMitigationsTransducer,
       ...deMitigationsPhysicalboundary,
     },
     verifications: {
@@ -200,6 +207,7 @@ const resources = {
       ...deVerificationsElevation,
       ...deVerificationsInterface,
       ...deVerificationsChipboundary,
+      ...deVerificationsTransducer,
       ...deVerificationsPhysicalboundary,
     },
   },

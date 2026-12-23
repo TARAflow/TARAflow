@@ -272,7 +272,7 @@ const MultiprocessGeneralTab: React.FC<MultiprocessGeneralTabProps> = ({
                 </em>
               </MenuItem>
               <MenuItem disabled sx={{ opacity: 0.5, fontSize: "0.75rem" }}>
-                — Embedded / OT —
+                — {t("tabs.dfd.element_description.optionGroups.embeddedOt", { defaultValue: "Embedded / OT" })} —
               </MenuItem>
               {(
                 [
@@ -290,7 +290,7 @@ const MultiprocessGeneralTab: React.FC<MultiprocessGeneralTabProps> = ({
                 </MenuItem>
               ))}
               <MenuItem disabled sx={{ opacity: 0.5, fontSize: "0.75rem" }}>
-                — IT / Cloud —
+                — {t("tabs.dfd.element_description.optionGroups.itCloud", { defaultValue: "IT / Cloud" })} —
               </MenuItem>
               {(
                 [
@@ -339,7 +339,7 @@ const MultiprocessGeneralTab: React.FC<MultiprocessGeneralTabProps> = ({
                   </em>
                 </MenuItem>
                 <MenuItem disabled sx={{ opacity: 0.5, fontSize: "0.75rem" }}>
-                  — Embedded / RTOS —
+                  — {t("tabs.dfd.element_description.optionGroups.embeddedRtos", { defaultValue: "Embedded / RTOS" })} —
                 </MenuItem>
                 {(["none", "rtos", "custom"] as const).map((opt) => (
                   <MenuItem key={opt} value={opt}>
@@ -350,7 +350,7 @@ const MultiprocessGeneralTab: React.FC<MultiprocessGeneralTabProps> = ({
                   </MenuItem>
                 ))}
                 <MenuItem disabled sx={{ opacity: 0.5, fontSize: "0.75rem" }}>
-                  — Linux —
+                  — {t("tabs.dfd.element_description.optionGroups.linux", { defaultValue: "Linux" })} —
                 </MenuItem>
                 {(["linux_hardened", "linux_standard"] as const).map((opt) => (
                   <MenuItem key={opt} value={opt}>
@@ -361,7 +361,7 @@ const MultiprocessGeneralTab: React.FC<MultiprocessGeneralTabProps> = ({
                   </MenuItem>
                 ))}
                 <MenuItem disabled sx={{ opacity: 0.5, fontSize: "0.75rem" }}>
-                  — Windows —
+                  — {t("tabs.dfd.element_description.optionGroups.windows", { defaultValue: "Windows" })} —
                 </MenuItem>
                 {(["windows_hardened", "windows_standard"] as const).map(
                   (opt) => (
@@ -374,7 +374,7 @@ const MultiprocessGeneralTab: React.FC<MultiprocessGeneralTabProps> = ({
                   ),
                 )}
                 <MenuItem disabled sx={{ opacity: 0.5, fontSize: "0.75rem" }}>
-                  — Mobile —
+                  — {t("tabs.dfd.element_description.optionGroups.mobile", { defaultValue: "Mobile" })} —
                 </MenuItem>
                 {(["ios", "android"] as const).map((opt) => (
                   <MenuItem key={opt} value={opt}>
@@ -423,7 +423,7 @@ const MultiprocessGeneralTab: React.FC<MultiprocessGeneralTabProps> = ({
                   )}
                 </MenuItem>
                 <MenuItem disabled sx={{ opacity: 0.5, fontSize: "0.75rem" }}>
-                  — IEC 62443 Security Level —
+                  — {t("tabs.dfd.element_description.optionGroups.iec62443SecurityLevel", { defaultValue: "IEC 62443 Security Level" })} —
                 </MenuItem>
                 {(
                   ["iec62443_sl1", "iec62443_sl2", "iec62443_sl3"] as const
@@ -436,7 +436,7 @@ const MultiprocessGeneralTab: React.FC<MultiprocessGeneralTabProps> = ({
                   </MenuItem>
                 ))}
                 <MenuItem disabled sx={{ opacity: 0.5, fontSize: "0.75rem" }}>
-                  — IEC 61508 / SIL —
+                  — {t("tabs.dfd.element_description.optionGroups.iec61508Sil", { defaultValue: "IEC 61508 / SIL" })} —
                 </MenuItem>
                 {(["sil1", "sil2", "sil3"] as const).map((opt) => (
                   <MenuItem key={opt} value={opt}>
@@ -447,7 +447,7 @@ const MultiprocessGeneralTab: React.FC<MultiprocessGeneralTabProps> = ({
                   </MenuItem>
                 ))}
                 <MenuItem disabled sx={{ opacity: 0.5, fontSize: "0.75rem" }}>
-                  — Other —
+                  — {t("tabs.dfd.element_description.optionGroups.other", { defaultValue: "Other" })} —
                 </MenuItem>
                 {(["iso21434", "fips140_2", "cc_eal2", "cc_eal4"] as const).map(
                   (opt) => (

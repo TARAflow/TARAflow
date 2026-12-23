@@ -9,9 +9,9 @@
 //
 // The DFD part comes from validating the stored diagram now
 // (dfdService.validateSavedState) — the same validation the DFD tab runs,
-// against the canonical asset registry; the Hazard details from the same
-// validation the Hazard tab shows. The stored status stays for every other
-// phase; the file is not changed (it follows with the next save).
+// against the canonical asset registry; the Hazard details and status from
+// the same validation the Hazard tab shows. The stored status stays for every
+// other phase; the file is not changed (it follows with the next save).
 //
 // details: what the tooltips show (Overview cards, phase tabs) — the
 // findings in the UI language, at most MAX_DETAILS, then "… n more".
@@ -49,12 +49,18 @@ export interface PhaseIndicatorInput {
   sourceBindings?: readonly { repoUrl: string }[];
   /** The Hazard tab's validation (safety-relevant projects with hazards), translated (hazardFindingLines, FX-1). */
   hazardValidation?: { errors: readonly string[]; warnings: readonly string[] } | null;
+  /**
+   * The Hazard phase status that validation stands for (hazardService.phaseStatusOf):
+   * replaces the stored one, like the DFD's — a file written by an older
+   * version kept a status its findings no longer explain.
+   */
+  hazardStatus?: PhaseStatus;
   /** The Risk tab's validation of the current state, translated (riskFindingLines, FX-4). */
   riskValidation?: { errors: readonly string[]; warnings: readonly string[] } | null;
   /** Why the risks not done are open, one line per reason (0.20 item 14) — details only, not counted. */
   openRisks?: readonly string[];
   /** Stored threats the current rules would no longer / additionally generate. */
-  threatDrift?: { obsolete: number; added: number };
+  threatDrift?: { obsolete: number; added: number; changed?: number };
   /**
    * The oldest threat catalogue version among the methods whose generated
    * threats are outdated (catalogue divergence phase A); absent = current.
@@ -158,8 +164,11 @@ export function phaseIndicators(input: PhaseIndicatorInput): PhaseIndicators {
     details[PhaseId.Risk] = [...(details[PhaseId.Risk] ?? []), ...input.openRisks];
   }
 
-  // Hazard: the Hazard tab's validation messages.
+  let status = input.phaseStatus;
+
+  // Hazard: the Hazard tab's validation messages, and the status they stand for.
   if (input.hazardValidation) {
+    if (input.hazardStatus) status = { ...status, [PhaseId.Hazard]: input.hazardStatus };
     counts[PhaseId.Hazard] = {
       errors: input.hazardValidation.errors.length,
       warnings: input.hazardValidation.warnings.length,
@@ -169,7 +178,6 @@ export function phaseIndicators(input: PhaseIndicatorInput): PhaseIndicators {
   }
 
   // DFD: the current validation and the imported components' findings (6c), errors first.
-  let status = input.phaseStatus;
   const cmpErrors = input.componentFindings?.errors ?? [];
   const cmpWarnings = input.componentFindings?.warnings ?? [];
   if (input.dfdValidation || cmpErrors.length + cmpWarnings.length > 0) {
@@ -192,8 +200,9 @@ export function phaseIndicators(input: PhaseIndicatorInput): PhaseIndicators {
   // Threats: generation drift (not a validation finding).
   const obsolete = input.threatDrift?.obsolete ?? 0;
   const added = input.threatDrift?.added ?? 0;
+  const changed = input.threatDrift?.changed ?? 0;
   const catalog = input.threatCatalog;
-  counts[PhaseId.Threats] = { errors: 0, warnings: obsolete + added + (catalog ? 1 : 0) };
+  counts[PhaseId.Threats] = { errors: 0, warnings: obsolete + added + changed + (catalog ? 1 : 0) };
   const drift: string[] = [];
   if (catalog) {
     drift.push(
@@ -215,6 +224,9 @@ export function phaseIndicators(input: PhaseIndicatorInput): PhaseIndicators {
   }
   if (added > 0) {
     drift.push(t("tabs.threats.drift.banner.added", { count: added, defaultValue: "{{count}} threats would be added" }));
+  }
+  if (changed > 0) {
+    drift.push(t("tabs.threats.drift.banner.changed", { count: changed, defaultValue: "{{count}} threats would be updated" }));
   }
   const unrated = input.unratedThreats ?? [];
   if (unrated.length > 0) drift.push(namedList(t, "phases.details.unrated", "Not decided yet — unrated or uncertain ({{count}}): {{list}}", unrated));

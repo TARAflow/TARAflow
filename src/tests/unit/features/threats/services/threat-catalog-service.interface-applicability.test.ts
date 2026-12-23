@@ -44,7 +44,13 @@ describe("D-006 / D-009 — interface DoS specificity split", () => {
     },
   );
 
-  it.each(["uart", "ethernet", "usb", "rs485", "can", "custom"])(
+  it("usb → D-010 electrical overstress (EMB3D TID-118, 0.21 item 16), with the D-006 measures it displaces", () => {
+    const t = findElementTemplate("D", "Interface", project, { type: "usb" });
+    expect(t?.id).toBe("D-010");
+    expect(t?.mitigations).toEqual(["M-IF-D-005", "M-IF-D-001", "M-IF-D-002"]);
+  });
+
+  it.each(["uart", "ethernet", "rs485", "can", "custom"])(
     "%s → D-006 fallback (ESD/overcurrent + redundancy)",
     (type) => {
       const t = findElementTemplate("D", "Interface", project, { type });

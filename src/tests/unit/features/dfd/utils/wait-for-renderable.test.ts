@@ -97,4 +97,48 @@ describe("waitForRenderable", () => {
     ).resolves.toBe(true);
     expect(Date.now() - started).toBeLessThan(3_000);
   });
+
+  // 0.21 item 41: the missing image of a file waits for the DFD tab to be
+  // shown, however late — not 10 s.
+  it("with timeoutMs Infinity waits until the frame is shown, however late", async () => {
+    const f = frame({ offsetWidth: 0, offsetHeight: 0 });
+    let polls = 0;
+    const result = waitForRenderable(
+      () => {
+        polls += 1;
+        if (polls === 20) {
+          f.offsetWidth = 800;
+          f.offsetHeight = 600;
+        }
+        return f;
+      },
+      { timeoutMs: Infinity, intervalMs: 1 },
+    );
+    await expect(result).resolves.toBe(true);
+    expect(polls).toBeGreaterThanOrEqual(20);
+  });
+
+  it("stops waiting when cancelled (the editor unmounted)", async () => {
+    const hidden = frame({ offsetWidth: 0, offsetHeight: 0 });
+    let cancelled = false;
+    setTimeout(() => {
+      cancelled = true;
+    }, 20);
+    await expect(
+      waitForRenderable(() => hidden, { timeoutMs: Infinity, intervalMs: 5, cancelled: () => cancelled }),
+    ).resolves.toBe(false);
+  });
+
+  it("resolves false when cancelled while the fonts load", async () => {
+    let cancelled = false;
+    const ready = new Promise<void>((r) =>
+      setTimeout(() => {
+        cancelled = true;
+        r();
+      }, 10),
+    );
+    await expect(
+      waitForRenderable(() => frame({ contentDocument: { fonts: { ready } } }), { cancelled: () => cancelled }),
+    ).resolves.toBe(false);
+  });
 });

@@ -5,7 +5,7 @@
 //   - Mitigation / verification ref resolution (MitigationDraft[] / VerificationDraft[])
 
 import i18n from "i18next";
-import type { AttackVector, ProjectTags, StrideCategory } from "shared";
+import type { AttackVector, DismissedMarker, ProjectTags, StrideCategory } from "shared";
 import type {
   ElementTemplate,
   InteractionTemplate,
@@ -31,6 +31,7 @@ import mitigationsDenialData from "./catalog/mitigations/mitigations-denial.json
 import mitigationsElevationData from "./catalog/mitigations/mitigations-elevation.json";
 import mitigationsInterfaceData from "./catalog/mitigations/mitigations-interface.json";
 import mitigationsChipBoundaryData from "./catalog/mitigations/mitigations-chipboundary.json";
+import mitigationsTransducerData from "./catalog/mitigations/mitigations-transducer.json";
 import mitigationsPhysicalBoundaryData from "./catalog/mitigations/mitigations-physicalboundary.json";
 import verificationsSpoofingData from "./catalog/verifications/verifications-spoofing.json";
 import verificationsTamperingData from "./catalog/verifications/verifications-tampering.json";
@@ -40,6 +41,7 @@ import verificationsDenialData from "./catalog/verifications/verifications-denia
 import verificationsElevationData from "./catalog/verifications/verifications-elevation.json";
 import verificationsInterfaceData from "./catalog/verifications/verifications-interface.json";
 import verificationsChipBoundaryData from "./catalog/verifications/verifications-chipboundary.json";
+import verificationsTransducerData from "./catalog/verifications/verifications-transducer.json";
 import verificationsPhysicalBoundaryData from "./catalog/verifications/verifications-physicalboundary.json";
 import { getMitigationCatalogVersion, registeredProjectMitigations } from "shared/services/project-mitigation-registry";
 
@@ -58,6 +60,7 @@ const ALL_MITIGATIONS: MitigationEntry[] = [
   ...((mitigationsElevationData as any).mitigations ?? []),
   ...((mitigationsInterfaceData as any).mitigations ?? []),
   ...((mitigationsChipBoundaryData as any).mitigations ?? []),
+  ...((mitigationsTransducerData as any).mitigations ?? []),
   ...((mitigationsPhysicalBoundaryData as any).mitigations ?? []),
 ];
 
@@ -70,6 +73,7 @@ const ALL_VERIFICATIONS: VerificationEntry[] = [
   ...((verificationsElevationData as any).verifications ?? []),
   ...((verificationsInterfaceData as any).verifications ?? []),
   ...((verificationsChipBoundaryData as any).verifications ?? []),
+  ...((verificationsTransducerData as any).verifications ?? []),
   ...((verificationsPhysicalBoundaryData as any).verifications ?? []),
 ];
 
@@ -94,18 +98,147 @@ const ALL_VERIFICATIONS: VerificationEntry[] = [
  */
 export const MATCHED_CONTEXT_KEYS = [
   "systemClass", "chipType", "technology", "protocol", "entityType", "interfaceType", "regulation", "platform", "domain",
-  "boundaryType", "serviceAccessPolicy", "physicalMobility", "accessibility", "monitoringType", "debugInterfaceAccessible",
+  "boundaryType", "serviceAccessPolicy", "physicalMobility", "accessibility", "monitoringType", "debugInterfaceAccessible", "debugInterfaceLocked",
   "removableMediaAccessible", "failSafeOutputState", "processSemantic", "accountManagement", "updateMechanism",
-  "authenticatorStorage", "backupMechanism", "cryptoStandard", "sideChannelProtection", "location", "redundancy",
+  "authenticatorStorage", "backupMechanism", "cryptoStandard", "location", "redundancy",
   "safetyFunction", "accessMode", "storeAccessModel", "physicalPathProtection", "encryptionInTransit",
+  // transducer context (transducer design §4.1, §4.2 — phase 1)
+  "stimulusDomain", "transductionPrinciple", "secondaryChannel", "actuatorClass", "signalAuthentication",
+  "plausibilityCheck", "sensorRedundancy", "lossDetection", "commandAuthentication", "safeState",
+  "feedbackVerification", "hardwareInterlock", "elementType", "edge", "peer",
 ] as const;
+
+// ==================== SCOPED CONTEXT (transducer design §4.1, §4.2) ====================
+
+/** How a context key reads a property: identity (must be set) or a control with its weak value (FX-7). */
+interface KeySpec {
+  property: string;
+  /** Control key: an unset property counts as this value (an assumption). */
+  weak?: string;
+}
+
+/** Transducer keys, matched against the element itself (flat) or the peer. */
+export const TRANSDUCER_CONTEXT_KEYS: Readonly<Record<string, KeySpec>> = {
+  stimulusDomain: { property: "stimulusDomain" },
+  transductionPrinciple: { property: "transductionPrinciple" },
+  secondaryChannel: { property: "secondaryChannelCapabilities" },
+  actuatorClass: { property: "actuatorClass" },
+  signalAuthentication: { property: "signalAuthentication", weak: "none" },
+  plausibilityCheck: { property: "plausibilityCheck", weak: "none" },
+  sensorRedundancy: { property: "redundancy", weak: "none" },
+  lossDetection: { property: "lossDetection", weak: "none" },
+  commandAuthentication: { property: "commandAuthentication", weak: "none" },
+  safeState: { property: "safeState", weak: "none_defined" },
+  feedbackVerification: { property: "feedbackVerification", weak: "none" },
+  hardwareInterlock: { property: "hardwareInterlock", weak: "none" },
+};
+
+/** Keys of the `edge` scope — the flow; the flow keys keep their flat semantics. */
+export const EDGE_CONTEXT_KEYS: Readonly<Record<string, KeySpec>> = {
+  medium: { property: "medium" },
+  couplingMode: { property: "couplingMode", weak: "passive_stimulus" },
+  injectability: { property: "injectability", weak: "feasible" },
+  controllability: { property: "controllability", weak: "uncontrolled" },
+  messageType: { property: "messageType" },
+  location: { property: "location" },
+  redundancy: { property: "redundancy", weak: "none" },
+  protocol: { property: "protocol" },
+  safetyFunction: { property: "safetyFunction" },
+  accessMode: { property: "accessMode", weak: "read_write" },
+  encryptionInTransit: { property: "encryptionInTransit", weak: "none" },
+  physicalPathProtection: { property: "physicalPathProtection", weak: "none" },
+};
+
+/** Keys of the `peer` scope — the other end: its type and the transducer keys. */
+export const PEER_CONTEXT_KEYS: readonly string[] = ["elementType", ...Object.keys(TRANSDUCER_CONTEXT_KEYS)];
+
+/**
+ * What a match can see besides the element's own properties (§4.2): the
+ * element's type, the flow (`edge`) and the other end (`peer`). Absent scope
+ * parts make a template that asks for them not match — a fact the matcher
+ * does not have is never assumed.
+ */
+export interface MatchScope {
+  elementType?: string;
+  /**
+   * A data flow whose ends are in different physical boundaries (R-4): it
+   * leaves an enclosure, so its path is physically reachable. With `location`
+   * unset the flow takes the medium its protocol implies
+   * (`assumedCrossingLocation`) — an assumption (FX-7), ranked below a fact;
+   * a set location is the analyst's fact and wins.
+   */
+  crossesPhysicalBoundary?: boolean;
+  /**
+   * Derived safety context (barrier design §4a, FR-S11): the element is
+   * linked to a safety function or an asset serving one. A template asking
+   * for `safetyFunction` matches it while the flow's own `safetyFunction` is
+   * unset — an assumption (FX-7), ranked below a fact; a hand-set value wins
+   * in both directions, "none" included (S11 (a)).
+   */
+  safetyContext?: boolean;
+  edge?: Record<string, unknown> | null;
+  peer?: { elementType?: string; props: Record<string, unknown> | null } | null;
+}
+
+/** The medium a flow out of an enclosure is assumed to take when its location is unset (R-4). */
+export const CROSSING_LOCATION = "field_cable";
+
+/**
+ * Protocols without a transport medium — operator input, an in-process call:
+ * no routing, so no medium to assume (mirror of the DFD's
+ * NO_TRANSPORT_MEDIUM_PROTOCOLS; guard test physical-boundary-crossing).
+ */
+export const CROSSING_NO_MEDIUM_PROTOCOLS: readonly string[] = ["in_process_call", "human_input"];
+/** Radio protocols (the DFD's protocol group "wireless"; same guard test). */
+export const CROSSING_WIRELESS_PROTOCOLS: readonly string[] = ["wireless_hart", "isa100", "zigbee", "bluetooth"];
+
+/**
+ * R-4, refined (review of patch 36): the medium a flow out of an enclosure
+ * is assumed to take while its location is unset — from its protocol, still
+ * the worst case (FX-7) but for the right medium: no medium for operator
+ * input / in-process calls, local wireless for a radio protocol, a field
+ * cable otherwise (also when the protocol is unset).
+ */
+export function assumedCrossingLocation(protocol: unknown): string | undefined {
+  if (typeof protocol === "string" && CROSSING_NO_MEDIUM_PROTOCOLS.includes(protocol)) return undefined;
+  if (typeof protocol === "string" && CROSSING_WIRELESS_PROTOCOLS.includes(protocol)) return "wireless_local";
+  return CROSSING_LOCATION;
+}
+
+const UNSET = (v: unknown) => v === undefined || v === null || v === "" || v === "not_specified";
+
+/** The listed keys of `ctx` against `props`; `assume` counts each weak value taken for an unset property. */
+function matchKeys(
+  ctx: Readonly<Record<string, unknown>>,
+  specs: Readonly<Record<string, KeySpec>>,
+  props: Record<string, unknown> | null | undefined,
+  assume: () => void,
+): boolean {
+  for (const [key, spec] of Object.entries(specs)) {
+    const wanted = ctx[key];
+    if (!Array.isArray(wanted) || wanted.length === 0) continue;
+    const value = props?.[spec.property];
+    if (UNSET(value) || (Array.isArray(value) && value.length === 0)) {
+      if (spec.weak === undefined || !wanted.includes(spec.weak)) return false;
+      assume();
+      continue;
+    }
+    if (![value].flat().some((v) => wanted.includes(v as string))) return false;
+  }
+  return true;
+}
+
+/** Number of constraints in a scope object (edge / peer) — for the specificity. */
+const scopeSize = (o: unknown) =>
+  o && typeof o === "object" ? Object.values(o).filter((v) => Array.isArray(v) && v.length > 0).length : 0;
 
 export function matchesContext(
   templateCtx: TemplateContext,
   project: ThreatProjectData,
   elementProps: Record<string, unknown> | null = null,
+  scope?: MatchScope,
 ): boolean {
-  return contextMatch(templateCtx, project, elementProps).matches;
+  return contextMatch(templateCtx, project, elementProps, scope).matches;
 }
 
 /**
@@ -117,6 +250,7 @@ export function contextMatch(
   templateCtx: TemplateContext,
   project: ThreatProjectData,
   elementProps: Record<string, unknown> | null = null,
+  scope?: MatchScope,
 ): { matches: boolean; assumed: number } {
   let assumed = 0;
   const no = { matches: false, assumed: 0 };
@@ -136,6 +270,7 @@ export function contextMatch(
     accessibility,
     monitoringType,
     debugInterfaceAccessible,
+    debugInterfaceLocked,
     removableMediaAccessible,
     failSafeOutputState,
     processSemantic,
@@ -144,7 +279,6 @@ export function contextMatch(
     authenticatorStorage,
     backupMechanism,
     cryptoStandard,
-    sideChannelProtection,
     location,
     redundancy,
     safetyFunction,
@@ -191,11 +325,6 @@ export function contextMatch(
   if (chipType?.length) {
     const v = elementProps?.["chipType"] as string | undefined;
     if (!v || !chipType.includes(v)) return no;
-  }
-
-  if (sideChannelProtection?.length) {
-    // Default "none" when property is absent — unprotected chips are in scope.
-    if (!weak(sideChannelProtection, "sideChannelProtection", "none")) return no;
   }
 
   if (technology?.length) {
@@ -261,6 +390,12 @@ export function contextMatch(
     if (elementProps?.["removableMediaAccessible"] !== true) return no;
   }
 
+  // A fact, not a control with a weak value: the locked debug port is what
+  // leaves fault injection as the way in (EMB3D TID-105, 0.21 item 16)
+  if (debugInterfaceLocked === true) {
+    if (elementProps?.["debugInterfaceLocked"] !== true) return no;
+  }
+
   // ── Process / Multiprocess context ───────────────────────────────────────
 
   if (failSafeOutputState?.length) {
@@ -296,7 +431,9 @@ export function contextMatch(
 
   if (location?.length) {
     const v = elementProps?.["location"] as string | undefined;
-    if (!v || !location.includes(v)) return no;
+    const crossing = UNSET(v) && scope?.crossesPhysicalBoundary === true ? assumedCrossingLocation(elementProps?.["protocol"]) : undefined;
+    if (crossing && location.includes(crossing)) assumed++;
+    else if (!v || !location.includes(v)) return no;
   }
 
   if (redundancy?.length) {
@@ -305,7 +442,8 @@ export function contextMatch(
 
   if (safetyFunction?.length) {
     const v = elementProps?.["safetyFunction"] as string | undefined;
-    if (!v || !safetyFunction.includes(v)) return no;
+    if (UNSET(v) && scope?.safetyContext === true) assumed++;
+    else if (!v || !safetyFunction.includes(v)) return no;
   }
 
   if (accessMode?.length) {
@@ -318,6 +456,30 @@ export function contextMatch(
 
   if (encryptionInTransit?.length) {
     if (!weak(encryptionInTransit, "encryptionInTransit", "none")) return no;
+  }
+
+  // ── Transducer context and scope (transducer design §4.1, §4.2) ───────────
+
+  const assume = () => {
+    assumed++;
+  };
+  if (!matchKeys(templateCtx as Record<string, unknown>, TRANSDUCER_CONTEXT_KEYS, elementProps, assume)) return no;
+
+  if (templateCtx.elementType?.length) {
+    if (!scope?.elementType || !templateCtx.elementType.includes(scope.elementType)) return no;
+  }
+
+  if (scopeSize(templateCtx.edge) > 0) {
+    if (!scope?.edge) return no;
+    if (!matchKeys(templateCtx.edge as Record<string, unknown>, EDGE_CONTEXT_KEYS, scope.edge, assume)) return no;
+  }
+
+  if (scopeSize(templateCtx.peer) > 0) {
+    const peer = scope?.peer;
+    if (!peer) return no;
+    const wantedType = templateCtx.peer?.elementType;
+    if (wantedType?.length && (!peer.elementType || !wantedType.includes(peer.elementType))) return no;
+    if (!matchKeys(templateCtx.peer as Record<string, unknown>, TRANSDUCER_CONTEXT_KEYS, peer.props, assume)) return no;
   }
 
   // ── Project-level checks ──────────────────────────────────────────────────
@@ -352,11 +514,14 @@ export function getApplicableElementTemplates(
   elementType: string,
   project?: ThreatProjectData,
   elementProps: Record<string, unknown> | null = null,
+  scope?: MatchScope,
 ): ElementTemplate[] {
   return bySpecificity(
     ALL_ELEMENT_TEMPLATES.filter((t) => t.strideCategory === strideCategory && t.elementTypes.includes(elementType)),
     project,
     elementProps,
+    // the element's own type is known here — templates may ask for it
+    { elementType, ...scope },
   );
 }
 
@@ -372,9 +537,10 @@ function bySpecificity<T extends { context: TemplateContext }>(
   templates: readonly T[],
   project: ThreatProjectData | undefined,
   elementProps: Record<string, unknown> | null,
+  scope?: MatchScope,
 ): T[] {
   return templates
-    .map((t) => ({ t, m: project ? contextMatch(t.context, project, elementProps) : { matches: true, assumed: 0 } }))
+    .map((t) => ({ t, m: project ? contextMatch(t.context, project, elementProps, scope) : { matches: true, assumed: 0 } }))
     .filter((x) => x.m.matches)
     .sort((a, b) => {
       const facts = (x: typeof a) => contextSpecificity(x.t.context) - x.m.assumed;
@@ -383,11 +549,56 @@ function bySpecificity<T extends { context: TemplateContext }>(
     .map((x) => x.t);
 }
 
+/**
+ * The winner of a slot (findElementTemplate / findInteractionTemplate). As
+ * bySpecificity, with one narrow rule (reviews of patches 42 and 43): a
+ * template asking for `safetyFunction` (T-010 / D-005, per interaction
+ * T-007 / D-004) never loses its measures to a sibling — suppressing or
+ * forging a safety signal is the weightier consequence (barrier design §4a),
+ * whether the safety function is set or assumed:
+ *   - when it matches, the winner proposes its measures (a set location
+ *     makes T-009 win on a fact; it proposes M-T-011 of T-010 too);
+ *   - when it ties with the first on facts, it wins and proposes the
+ *     measures of the templates it ties with (a light-curtain cable out of
+ *     its enclosure: T-010 with the cable protection of T-009 — location
+ *     and safety function both assumed, or both set).
+ * Every other tie stays as it is (catalogue order, siblings not merged —
+ * roadmap "several threats per slot"); a fact still ranks above an
+ * assumption for the choice of the template.
+ */
+function slotWinner<T extends { id: string; context: TemplateContext; mitigations: string[]; verifications?: string[] }>(
+  templates: readonly T[],
+  project: ThreatProjectData | undefined,
+  elementProps: Record<string, unknown> | null,
+  scope?: MatchScope,
+): T | undefined {
+  const ranked = bySpecificity(templates, project, elementProps, scope);
+  if (!project || ranked.length < 2) return ranked[0];
+  const isSafety = (t: T) => (t.context?.safetyFunction?.length ?? 0) > 0;
+  const matched = ranked.map((t) => ({ t, m: contextMatch(t.context, project, elementProps, scope) }));
+  const facts = (x: (typeof matched)[number]) => contextSpecificity(x.t.context) - x.m.assumed;
+  const top = facts(matched[0]);
+  const tied = matched.filter((x) => facts(x) === top);
+  const tiedSafety = tied.map((x) => x.t).find(isSafety);
+  const winner = tiedSafety ?? ranked[0];
+  const carried = new Set<T>();
+  if (tiedSafety) tied.forEach((x) => carried.add(x.t));
+  ranked.filter(isSafety).forEach((t) => carried.add(t));
+  carried.delete(winner);
+  if (carried.size === 0) return winner;
+  const union = (pick: (t: T) => readonly string[] | undefined) => [
+    ...new Set([winner, ...ranked.filter((t) => carried.has(t))].flatMap((t) => pick(t) ?? [])),
+  ];
+  return { ...winner, mitigations: union((t) => t.mitigations), verifications: union((t) => t.verifications) };
+}
+
 /** Number of non-empty context constraints on a template. */
 function contextSpecificity(ctx: TemplateContext): number {
-  return Object.values(ctx ?? {}).filter((v) =>
-    Array.isArray(v) ? v.length > 0 : v === true,
-  ).length;
+  return (
+    Object.values(ctx ?? {}).filter((v) => (Array.isArray(v) ? v.length > 0 : v === true)).length +
+    scopeSize(ctx?.edge) +
+    scopeSize(ctx?.peer)
+  );
 }
 
 export function findElementTemplate(
@@ -395,13 +606,14 @@ export function findElementTemplate(
   elementType: string,
   project?: ThreatProjectData,
   elementProps?: Record<string, unknown>,
+  scope?: MatchScope,
 ): ElementTemplate | undefined {
-  return getApplicableElementTemplates(
-    strideCategory,
-    elementType,
+  return slotWinner(
+    ALL_ELEMENT_TEMPLATES.filter((t) => t.strideCategory === strideCategory && t.elementTypes.includes(elementType)),
     project,
-    elementProps,
-  )[0];
+    elementProps ?? null,
+    { elementType, ...scope },
+  );
 }
 
 // ==================== INTERACTION TEMPLATE ACCESS ====================
@@ -514,12 +726,14 @@ export function getApplicableInteractionTemplates(
   perspective: "sender" | "receiver",
   threatData?: ThreatProjectData,
   elementProps: Record<string, unknown> | null = null,
+  scope?: MatchScope,
 ): InteractionTemplate[] {
     // Specificity-first, facts before assumptions (same rule as element templates).
     return bySpecificity(
       ALL_INTERACTION_TEMPLATES.filter((t) => t.strideCategory === strideCategory && t.perspective === perspective),
       threatData,
       elementProps,
+      scope,
     );
 }
 
@@ -528,13 +742,14 @@ export function findInteractionTemplate(
   perspective: "sender" | "receiver",
   threatData?: ThreatProjectData,
   elementProps: Record<string, unknown> | null = null,
+  scope?: MatchScope,
 ): InteractionTemplate | undefined {
-  return getApplicableInteractionTemplates(
-    strideCategory,
-    perspective,
+  return slotWinner(
+    ALL_INTERACTION_TEMPLATES.filter((t) => t.strideCategory === strideCategory && t.perspective === perspective),
     threatData,
     elementProps,
-  )[0];
+    scope,
+  );
 }
 
 // ==================== LOCALIZATION ====================
@@ -757,6 +972,14 @@ export interface ResolvedMitigationDraft {
   notes?: string;
   /** True when no catalog id is present */
   isCustom: boolean;
+  /** Marked not applicable on the threat (dismissal design D-M1) — only when set. */
+  dismissed?: DismissedMarker;
+  /**
+   * Implemented according to the DFD when the threats were generated (an
+   * element setting such as side-channel protection = certified,
+   * implemented-controls-mapper.ts) — only when set.
+   */
+  implementedBy?: { property: string; value: unknown };
 }
 
 /** Resolved form of a VerificationDraft — same shape as ResolvedMitigationDraft */
@@ -765,6 +988,7 @@ export interface ResolvedVerificationDraft {
   text: string;
   notes?: string;
   isCustom: boolean;
+  dismissed?: DismissedMarker;
 }
 
 // ==================== REF RESOLUTION ====================
@@ -788,6 +1012,10 @@ export function resolveMitigationDrafts(
     text: draft.id ? getLocalizedMitigation(draft.id) : "",
     notes: draft.notes,
     isCustom: !draft.id,
+    ...(draft.dismissed ? { dismissed: draft.dismissed } : {}),
+    ...(draft.alreadyImplemented && draft.implementedByProperty
+      ? { implementedBy: { property: draft.implementedByProperty, value: draft.implementedByValue } }
+      : {}),
   }));
 }
 
@@ -803,5 +1031,6 @@ export function resolveVerificationDrafts(
     text: draft.id ? getLocalizedVerification(draft.id) : "",
     notes: draft.notes,
     isCustom: !draft.id,
+    ...(draft.dismissed ? { dismissed: draft.dismissed } : {}),
   }));
 }

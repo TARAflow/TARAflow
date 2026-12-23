@@ -31,5 +31,14 @@
   },
   "V-CB-SCA-004": {
     "verification": "Leiterplatteninspektion — sicherheitskritische Bus-Leiterbahnen (CPU↔TPM, CPU↔Secure Element, CPU↔Flash) durch Verguss oder Schutzlack abgedeckt; keine Test-Punkte zugänglich"
+  },
+  "V-CB-FI-001": {
+    "verification": "Fehlerinjektionstest — Spannungs-, Takt- und EM-Glitching gegen Debug-Sperre, Secure Boot und Schlüsselprüfungen; Erkennung und Reaktion bestätigen"
+  },
+  "V-CB-FI-002": {
+    "verification": "Sicherheitskritische Firmware-Prüfungen auf Einzelfehlerstellen prüfen — redundante Prüfungen vorhanden, Fehlersimulation des kompilierten Images"
+  },
+  "V-CB-MA-001": {
+    "verification": "Mikroarchitektonische Isolation prüfen — Schlüsseloperationen in TEE oder eigenem Kern, Massnahmen gegen spekulative Ausführung aktiv (Kernel- und Microcode-Status), Multithreading-Regel"
   }
 }

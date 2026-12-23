@@ -215,6 +215,12 @@ export interface ChangeItem {
   type: ChangeType;
   id: string;
   name: string;
+  /**
+   * The id is internal (a uuid, "R-<uuid>", "section:…"): the commit line and
+   * the diff view name the record by `name` alone, which carries the id the
+   * analyst knows ("R-P1-T-1 (T)", "DA-001 Sensor firmware") — 0.21 item 39.
+   */
+  internalId?: boolean;
   description: string;
   details?: ChangeDetail[];
   category?: ChangeCategory;
@@ -344,6 +350,11 @@ export interface AuditTabProps {
   /** Record / remove TARA verification entries; absent = no verification panel. */
   onVerificationsChange?: (entries: VerificationEntry[]) => void;
   onDirtyChange?: (isDirty: boolean) => void;
+  /**
+   * 0.21 item 43: load the project again from its file (after the file was
+   * restored to its committed state). Absent = no "Discard changes".
+   */
+  onReloadFromDisk?: () => Promise<void>;
 }
 
 // ==================== GIT VALIDATION ====================
@@ -393,6 +404,33 @@ export interface CommitOptions {
 // ==================== HELPER FUNCTIONS ====================
 
 /**
+ * How a change line names its record: as the analyst knows it. An internal
+ * id is left out (0.21 item 39, manual test 0.20: "R-fded5d2a-…: R-P1-T-1
+ * (T)"); an id the analyst knows ("DF-9", "DA-001") stays in front.
+ */
+export function changeLineLabel(change: Pick<ChangeItem, "id" | "name" | "internalId">): string {
+  if (change.internalId) return change.name || change.id;
+  return change.name ? `${change.id}: ${change.name}` : change.id;
+}
+
+/**
+ * A detail value as commit-message text: "—" for nothing, a list joined by
+ * ", ", an object as "key=value" pairs (before, "[object Object]" — manual
+ * test F3/F5 2026-12-23: a DFD threat profile, a component's source).
+ */
+export function formatDetailValue(v: unknown): string {
+  if (v === null || v === undefined || v === "") return "—";
+  if (Array.isArray(v)) return v.length === 0 ? "—" : v.map(formatDetailValue).join(", ");
+  if (typeof v === "object") {
+    const pairs = Object.entries(v as Record<string, unknown>)
+      .filter(([, x]) => x !== null && x !== undefined && x !== "")
+      .map(([k, x]) => `${k}=${typeof x === "object" ? JSON.stringify(x) : String(x)}`);
+    return pairs.length === 0 ? "—" : pairs.join(", ");
+  }
+  return String(v);
+}
+
+/**
  * Build the audit commit message: `[TARA] <round>` subject, a human-readable
  * change breakdown (body), and a contiguous git-trailer block at the end.
  */
@@ -402,8 +440,7 @@ export function generateCommitMessage(data: CommitMessageData): string {
   const subject = `[TARA] ${data.round}${data.projectFile ? ` — ${data.projectFile}` : ""}`;
 
   // ---- Body: human-readable change breakdown ----
-  const fmt = (v: any): string =>
-    v === null || v === undefined || v === "" ? "—" : String(v);
+  const fmt = (v: any): string => formatDetailValue(v);
 
   const body: string[] = ["- Changes:"];
   data.changes.forEach((phase) => {
@@ -413,7 +450,7 @@ export function generateCommitMessage(data: CommitMessageData): string {
         change.type === "added" ? "+" : change.type === "deleted" ? "-" : "~";
       // DFD changes say what kind they are (§11.3): [semantic], [graphical], …
       const category = change.category ? ` [${change.category}]` : "";
-      body.push(`    ${prefix} ${change.id}: ${change.name}${category}`);
+      body.push(`    ${prefix} ${changeLineLabel(change)}${category}`);
       // Detail deltas (e.g. impact ratings, security goals, and asset<->DFD
       // relations via "Linked DFD Elements") make the message concrete. Skip
       // no-op details so the body stays signal, not noise.

@@ -137,6 +137,7 @@
           "open": "Open in Hazard tab",
           "contributesTo": "Asset contributes to hazard",
           "endangers": "Hazard endangers protection target",
+          "mitigates": "Asset mitigates hazard (barrier)",
           "relevance": "Relevance",
           "relevanceValue": {
             "direct": "direct",
@@ -145,7 +146,28 @@
           },
           "severity": "Severity",
           "systemRelevance": "System relevance",
-          "legend": "Diamond: hazard, coloured by the worst severity it endangers with · orange dashed: asset contributes to hazard (thicker: direct) · orange solid: hazard endangers, with the severity"
+          "legend": "Diamond: hazard, coloured by the worst severity it endangers with · orange dashed: asset contributes to hazard (thicker: direct) · orange solid: hazard endangers, with the severity · green with a bar (⊣): asset mitigates hazard (safety function or guard; edit mode: drag an asset onto a hazard)",
+          "role": "Role",
+          "roleValue": {
+            "preventive": "preventive",
+            "mitigative": "mitigative"
+          }
+        },
+        "barrier": {
+          "choose": "mitigates (barrier ⊣)",
+          "edgeLabel": "mitigates",
+          "sentence": "{{asset}} mitigates {{hazard}}",
+          "remove": "Remove barrier",
+          "elementNotAllowed": "A DFD element cannot mitigate a hazard — link the hazard to an asset.",
+          "groupNotAllowed": "Only a function (safety function), physical or infrastructure asset (guard) can mitigate a hazard ({{asset}} is {{group}}).",
+          "exists": "{{asset}} already mitigates {{hazard}}."
+        },
+        "safetyFunction": {
+          "only": "Safety functions only",
+          "onlyTooltip": "The safety functions with the assets implementing them, the data they depend on, the hazards they mitigate and those hazards' protection targets",
+          "title": "Safety function — mitigates: {{hazards}}",
+          "titleWithId": "Safety function {{ids}} — mitigates: {{hazards}}",
+          "legend": "Green shield: safety function — a function asset that mitigates a hazard (its implementing assets and data are linked to it)"
         }
       },
       "importErrors": {
@@ -300,7 +322,15 @@
         "label_property": {}
       },
       "descriptionView": {
-        "title": "DFD Element Descriptions"
+        "title": "DFD Element Descriptions",
+        "noSpecificForm": "No specific form available for {{type}}. Please add the form or use generic description.",
+        "noElementSelected": "No element selected. Click on an element in the DFD or select from the list.",
+        "unknownElementType": "Unknown element type: {{type}}",
+        "noDescriptionForm": "No description form available for this element type.",
+        "unnamedAsset": "Unnamed Asset",
+        "statsElements": "{{described}}/{{total}} Elements",
+        "statsConnections": "{{described}}/{{total}} Connections",
+        "statsAssets": "{{described}}/{{total}} Assets"
       },
       "detailsPanel": {
         "assetsTitle": "Asset List",
@@ -325,7 +355,11 @@
         "system": "System",
         "process": "Process",
         "infrastructure": "Infrastructure",
-        "human": "Human"
+        "human": "Human",
+        "function": "Function",
+        "physical": "Physical",
+        "service": "Service",
+        "environment": "Environment"
       },
       "elementTypes": {
         "ExternalEntity": {
@@ -664,8 +698,23 @@
             "physicalHazardPotential": "Physical Hazard Potential",
             "rationale": {
               "label": "Safety Rationale",
-              "placeholder": "Explain why this relation is safety-relevant…"
-            }
+              "placeholder": "Explain why this relation is safety-relevant…",
+              "helperManual": "Required for direct safety relevance (IEC 62443-4-1)"
+            },
+            "relevanceOptions": {
+              "none": "None",
+              "indirect": "Indirect — systemic / cascading",
+              "direct": "Direct — controls physical action"
+            },
+            "physicalHazardPotentialOptions": {
+              "notSpecified": "Not specified",
+              "low": "Low — minimal risk",
+              "medium": "Medium — configuration / systemic",
+              "high": "High — direct safety function impact"
+            },
+            "protectionTarget": "Protection Target (ISO 12100)",
+            "protectionTargetYes": "Yes",
+            "protectionTargetNo": "No"
           },
           "groupChange": {
             "title": "Change Asset Group?",
@@ -681,14 +730,40 @@
               "name": "Asset Name",
               "group": "Asset Group",
               "confirm": "Create"
-            }
+            },
+            "noneInGroup": "No available assets in this group"
           },
           "degradationMode": {
             "label": "Dependency Mode",
             "description": "Fallback description (required)",
             "placeholder": "e.g. Local cache available for 24h, then failure",
-            "required": "Required for audit trail (IEC 62443-4-1)"
-          }
+            "required": "Required for audit trail (IEC 62443-4-1)",
+            "total": "Total failure",
+            "totalHint": "Full criticality propagation",
+            "degraded": "Degraded mode",
+            "degradedHint": "Continues with reduced function",
+            "fallback": "Fallback: {{description}}"
+          },
+          "groupLabel": {
+            "data": "Data Asset",
+            "function": "Function Asset",
+            "system": "System Asset",
+            "infrastructure": "Infrastructure Asset",
+            "process": "Process Asset",
+            "physical": "Physical Asset",
+            "service": "Service Asset",
+            "human": "Human Asset",
+            "environment": "Environment Asset"
+          },
+          "isAnExclusiveDisabled": "Disabled — is_an is exclusive",
+          "qualifierRequired": "Qualifier required",
+          "qualifierRequiredInline": "qualifier required",
+          "safetyChipTooltip": "Safety: {{relevance}}",
+          "qualifier": {
+            "label": "Qualifier"
+          },
+          "a2aFrom": "From",
+          "unnamedAsset": "Unnamed"
         },
         "assetRollup": {
           "info": "This multiprocess is decomposed: it holds the assets of its parts. Edit the relations on the parts.",
@@ -836,6 +911,7 @@
             "runsAs": {
               "label": "Runs as",
               "options": {
+                "not_specified": "Not specified",
                 "user": "User Context",
                 "admin_user": "Admin User",
                 "root": "Root",
@@ -849,6 +925,7 @@
             "privilegeLevel": {
               "label": "Privilege Level",
               "options": {
+                "not_specified": "Not specified",
                 "low": "Low (User)",
                 "medium": "Medium (Service)",
                 "high": "High (Admin)",
@@ -893,6 +970,7 @@
             "authorizationModel": {
               "label": "Authorization Model",
               "options": {
+                "not_specified": "Not specified",
                 "none": "None",
                 "rbac": "RBAC (Role-Based)",
                 "abac": "ABAC (Attribute-Based)",
@@ -903,6 +981,7 @@
             "inputValidation": {
               "label": "Input Validation",
               "options": {
+                "not_specified": "Not specified",
                 "none": "None",
                 "basic": "Basic (Type checking)",
                 "strict": "Strict (Whitelist + Sanitization)",
@@ -912,6 +991,7 @@
             "errorHandling": {
               "label": "Error Handling",
               "options": {
+                "not_specified": "Not specified",
                 "silent": "Silent (No details)",
                 "verbose": "Verbose (Stack traces)",
                 "sanitized": "Sanitized (User-friendly)"
@@ -989,6 +1069,7 @@
             "authenticatorStorage": {
               "label": "Authenticator Storage",
               "options": {
+                "none": "None — stores no authenticator (e.g. validates tokens issued elsewhere)",
                 "software_only": "Software Only (extractable)",
                 "tpm": "TPM (Trusted Platform Module)",
                 "secure_element": "Secure Element",
@@ -1153,7 +1234,8 @@
                 "helperManual": "Manual override — rationale required for audit trail"
               }
             }
-          }
+          },
+          "embeddedRunsAsTooltip": "Not applicable — embedded/bare-metal processes have no OS user context"
         },
         "multiprocess": {
           "fields": {
@@ -1325,6 +1407,7 @@
             "authenticatorStorage": {
               "label": "Authenticator Storage",
               "options": {
+                "none": "None — stores no authenticator (e.g. validates tokens issued elsewhere)",
                 "system_software": "System Software (extractable)",
                 "software_only": "Software Only",
                 "tpm": "TPM (Trusted Platform Module)",
@@ -1715,6 +1798,42 @@
             "title": "This data flow crosses a Trust Boundary!",
             "hint": "High risk for: Tampering, Information Disclosure, Denial of Service"
           },
+          "physicalCoupling": {
+            "section": "Physical coupling",
+            "medium": {
+              "label": "Medium",
+              "helper": "Physical: through this flow the sensor senses the world or the actuator acts on it. Threats come from the physical attack on the coupling; cyber threats and the protocol fields do not apply.",
+              "options": {
+                "logical": "Logical (data, signal)",
+                "physical": "Physical (stimulus, actuation)"
+              }
+            },
+            "couplingMode": {
+              "label": "Coupling mode",
+              "options": {
+                "passive_stimulus": "Passive stimulus (the world emits, the sensor receives)",
+                "active_reflection": "Active reflection (radar, LiDAR, ultrasonic)",
+                "emission": "Emission (laser, RF transmitter, speaker)",
+                "actuation": "Actuation (motor, valve, heater)"
+              }
+            },
+            "injectability": {
+              "label": "Stimulus injection",
+              "options": {
+                "none": "Not feasible",
+                "difficult": "Difficult",
+                "feasible": "Feasible"
+              }
+            },
+            "controllability": {
+              "label": "Control of the environment",
+              "options": {
+                "controlled": "Controlled (the operator controls the environment)",
+                "partially_controlled": "Partially controlled",
+                "uncontrolled": "Uncontrolled (anyone can shape it)"
+              }
+            }
+          },
           "fields": {
             "refines": {
               "label": "Refines",
@@ -1732,7 +1851,8 @@
             "excludeFromThreatGenRationale": {
               "label": "Exclusion Rationale (IEC 62443-4-1 audit trail)",
               "placeholder": "e.g. Internal sensor polling within trusted safety domain, no external access path exists",
-              "error": "Rationale required for IEC 62443-4-1 audit trail"
+              "error": "Rationale required for IEC 62443-4-1 audit trail",
+              "helper": "Required for IEC 62443-4-1 traceability"
             },
             "protocol_groups": {
               "it": "IT / Network",
@@ -2211,7 +2331,8 @@
           },
           "warnings": {
             "classification_no_encryption": "Data classified as SECRET/RESTRICTED without encryption at rest — high Information Disclosure risk",
-            "safety_no_integrity": "Safety-relevant data without integrity protection — Tampering threat (EN 50742)"
+            "safety_no_integrity": "Safety-relevant data without integrity protection — Tampering threat (EN 50742)",
+            "volatile_store": "Volatile store (cache / queue) — encryption, integrity and deletion controls are not applicable. Data is not persisted."
           }
         },
         "trustboundary": {
@@ -2296,7 +2417,19 @@
             "securityAssumptions": {
               "label": "Security Assumptions",
               "placeholder": "e.g. Inside is trusted, outside is hostile",
-              "helper": "What do you assume about each side of this boundary?"
+              "helper": "What do you assume about each side of this boundary?",
+              "typePlaceholders": {
+                "network": "External network is untrusted. All ingress/egress requires authentication and encryption.",
+                "cloud": "Cloud perimeter is public. IAM policies and encryption are mandatory.",
+                "privilege": "Lower privilege zone cannot initiate connections to higher privilege zone.",
+                "device": "Device boundary. External interfaces require authentication.",
+                "platform": "OS-vendor-controlled component (e.g. mobile OS browser broker, keychain/keystore). Security relies on platform guarantees, not on own code.",
+                "organization": "Organizational boundary. Contractual controls apply.",
+                "legal": "Regulatory boundary. Compliance controls apply.",
+                "peripheral": "MCU to external chip boundary. Bus protocol has no authentication.",
+                "boot": "Bootloader to application boundary. Secure Boot chain enforced.",
+                "debug": "Debug interface boundary. Must be locked or disabled in production."
+              }
             },
             "assumptionIds": {
               "label": "Assumptions (Item Definition)",
@@ -2419,6 +2552,19 @@
                 "active": "Active tamper detection: voltage glitch, temperature, or mesh."
               }
             },
+            "sideChannelProtection": {
+              "label": "Side-Channel Protection",
+              "options": {
+                "none": "None",
+                "basic": "Basic",
+                "certified": "Certified"
+              },
+              "tooltips": {
+                "none": "No countermeasures against power, EM or timing analysis.",
+                "basic": "Vendor countermeasures without an evaluation — generic side-channel hardening of the chip. Marks the generic countermeasure as implemented; constant-time cryptography is a property of the firmware and is not marked. The side-channel threats stay.",
+                "certified": "Evaluated against side-channel attacks (e.g. CC AVA_VAN.5, FIPS 140-3 physical security, PSA Certified Level 3, SESIP), including the vendor's crypto library — as usual for a certified secure element or MCU. Marks power and EM analysis and constant-time cryptography as implemented; your own firmware and board-level potting are not covered by the certification. The threats stay as residual risk with the certification as evidence."
+              }
+            },
             "supplyChainTrust": {
               "label": "Supply Chain Trust",
               "options": {
@@ -2432,10 +2578,20 @@
             },
             "safetyRationale": {
               "label": "Safety Rationale",
-              "helper": "Required for EN 50742 / MVO 2027 documentation"
+              "helper": "Required for EN 50742 / MVO 2027 documentation",
+              "placeholder": "e.g. SIL-2 certified MCU controlling emergency stop function"
             },
             "notes": {
-              "label": "Notes"
+              "label": "Notes",
+              "placeholder": "Select a chip type for context-specific guidance.",
+              "typePlaceholders": {
+                "mcu": "MCU is assumed physically accessible only after enclosure is opened. JTAG/SWD must be locked before production release.",
+                "som": "SOM is a third-party module. Supply chain trust must be verified. Debug interface must be locked in production.",
+                "fpga": "FPGA bitstream must be encrypted to prevent readback and IP theft. JTAG boundary scan should be disabled in production.",
+                "se": "Secure Element provides hardware-backed key storage. Keys are non-extractable by design. Verify genuine part from authorized distributor.",
+                "hsm": "HSM provides highest hardware assurance. Physical tamper response active. Verify certification (FIPS 140-2 or CC EAL4+).",
+                "dsp": "DSP threat profile similar to MCU. Verify debug interface is locked and firmware is integrity-protected."
+              }
             },
             "description": {
               "label": "Description"
@@ -2572,13 +2728,25 @@
             },
             "safetyRationale": {
               "label": "Safety Rationale",
-              "helper": "Required for EN 50742 / MVO 2027 documentation"
+              "helper": "Required for EN 50742 / MVO 2027 documentation",
+              "placeholder": "e.g. Schaltschrank houses SIL-2 certified Safety PLC — physical access restricted to authorised personnel only"
             },
             "owner": {
-              "label": "Owner / Responsible"
+              "label": "Owner / Responsible",
+              "placeholder": "e.g. Facility Management, OT Team"
             },
             "notes": {
-              "label": "Security Assumptions / Notes"
+              "label": "Security Assumptions / Notes",
+              "placeholder": "Select a boundary type for context-specific security guidance.",
+              "typePlaceholders": {
+                "device_enclosure": "Device enclosure must be sealed before deployment. Verify no accessible debug ports (JTAG/UART/SWD) remain open inside enclosure. Consider tamper-evident label on screws.",
+                "cabinet": "Schaltschrank must be locked at all times outside maintenance windows. Key management procedure required. Verify no USB ports or removable media slots are accessible.",
+                "room": "Physical access log required. Badge access must be role-restricted. Camera coverage of entry point recommended. Verify no tailgating risk.",
+                "building": "Perimeter access control required. Visitor management procedure must be in place. Deliveries to secure areas must be escorted.",
+                "vehicle": "Vehicle access must be controlled when containing active devices. Verify enclosure integrity before deployment in field. Consider GPS tracking for theft detection.",
+                "tamper_zone": "Tamper zone must be inspected for integrity before each maintenance window. Potting or mesh breach must trigger incident response. Verify zeroize response is functional.",
+                "custom": "Document physical access control, tamper protection, and monitoring measures. Assess exposure level based on attacker reachability in deployment context."
+              }
             },
             "description": {
               "label": "Description"
@@ -2929,13 +3097,9 @@
           "categoryDetailsGuidance": "Additional details specific to this asset type. Optional but helpful.",
           "dataType": "Data Type",
           "lifecycle": "Lifecycle",
-          "exposure": "Exposure",
           "physicalAccess": "Physical Access Possible",
-          "location": "Location",
           "automated": "Automated",
           "changeFrequency": "Change Frequency",
-          "role": "Role",
-          "securityRelevant": "Security Relevant (has access to critical systems)",
           "advanced": "Advanced / Optional",
           "advancedGuidance": "Optional fields for refinement. Not required for initial analysis.",
           "owner": "Owner / Responsible",
@@ -2960,21 +3124,76 @@
             "confirm": "Confirm",
             "cancel": "Cancel"
           },
-          "isSafetyFunction": "Safety function (ISO 12100 / IEC 61508)",
           "externalRef": "External safety ref (e.g. SF-001)",
           "externalRefHint": "ID from accompanying safety analysis document",
-          "domain": "Domain / Regulatory context",
           "isValidatedProcess": "Formally validated / certified process",
           "validationRationale": "Validation rationale (required)",
-          "isUnique": "Unique / irreplaceable (artwork, prototype, one-of-a-kind)",
-          "portability": "Portability",
-          "serviceType": "Service type",
           "responsibility": "Responsibility model",
-          "isProtectionTarget": "Protection target per ISO 12100 / EN 50742 (person at risk)",
           "isPhysicalBarrier": "Physical protection barrier (guard, enclosure, fence)",
-          "environmentalHazard": "Environmental Hazard",
           "notReferenced": "This asset is not yet referenced by any DFD element.",
-          "safetyDerivedHint": "Safety relevance and severity are derived from the safety annotations and hazard items of this asset (asset table: Safety Impact)."
+          "safetyDerivedHint": "Safety relevance and severity are derived from the safety annotations and hazard items of this asset (asset table: Safety Impact).",
+          "lifecycleOptions": {
+            "transient": "Transient (In-Memory)",
+            "stored": "Stored (Persistent)",
+            "archived": "Archived (Long-term)"
+          },
+          "changeFrequencyOptions": {
+            "rarely": "Rarely",
+            "regular": "Regular",
+            "frequent": "Frequent"
+          },
+          "responsibilityOptions": {
+            "owner": "Owner — full technical control",
+            "shared": "Shared — e.g. own app-security, provider OS",
+            "thirdParty": "Third-party — fully external (CRA Art. 13)"
+          },
+          "regulatoryReferencePlaceholder": "e.g. IEC 61508 SIL-2, ISO 13485 §7.5, GMP Annex 11",
+          "validationRationalePlaceholder": "e.g. SIL-2 validation per IEC 61508, acceptance protocol on file",
+          "responsibilityScopePlaceholder": "e.g. Own: app-security, data encryption. Provider: OS hardening, physical security",
+          "providerNamePlaceholder": "e.g. AWS, Siemens MindSphere, SAP",
+          "slaReferencePlaceholder": "e.g. Contract #2024-OT-042, SLA v2.1",
+          "groupExamples": {
+            "data": "NC program, safety parameters, credentials",
+            "function": "Emergency stop, brake control, auth function",
+            "system": "CNC controller, Safety PLC, SCADA server",
+            "infrastructure": "Network switch, machine guarding, enclosure",
+            "process": "Firmware update, commissioning, SOP",
+            "physical": "Hydraulic actuator, tool, prototype",
+            "service": "OTA update service, cloud backend, LDAP",
+            "human": "Operator, maintenance engineer, admin"
+          },
+          "safetyAnnotations": "Safety Annotations",
+          "automationLevel": "Automation Level",
+          "automationLevelOptions": {
+            "manual": "Manual — human operated",
+            "partly_automated": "Partly Automated — human in the loop",
+            "fully_automated": "Fully Automated — no human intervention"
+          }
+        },
+        "optionGroups": {
+          "securityChips": "Security Chips",
+          "inProcessModule": "In-Process Module",
+          "embeddedRtos": "Embedded / RTOS",
+          "embeddedSpecific": "Embedded-specific",
+          "embeddedOt": "Embedded / OT",
+          "itCloud": "IT / Cloud",
+          "linux": "Linux",
+          "windows": "Windows",
+          "mobile": "Mobile",
+          "iec62443SecurityLevel": "IEC 62443 Security Level",
+          "iec61508Sil": "IEC 61508 / SIL",
+          "other": "Other",
+          "embeddedStorage": "Embedded storage",
+          "directAccessMemory": "Direct-access memory"
+        },
+        "securityControls": {
+          "ownership": {
+            "title": "Applied Security Controls",
+            "appliedVia": "Applied via mitigation",
+            "setManually": "Set manually by analyst",
+            "suggested": "Suggested",
+            "manual": "Manual"
+          }
         }
       },
       "pageTabs": {
@@ -3115,7 +3334,9 @@
           "apply": "Apply",
           "open": "Assign…",
           "hint": "{{count}} pasted cell(s) look like copies of existing elements."
-        }
+        },
+        "copyAria": "copy {{id}}",
+        "newAria": "new {{id}}"
       },
       "notifications": {
         "title": "{{count}} notification(s)",
@@ -3143,7 +3364,31 @@
           "label": "Drift",
           "reverted": "Property was reverted after Apply",
           "applied": "Applied {{date}}"
-        }
+        },
+        "driftCount": "{{n}} drift",
+        "conflictCount": "{{n}} conflict",
+        "moreMitigations": "{{label}} +{{extra}} more"
+      },
+      "assetAssignment": {
+        "title": "Manage Assets",
+        "elementLabel": "Element:",
+        "unknownType": "unknown",
+        "notAssignableBefore": "Elements of type",
+        "notAssignableAfter": "cannot have assets assigned.",
+        "searchPlaceholder": "Search assets...",
+        "assigned": "Assigned:",
+        "modified": "Modified",
+        "noMatch": "No assets match your search",
+        "noAssets": "No assets available",
+        "noDescription": "No description",
+        "group": "Group",
+        "relation": "Relation",
+        "cancel": "Cancel",
+        "save": "Save ({{assigned}})"
+      },
+      "richText": {
+        "formatting": "text formatting",
+        "placeholder": "Enter {{labelLower}}..."
       }
     }
   },
@@ -3179,11 +3424,7 @@
     "assetMissingName": "Asset \"{{name}}\" has no name set",
     "assetMissingDataType": "Asset \"{{name}}\" has no data type set — recorded with the asset; no calculation uses it, not in the report yet",
     "assetMissingLifecycle": "Asset \"{{name}}\" has no lifecycle set — context for rating the attack feasibility; not evaluated automatically, not in the report yet",
-    "assetMissingExposure": "Asset \"{{name}}\" has no exposure set — recorded with the asset; not evaluated (the exposure level of the data flows is)",
-    "assetMissingPhysicalAccess": "Asset \"{{name}}\" has no physical access control set — recorded with the asset; not evaluated (the physical boundary's is)",
-    "assetMissingServiceType": "Asset \"{{name}}\" has no service type set — recorded with the asset; no calculation uses it, not in the report yet",
     "assetMissingResponsibility": "Asset \"{{name}}\" has no responsibility set — context (third party, supply chain); not evaluated automatically, not in the report yet",
-    "assetMissingRole": "Asset \"{{name}}\" has no role set — recorded with the asset; not evaluated (the type of the external entity is)",
     "assetMissingAutomationLevel": "Asset \"{{name}}\" has no automation level set — context for rating the attack feasibility; not evaluated automatically, not in the report yet",
     "physicalBoundaryInvalidConnection": "Physical Boundary is non-connectable — use an Interface element on the boundary edge instead",
     "safetyZoneCrossingWithoutInterface": "{{name}} crosses the EN 50742 safety zone without an Interface — draw the interface it passes, its exposure level is what EN 50742 assesses",
@@ -3377,6 +3618,11 @@
           "indirect": "Proximity / sensor",
           "remote": "Remote (networked component)"
         }
+      },
+      "a2a": {
+        "readOnly": "Asset relations can be edited in the DFD tab.",
+        "stepOrderHelper": "Sequential index for attack-path / sequencing analysis",
+        "rationalePlaceholder": "Why does this relation exist?"
       }
     }
   }

@@ -1,8 +1,9 @@
 // src/app/utils/safety-function-paths.ts
 //
 // EN 50742 A (CM-12b, user 2026-11-03): which interfaces and flows lie on a
-// path to a safety function. A safety function is an asset with a physical
-// impact; its DFD elements are the asset's linkedDFDElements. From them the
+// path to a safety function. A safety function is a function asset with a
+// `mitigates` edge (S6 fallback: an asset with a physical impact —
+// safety-functions.ts); its DFD elements are the asset's linkedDFDElements. From them the
 // search runs backwards against the flow direction — every flow that carries
 // data or commands towards the safety function, transitively — and collects
 // the flows and the interfaces they pass. No hop limit; the search does not

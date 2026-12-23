@@ -28,7 +28,7 @@ export const ALLOWED_A2A_RELATIONS: Record<AssetGroup, A2ARelMatrix> = {
     data: ["derives_from", "aggregates", "supersedes"],
     process: ["required_by", "consumed_by", "configures"],
     function: ["required_by", "configures"],
-    system: ["configures"],
+    system: ["configures", "held_by"],
     human: ["affects_privacy", "exposes"],
   },
   function: {
@@ -36,6 +36,10 @@ export const ALLOWED_A2A_RELATIONS: Record<AssetGroup, A2ARelMatrix> = {
     data: ["creates", "reads", "modifies", "deletes"],
     process: ["implemented_by", "triggers"],
     system: ["implemented_by", "depends_on"],
+    // 0.21 (safety-function barrier design S8 b): a safety function's input /
+    // output devices — light curtain, contactor, e-stop button. One direction
+    // only: a passive physical asset executes nothing, so no `implements`.
+    physical: ["implemented_by"],
     human: ["endangers", "operated_by"],
   },
   process: {
@@ -343,6 +347,7 @@ export const A2A_INVERSE_NAMES: Readonly<Record<A2ARelationType, string>> = {
   enables: "enabled_by",
   endangers: "endangered_by",
   exposes: "exposed_by",
+  held_by: "holds",
   hosted_on: "hosts",
   hosts: "hosted_on",
   houses: "located_in",

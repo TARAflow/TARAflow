@@ -5,7 +5,7 @@
 // so tests and the app run the same merge and the same commit chain.
 
 import type { Project } from "../models/project-types";
-import { buildDfdGraph } from "features/dfd";
+import { buildDfdGraphWithRecords } from "features/dfd";
 import { commitAssetSync } from "../utils/commit-asset-sync";
 import { buildAssetHazardLinks } from "../utils/build-asset-hazard-links";
 import { commitHazardSafety } from "../utils/commit-hazard-safety";
@@ -23,12 +23,23 @@ export function commitProjectSafety(project: Project): Project {
   return assets === project.assets ? project : { ...project, assets };
 }
 
-/** Builds the DFD graph for a project that has elements but no graph yet. */
+/**
+ * Builds the DFD graph for a project that has elements but no graph yet. The
+ * derived values (exposure level, transducer location) are applied to the
+ * records explicitly — before 0.21 the graph builder wrote them in place
+ * (graph builder design G4): a value of an older derivation rule is updated
+ * on load and reaches the file at the next save.
+ */
 export function ensureProjectGraph(p: Project): Project {
   if (p.dfd?.graph || !p.dfd?.elements?.length) return p;
   try {
-    const graph = buildDfdGraph(p.dfd);
-    return { ...p, dfd: { ...p.dfd, graph } };
+    const { graph, elements, connections } = buildDfdGraphWithRecords({
+      ...p.dfd,
+      connections: p.dfd.connections ?? [],
+      assets: p.dfd.assets ?? [],
+    });
+    // no connections key added where the file had none
+    return { ...p, dfd: { ...p.dfd, elements, ...(p.dfd.connections ? { connections } : {}), graph } };
   } catch {
     return p;
   }

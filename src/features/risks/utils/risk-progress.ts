@@ -60,13 +60,21 @@ export type OpenRiskReason = "srslOpen" | "noMitigation" | "mitigationsOpen";
 export function openRiskReasons(risks: readonly Risk[], srslOpen?: ReadonlySet<string>): Record<OpenRiskReason, string[]> {
   const out: Record<OpenRiskReason, string[]> = { srslOpen: [], noMitigation: [], mitigationsOpen: [] };
   for (const r of risks) {
-    if (isRiskDone(r, srslOpen)) continue;
-    const label = r.threatDisplayId || r.id;
-    if (srslOpen?.has(r.id)) out.srslOpen.push(label);
-    else if ((r.selectedMitigations ?? []).length === 0) out.noMitigation.push(label);
-    else out.mitigationsOpen.push(label);
+    const reason = openRiskReason(r, srslOpen);
+    if (reason) out[reason].push(r.threatDisplayId || r.id);
   }
   return out;
+}
+
+/**
+ * Why one risk is not done — null when it is. The rule of openRiskReasons, also
+ * the open-work finding `mitigationsOpen` (0.21 item 30).
+ */
+export function openRiskReason(r: Risk, srslOpen?: ReadonlySet<string>): OpenRiskReason | null {
+  if (isRiskDone(r, srslOpen)) return null;
+  if (srslOpen?.has(r.id)) return "srslOpen";
+  if ((r.selectedMitigations ?? []).length === 0) return "noMitigation";
+  return "mitigationsOpen";
 }
 
 /** The English default text per reason ("{{count}}" risks, "{{list}}" of labels). */

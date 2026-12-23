@@ -9,7 +9,7 @@ import { useEffect, useMemo } from "react";
 import { createTicketAdapter } from "features/integration";
 import {
   rememberLocalSettings,
-  withLocalAudit,
+  withLocalAuditOrDefault,
   withLocalIntegration,
 } from "../../services/local-user-settings";
 import type { Project } from "../../models/project-types";
@@ -28,7 +28,7 @@ export function useLocalProjectSettings(
   }, [projectId]);
 
   const localAudit = useMemo(
-    () => (projectId ? withLocalAudit(projectId, audit ?? null) : audit ?? null),
+    () => (projectId ? withLocalAuditOrDefault(projectId, audit ?? null) : audit ?? null),
     [projectId, audit],
   );
   const localIntegration = useMemo(

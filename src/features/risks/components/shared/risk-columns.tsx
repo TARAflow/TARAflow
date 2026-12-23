@@ -117,10 +117,14 @@ const FactorTooltipContent: React.FC<FactorTooltipContentProps> = ({
   lines,
   label,
   color,
-}) => (
+}) => {
+  const { t } = useTranslation();
+  return (
   <Box sx={{ whiteSpace: "pre-line" }}>
     <Typography variant="caption" fontWeight="bold" display="block" mb={0.5}>
-      Factor Breakdown
+      {t("tabs.risks.columns.factorBreakdown", {
+        defaultValue: "Factor Breakdown",
+      })}
     </Typography>
     {lines}
     {label && (
@@ -142,7 +146,8 @@ const FactorTooltipContent: React.FC<FactorTooltipContentProps> = ({
       </Box>
     )}
   </Box>
-);
+  );
+};
 
 interface RiskChipProps {
   value: number;
@@ -306,6 +311,13 @@ export const useRiskColumns = ({
 
   return useMemo(() => {
     // ── Factor breakdown tooltip helper ────────────────────────────────────
+    // Risk level word of the configured scale ("High" …) in the UI language.
+    const riskLevelWord = (label: string) =>
+      label === "-"
+        ? label
+        : t(`risks.scales.impact.${label.toLowerCase().replace(/ /g, "_")}`, {
+            defaultValue: label,
+          });
     const factorTooltip = (risk: Risk, mitigated = false) => {
       const ratings = mitigated
         ? creditedOf(risk).mitigatedFactorRatings
@@ -327,7 +339,10 @@ export const useRiskColumns = ({
             configuration.customFactors,
           );
           if (!def) return null;
-          return `${def.name}: ${r.value > 0 ? r.value.toFixed(1) : "-"}`;
+          const name = t(`risks.factors.${def.id}.name`, {
+            defaultValue: def.name,
+          });
+          return `${name}: ${r.value > 0 ? r.value.toFixed(1) : "-"}`;
         })
         .filter(Boolean)
         .join("\n");
@@ -335,7 +350,7 @@ export const useRiskColumns = ({
         lines,
         value,
         color: getRiskColor(value, configuration),
-        label: getRiskLabel(value, configuration),
+        label: riskLevelWord(getRiskLabel(value, configuration)),
       };
     };
 
@@ -551,7 +566,13 @@ export const useRiskColumns = ({
               />
             </Tooltip>
           ) : (
-            <span aria-label="not safety-relevant">–</span>
+            <span
+              aria-label={t("tabs.risks.columns.notSafetyRelevant", {
+                defaultValue: "not safety-relevant",
+              })}
+            >
+              –
+            </span>
           ),
       });
     }
@@ -856,7 +877,9 @@ export const useRiskColumns = ({
                     gutterBottom
                     display="block"
                   >
-                    {config.label}
+                    {t(`risks.implementation.${impl}.label`, {
+                      defaultValue: config.label,
+                    })}
                   </Typography>
                   <Stack spacing={0.5}>
                     {risk.selectedMitigations.map((m) => {

@@ -52,6 +52,10 @@ import { createStrategy } from "../strategies/strategy-factory";
 import type { IGeneratorStrategy } from "../../models/strategy-types";
 import { modulesToSource } from "../../models/strategy-types";
 import { shouldEliminateThreat } from "../threat-elimination-filter";
+import { isPhysicalCoupling, isPhysicalWorld } from "../physical-coupling-scope";
+import { buildTransducerContext, impactAnchorIds, isVariantBSensor, SENSOR_SURFACE_STRIDE, strideBaseFor } from "../transducer/transducer-context";
+import type { MatchScope } from "../threat-catalog-service";
+import { safetyFunctionsOfElement, safetyFunctionsOfFlow } from "../../utils/threat-asset-utils";
 import {
   getImplementedMitigationHints,
   mergeMitigationHints,
@@ -84,6 +88,40 @@ export function isEeToEeFlow(
 ): boolean {
   const type = (id: string | undefined) => (id ? graph.elementsById.get(id)?.type : undefined);
   return type(connection.from) === "ExternalEntity" && type(connection.to) === "ExternalEntity";
+}
+
+/**
+ * The match scope of an element (transducer design §4.2, phase 1): a sensor's
+ * or actuator's inbound physical coupling (worst case) as the `edge` — the
+ * same facts per interaction sees (P2). No other element has an edge per
+ * element; the element type is added by the template lookup. A data flow
+ * that crosses a physical boundary says so (R-4).
+ */
+export function elementMatchScope(
+  element: { id: string; type: string },
+  project: Pick<ThreatProjectData, "dfdGraph"> & Partial<Pick<ThreatProjectData, "assetDataRef">>,
+): MatchScope | undefined {
+  // §4a (FR-S11): linked to a safety function or an asset serving one; a
+  // flow also through the element it delivers to (safetyFunctionsOfFlow)
+  const served =
+    element.type === "DataFlow"
+      ? safetyFunctionsOfFlow(element.id, project.dfdGraph?.connectionsById?.get(element.id)?.to, project.assetDataRef)
+      : safetyFunctionsOfElement(element.id, project.assetDataRef);
+  const safety = served.length > 0 ? { safetyContext: true } : {};
+  // R-4: a flow out of an enclosure — the same fact per interaction sees
+  if (element.type === "DataFlow") {
+    const scope = {
+      ...(project.dfdGraph?.dataFlowAnalysis?.get(element.id)?.crossesPhysicalBoundary ? { crossesPhysicalBoundary: true } : {}),
+      ...safety,
+    };
+    return Object.keys(scope).length > 0 ? scope : undefined;
+  }
+  const edge =
+    (element.type === "Sensor" || element.type === "Actuator") && project.dfdGraph
+      ? buildTransducerContext(project.dfdGraph, element.id)?.inboundEdge
+      : undefined;
+  const scope = { ...(edge ? { edge } : {}), ...safety };
+  return Object.keys(scope).length > 0 ? scope : undefined;
 }
 
 export function buildElementToAssetsIndex(
@@ -513,6 +551,8 @@ export class ElementThreatGenerator {
         (connection as any)?.properties?.excludeFromThreatGen;
       if (isExcluded) continue;
       if (isEeToEeFlow(connection, graph)) continue;
+      // F3: a physical coupling is no cyber interface (physical-coupling-scope.ts)
+      if (isPhysicalCoupling(connection)) continue;
 
       // Properties MUST travel with the element: the strategy's property
       // modifiers (e.g. EL0 → no S/I) and the template matching read them.
@@ -570,6 +610,8 @@ export class ElementThreatGenerator {
     const threats: Threat[] = [];
     for (const element of graph.elementsById.values()) {
       if (element.type !== "ExternalEntity") continue;
+      // F4: the physical world is no actor (physical-coupling-scope.ts)
+      if (isPhysicalWorld(element.id, graph)) continue;
       threats.push(
         ...this.generateThreatsForElement(
           element,
@@ -655,6 +697,45 @@ export class ElementThreatGenerator {
     );
   }
 
+  /**
+   * The physical surface of a sensor no physical coupling feeds — used by the
+   * per-interaction method (Variant B, transducer design §7.4): the same
+   * per-element templates, anchored on the sensor, restricted to the surface
+   * categories. With a stimulus edge (Variant A) the edge carries them.
+   */
+  public generateSensorSurfaceThreats(
+    element: DFDElementReference,
+    tableId: string | null,
+    tableName: string,
+    tableDisplayId: string,
+    elementToAssets: Map<string, string[]>,
+    project: ThreatProjectData,
+    strategy: IGeneratorStrategy,
+  ): Threat[] {
+    if (!project.dfdGraph || !isVariantBSensor(project.dfdGraph, element.id)) return [];
+    return this.generateThreatsForElement(
+      element,
+      tableId,
+      tableName,
+      tableDisplayId,
+      elementToAssets,
+      project,
+      strategy,
+      SENSOR_SURFACE_STRIDE,
+    );
+  }
+
+  /** The categories generateSensorSurfaceThreats gives this element — for the sync check. */
+  public getSensorSurfaceStrideCategories(
+    element: DFDElementReference,
+    project: ThreatProjectData,
+  ): StrideCategory[] {
+    if (!project.dfdGraph || !isVariantBSensor(project.dfdGraph, element.id)) return [];
+    return this.getEffectiveStrideCategories(element, project).filter((c) =>
+      (SENSOR_SURFACE_STRIDE as readonly string[]).includes(c),
+    );
+  }
+
   private generateThreatsForElement(
     element: DFDElementReference,
     trustBoundaryId: string | null,
@@ -663,10 +744,11 @@ export class ElementThreatGenerator {
     elementToAssets: Map<string, string[]>,
     project: ThreatProjectData,
     strategy: IGeneratorStrategy,
+    only?: readonly StrideCategory[],
   ): Threat[] {
     // Parts of an imported component get the component's threats (§7.1).
     if (project.excludedElementIds?.has(element.id)) return [];
-    const baseCategories = STRIDE_PER_ELEMENT_TYPE[element.type] || [];
+    const baseCategories = strideBaseFor(element, STRIDE_PER_ELEMENT_TYPE[element.type] || []) as StrideCategory[];
 
     // Unified pipeline — returns categories + which modules were active
     const { categories: applicableStride } = strategy.getStrideCategories(
@@ -690,6 +772,7 @@ export class ElementThreatGenerator {
 
     const elementProps = (element as any).properties ?? {};
     return applicableStride
+      .filter((strideCategory) => !only || only.includes(strideCategory))
       .filter(
         (strideCategory) =>
           !shouldEliminateThreat(element.type, elementProps, strideCategory),
@@ -702,6 +785,7 @@ export class ElementThreatGenerator {
             element.type,
             project,
             elementProps,
+            elementMatchScope(element, project),
           ) !== undefined,
       )
       .map((strideCategory) =>
@@ -740,7 +824,9 @@ export class ElementThreatGenerator {
     project: ThreatProjectData,
   ): StrideCategory[] {
     if (project.excludedElementIds?.has(element.id)) return [];
-    const baseCategories = STRIDE_PER_ELEMENT_TYPE[element.type] || [];
+    // F4: the physical world gets no threat — not "missing" in the sync check
+    if (project.dfdGraph && isPhysicalWorld(element.id, project.dfdGraph)) return [];
+    const baseCategories = strideBaseFor(element, STRIDE_PER_ELEMENT_TYPE[element.type] || []) as StrideCategory[];
     try {
       const { categories } = createStrategy().getStrideCategories(
         element,
@@ -767,6 +853,7 @@ export class ElementThreatGenerator {
               element.type,
               project,
               elementProps,
+              elementMatchScope(element, project),
             ) !== undefined),
       );
     } catch {
@@ -814,7 +901,10 @@ export class ElementThreatGenerator {
       displayId: element.displayId,
     } as LinkedDFDElement;
 
-    threat.linkedAssetIds = elementToAssets?.get(element.id) ?? [];
+    // impact anchor (transducer §7.2): an actuator, or a command flow into
+    // one, also endangers what its physical actuation reaches
+    const anchorIds = [element.id, ...(project.dfdGraph ? impactAnchorIds(project.dfdGraph, element.id) : [])];
+    threat.linkedAssetIds = [...new Set(anchorIds.flatMap((id) => elementToAssets?.get(id) ?? []))];
 
     // Determine source from active modules
     const config = project.threats?.configuration;
@@ -854,6 +944,7 @@ export class ElementThreatGenerator {
       element.type,
       project,
       elementProps,
+      elementMatchScope(element, project),
     );
 
     // Descriptions stored empty → rendered from i18n at display time.

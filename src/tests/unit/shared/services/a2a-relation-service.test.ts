@@ -250,3 +250,50 @@ describe("findMirrorRelation", () => {
     ).toBeUndefined();
   });
 });
+
+describe("held_by and older files (FR-G5)", () => {
+  it("adds data → system held_by and validates it", () => {
+    const res = addA2ARelation(
+      [],
+      { sourceAssetId: "d1", targetAssetId: "s1", relationType: "held_by" },
+      GROUPS,
+      ids(),
+    );
+    expect(res.ok).toBe(true);
+    if (res.ok) expect(validateA2ARelations(res.relations, GROUPS)).toEqual([]);
+  });
+
+  it("rejects held_by between other groups", () => {
+    for (const target of ["f1", "p1", "i1"]) {
+      expect(
+        validateA2ARelations([rel("r1", "d1", target, "held_by")], GROUPS),
+        target,
+      ).toEqual([{ relationId: "r1", reason: "type_not_allowed" }]);
+    }
+  });
+
+  it("a relation list written before held_by validates unchanged", () => {
+    const before = [
+      rel("r1", "d1", "s1", "configures"),
+      rel("r2", "d1", "p1", "required_by"),
+      rel("r3", "s1", "f1", "implements"),
+      rel("r4", "s1", "i1", "hosted_on"),
+    ];
+    expect(validateA2ARelations(before, GROUPS)).toEqual([]);
+  });
+
+  it("a type the version does not know is reported, never dropped (held_by in 0.20)", () => {
+    // An older version reads held_by like any unknown type: the edge stays in
+    // the list and the validator reports it at the source asset.
+    const unknown = rel(
+      "r1",
+      "d1",
+      "s1",
+      "kept_by_a_later_version" as A2ARelation["relationType"],
+    );
+    expect(validateA2ARelations([unknown], GROUPS)).toEqual([
+      { relationId: "r1", reason: "type_not_allowed" },
+    ]);
+    expect(sortA2ARelations([unknown])).toEqual([unknown]);
+  });
+});

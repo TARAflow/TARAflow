@@ -61,5 +61,8 @@
   },
   "M-IF-MON-001": {
     "mitigation": "Monitor interface access and generate alerts on suspicious activity — log all connection attempts"
+  },
+  "M-IF-D-005": {
+    "mitigation": "Protect externally accessible ports against electrical overstress — overvoltage and surge protection (TVS), current limiting and galvanic isolation, so a malicious device cannot destroy the board behind the port"
   }
 }

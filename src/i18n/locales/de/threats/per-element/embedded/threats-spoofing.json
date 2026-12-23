@@ -19,6 +19,11 @@
       "threat": "Kommando- oder Feedback-Spoofing — ein Angreifer sendet scheinbar autorisierte Kommandos oder fälscht die Aktuator-Rückmeldung, sodass die Steuerung die Ausführung annimmt",
       "cause": "Kommandoquelle und Aktuator-Rückmeldung werden weder authentifiziert noch unabhängig verifiziert",
       "attack": "Angreifer sendet gefälschte Stellbefehle oder fälscht die Status-/Positionsrückmeldung, um eine Nicht-Ausführung zu verschleiern"
+    },
+    "S-005": {
+      "threat": "Falsches Echo in einen aktiven Sensor eingespeist (Radar, LiDAR, Ultraschall): ein Geisterziel erscheint oder ein echtes verschwindet",
+      "cause": "Der aktive Sensor nimmt jedes zurückkommende Signal in seinem Band als eigenes Echo an; die Abtastung ist weder codiert noch auf zeitliche Konsistenz geprüft",
+      "attack": "Angreifer zeichnet das Abtastsignal auf oder erzeugt es nach und sendet eine verzögerte oder gefälschte Antwort (Relais, Spoofer, Laser-/HF-/Ultraschallsender), sodass der Sensor ein Objekt in falscher Entfernung meldet oder ein echtes übersieht"
     }
   }
 }

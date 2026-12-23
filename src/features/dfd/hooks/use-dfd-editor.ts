@@ -49,6 +49,7 @@ import type {
 import { DFDGraph } from "../models/dfd-graph-types";
 import { DFDGraphAnalysisContext } from "../adapters/dfd-graph-analysis-context";
 import { waitForRenderable } from "../utils/wait-for-renderable";
+import { renderMissingThumbnail } from "../utils/missing-thumbnail";
 
 // ==================== TYPES ====================
 
@@ -388,34 +389,43 @@ export function useDFDEditor(
   // (onAfterDrawioSave); regenerating it on every OPEN raced draw.io's
   // rendering (hidden tab, fonts not loaded → missing/shifted labels) and
   // rewrote dfd.thumbnail on every open (churn in the .tara.json history).
+  //
+  // 0.21 item 41 (0.20 manual test): the plugin is ready while the DFD tab
+  // is still hidden (it is mounted with the project); the wait for it to be
+  // shown used to end after 10 s, so a file without an image kept it missing
+  // until the next edit. Now it waits until the DFD tab is shown, for as long
+  // as the editor is mounted.
+  const unmountedRef = useRef(false);
+  useEffect(() => {
+    // set again on mount: StrictMode runs cleanup + setup once more
+    unmountedRef.current = false;
+    return () => {
+      unmountedRef.current = true;
+    };
+  }, []);
   const handlePluginReady = useCallback(async () => {
     if (!generateThumbnailOnSave) return;
-    if (projectRef.current.dfd?.thumbnail) return;
-    // Leveled DFD: thumbnails per page (D18, usePageThumbnails).
-    if ((projectRef.current.dfd?.pages?.length ?? 0) > 1) return;
-
-    // Wait until draw.io can export faithfully (visible, fonts loaded, layout
-    // settled) instead of a fixed delay. Never visible → skip; the first
-    // autosave after an edit produces the thumbnail.
-    const renderable = await waitForRenderable(
-      () => bridgeRef.current?.iframeRef.current,
-    );
-    if (!renderable) {
-      console.debug("[useDFDEditor] Initial thumbnail skipped — DFD iframe not visible");
-      return;
-    }
-
-    console.log("[useDFDEditor] Plugin ready — generating initial thumbnail");
     try {
-      const imageData = (await bridgeRef.current?.exportImage?.()) ?? null;
-      if (imageData) {
-        // Push thumbnail into the project via a lightweight save so it
-        // persists immediately without requiring a full manual save.
-        const result = await persistence.save(imageData);
-        if (result) {
-          console.log("[useDFDEditor] Initial thumbnail saved");
-        }
-      }
+      const saved = await renderMissingThumbnail({
+        missing: () =>
+          !projectRef.current.dfd?.thumbnail &&
+          // Leveled DFD: thumbnails per page (D18, usePageThumbnails).
+          (projectRef.current.dfd?.pages?.length ?? 0) <= 1,
+        // Wait until draw.io can export faithfully (visible, fonts loaded,
+        // layout settled) instead of a fixed delay.
+        waitUntilShown: () =>
+          waitForRenderable(() => bridgeRef.current?.iframeRef.current, {
+            timeoutMs: Infinity,
+            cancelled: () => unmountedRef.current,
+          }),
+        exportImage: async () => (await bridgeRef.current?.exportImage?.()) ?? null,
+        // A lightweight save: the image persists without a manual save.
+        // Through the ref: the tab may be shown minutes later, a save of the
+        // first render's project would be stale.
+        save: async (image) => persistenceSaveRef.current?.(image),
+        gone: () => unmountedRef.current,
+      });
+      if (saved) console.log("[useDFDEditor] Missing thumbnail rendered and saved");
     } catch (err) {
       console.warn("[useDFDEditor] Initial thumbnail generation failed:", err);
     }

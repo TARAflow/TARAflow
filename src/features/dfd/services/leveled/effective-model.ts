@@ -25,7 +25,10 @@
 //   interfaces   (2b, with page geometry) per flow the interfaces its
 //                occurrences cross, attributed to the source or target side
 //                of each page's decomposition border, level = depth of the
-//                interface's home page (§6.2.1, D11)
+//                interface's home page (§6.2.1, D11); an ATTACHED copy
+//                (a component's case and its interfaces on the machine's
+//                page, multi-project design §6.2) is drawing only and is
+//                never crossed — the component's page carries the facts
 //   boundaries   (2b, with page geometry) per element: geometry on its home
 //                page ∪ the effective boundaries of its containment parent;
 //                interfaces inherit physical and chip boundaries only (§6.3,
@@ -286,6 +289,14 @@ export function buildEffectiveModel(
 
   // ---- interface chain (§6.2.1, D11) --------------------------------------
   const SIDE_ORDER = { source: 0, target: 1, none: 2 } as const;
+  // 0.21 item 37: the interfaces of an imported component appear on the
+  // machine's page as attached copies on the case — where the boundary flows
+  // cross them. Counted there, every boundary flow would gain the interface a
+  // second time with side "none" (a different chain entry) and change the
+  // threats; the occurrence on the component's page already brings it.
+  const attachedCells = new Set(
+    tree.pages.flatMap((p) => (p.links ?? []).filter((l) => l.attached).map((l) => `${p.pageId}\u0000${l.cellId}`)),
+  );
   const interfaceChain = (
     flowTfId: string,
     flowOccurrences: readonly ParsedOccurrence[],
@@ -303,6 +314,7 @@ export function buildEffectiveModel(
       const tgtInside = inside(o.targetTfId);
 
       for (const cellId of crossed) {
+        if (attachedCells.has(`${o.pageId}\u0000${cellId}`)) continue;
         const tfId = toTfId(o.pageId, cellId);
         let side: EffectiveInterface["side"] = "none";
         if (border !== undefined) {

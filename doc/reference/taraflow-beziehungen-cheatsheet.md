@@ -2,6 +2,11 @@
 
 <sub>© Jürgen Messerer · 2026</sub>
 
+> **In 0.21 entfernt:** die Asset-Properties `exposure`, `physicalAccessControl`, `location`,
+> `portability`, `serviceType`, `role`, `isSafetyFunction`, `domain`, `environmentalHazard`,
+> `securityRelevant`, `isProtectionTarget`, `isUnique`, `uniquenessRationale` — wo dieses
+> Blatt sie zeigt, beschreibt es das frühere Modell (Details: `taraflow-asset-beziehungen.md`).
+
 ---
 
 ## Graphstruktur
@@ -243,12 +248,15 @@ Infrastructure ← Umgebung / Arena (Wo läuft alles?)
 | | `consumed_by` | Tampering |
 | Data → Function | `required_by` | Tampering, DoS |
 | | `configures` | Tampering (**direct** wenn Function safety-kritisch) |
+| Data → System | `configures` | Tampering (**direct** wenn System safety-kritisch) |
+| | `held_by` | InfoDisc, Tampering, DoS — System verwahrt die Daten (invers *holds*) |
 | Data → Human | `affects_privacy` | InfoDisc |
 | | `exposes` | InfoDisc |
 | Function → Process | `implemented_by` | Tampering |
 | | `triggers` | Tampering, Spoofing |
 | Function → System | `implemented_by` | Tampering |
 | | `depends_on` | DoS |
+| Function → Physical | `implemented_by` | Tampering, DoS (**direct** wenn Sicherheitsfunktion) — Ein-/Ausgabegerät der Function (Lichtgitter, Schütz); kein `implements` zurück (0.21) |
 | Function → Human | `affects_safety` | Tampering, DoS (**direct**) |
 | | `operated_by` | Spoofing, Repudiation |
 | Process → Function | `implements` | Tampering |

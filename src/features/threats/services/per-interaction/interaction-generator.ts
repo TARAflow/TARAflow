@@ -54,10 +54,52 @@ import {
   mergeGeneratedTables,
   interactionThreatNaturalKey,
 } from "../threat-identity";
+import { isPhysicalCoupling } from "../physical-coupling-scope";
+import { classifyTransducerInteraction, physicalStimulusStride } from "../transducer/transducer-interaction";
+import { impactAnchorIds } from "../transducer/transducer-context";
+import { safetyFunctionsOfFlow } from "../../utils/threat-asset-utils";
 
 // ==================== TYPES ====================
 
 type Perspective = "sender" | "receiver";
+
+// ==================== CONTEXT OF A PERSPECTIVE ====================
+
+/**
+ * Flat context keys that describe the flow, not its ends (transducer design
+ * §4.2, F2): resolved from the data flow only. Before, the template context
+ * was `{ ...connectionProps, ...endpointProps }`, so an endpoint field of the
+ * same name shadowed the flow's — a sensor's `location` (internal / external)
+ * or `redundancy` (none / homogeneous / diverse) replaced the flow's
+ * `location` (field_cable, …) and `redundancy` (none / failover, …), and the
+ * embedded templates T-006 / D-003 never matched a flow into a transducer.
+ */
+export const FLOW_SCOPED_FLAT_KEYS = [
+  "location",
+  "redundancy",
+  "protocol",
+  "safetyFunction",
+  "accessMode",
+  "encryptionInTransit",
+  "physicalPathProtection",
+] as const;
+
+/**
+ * The template context of one perspective: the flow's properties, the
+ * endpoint's on top — except the flow-scoped keys, which come from the flow
+ * alone (absent on the flow = absent, never the endpoint's value).
+ */
+export function interactionContextProps(
+  connectionProps: Record<string, unknown>,
+  endpointProps: Record<string, unknown> | null,
+): Record<string, unknown> {
+  const merged: Record<string, unknown> = { ...connectionProps, ...(endpointProps ?? {}) };
+  for (const key of FLOW_SCOPED_FLAT_KEYS) {
+    if (key in connectionProps) merged[key] = connectionProps[key];
+    else delete merged[key];
+  }
+  return merged;
+}
 
 // ==================== SCOPE ====================
 
@@ -66,8 +108,9 @@ type Perspective = "sender" | "receiver";
  * all. Threats are filed in the table of the trust boundary that owns the
  * conversation; a flow with no effective trust boundary on EITHER side (e.g.
  * External Entity → External Entity) is outside the analysed system and no
- * table owns it. Exception: a flow terminating at a ChipBoundary gets the
- * receiver perspective in the chip boundary's table.
+ * table owns it. Exceptions: a flow terminating at a ChipBoundary gets the
+ * receiver perspective in the chip boundary's table; a flow with a sensor or
+ * actuator end gets both perspectives in "Unbounded Elements" (F5).
  *
  * Shared with the DFD sync check: a flow the generator never covers must not
  * be reported as "without threats" — syncing could never resolve it.
@@ -76,10 +119,28 @@ export function isInteractionFlowInScope(
   fromEffectiveTB: string | null | undefined,
   toEffectiveTB: string | null | undefined,
   targetType: string | undefined,
+  sourceType?: string,
 ): boolean {
   if (fromEffectiveTB || toEffectiveTB) return true;
-  return targetType === "ChipBoundary";
+  if (targetType === "ChipBoundary") return true;
+  // F5: a transducer outside every boundary — per element covers it too
+  return UNBOUNDED_INTERACTION_TYPES.has(targetType ?? "") || UNBOUNDED_INTERACTION_TYPES.has(sourceType ?? "");
 }
+
+/**
+ * Element types that bring a flow into the per-interaction scope although
+ * neither end is in a trust boundary (transducer phase 0, F5): a sensor or
+ * actuator outside every boundary — the common OT case. Per element gives
+ * such an element its threats in "Unbounded Elements" ([UB]); per
+ * interaction files the flow's threats in a table of the same name. Process,
+ * Multiprocess and DataStore outside every boundary have the same asymmetry
+ * — not changed here (transducer design §12).
+ */
+export const UNBOUNDED_INTERACTION_TYPES: ReadonlySet<string> = new Set(["Sensor", "Actuator"]);
+
+/** Table key of the flows filed under "Unbounded Elements" (F5). */
+const UNBOUNDED_TABLE_KEY = "__unbounded__";
+const UNBOUNDED_TABLE_NAME = "Unbounded Elements";
 
 // ==================== INTERACTION THREAT GENERATOR ====================
 
@@ -141,6 +202,43 @@ export class InteractionThreatGenerator {
         connection?.excludeFromThreatGen ||
         (connection as any)?.properties?.excludeFromThreatGen;
       if (isExcluded) continue;
+      // F3: a physical coupling is no cyber interface (physical-coupling-scope.ts)
+      // — except the stimulus into a sensor (transducer phase 4, §7.2): the
+      // attack entry, seen from the sensor alone (the world has no
+      // perspective); the actuation into the world stays empty (P4).
+      if (isPhysicalCoupling(connection)) {
+        if (
+          classifyTransducerInteraction(source, target, connection) === "physical-stimulus" &&
+          !project.excludedElementIds?.has(df.toElementId)
+        ) {
+          const tableKey = df.toEffectiveTrustBoundary ?? UNBOUNDED_TABLE_KEY;
+          const targetProps = ((target as any).properties as Record<string, unknown>) ?? null;
+          const connectionProps = ((connection as any)?.properties as Record<string, unknown>) ?? {};
+          for (const stride of physicalStimulusStride(connection)) {
+            if (shouldEliminateThreat("DataFlow", targetProps ?? {}, stride)) continue;
+            addThreat(
+              tableKey,
+              this.createDataFlowThreat(
+                df,
+                dfDisplayId,
+                connection?.label || connection?.name || dfDisplayId,
+                source,
+                target,
+                stride,
+                "receiver",
+                tableKey,
+                this.getTBName(graph, tableKey),
+                this.getTBDisplayId(graph, tableKey),
+                elementToAssets,
+                project,
+                strategy,
+                interactionContextProps(connectionProps, targetProps),
+              ),
+            );
+          }
+        }
+        continue;
+      }
 
       // Imported component (§7.1): a perspective whose victim is a part of
       // the component gets the component's threat, not a generated one.
@@ -157,6 +255,7 @@ export class InteractionThreatGenerator {
           senderTB,
           receiverTB,
           graph.elementsById.get(df.toElementId)?.type,
+          graph.elementsById.get(df.fromElementId)?.type,
         )
       )
         continue;
@@ -229,10 +328,12 @@ export class InteractionThreatGenerator {
       // threat belongs to the boundary that owns the conversation).
       // connectionProps merged with element props: DataFlow-level properties
       // (location, safetyFunction, accessMode, protocol) are needed for
-      // safety/physical DataFlow interaction templates.
+      // safety/physical DataFlow interaction templates — and win over an
+      // endpoint field of the same name (interactionContextProps, F2).
       const connectionProps =
         ((connection as any)?.properties as Record<string, unknown>) ?? {};
-      const senderTableKey = senderTB ?? receiverTB;
+      // F5: neither end in a trust boundary (a transducer end) → "Unbounded Elements"
+      const senderTableKey = senderTB ?? receiverTB ?? UNBOUNDED_TABLE_KEY;
       if (senderTableKey && !sourceExcluded) {
         const sourcePropsForElim = sourceProps ?? {};
         for (const stride of applicableStride) {
@@ -254,7 +355,7 @@ export class InteractionThreatGenerator {
               elementToAssets,
               project,
               strategy,
-              { ...connectionProps, ...sourceProps },
+              interactionContextProps(connectionProps, sourceProps),
             ),
           );
         }
@@ -265,7 +366,7 @@ export class InteractionThreatGenerator {
       // get sender perspective only — both sides trust each other within same TB.
       // Table key: receiverTB if set, else senderTB (EE target has no TB).
       const skipReceiver = internalFlow && !zeroTrust;
-      const receiverTableKey = receiverTB ?? senderTB;
+      const receiverTableKey = receiverTB ?? senderTB ?? UNBOUNDED_TABLE_KEY;
       if (!skipReceiver && receiverTableKey && !targetExcluded) {
         const targetPropsForElim = targetProps ?? {};
         for (const stride of applicableStride) {
@@ -287,7 +388,7 @@ export class InteractionThreatGenerator {
               elementToAssets,
               project,
               strategy,
-              { ...connectionProps, ...targetProps },
+              interactionContextProps(connectionProps, targetProps),
             ),
           );
         }
@@ -346,6 +447,27 @@ export class InteractionThreatGenerator {
       tableMap.set(tableKey, [...(tableMap.get(tableKey) ?? []), ...threats]);
     }
 
+    // ── Sensor surface threats (Variant B) ────────────────────────────────
+    // A sensor no physical coupling feeds still has a physical surface: it is
+    // anchored on the sensor, from the per-element templates (transducer
+    // design §7.4, P3 — with a stimulus edge, the edge carries it). Table: the
+    // sensor's trust boundary, else the unbounded table, as for the edge.
+    for (const element of graph.elementsById.values()) {
+      if (element.type !== "Sensor") continue;
+      const tableKey = graph.effectiveElementTrustBoundary.get(element.id) ?? UNBOUNDED_TABLE_KEY;
+      const threats = elementThreatGenerator.generateSensorSurfaceThreats(
+        element,
+        tableKey === UNBOUNDED_TABLE_KEY ? null : tableKey,
+        this.getTBName(graph, tableKey),
+        this.getTBDisplayId(graph, tableKey),
+        elementToAssets,
+        project,
+        strategy,
+      );
+      if (threats.length === 0) continue;
+      tableMap.set(tableKey, [...(tableMap.get(tableKey) ?? []), ...threats]);
+    }
+
     // ── PhysicalBoundary threats ──────────────────────────────────────────
     // An enclosure has no flows and no interaction partners: its threats come
     // from the physical element templates, as in the per-element method. The
@@ -369,7 +491,14 @@ export class InteractionThreatGenerator {
     for (const [tbId, threats] of tableMap) {
       if (threats.length === 0) continue;
 
-      if (tbId === "__no_tb__") {
+      if (tbId === UNBOUNDED_TABLE_KEY) {
+        tables.push({
+          trustBoundaryId: null,
+          trustBoundaryName: UNBOUNDED_TABLE_NAME,
+          displayIdentifier: "[UB]",
+          threats,
+        });
+      } else if (tbId === "__no_tb__") {
         tables.push({
           trustBoundaryId: null,
           trustBoundaryName: "Physical Interfaces",
@@ -419,10 +548,12 @@ export class InteractionThreatGenerator {
   // ── Helpers ──────────────────────────────────────────────────────────────
 
   private getTBName(graph: DFDGraphReference, tbId: string): string {
+    if (tbId === UNBOUNDED_TABLE_KEY) return UNBOUNDED_TABLE_NAME;
     return graph.elementsById.get(tbId)?.name ?? tbId;
   }
 
   private getTBDisplayId(graph: DFDGraphReference, tbId: string): string {
+    if (tbId === UNBOUNDED_TABLE_KEY) return "UB";
     return graph.elementsById.get(tbId)?.displayId ?? tbId;
   }
 
@@ -465,7 +596,7 @@ export class InteractionThreatGenerator {
     const threat = createEmptyThreat(
       threatId,
       strideCategory,
-      trustBoundaryId,
+      trustBoundaryId === UNBOUNDED_TABLE_KEY ? null : trustBoundaryId,
       trustBoundaryName,
       trustBoundaryDisplayId,
       interactionContext,
@@ -486,8 +617,13 @@ export class InteractionThreatGenerator {
     const connAssets = elementToAssets.get(dataFlow.connectionId) ?? [];
     const sourceAssets = elementToAssets.get(dataFlow.fromElementId) ?? [];
     const targetAssets = elementToAssets.get(dataFlow.toElementId) ?? [];
+    // impact anchor (transducer §7.2): a command flow into an actuator also
+    // endangers what the actuator's physical actuation reaches
+    const impactAssets = project.dfdGraph
+      ? impactAnchorIds(project.dfdGraph, dataFlow.connectionId).flatMap((id) => elementToAssets.get(id) ?? [])
+      : [];
     threat.linkedAssetIds = [
-      ...new Set([...connAssets, ...sourceAssets, ...targetAssets]),
+      ...new Set([...connAssets, ...sourceAssets, ...targetAssets, ...impactAssets]),
     ];
 
     // Determine source from active modules
@@ -520,11 +656,25 @@ export class InteractionThreatGenerator {
     }
 
     // ── Catalog lookup ────────────────────────────────────────────────────
+    // Scope (transducer design §4.2, phase 1): the perspective's own end, the
+    // flow and the other end — templates may ask for them; none does yet.
+    const self = perspective === "sender" ? source : target;
+    const other = perspective === "sender" ? target : source;
+    const flowProps = (project.dfdGraph?.connectionsById.get(dataFlow.connectionId)?.properties ?? {}) as Record<string, unknown>;
     const template = strategy.selectInteractionTemplate(
       strideCategory,
       perspective,
       project,
       elementProps,
+      {
+        elementType: self.type,
+        ...(dataFlow.crossesPhysicalBoundary ? { crossesPhysicalBoundary: true } : {}),
+        // §4a (FR-S11): the flow or the element it delivers to is linked to a
+        // safety function or an asset serving one — as per element
+        ...(safetyFunctionsOfFlow(dataFlow.connectionId, target.id, project.assetDataRef).length > 0 ? { safetyContext: true } : {}),
+        edge: flowProps,
+        peer: { elementType: other.type, props: ((other as { properties?: unknown }).properties ?? null) as Record<string, unknown> | null },
+      },
     );
 
     if (template) {

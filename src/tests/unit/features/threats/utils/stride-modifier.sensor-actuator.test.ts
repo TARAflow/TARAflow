@@ -1,20 +1,10 @@
-// ==================== RC-3 — Sensor/Actuator Module-1 modifiers ====================
-// Phase: per-element generation fix, Step 4.
-//
-// Problem: applyElementProperties (UnifiedStrategy) has no Sensor/Actuator case →
-// they fall to `default` → base STRIDE with no property modulation, ignoring the
-// hazard fields (safetyRelevant / physicalImpact / hazardSeverity).
-//
-// This suite is the SPEC for the new modifySensorStride / modifyActuatorStride
-// functions. It will not compile until those exports exist (intended TDD red).
-//
-// Design contract (mirrors the existing modifiers):
-//   - pure, no side effects
-//   - never add a category outside the caller's base table (the generator still
-//     intersects with base; modifiers only escalate/keep/skip within reason)
-//   - safetyRelevant / physicalImpact present → ensure T and D are kept (safety
-//     impact: tampering with a sensor reading or actuator command, and loss of
-//     availability, both carry physical consequence)
+// ==================== Sensor / Actuator STRIDE scope ====================
+// Transducer phase 0, F1 (transducer-threat-catalogue-design.md §2, §6.1): the
+// former modifiers only re-added categories of the base [S, T, D] (no-ops) and
+// read properties the transducer model does not have. They now return the base
+// set as it is — whatever the properties say. Controls and safety marks never
+// change the scope (P7, safety-function-barrier-design.md S10); phase 3 adds I
+// for a diagnostics / health / config channel.
 
 import { describe, it, expect } from "vitest";
 import {
@@ -23,55 +13,25 @@ import {
 } from "../../../../../features/threats/utils/stride-modifier";
 import type { StrideCategory } from "shared";
 
-const SENSOR_BASE: StrideCategory[] = ["T", "D"];
-const ACTUATOR_BASE: StrideCategory[] = ["T", "D"];
+const BASE: StrideCategory[] = ["S", "T", "D"];
 
-const sortSet = (c: StrideCategory[]) => [...new Set(c)].sort();
+/** What the old rules read — none of it changes the scope. */
+const FORMER_PROPS = [
+  {},
+  { safetyRelevant: true },
+  { physicalImpact: "fatal", isHazardTarget: true, safetyClassification: "catastrophic" },
+  { plausibilityCheck: "none", redundancy: "none", signalAuthentication: "none" },
+  { commandAuthentication: "none", failSafeState: "none", redundancy: "dual" },
+];
 
-describe("modifySensorStride (RC-3)", () => {
-  it("returns the base table unchanged when no safety/hazard signal is present", () => {
-    expect(sortSet(modifySensorStride(SENSOR_BASE, {}))).toEqual(["D", "T"]);
+describe("modifySensorStride / modifyActuatorStride (F1)", () => {
+  it.each(FORMER_PROPS)("the base set, unchanged: %o", (props) => {
+    expect(modifySensorStride(BASE, props)).toEqual(BASE);
+    expect(modifyActuatorStride(BASE, props)).toEqual(BASE);
   });
 
-  it("keeps T and D for a safety-relevant sensor", () => {
-    const out = modifySensorStride(SENSOR_BASE, { safetyRelevant: true });
-    expect(out).toContain("T");
-    expect(out).toContain("D");
-  });
-
-  it("keeps T and D when a physical impact is declared", () => {
-    const out = modifySensorStride(SENSOR_BASE, {
-      physicalImpact: "irreversible_major",
-    });
-    expect(out).toContain("T");
-    expect(out).toContain("D");
-  });
-
-  it("never introduces a category outside the base table", () => {
-    const out = modifySensorStride(SENSOR_BASE, {
-      safetyRelevant: true,
-      physicalImpact: "fatal",
-    });
-    for (const c of out) expect(SENSOR_BASE).toContain(c);
-  });
-});
-
-describe("modifyActuatorStride (RC-3)", () => {
-  it("returns the base table unchanged when no safety/hazard signal is present", () => {
-    expect(sortSet(modifyActuatorStride(ACTUATOR_BASE, {}))).toEqual(["D", "T"]);
-  });
-
-  it("keeps T and D for a safety-relevant actuator (command tampering / loss)", () => {
-    const out = modifyActuatorStride(ACTUATOR_BASE, { safetyRelevant: true });
-    expect(out).toContain("T");
-    expect(out).toContain("D");
-  });
-
-  it("never introduces a category outside the base table", () => {
-    const out = modifyActuatorStride(ACTUATOR_BASE, {
-      safetyRelevant: true,
-      physicalImpact: "fatal",
-    });
-    for (const c of out) expect(ACTUATOR_BASE).toContain(c);
+  it("returns a copy, never the caller's array", () => {
+    expect(modifySensorStride(BASE, {})).not.toBe(BASE);
+    expect(modifyActuatorStride(BASE, {})).not.toBe(BASE);
   });
 });

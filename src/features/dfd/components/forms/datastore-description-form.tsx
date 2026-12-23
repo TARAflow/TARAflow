@@ -213,7 +213,7 @@ const DataStoreGeneralTab: React.FC<DataStoreGeneralTabProps> = ({
               ))}
               {/* ↓ neu */}
               <MenuItem disabled sx={{ opacity: 0.5, fontSize: "0.75rem" }}>
-                — Embedded storage —
+                — {t("tabs.dfd.element_description.optionGroups.embeddedStorage", { defaultValue: "Embedded storage" })} —
               </MenuItem>
               {(["flash", "eeprom", "nvram"] as const).map((opt) => (
                 <MenuItem key={opt} value={opt}>
@@ -224,7 +224,7 @@ const DataStoreGeneralTab: React.FC<DataStoreGeneralTabProps> = ({
                 </MenuItem>
               ))}
               <MenuItem disabled sx={{ opacity: 0.5, fontSize: "0.75rem" }}>
-                — Direct-access memory —
+                — {t("tabs.dfd.element_description.optionGroups.directAccessMemory", { defaultValue: "Direct-access memory" })} —
               </MenuItem>
               {(["shared_memory", "mmio_register"] as const).map((opt) => (
                 <MenuItem key={opt} value={opt}>

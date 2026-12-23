@@ -51,6 +51,8 @@ import {
   type MigrationPrompt,
 } from "../../services/project-migration-open";
 import { MigrateProjectDialog } from "../dialogs/migrate-project-dialog";
+import { SameProjectIdDialog } from "../dialogs/same-project-id-dialog";
+import type { SameIdPrompt } from "../../services/same-project-id";
 
 // ==================== COMPONENT ====================
 
@@ -117,6 +119,23 @@ export const ProjectShell: React.FC = () => {
     },
     [migrationRequest],
   );
+  // 0.21 item 42: a file with the id of an open project — same pattern.
+  const [sameIdRequest, setSameIdRequest] = useState<{
+    prompt: SameIdPrompt;
+    resolve: (ok: boolean) => void;
+  } | null>(null);
+  const confirmSameId = useCallback(
+    (prompt: SameIdPrompt) =>
+      new Promise<boolean>((resolve) => setSameIdRequest({ prompt, resolve })),
+    [],
+  );
+  const answerSameId = useCallback(
+    (ok: boolean) => {
+      sameIdRequest?.resolve(ok);
+      setSameIdRequest(null);
+    },
+    [sameIdRequest],
+  );
   const [showCloseDialog, setShowCloseDialog] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [projectToDelete, setProjectToDelete] = useState<string | null>(null);
@@ -169,7 +188,12 @@ export const ProjectShell: React.FC = () => {
 
       const loadResult = await projectRepository.loadById(projectId);
       if (!loadResult.success || !loadResult.data) {
-        toast.error(`Cannot open project: ${loadResult.error}`);
+        toast.error(
+          t("messages.cannotOpenProject", {
+            error: loadResult.error,
+            defaultValue: "Cannot open project: {{error}}",
+          }),
+        );
         return;
       }
 
@@ -184,7 +208,12 @@ export const ProjectShell: React.FC = () => {
         );
         if (settled.status === "cancelled") return;
         if (settled.status === "failed") {
-          toast.error(`Cannot convert project: ${settled.error}`);
+          toast.error(
+            t("messages.cannotConvertProject", {
+              error: settled.error,
+              defaultValue: "Cannot convert project: {{error}}",
+            }),
+          );
           return;
         }
         const rawLoaded = settled.project;
@@ -204,8 +233,13 @@ export const ProjectShell: React.FC = () => {
 
         if (settled.status === "migrated") {
           toast.success(
-            `Project "${fullProject.info.name}" was converted from schema v${settled.fromVersion}. ` +
-              `Backup: ${settled.backupPath}`,
+            t("messages.projectConverted", {
+              name: fullProject.info.name,
+              from: settled.fromVersion,
+              backup: settled.backupPath,
+              defaultValue:
+                'Project "{{name}}" was converted from schema v{{from}}. Backup: {{backup}}',
+            }),
           );
         }
 
@@ -220,7 +254,12 @@ export const ProjectShell: React.FC = () => {
 
           if (oldest) {
             await closeProject(oldest.id);
-            toast.warning(`Auto-closed "${oldest.info?.name}"`);
+            toast.warning(
+              t("messages.autoClosed", {
+                name: oldest.info?.name,
+                defaultValue: 'Auto-closed "{{name}}"',
+              }),
+            );
           }
         }
 
@@ -245,7 +284,12 @@ export const ProjectShell: React.FC = () => {
         if (!success) return;
         activateProject(reconciled);
       } catch (error: any) {
-        toast.error(`Failed to open project: ${error.message}`);
+        toast.error(
+          t("messages.openFailed", {
+            error: error.message,
+            defaultValue: "Failed to open project: {{error}}",
+          }),
+        );
       }
     },
     [
@@ -256,6 +300,7 @@ export const ProjectShell: React.FC = () => {
       projects,
       switchProject,
       syncProjectToStorage,
+      t,
       toast,
     ],
   );
@@ -292,13 +337,18 @@ export const ProjectShell: React.FC = () => {
       // write now — nothing left to save separately here.
       if (save) {
         const project = projects.find((p) => p.id === projectToClose);
-        toast.success(`Project "${project?.info?.name}" saved`);
+        toast.success(
+          t("messages.projectSaved", {
+            name: project?.info?.name,
+            defaultValue: 'Project "{{name}}" saved',
+          }),
+        );
       }
       await closeProjectAndRefresh(projectToClose);
       setShowCloseDialog(false);
       setProjectToClose(null);
     },
-    [closeProjectAndRefresh, projectToClose, projects, toast],
+    [closeProjectAndRefresh, projectToClose, projects, toast, t],
   );
 
   // ── Delete ────────────────────────────────────────────────────────────────
@@ -321,17 +371,29 @@ export const ProjectShell: React.FC = () => {
     (projectId: string) => {
       const project = projects.find((p) => p.id === projectId);
       if (!project) {
-        toast.warning("Project not found");
+        toast.warning(
+          t("messages.projectNotFound", { defaultValue: "Project not found" }),
+        );
         return;
       }
       try {
         storageService.exportProjectAsJSON(project);
-        toast.success(`Project "${project.info?.name}" exported`);
+        toast.success(
+          t("messages.projectExported", {
+            name: project.info?.name,
+            defaultValue: 'Project "{{name}}" exported',
+          }),
+        );
       } catch (error) {
-        toast.error(`Export failed: ${error}`);
+        toast.error(
+          t("messages.exportFailed", {
+            error: String(error),
+            defaultValue: "Export failed: {{error}}",
+          }),
+        );
       }
     },
-    [projects, toast],
+    [projects, toast, t],
   );
 
   // ── Context value ─────────────────────────────────────────────────────────
@@ -351,7 +413,7 @@ export const ProjectShell: React.FC = () => {
       updateProject,
       switchProject: handleProjectSwitch,
       saveProject,
-      openProjectFile: (filePath: string) => handleOpenFromFile(filePath, confirmMigration),
+      openProjectFile: (filePath: string) => handleOpenFromFile(filePath, confirmMigration, confirmSameId),
     }),
     [
       projects,
@@ -367,6 +429,7 @@ export const ProjectShell: React.FC = () => {
       saveProject,
       handleOpenFromFile,
       confirmMigration,
+      confirmSameId,
     ],
   );
 
@@ -375,7 +438,9 @@ export const ProjectShell: React.FC = () => {
   if (isLoading) {
     return (
       <div className="flex h-screen items-center justify-center bg-gray-50">
-        <div className="text-gray-500">Loading projects...</div>
+        <div className="text-gray-500">
+          {t("messages.loadingProjects", { defaultValue: "Loading projects..." })}
+        </div>
       </div>
     );
   }
@@ -430,7 +495,7 @@ export const ProjectShell: React.FC = () => {
             recentProjects={recentProjectsMetadata}
             onOpen={handleProjectOpen}
             onOpenFile={(path: string) =>
-              handleOpenFromFile(path, confirmMigration)
+              handleOpenFromFile(path, confirmMigration, confirmSameId)
             }
             onImportFile={
               persistence.mode === "localStorage" ? handleImportFile : undefined
@@ -446,6 +511,14 @@ export const ProjectShell: React.FC = () => {
             prompt={migrationRequest.prompt}
             onConfirm={() => answerMigration(true)}
             onCancel={() => answerMigration(false)}
+          />
+        )}
+
+        {sameIdRequest && (
+          <SameProjectIdDialog
+            prompt={sameIdRequest.prompt}
+            onConfirm={() => answerSameId(true)}
+            onCancel={() => answerSameId(false)}
           />
         )}
 
@@ -494,7 +567,12 @@ export const ProjectShell: React.FC = () => {
               });
 
               if (!result.success || !result.data) {
-                toast.error(`Failed to create project: ${result.error}`);
+                toast.error(
+                  t("messages.createFailed", {
+                    error: result.error,
+                    defaultValue: "Failed to create project: {{error}}",
+                  }),
+                );
                 setShowNewDialog(false);
                 return;
               }
@@ -518,7 +596,12 @@ export const ProjectShell: React.FC = () => {
 
               if (!saveResult.success) {
                 if (saveResult.error !== "Save canceled") {
-                  toast.error(`Failed to save: ${saveResult.error}`);
+                  toast.error(
+                    t("messages.saveFailed", {
+                      error: saveResult.error,
+                      defaultValue: "Failed to save: {{error}}",
+                    }),
+                  );
                   setShowNewDialog(false);
                 }
                 return;
@@ -533,7 +616,12 @@ export const ProjectShell: React.FC = () => {
 
               activateProject(savedProject);
               setShowNewDialog(false);
-              toast.success(`Project "${savedProject.info.name}" created!`);
+              toast.success(
+                t("messages.projectCreated", {
+                  name: savedProject.info.name,
+                  defaultValue: 'Project "{{name}}" created!',
+                }),
+              );
             }}
             onClose={() => setShowNewDialog(false)}
           />
@@ -563,10 +651,18 @@ export const ProjectShell: React.FC = () => {
                   projectName: info?.name || "",
                 };
               } else {
-                toast.error(`Import failed: ${result.error}`);
+                toast.error(
+                  t("messages.importFailed", {
+                    error: result.error,
+                    defaultValue: "Import failed: {{error}}",
+                  }),
+                );
                 return {
                   success: false,
-                  errors: [result.error || "Unknown error"],
+                  errors: [
+                    result.error ||
+                      t("messages.unknownError", { defaultValue: "Unknown error" }),
+                  ],
                 };
               }
             }}
@@ -578,7 +674,9 @@ export const ProjectShell: React.FC = () => {
           persistence.hasFileReference && (
             <div className="fixed bottom-4 left-4 px-3 py-2 bg-green-50 border border-green-200 rounded-lg text-xs text-green-700 flex items-center gap-2">
               <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse" />
-              Linked to local file — auto-save enabled
+              {t("messages.linkedToLocalFile", {
+                defaultValue: "Linked to local file — auto-save enabled",
+              })}
             </div>
           )}
       </div>

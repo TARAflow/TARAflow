@@ -22,10 +22,12 @@ import {
   DFDStorageAdapter,
   createDFDStorageAdapter,
 } from "./dfd-storage-adapter";
-import { DefaultDFDGraphBuilder } from "./dfd-graph-builder";
+import { applyDerivedProperties, DefaultDFDGraphBuilder } from "./dfd-graph-builder";
 import {
   buildAnalysisView,
+  analysisViewWithDerived,
   buildDfdGraph,
+  buildDfdGraphWithRecords,
   isLeveled,
   type AnalysisView,
 } from "./build-dfd-graph";
@@ -241,14 +243,16 @@ class DFDService {
         assets: syncedAssets,
       };
       const view = buildAnalysisView(graphSource);
-      const graph = buildDfdGraph(graphSource, view);
+      // The derived values reach the records here, explicitly (graph builder design G3)
+      const built = buildDfdGraphWithRecords(graphSource, view);
+      const graph = built.graph;
 
       const graphContext = new DFDGraphAnalysisContext(graph);
 
       // Run initial validation
       const validation = this.validator.validate(
-        view.elements,
-        view.validationConnections,
+        built.view.elements,
+        built.view.validationConnections,
         syncedAssets,
         stats,
         graph,
@@ -266,8 +270,8 @@ class DFDService {
       project.dfd = {
         ...project.dfd!,
         xml: project.dfd!.xml,
-        elements: mergedElements,
-        connections: mergedConnections,
+        elements: built.elements,
+        connections: built.connections,
         assets: syncedAssets,
         stats,
         validation: this.validator.createValidationData(validation),
@@ -297,8 +301,8 @@ class DFDService {
     existingElements: DFDElement[],
   ): DFDElement[] {
     // Always new objects with their own properties: the parse is shared
-    // (leveled-analysis cache) and later steps write into properties
-    // (deriveExposureLevels).
+    // (leveled-analysis cache). (The graph builder no longer writes into
+    // properties — 0.21, graph builder design — the copies stay as a guard.)
     return parsedElements.map((parsed) => {
       const existing = existingElements.find((e) => e.id === parsed.id);
       if (!existing) return { ...parsed, properties: copyProperties(parsed.properties) };
@@ -561,17 +565,25 @@ class DFDService {
       );
 
       let dfdGraph;
+      // The records saved: with the derived values (graph builder design G3)
+      let savedElements = mergedElements;
+      let savedConnections = mergedConnections;
+      let checkedView = view;
       if (
         changeResult.requiresRebuild ||
         !project.dfd?.graph ||
         isLeveled(xml || undefined) // graph holds leaves only: always rebuild
       ) {
         // Full rebuild — topology changed or no existing graph
-        dfdGraph = buildDfdGraph(graphSource, view);
+        const built = buildDfdGraphWithRecords(graphSource, view);
+        dfdGraph = built.graph;
+        savedElements = built.elements;
+        savedConnections = built.connections;
+        checkedView = built.view;
       } else {
         // Reuse existing graph — only re-derive exposure levels
         dfdGraph = project.dfd.graph;
-        graphBuilder.deriveExposureLevels(
+        const derived = graphBuilder.deriveExposureLevels(
           mergedElements,
           mergedConnections,
           dfdGraph.dataFlowAnalysis,
@@ -579,14 +591,24 @@ class DFDService {
           dfdGraph.elementChipBoundaries,
           dfdGraph.elementPhysicalBoundaries,
         );
+        // Single page only (a leveled DFD always rebuilds): the graph's
+        // records are the saved ones, so it takes the same derived values.
+        savedElements = applyDerivedProperties(mergedElements, derived.elements);
+        savedConnections = applyDerivedProperties(mergedConnections, derived.connections);
+        checkedView = analysisViewWithDerived(view, derived);
+        dfdGraph = {
+          ...dfdGraph,
+          elementsById: new Map(savedElements.map((e) => [e.id, e])),
+          connectionsById: new Map(savedConnections.map((c) => [c.id, c])),
+        };
       }
 
       console.debug("[saveDFD] DFDGraph ready", dfdGraph);
       const graphContext = new DFDGraphAnalysisContext(dfdGraph);
 
       const validation = this.validator.validate(
-        view.elements,
-        view.validationConnections,
+        checkedView.elements,
+        checkedView.validationConnections,
         syncedAssets,
         stats,
         dfdGraph,
@@ -599,8 +621,8 @@ class DFDService {
       // Create DFD data
       const dfdData: DFDData = {
         xml: xml || undefined,
-        elements: mergedElements,
-        connections: mergedConnections,
+        elements: savedElements,
+        connections: savedConnections,
         assets: syncedAssets, // Use synced assets with computed linkedElements
         stats,
         validation: this.validator.createValidationData(validation),
@@ -733,15 +755,23 @@ class DFDService {
       );
 
       let dfdGraph;
+      // The records saved: with the derived values (graph builder design G3)
+      let savedElements = mergedElements;
+      let savedConnections = mergedConnections;
+      let checkedView = view;
       if (
         changeResult.requiresRebuild ||
         !project.dfd?.graph ||
         isLeveled(xml) // graph holds leaves only: always rebuild
       ) {
-        dfdGraph = buildDfdGraph(graphSource, view);
+        const built = buildDfdGraphWithRecords(graphSource, view);
+        dfdGraph = built.graph;
+        savedElements = built.elements;
+        savedConnections = built.connections;
+        checkedView = built.view;
       } else {
         dfdGraph = project.dfd.graph;
-        graphBuilder.deriveExposureLevels(
+        const derived = graphBuilder.deriveExposureLevels(
           mergedElements,
           mergedConnections,
           dfdGraph.dataFlowAnalysis,
@@ -749,12 +779,22 @@ class DFDService {
           dfdGraph.elementChipBoundaries,
           dfdGraph.elementPhysicalBoundaries,
         );
+        // Single page only (a leveled DFD always rebuilds): the graph's
+        // records are the saved ones, so it takes the same derived values.
+        savedElements = applyDerivedProperties(mergedElements, derived.elements);
+        savedConnections = applyDerivedProperties(mergedConnections, derived.connections);
+        checkedView = analysisViewWithDerived(view, derived);
+        dfdGraph = {
+          ...dfdGraph,
+          elementsById: new Map(savedElements.map((e) => [e.id, e])),
+          connectionsById: new Map(savedConnections.map((c) => [c.id, c])),
+        };
       }
 
       const graphContext = new DFDGraphAnalysisContext(dfdGraph);
       const validation = this.validator.validate(
-        view.elements,
-        view.validationConnections,
+        checkedView.elements,
+        checkedView.validationConnections,
         syncedAssets,
         stats,
         dfdGraph,
@@ -766,8 +806,8 @@ class DFDService {
 
       const dfdData: DFDData = {
         xml, // ← direkt, kein localStorage
-        elements: mergedElements,
-        connections: mergedConnections,
+        elements: savedElements,
+        connections: savedConnections,
         assets: syncedAssets,
         stats,
         validation: this.validator.createValidationData(validation),
@@ -873,8 +913,8 @@ class DFDService {
       connections: mergedConnections,
       assets: syncedAssets,
     };
-    const view = buildAnalysisView(graphSource);
-    const graph = buildDfdGraph(graphSource, view);
+    // Validation reads the derived values, the records stay untouched (graph builder design G5)
+    const { graph, view } = buildDfdGraphWithRecords(graphSource);
 
     return this.validator.validate(
       view.elements,

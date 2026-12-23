@@ -12,12 +12,12 @@ A dash in **Label** means the field has no form label of its own: TARAflow sets 
 
 - [Process](#process) — 35 fields
 - [Multiprocess](#multiprocess) — 46 fields
-- [ExternalEntity](#externalentity) — 12 fields
+- [ExternalEntity](#externalentity) — 11 fields
 - [DataStore](#datastore) — 21 fields
 - [DataFlow](#dataflow) — 34 fields
 - [Interface](#interface) — 13 fields
 - [TrustBoundary](#trustboundary) — 13 fields
-- [ChipBoundary](#chipboundary) — 15 fields
+- [ChipBoundary](#chipboundary) — 16 fields
 - [PhysicalBoundary](#physicalboundary) — 16 fields
 - [Sensor](#sensor) — 20 fields
 - [Actuator](#actuator) — 20 fields
@@ -26,13 +26,13 @@ A dash in **Label** means the field has no form label of its own: TARAflow sets 
 
 | Field | Label | Values | Effect | Help |
 |---|---|---|---|---|
-| `runsAs` | Runs as | `not_specified`<br>`user` User Context<br>`admin_user` Admin User<br>`root` Root<br>`system` System Account<br>`service` Service Account<br>`guest` Guest<br>`anonymous` Anonymous<br>`contractor` Contractor | documentation |  |
-| `privilegeLevel` | Privilege Level | `not_specified`<br>`root` Root / SYSTEM<br>`low` Low (User)<br>`medium` Medium (Service)<br>`high` High (Admin) | calculation (evidence-rules) |  |
+| `runsAs` | Runs as | `not_specified` Not specified<br>`user` User Context<br>`admin_user` Admin User<br>`root` Root<br>`system` System Account<br>`service` Service Account<br>`guest` Guest<br>`anonymous` Anonymous<br>`contractor` Contractor | documentation |  |
+| `privilegeLevel` | Privilege Level | `not_specified` Not specified<br>`root` Root / SYSTEM<br>`low` Low (User)<br>`medium` Medium (Service)<br>`high` High (Admin) | calculation (evidence-rules) |  |
 | `authenticationRequired` | Authentication Required | `not_specified`<br>`no` No<br>`yes` Yes<br>`optional` Optional<br>`oauth` OAuth / OIDC<br>`saml` SAML<br>`certificate` Certificate-based<br>`apikey` API Key<br>`jwt` JWT (JSON Web Token)<br>`mtls` Mutual TLS (mTLS) | calculation (threat-catalog-service) |  |
 | `tlsTermination` | Secure channel (endpoint) | multiple of: `none` None<br>`server` TLS (server)<br>`mutual` Mutual TLS (mTLS)<br>`vpn` VPN / IPsec<br>`ssh` SSH<br>`application` Application level (e.g. OPC UA Secure Channel)<br>`custom` Other method | calculation (endpoint-protection-validator) |  |
-| `authorizationModel` | Authorization Model | `not_specified`<br>`none` None<br>`custom` Custom<br>`rbac` RBAC (Role-Based)<br>`abac` ABAC (Attribute-Based)<br>`acl` ACL (Access Control List) | calculation (mitigations-denial.json) |  |
-| `inputValidation` | Input Validation | `not_specified`<br>`none` None<br>`basic` Basic (Type checking)<br>`strict` Strict (Whitelist + Sanitization)<br>`schema` Schema Validation | calculation (evidence-rules) |  |
-| `errorHandling` | Error Handling | `not_specified`<br>`silent` Silent (No details)<br>`verbose` Verbose (Stack traces)<br>`sanitized` Sanitized (User-friendly) | calculation (evidence-rules) |  |
+| `authorizationModel` | Authorization Model | `not_specified` Not specified<br>`none` None<br>`custom` Custom<br>`rbac` RBAC (Role-Based)<br>`abac` ABAC (Attribute-Based)<br>`acl` ACL (Access Control List) | calculation (mitigations-denial.json) |  |
+| `inputValidation` | Input Validation | `not_specified` Not specified<br>`none` None<br>`basic` Basic (Type checking)<br>`strict` Strict (Whitelist + Sanitization)<br>`schema` Schema Validation | calculation (evidence-rules) |  |
+| `errorHandling` | Error Handling | `not_specified` Not specified<br>`silent` Silent (No details)<br>`verbose` Verbose (Stack traces)<br>`sanitized` Sanitized (User-friendly) | calculation (evidence-rules) |  |
 | `securityControls` | — | text | pending |  |
 | `exposedToInternet` | Exposed to Internet | yes / no | calculation (evidence-rules) |  |
 | `technology` | Technology | `api` API (REST/GraphQL)<br>`batch` Batch Job<br>`ui` UI / Frontend<br>`microservice` Microservice<br>`lambda` Serverless / Lambda<br>`daemon` Background Daemon<br>`websocket` WebSocket<br>`event` Event-driven<br>`cli` CLI Tool<br>`database` Database Service<br>`cron` Scheduled Task (Cron)<br>`iot` IoT System<br>`logic_module` Logic Module<br>`rtos_task` RTOS Task (FreeRTOS, Zephyr, ThreadX)<br>`bare_metal` Bare-metal Logic Block<br>`isr` Interrupt Service Routine (ISR)<br>`state_machine` State Machine (Safety FSM)<br>`bootloader` Bootloader<br>`driver` Hardware Driver<br>`protocol_stack` Protocol Stack (CAN, Modbus, etc.) | calculation (stride-modifier, threat-catalog-service) |  |
@@ -40,7 +40,7 @@ A dash in **Label** means the field has no form label of its own: TARAflow sets 
 | `malwareProtection` | Malware Protection | multiple of: `none` None<br>`custom` Custom<br>`av_software` Antivirus / EDR Software<br>`application_whitelist` Application Whitelist<br>`code_signing` Code Signing (signed binaries only)<br>`nx_dep` NX / DEP (Hardware execution prevention)<br>`sandbox` Sandbox / Container Isolation | calculation (evidence-rules) |  |
 | `failSafeOutputState` | Fail-Safe Output State | `not_defined` Not Defined<br>`unpowered` Unpowered (de-energize outputs)<br>`hold_last_value` Hold Last Known Good Value<br>`fixed_value` Fixed Safe Value<br>`dynamic` Dynamic (context-dependent) | calculation (threat-catalog-service) |  |
 | `accountManagement` | Account Management | `custom` Custom<br>`local_only` Local Accounts Only<br>`ldap` LDAP Directory<br>`active_directory` Active Directory<br>`radius` RADIUS<br>`iam` Cloud IAM | calculation (threat-catalog-service) |  |
-| `authenticatorStorage` | Authenticator Storage | `custom` Custom<br>`software_only` Software Only (extractable)<br>`tpm` TPM (Trusted Platform Module)<br>`secure_element` Secure Element<br>`hsm` Hardware Security Module<br>`keychain_os` OS Keychain (iOS / Android Keystore) | calculation (threat-catalog-service) |  |
+| `authenticatorStorage` | Authenticator Storage | `none` None — stores no authenticator (e.g. validates tokens issued elsewhere)<br>`custom` Custom<br>`software_only` Software Only (extractable)<br>`tpm` TPM (Trusted Platform Module)<br>`secure_element` Secure Element<br>`hsm` Hardware Security Module<br>`keychain_os` OS Keychain (iOS / Android Keystore) | calculation (threat-catalog-service) |  |
 | `userAccounts` | User accounts | structured | calculation (evidence-rules) | How human users log in to this element: each person with an account of their own, one login per role (e.g. operator, maintenance, admin — usual in industrial devices), or one login shared by everyone. IEC 62443-4-2 CR 1.1 accepts role- or group-based logins; CR 1.1 RE(1) (SL 2) asks for unique identification of every human user. |
 | `passwordStrength` | Password strength rules | structured | calculation (evidence-rules) | The rules for passwords checked here: none, rules fixed in the product, or a policy the operator can configure (minimum length, character classes). IEC 62443-4-2 CR 1.7 asks for configurable strength. |
 | `passwordLifetime` | Password lifetime limits | structured | calculation (evidence-rules) | Which accounts have limits on how long a password is valid and on reusing old passwords. Only the kinds of accounts that log in with a password here are offered. IEC 62443-4-2:2019 CR 1.7 RE(1) (human users, lifetime and reuse) and RE(2) (all users); in the CRA edition RE(2) covers software processes and devices. |
@@ -85,7 +85,7 @@ A dash in **Label** means the field has no form label of its own: TARAflow sets 
 | `securitySummary` | Security Summary | text | documentation |  |
 | `malwareProtection` | Malware Protection | multiple of: `none` None<br>`custom` Custom<br>`av_software` Antivirus / EDR Software<br>`application_whitelist` Application Whitelist<br>`code_signing` Code Signing (signed binaries only)<br>`nx_dep` NX / DEP (Hardware execution prevention)<br>`sandbox` Sandbox / Container Isolation | calculation (evidence-rules) |  |
 | `accountManagement` | Account Management | `custom` Custom<br>`local_only` Local Accounts Only<br>`ldap` LDAP Directory<br>`active_directory` Active Directory<br>`radius` RADIUS<br>`iam` Cloud IAM | calculation (threat-catalog-service) |  |
-| `authenticatorStorage` | Authenticator Storage | `custom` Custom<br>`tpm` TPM (Trusted Platform Module)<br>`secure_element` Secure Element<br>`hsm` Hardware Security Module<br>`system_software` System Software (extractable) | calculation (threat-catalog-service) |  |
+| `authenticatorStorage` | Authenticator Storage | `none` None — stores no authenticator (e.g. validates tokens issued elsewhere)<br>`custom` Custom<br>`tpm` TPM (Trusted Platform Module)<br>`secure_element` Secure Element<br>`hsm` Hardware Security Module<br>`system_software` System Software (extractable) | calculation (threat-catalog-service) |  |
 | `userAccounts` | User accounts | structured | calculation (evidence-rules) | How human users log in to this element: each person with an account of their own, one login per role (e.g. operator, maintenance, admin — usual in industrial devices), or one login shared by everyone. IEC 62443-4-2 CR 1.1 accepts role- or group-based logins; CR 1.1 RE(1) (SL 2) asks for unique identification of every human user. |
 | `passwordStrength` | Password strength rules | structured | calculation (evidence-rules) | The rules for passwords checked here: none, rules fixed in the product, or a policy the operator can configure (minimum length, character classes). IEC 62443-4-2 CR 1.7 asks for configurable strength. |
 | `passwordLifetime` | Password lifetime limits | structured | calculation (evidence-rules) | Which accounts have limits on how long a password is valid and on reusing old passwords. Only the kinds of accounts that log in with a password here are offered. IEC 62443-4-2:2019 CR 1.7 RE(1) (human users, lifetime and reuse) and RE(2) (all users); in the CRA edition RE(2) covers software processes and devices. |
@@ -125,7 +125,6 @@ A dash in **Label** means the field has no form label of its own: TARAflow sets 
 | `threatActor` | Assumed Threat Actor | `benign` Benign (Trusted User)<br>`curious` Curious (Low Motivation)<br>`malicious` Malicious (Active Attacker)<br>`advanced` Advanced Persistent Threat (APT)<br>`insider` Insider (Misuse / Error)<br>`compromised` Compromised Entity | documentation |  |
 | `contractExists` | Contract / SLA Exists | yes / no | documentation |  |
 | `rateLimited` | Rate Limited | yes / no | calculation (mitigations-denial.json) |  |
-| `threatProfile` | — | structured | pending |  |
 | `securityControlOwnership` | — | list of text | calculation (use-security-drift, apply-control-suggestion) |  |
 | `owner` | Contact / Owner | text | documentation |  |
 | `notes` | Additional Notes | text | documentation |  |
@@ -176,11 +175,11 @@ A dash in **Label** means the field has no form label of its own: TARAflow sets 
 | `exposureLevelRationale` | Override Rationale | text | pending |  |
 | `location` | Physical Medium / Routing | `custom` Custom / proprietary medium<br>`on_chip` On-chip (internal bus / register)<br>`on_board` On-board PCB trace (same board)<br>`in_enclosure` In-enclosure cable (sealed housing)<br>`field_cable` Field cable (M12, DIN rail, cable duct)<br>`local_network` Local wired network (OT / LAN segment)<br>`enterprise_network` Enterprise network (OT–IT boundary)<br>`wireless_local` Local wireless (WLAN / Bluetooth)<br>`internet` Public internet / WAN<br>`in_process` In-Process | calculation (threat-catalog-service) | Physical medium or routing path this flow traverses. Determines DoS attack vectors: field_cable → plug-pull DoS (seconds, no tools); wireless_local → RF jammer / 802.11 Deauth attack (no network access needed). Distinct from Exposure Level (the consequence) — location is the cause. |
 | `locationRationale` | Location Rationale | text | documentation | Justify deviations from the standard location→ExposureLevel mapping. IEC 62443-4-1: documented rationale required for audit traceability. |
-| `medium` | — | `physical`<br>`logical` | calculation (dfd-graph-builder, endpoint-protection-validator) |  |
-| `couplingMode` | — | `passive_stimulus`<br>`active_reflection`<br>`emission`<br>`actuation` | pending |  |
-| `injectability` | — | `none`<br>`difficult`<br>`feasible` | pending |  |
-| `controllability` | — | `uncontrolled`<br>`partially_controlled`<br>`controlled` | pending |  |
-| `redundancy` | Redundancy / Fallback | `none` None — single point of failure<br>`failover` Failover — automatic switch to backup path<br>`degraded` Degraded — system continues with reduced functionality<br>`buffered` Buffered — local buffer bridges short interruptions | calculation (stride-modifier, threat-catalog-service) | System behaviour when this flow is interrupted. Drives DoS impact: 'none' + field_cable = Critical DoS (plug-pull stops the flow, no fallback). 'degraded' = device keeps running but loses that communication path. |
+| `medium` | Medium | `physical` Physical (stimulus, actuation)<br>`logical` Logical (data, signal) | calculation (dfd-graph-builder, endpoint-protection-validator) |  |
+| `couplingMode` | Coupling mode | `passive_stimulus` Passive stimulus (the world emits, the sensor receives)<br>`active_reflection` Active reflection (radar, LiDAR, ultrasonic)<br>`emission` Emission (laser, RF transmitter, speaker)<br>`actuation` Actuation (motor, valve, heater) | pending |  |
+| `injectability` | Stimulus injection | `none` Not feasible<br>`difficult` Difficult<br>`feasible` Feasible | pending |  |
+| `controllability` | Control of the environment | `uncontrolled` Uncontrolled (anyone can shape it)<br>`partially_controlled` Partially controlled<br>`controlled` Controlled (the operator controls the environment) | pending |  |
+| `redundancy` | Redundancy / Fallback | `none` None — single point of failure<br>`failover` Failover — automatic switch to backup path<br>`degraded` Degraded — system continues with reduced functionality<br>`buffered` Buffered — local buffer bridges short interruptions | calculation (threat-catalog-service) | System behaviour when this flow is interrupted. Drives DoS impact: 'none' + field_cable = Critical DoS (plug-pull stops the flow, no fallback). 'degraded' = device keeps running but loses that communication path. |
 | `physicalPathProtection` | Physical Path Protection | multiple of: `none` None<br>`cable_duct` Cable Duct / Tray<br>`conduit` Conduit (metal / plastic)<br>`armored_cable` Armored Cable<br>`tamper_seal` Tamper-Evident Seal on Connectors<br>`locked_cabinet` Routed through Locked Cabinet<br>`buried` Buried (underground) | calculation (threat-elimination-filter, threat-catalog-service) |  |
 | `safetyFunction` | Safety Function (EN 50742) | `none` None<br>`custom` Other (describe in rationale)<br>`emergency_stop` Emergency Stop (E-Stop / STO)<br>`safety_gate` Safety Gate / Light Curtain<br>`pressure_relief` Pressure / Temperature Safety<br>`limit_switch` Limit Switch / Overflow Protection<br>`fire_gas` Fire & Gas Detection<br>`motor_protection` Motor Protection Relay | calculation (threat-catalog-service) |  |
 | `crossesSafetyBoundary` | — | yes / no | pending | This flow crosses a safety boundary (one side safety-relevant, other not). Extra scrutiny required for Tampering and Information Disclosure. |
@@ -238,11 +237,12 @@ A dash in **Label** means the field has no form label of its own: TARAflow sets 
 | `chipType` | Chip Type | `hsm` HSM (Hardware Security Module)<br>`mcu` MCU (Microcontroller)<br>`som` SOM (System-on-Module)<br>`fpga` FPGA<br>`se` SE (Secure Element)<br>`dsp` DSP (Digital Signal Processor) | calculation (stride-modifier, threat-catalog-service) |  |
 | `defaultExposureLevel` | Exposure Level | `EL0` Internal<br>`EL1` Physical<br>`EL2` Local<br>`EL3` Adjacent<br>`EL4` Public | calculation (dfd-graph-builder) |  |
 | `debugInterfacePresent` | Debug Interface | `none` None<br>`custom` Custom<br>`jtag` JTAG<br>`swd` SWD<br>`swd_swo` SWD + SWO (ITM)<br>`jtag_trace` JTAG + Trace Port (ETM) | calculation (stride-modifier, evidence-rules) |  |
-| `debugInterfaceLocked` | Debug interface locked / disabled in production (Fuse / OTP) | yes / no | calculation (stride-modifier, evidence-rules) |  |
+| `debugInterfaceLocked` | Debug interface locked / disabled in production (Fuse / OTP) | yes / no | calculation (stride-modifier, evidence-rules, threat-catalog-service) |  |
 | `secureBootEnabled` | Secure Boot enabled | yes / no | calculation (stride-modifier, evidence-rules) |  |
 | `firmwareProtection` | Firmware Protection | `none` None<br>`rdp_level1` RDP Level 1<br>`rdp_level2` RDP Level 2<br>`locked` Locked<br>`encrypted` Encrypted | calculation (stride-modifier, evidence-rules) |  |
 | `bitstreamEncryption` | Bitstream encryption enabled | yes / no | calculation (stride-modifier) |  |
-| `tamperProtection` | Tamper Protection | `none` None<br>`basic` Basic<br>`active` Active | calculation (evidence-rules) |  |
+| `tamperProtection` | Tamper Protection | `none` None<br>`basic` Basic<br>`active` Active | calculation (evidence-rules, implemented-controls-mapper) |  |
+| `sideChannelProtection` | Side-Channel Protection | `none` None<br>`basic` Basic<br>`certified` Certified | calculation (implemented-controls-mapper) |  |
 | `supplyChainTrust` | Supply Chain Trust | `verified` Verified<br>`unverified` Unverified<br>`unknown` Unknown | calculation (stride-modifier) |  |
 | `authenticatorStorage` | Authenticator Storage | `custom` Custom<br>`software_only` Software Only (extractable)<br>`tpm` TPM (Trusted Platform Module)<br>`secure_element` Secure Element<br>`hsm` Hardware Security Module | calculation (threat-catalog-service) |  |
 | `cryptoStandard` | Cryptographic Standard | `custom` Custom / Regional Standard<br>`not_assessed` Not Assessed<br>`nist_approved` NIST Approved (AES-256, SHA-256+)<br>`fips_140_2` FIPS 140-2<br>`fips_140_3` FIPS 140-3<br>`common_criteria` | calculation (threat-catalog-service) |  |

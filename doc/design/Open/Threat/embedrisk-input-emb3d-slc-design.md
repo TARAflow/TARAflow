@@ -2,7 +2,7 @@
 
 > **Purpose of this document:** a listener of a TARAflow talk sent his own tool, EmbedRisk. This document records the three points from that review that are worth following up in TARAflow, with the current state verified in code, the open questions, and proposed work packages. Decisions and their state are listed in §6.
 
-**Status:** Open — rev. 4 (2026-12-02): EN 40000-1-2 profile planned in 0.22 next to EN 40000-1-4 (§1, `roadmap-to-1.0.md` v0.16); rev. 3 (2026-12-02): EMB-2b decision note on TID-210 / TID-217 vs. gap T-004 (§4.5); next step of §3 against the 4-2 draft already in `Standards/`; D4 and the 4-1 scope decision; EN 40000-1-2 profile in the roadmap (§1); rev. 2 (2026-12-02): release assignment of F-1..F-3 and EMB-2a/2b/2c (§4.5, §6, `roadmap-to-1.0.md` v0.14); rev. 1: analysis only
+**Status:** Open — rev. 5 (2026-12-06): EMB-2a built (0.21 patch 37, §4.5, Appendix A); rev. 4 (2026-12-02): EN 40000-1-2 profile planned in 0.22 next to EN 40000-1-4 (§1, `roadmap-to-1.0.md` v0.16); rev. 3 (2026-12-02): EMB-2b decision note on TID-210 / TID-217 vs. gap T-004 (§4.5); next step of §3 against the 4-2 draft already in `Standards/`; D4 and the 4-1 scope decision; EN 40000-1-2 profile in the roadmap (§1); rev. 2 (2026-12-02): release assignment of F-1..F-3 and EMB-2a/2b/2c (§4.5, §6, `roadmap-to-1.0.md` v0.14); rev. 1: analysis only
 **Code baseline:** `6a09b1d` (TARAflow), `511684d` (EmbedRisk, github.com/npaulat99/EmbedRisk, GPL-3.0)
 **Related:**
 - `doc/design/Open/Threat/TARAflow_ThreatEnrichment.md` — Level 1 / Level 2 threat generation, Phase E1 (MITRE ATT&CK)
@@ -132,7 +132,7 @@ The mapping is a first pass from catalogue texts and contexts; each entry must b
 |---|---|---|---|---|
 | EMB-0 | Local EMB3D data copy (JSONL) with version pin + MITRE notice in THIRD_PARTY_NOTICES / About | no | — | 1.x |
 | EMB-1 | `emb3dRefs` on threat templates for the 39 covered/partial TIDs; show in Threat tab and report | template format only | EMB-0 | 1.x |
-| EMB-2a | New hardware templates: TID-103, TID-105, TID-118 | no | — | **0.21** |
+| EMB-2a | New hardware templates: TID-103, TID-105, TID-118 | no | — | **0.21** — done (patch 37) |
 | EMB-2b | New update / credential templates: TID-210, -215, -217, -311, -312, -314, -328 | no | — | **0.22** |
 | EMB-2c | Remaining new templates: TID-203, -205, -218, -226, -329, -412 | no | — | not planned (R-8) |
 | EMB-3 | EMB3D mitigations (MID) into the mitigation catalogue, with their 62443 CR reference | no | EMB-1 | 1.x |
@@ -143,6 +143,8 @@ The mapping is a first pass from catalogue texts and contexts; each entry must b
 
 Release assignment (user 2026-12-02, `roadmap-to-1.0.md` v0.14): everything that changes threat results goes before the release candidate (roadmap rule 1) and into the release whose theme it shares — hardware templates with the physical attacks of 0.21, update / credential templates with model coverage stage 2 and EN 18031 in 0.22. EMB-2a/2b therefore do **not** depend on EMB-1: the templates are written in TARAflow's own wording and the TID is recorded here (Appendix A); the `emb3dRefs` are added with EMB-1 after 1.0.
 
+**EMB-2a as built (0.21 patch 37).** One threat per slot — each template takes its slot only where it fits. TID-103 → `physical:I-018`, ChipBoundary `chipType: som` (cores that share caches and speculate — one side-channel template per chip type, as I-013 – I-015); its countermeasure M-CB-MA-001 (TEE / dedicated core, speculative-execution mitigations, no SMT across security domains) has the attack vector `local`, the only CB mitigation that is not `physical`. TID-105 → `physical:E-012`, ChipBoundary `debugInterfaceLocked: true` (a new boolean context key): with the port locked the debug escalation (embedded E-003) is mitigated and the glitch is what bypasses the lock and secure boot; the anchor is the lock, not `tamperProtection` — a control never narrows the scope (P7), so `tamperProtection: active` marks the detection M-CB-FI-001 implemented (`cr-3.11`); M-CB-FI-002 hardens the firmware checks. TID-118 → `interface:D-010`, `interfaceType: usb`, M-IF-D-005 (overvoltage / surge protection, isolation). The winners keep the measures of the general templates they displace (item 49). Examples: only USB interfaces change (D-006 → D-010); no example models a SoM or a locked debug port.
+
 EMB-0 answers open decision 1 of `TARAflow_ThreatEnrichment.md` (local copy vs. API) for EMB3D: local, because TARAflow is an offline Electron app and the reference must be reproducible in the audit trail. Adding templates (EMB-2) changes what the generator produces — it falls under the catalogue-divergence handling (catalogue version stamp, sync banner).
 
 ---
@@ -151,9 +153,9 @@ EMB-0 answers open decision 1 of `TARAflow_ThreatEnrichment.md` (local copy vs. 
 
 Not caused by EmbedRisk, but found while checking the ChipBoundary templates. Each is a small, separate fix.
 
-- **F-1 — `chipType` value mismatch.** `shared/threats-physical.json` I-013 and I-016 list `"secure_element"` in `context.chipType`; the model value is `"se"` (`ChipBoundaryProperties.chipType`). The condition never matches, so a secure element never receives these two templates via `chipType`.
-- **F-2 — `sideChannelProtection` has no model field.** The catalogue context (I-013..I-016), `threat-catalog-service.ts` and `threat-elimination-filter.ts` (`"certified"` eliminates side-channel I threats) read `sideChannelProtection`, but `ChipBoundaryProperties` does not declare it and `chip-boundary-form.tsx` does not offer it. The value is always absent → treated as `"none"`; the elimination is unreachable. Either add the field (with a field-purpose register entry) or remove the context key and the rule.
-- **F-3 — probable duplicate side-channel threat.** `embedded/threats-information.json` I-001 (side-channel key extraction, any ChipBoundary) and `shared/threats-physical.json` I-013 (power side channel, `mcu`/`fpga`) both fire for an MCU chip boundary. Verify with a generation run; if confirmed, narrow I-001 or merge.
+- **F-1 — `chipType` value mismatch** (**fixed** in 0.21 patch 22: `"se"`; a test checks every catalogue `chipType` against the model type). `shared/threats-physical.json` I-013 and I-016 list `"secure_element"` in `context.chipType`; the model value is `"se"` (`ChipBoundaryProperties.chipType`). The condition never matches, so a secure element never receives these two templates via `chipType`.
+- **F-2 — `sideChannelProtection` has no model field** (**fixed** in 0.21 patch 23, option 3 of the review: the field is added — `none` / `basic` / `certified`, optional, no default — but it never drops a threat (transducer design P7): the context key leaves I-013 – I-016 and the matching, the elimination rule (which dropped every I threat of a certified chip) is removed, and the value marks the side-channel countermeasures implemented through `implemented-controls-mapper.ts` — certified: `M-CB-I-001`, `M-CB-SCA-001` – `003`; basic: `M-CB-I-001` — patch 29 after the review of patch 23: the board-level potting `M-CB-SCA-004` is not part of a chip certification, and constant-time cryptography `M-CB-SCA-003` is a property of the firmware, not of a chip without an evaluation. The threat stays as residual risk with the certification as evidence). The catalogue context (I-013..I-016), `threat-catalog-service.ts` and `threat-elimination-filter.ts` (`"certified"` eliminates side-channel I threats) read `sideChannelProtection`, but `ChipBoundaryProperties` does not declare it and `chip-boundary-form.tsx` does not offer it. The value is always absent → treated as `"none"`; the elimination is unreachable. Either add the field (with a field-purpose register entry) or remove the context key and the rule.
+- **F-3 — probable duplicate side-channel threat** (**checked** in 0.21 patch 21: no duplicate — both templates are candidates, the generator emits one threat per element and STRIDE category, the more specific I-013; no change). **Corrected in patch 29 (item 47, review of patch 21):** the check missed that I-014 – I-016 could never win — same constraint key as I-013, a subset of its chip types, later in the catalogue — so the EM, timing and probing countermeasures were never proposed. Now one side-channel template per chip type with every countermeasure that fits it: I-013 `se` (power analysis, bus probing), I-014 `fpga` (+ EM), I-015 `mcu` (+ timing); I-016 is gone. A catalogue guard (`catalog-unreachable-templates.test.ts`) reports templates that can never win. Patch 30 (item 48): the embedded chip templates T-002 / T-003 / I-002 / E-004 that never win stay as manual alternatives in the create-threat dialog; their measures are merged into T-001 / I-001 / E-003. On a chip the T slot usually goes to the gap template T-005 (`cryptoStandard` not assessed); patch 31 (item 49) makes it propose the measures of embedded T-001 it displaces (debug lock, readback protection, bitstream encryption, supply chain), and the side-channel templates those of embedded I-001. `embedded/threats-information.json` I-001 (side-channel key extraction, any ChipBoundary) and `shared/threats-physical.json` I-013 (power side channel, `mcu`/`fpga`) both fire for an MCU chip boundary. Verify with a generation run; if confirmed, narrow I-001 or merge.
 
 ---
 
@@ -177,11 +179,11 @@ Template ids refer to `features/threats/services/catalog/threats/**` (folder in 
 
 | TID | EMB3D threat | Result | Model anchor | TARAflow template / gap |
 |---|---|---|---|---|
-| TID-101 | Power Consumption Analysis Side Channel | Covered | ChipBoundary | I-013 power side channel (shared/physical); I-001 (embedded) |
-| TID-102 | Electromagnetic Analysis Side Channel | Covered | ChipBoundary | I-014 EM side channel |
-| TID-103 | Microarchitectural Side Channels | Template missing | ChipBoundary `chipType: som` | no microarchitectural (cache/speculative) template; I-015 is MCU timing only |
-| TID-105 | Hardware Fault Injection – Control Flow Modification | Template missing | ChipBoundary `tamperProtection` | no fault-injection (glitching) template |
-| TID-106 | Data Bus Interception | Covered | ChipBoundary / DataFlow `on_board` | I-016 bus probing, I-017 on-board bus eavesdropping |
+| TID-101 | Power Consumption Analysis Side Channel | Covered | ChipBoundary | I-013 / I-014 / I-015 side channel per chip type (shared/physical); I-001 (embedded) |
+| TID-102 | Electromagnetic Analysis Side Channel | Covered | ChipBoundary | I-014 (FPGA) / I-015 (MCU) side channel — EM countermeasure M-CB-SCA-002 |
+| TID-103 | Microarchitectural Side Channels | Covered (0.21) | ChipBoundary `chipType: som` | I-018 (shared/physical) — microarchitectural side channel on a system-on-module, M-CB-MA-001 |
+| TID-105 | Hardware Fault Injection – Control Flow Modification | Covered (0.21) | ChipBoundary `debugInterfaceLocked: true` | E-012 (shared/physical) — fault injection on a chip whose debug port is locked, M-CB-FI-001 / -002; `tamperProtection: active` marks M-CB-FI-001 implemented |
+| TID-106 | Data Bus Interception | Covered | ChipBoundary / DataFlow `on_board` | I-013 – I-015 bus probing (M-CB-SCA-004), I-017 on-board bus eavesdropping |
 | TID-107 | Unauthorized Direct Memory Access (DMA) | Partial | DataStore `shared_memory` + `direct_access` | I-005/T-013 isolation bypass; DMA-capable bus masters not modelled |
 | TID-108 | ROM/NVRAM Data Extraction or Modification | Covered | DataStore `flash`/`eeprom`/`nvram` | I-003, T-005 (embedded) |
 | TID-109 | RAM Chip Contents Readout | Property missing | DataStore `technology` | no external RAM value (`dram`) → no cold-boot readout |
@@ -191,7 +193,7 @@ Template ids refer to `features/threats/services/catalog/threats/**` (folder in 
 | TID-114 | Peripheral Data Bus Interception | Covered | DataFlow `spi`/`i2c`/`uart`/`can`/`lin` | per-interaction I-001/T-002, per-element T-014 |
 | TID-115 | Firmware/Data Extraction via Hardware Interface | Covered | ChipBoundary debug; Interface `jtag`/`swd`/`serial` | I-002 (embedded), per-interaction I-002 |
 | TID-116 | Latent Privileged Access Port | Covered | Interface `serviceAccessPolicy` | gap T-002/T-003 |
-| TID-118 | Weak Peripheral Port Electrical Damage Protection | Template missing | Interface `usb` | only generic D-006; no electrical-damage (USB-killer) template |
+| TID-118 | Weak Peripheral Port Electrical Damage Protection | Covered (0.21) | Interface `usb` | D-010 (shared/interface) — electrical overstress through the USB port, M-IF-D-005 |
 | TID-119 | Latent Hardware Debug Port Allows Memory/Code Manipulation | Covered | ChipBoundary debug; PhysicalBoundary `debugInterfaceAccessible` | E-001 (embedded), E-011, per-interaction T-003/E-004 |
 | TID-201 | Inadequate Bootloader Protection and Verification | Covered | Process `bootloader`; ChipBoundary `secureBootEnabled` | E-005, T-001 (embedded) |
 | TID-202 | Exploitable System Network Stack Component | Covered | Process `protocol_stack` | D-003, T-006 (embedded), E-001 (general) |
@@ -248,7 +250,7 @@ Template ids refer to `features/threats/services/catalog/threats/**` (folder in 
 | TID-327 | Out of Bounds Memory Access | Code level | – | memory-safety class; D-002 malformed input is the model-level anchor |
 | TID-328 | Hardcoded Credentials | Template missing | `defaultCredentials` / `authenticatorStorage: software_only` | no hardcoded-credential template |
 | TID-329 | Improper Password Storage | Template missing | DataStore encryption at rest | no password-storage template |
-| TID-330 | Cryptographic Timing Side-Channel | Covered | ChipBoundary `chipType: mcu` | I-015 timing side channel |
+| TID-330 | Cryptographic Timing Side-Channel | Covered | ChipBoundary `chipType: mcu` | I-015 (MCU) side channel — constant-time countermeasure M-CB-SCA-003 |
 | TID-401 | Undocumented Protocol Features | Code level | – | protocol implementation property, no model anchor |
 | TID-404 | Remotely Triggerable Deadlock/DoS | Covered | Process | D-002 crash via malformed input |
 | TID-405 | Network Stack Resource Exhaustion | Covered | Process/Multiprocess | D-001 (general), D-001 (embedded) |

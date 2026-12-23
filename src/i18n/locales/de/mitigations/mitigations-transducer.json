@@ -1,0 +1,44 @@
+{
+  "M-TD-T-001": {
+    "mitigation": "Analoges Frontend gegen Einkopplung ausserhalb des Messbands härten: Eingangsfilter und Anti-Aliasing mit Abstand zum Messband, geschirmte / verdrillte / kurze Leitungen, Layout und Erdung für Störfestigkeit über die EMV-Prüfpegel der Produktnorm hinaus"
+  },
+  "M-TD-T-002": {
+    "mitigation": "Messfläche für ihre Domäne abschirmen (optisches Filter oder Haube, akustisches Dämpfungsgitter, magnetische Abschirmung), ohne die eigentliche Messgrösse zu verfälschen"
+  },
+  "M-TD-T-003": {
+    "mitigation": "Energie ausserhalb des Messbands in der Domäne des Sensors erkennen (Ultraschall, HF, Laser) und Messwerte, die währenddessen entstehen, markieren oder verwerfen"
+  },
+  "M-TD-T-004": {
+    "mitigation": "Diversitäre Redundanz: Abgleich mit einem zweiten Sensor mit anderem Wandlungsprinzip oder Hersteller; homogene Redundanz deckt Gleichtakt-Einkopplung nicht ab"
+  },
+  "M-TD-T-005": {
+    "mitigation": "Modellbasierte Plausibilisierung: Messwerte gegen ein physikalisches / Prozessmodell, Änderungsraten und korrelierte Grössen prüfen"
+  },
+  "M-TD-T-006": {
+    "mitigation": "Herkunft der Bauteile: autorisierter Vertrieb, HBOM, Eingangsprüfung gegen ein Referenzmuster (Bauteilwerte, Sicht- / Röntgenprüfung, Impedanzprofil), um gefälschte oder manipulierte analoge Bauteile zu erkennen"
+  },
+  "M-TD-S-001": {
+    "mitigation": "Echos aktiver Sensoren authentisieren (codierte oder randomisierte Abtastung, zeitliche Konsistenz)"
+  },
+  "M-TD-D-001": {
+    "mitigation": "Sättigung, festhängende Werte und Blendung erkennen (Signalqualitäts-Flags, Überwachung des Grundrauschens) und als Verlust des Messwerts behandeln"
+  },
+  "M-TD-T-007": {
+    "mitigation": "Signierte, versionierte Transducer-Firmware mit Rollback-Schutz, vor der Aktivierung auf dem Gerät geprüft"
+  },
+  "M-TD-T-008": {
+    "mitigation": "Kalibrierung schützen: nur autorisierte Kalibrierung, begrenzter Einstellbereich, integritätsgeschützte und protokollierte Kalibrierdaten"
+  },
+  "M-TD-I-001": {
+    "mitigation": "Auslesen von Diagnose / Zustand / Konfiguration einschränken: Authentisierung, minimaler Inhalt, im Betrieb deaktiviert oder gesperrt"
+  },
+  "M-TD-T-011": {
+    "mitigation": "Offensichtliches Fehlverhalten der Anzeige: unabhängige Lebenszeichen / Heartbeat auf Anzeigen und Signalleuchten, redundanter Anzeigepfad für sicherheitsrelevante Zustände"
+  },
+  "M-TD-D-002": {
+    "mitigation": "Sicheren Zustand je Aktor-Klasse festlegen und auslegen (z. B. federbetätigte Bremse bei Bewegung, stromlos geschlossen / offen bei Durchfluss) und bei Energie- und Befehlsausfall verifizieren"
+  },
+  "M-TD-D-003": {
+    "mitigation": "Unabhängiger Pfad zum Auslösen des sicheren Zustands (festverdrahteter Not-Halt / STO), der nicht vom Befehlskanal abhängt"
+  }
+}

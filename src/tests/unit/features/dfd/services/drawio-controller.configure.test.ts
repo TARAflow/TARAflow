@@ -14,9 +14,11 @@ function configureMessage(): Record<string, unknown> {
     },
     send: (msg: Record<string, unknown>) => sent.push(msg),
   };
+  const frame = { contentWindow: {} } as HTMLIFrameElement;
+  (communicator as Record<string, unknown>).getTarget = () => frame;
   const storage = { read: () => null, write: () => {} };
   new DrawioController(communicator as never, storage as never, "Test");
-  receive!({ origin: "https://embed.diagrams.net", data: JSON.stringify({ event: "configure" }) } as MessageEvent);
+  receive!({ origin: "https://embed.diagrams.net", source: frame.contentWindow, data: JSON.stringify({ event: "configure" }) } as MessageEvent);
   const msg = sent.find((m) => m.action === "configure");
   if (!msg) throw new Error("no configure message sent");
   return msg.config as Record<string, unknown>;

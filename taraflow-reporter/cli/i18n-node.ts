@@ -50,6 +50,7 @@ import enMitigationsDenial from "../../src/i18n/locales/en/mitigations/mitigatio
 import enMitigationsElevation from "../../src/i18n/locales/en/mitigations/mitigations-elevation.json";
 import enMitigationsInterface from "../../src/i18n/locales/en/mitigations/mitigations-interface.json";
 import enMitigationsChipboundary from "../../src/i18n/locales/en/mitigations/mitigations-chipboundary.json";
+import enMitigationsTransducer from "../../src/i18n/locales/en/mitigations/mitigations-transducer.json";
 import enMitigationsPhysicalboundary from "../../src/i18n/locales/en/mitigations/mitigations-physicalboundary.json";
 import enVerificationsSpoofing from "../../src/i18n/locales/en/verifications/verifications-spoofing.json";
 import enVerificationsTampering from "../../src/i18n/locales/en/verifications/verifications-tampering.json";
@@ -59,6 +60,7 @@ import enVerificationsDenial from "../../src/i18n/locales/en/verifications/verif
 import enVerificationsElevation from "../../src/i18n/locales/en/verifications/verifications-elevation.json";
 import enVerificationsInterface from "../../src/i18n/locales/en/verifications/verifications-interface.json";
 import enVerificationsChipboundary from "../../src/i18n/locales/en/verifications/verifications-chipboundary.json";
+import enVerificationsTransducer from "../../src/i18n/locales/en/verifications/verifications-transducer.json";
 import enVerificationsPhysicalboundary from "../../src/i18n/locales/en/verifications/verifications-physicalboundary.json";
 
 // ==================== DE NAMESPACE IMPORTS ====================
@@ -84,6 +86,7 @@ import deMitigationsDenial from "../../src/i18n/locales/de/mitigations/mitigatio
 import deMitigationsElevation from "../../src/i18n/locales/de/mitigations/mitigations-elevation.json";
 import deMitigationsInterface from "../../src/i18n/locales/de/mitigations/mitigations-interface.json";
 import deMitigationsChipboundary from "../../src/i18n/locales/de/mitigations/mitigations-chipboundary.json";
+import deMitigationsTransducer from "../../src/i18n/locales/de/mitigations/mitigations-transducer.json";
 import deMitigationsPhysicalboundary from "../../src/i18n/locales/de/mitigations/mitigations-physicalboundary.json";
 import deVerificationsSpoofing from "../../src/i18n/locales/de/verifications/verifications-spoofing.json";
 import deVerificationsTampering from "../../src/i18n/locales/de/verifications/verifications-tampering.json";
@@ -93,6 +96,7 @@ import deVerificationsDenial from "../../src/i18n/locales/de/verifications/verif
 import deVerificationsElevation from "../../src/i18n/locales/de/verifications/verifications-elevation.json";
 import deVerificationsInterface from "../../src/i18n/locales/de/verifications/verifications-interface.json";
 import deVerificationsChipboundary from "../../src/i18n/locales/de/verifications/verifications-chipboundary.json";
+import deVerificationsTransducer from "../../src/i18n/locales/de/verifications/verifications-transducer.json";
 import deVerificationsPhysicalboundary from "../../src/i18n/locales/de/verifications/verifications-physicalboundary.json";
 
 // ==================== NAMESPACE LIST ====================
@@ -139,6 +143,7 @@ const resources = {
       ...enMitigationsElevation,
       ...enMitigationsInterface,
       ...enMitigationsChipboundary,
+      ...enMitigationsTransducer,
       ...enMitigationsPhysicalboundary,
     },
     verifications: {
@@ -150,6 +155,7 @@ const resources = {
       ...enVerificationsElevation,
       ...enVerificationsInterface,
       ...enVerificationsChipboundary,
+      ...enVerificationsTransducer,
       ...enVerificationsPhysicalboundary,
     },
   },
@@ -175,6 +181,7 @@ const resources = {
       ...deMitigationsElevation,
       ...deMitigationsInterface,
       ...deMitigationsChipboundary,
+      ...deMitigationsTransducer,
       ...deMitigationsPhysicalboundary,
     },
     verifications: {
@@ -186,6 +193,7 @@ const resources = {
       ...deVerificationsElevation,
       ...deVerificationsInterface,
       ...deVerificationsChipboundary,
+      ...deVerificationsTransducer,
       ...deVerificationsPhysicalboundary,
     },
   },

@@ -7,8 +7,8 @@
       "strideCategory": "T",
       "elementTypes": ["ChipBoundary"],
       "context": {},
-      "mitigations": ["M-CB-T-001", "M-CB-E-001"],
-      "verifications": ["V-CB-T-001", "V-CB-E-001"],
+      "mitigations": ["M-CB-T-001", "M-CB-E-001", "M-CB-T-002", "M-CB-T-003", "M-CB-T-004"],
+      "verifications": ["V-CB-T-001", "V-CB-E-001", "V-CB-T-002", "V-CB-T-003"],
       "isCustom": false,
       "domain": "embedded"
     },
@@ -53,8 +53,9 @@
         "M-IF-T-001",
         "M-T-006",
         "M-T-007"
-      ],
-      "verifications": ["V-CB-T-001", "V-T-001"],
+      , "M-T-002", "M-T-010",
+        "M-T-004"],
+      "verifications": ["V-CB-T-001", "V-T-001", "V-IF-T-001", "V-T-004"],
       "isCustom": false,
       "domain": "embedded"
     },
@@ -66,7 +67,7 @@
         "technology": ["flash", "eeprom", "nvram"]
       },
       "mitigations": ["M-CB-T-002", "M-T-001", "M-T-003", "M-I-008"],
-      "verifications": ["V-CB-T-002", "V-T-001"],
+      "verifications": ["V-CB-T-002", "V-T-001", "V-T-003"],
       "isCustom": false,
       "domain": "embedded"
     },
@@ -89,7 +90,7 @@
       "context": {
         "systemClass": ["embedded_controller", "safety_system"]
       },
-      "mitigations": ["M-T-001", "M-T-004", "M-T-006", "M-T-007"],
+      "mitigations": ["M-T-001", "M-T-004", "M-T-006", "M-T-007", "M-T-002"],
       "verifications": ["V-T-001", "V-T-004"],
       "isCustom": false,
       "domain": "embedded"
@@ -101,8 +102,8 @@
       "context": {
         "systemClass": ["embedded_controller", "scada_hmi", "gateway"]
       },
-      "mitigations": ["M-T-001", "M-T-003", "M-T-007"],
-      "verifications": ["V-T-001", "V-T-003"],
+      "mitigations": ["M-T-001", "M-T-003", "M-T-007", "M-T-002", "M-T-004"],
+      "verifications": ["V-T-001", "V-T-003", "V-T-004"],
       "isCustom": false,
       "domain": "embedded"
     },
@@ -113,8 +114,8 @@
       "context": {
         "location": ["field_cable", "in_enclosure", "on_board"]
       },
-      "mitigations": ["M-T-008", "M-T-009", "M-T-001"],
-      "verifications": ["V-T-006", "V-T-001"],
+      "mitigations": ["M-T-008", "M-T-009", "M-T-001", "M-T-002"],
+      "verifications": ["V-T-006", "V-T-001", "V-T-002"],
       "isCustom": false,
       "domain": "embedded"
     },
@@ -123,16 +124,10 @@
       "strideCategory": "T",
       "elementTypes": ["DataFlow"],
       "context": {
-        "safetyFunction": [
-          "emergency_stop",
-          "safety_gate",
-          "pressure_relief",
-          "overspeed_protection",
-          "fire_suppression"
-        ]
+        "safetyFunction": ["emergency_stop", "safety_gate", "pressure_relief", "limit_switch", "fire_gas", "motor_protection", "custom"]
       },
       "mitigations": ["M-T-011", "M-T-001", "M-T-002"],
-      "verifications": ["V-T-007", "V-T-001"],
+      "verifications": ["V-T-007", "V-T-001", "V-T-002"],
       "isCustom": false,
       "domain": "embedded"
     },
@@ -153,8 +148,8 @@
         ],
         "accessMode": ["read_write"]
       },
-      "mitigations": ["M-T-010", "M-T-001", "M-I-007"],
-      "verifications": ["V-T-001", "V-IF-T-001"],
+      "mitigations": ["M-T-010", "M-T-001", "M-I-007", "M-T-002"],
+      "verifications": ["V-T-001", "V-IF-T-001", "V-T-002"],
       "isCustom": false,
       "domain": "embedded"
     },
@@ -166,8 +161,8 @@
         "technology": ["shared_memory", "mmio_register"],
         "storeAccessModel": ["direct_access"]
       },
-      "mitigations": ["M-T-013", "M-T-004", "M-T-001"],
-      "verifications": ["V-T-008", "V-T-004", "V-T-001"],
+      "mitigations": ["M-T-013", "M-T-004", "M-T-001", "M-I-008", "M-T-003"],
+      "verifications": ["V-T-008", "V-T-004", "V-T-001", "V-I-003", "V-T-003"],
       "isCustom": false,
       "domain": "embedded"
     },
@@ -228,6 +223,336 @@
       ],
       "verifications": [
         "V-T-011",
+        "V-T-012"
+      ],
+      "isCustom": false,
+      "domain": "embedded"
+    },
+    {
+      "id": "T-017",
+      "strideCategory": "T",
+      "elementTypes": [
+        "Sensor"
+      ],
+      "context": {
+        "stimulusDomain": [
+          "acoustic"
+        ]
+      },
+      "mitigations": [
+        "M-TD-T-001",
+        "M-TD-T-002",
+        "M-TD-T-003",
+        "M-TD-T-004",
+        "M-TD-T-005",
+        "M-TD-T-006",
+        "M-T-014",
+        "M-T-015",
+        "M-T-016"
+      ],
+      "verifications": [
+        "V-TD-T-001",
+        "V-TD-T-003",
+        "V-TD-T-004",
+        "V-TD-T-005",
+        "V-T-009",
+        "V-T-010"
+      ],
+      "isCustom": false,
+      "domain": "embedded"
+    },
+    {
+      "id": "T-018",
+      "strideCategory": "T",
+      "elementTypes": [
+        "Sensor"
+      ],
+      "context": {
+        "stimulusDomain": [
+          "optical"
+        ]
+      },
+      "mitigations": [
+        "M-TD-T-001",
+        "M-TD-T-002",
+        "M-TD-T-003",
+        "M-TD-T-004",
+        "M-TD-T-005",
+        "M-TD-T-006",
+        "M-T-014",
+        "M-T-015",
+        "M-T-016"
+      ],
+      "verifications": [
+        "V-TD-T-001",
+        "V-TD-T-003",
+        "V-TD-T-004",
+        "V-TD-T-005",
+        "V-T-009",
+        "V-T-010"
+      ],
+      "isCustom": false,
+      "domain": "embedded"
+    },
+    {
+      "id": "T-019",
+      "strideCategory": "T",
+      "elementTypes": [
+        "Sensor"
+      ],
+      "context": {
+        "stimulusDomain": [
+          "rf",
+          "electric_field"
+        ]
+      },
+      "mitigations": [
+        "M-TD-T-001",
+        "M-TD-T-003",
+        "M-TD-T-004",
+        "M-TD-T-005",
+        "M-TD-T-006",
+        "M-T-014",
+        "M-T-015",
+        "M-T-016"
+      ],
+      "verifications": [
+        "V-TD-T-001",
+        "V-TD-T-003",
+        "V-TD-T-004",
+        "V-TD-T-005",
+        "V-T-009",
+        "V-T-010"
+      ],
+      "isCustom": false,
+      "domain": "embedded"
+    },
+    {
+      "id": "T-020",
+      "strideCategory": "T",
+      "elementTypes": [
+        "Sensor"
+      ],
+      "context": {
+        "stimulusDomain": [
+          "magnetic"
+        ]
+      },
+      "mitigations": [
+        "M-TD-T-002",
+        "M-TD-T-004",
+        "M-TD-T-005",
+        "M-T-014",
+        "M-T-015",
+        "M-T-016"
+      ],
+      "verifications": [
+        "V-TD-T-001",
+        "V-TD-T-003",
+        "V-TD-T-004",
+        "V-T-009",
+        "V-T-010"
+      ],
+      "isCustom": false,
+      "domain": "embedded"
+    },
+    {
+      "id": "T-021",
+      "strideCategory": "T",
+      "elementTypes": [
+        "Sensor"
+      ],
+      "context": {
+        "stimulusDomain": [
+          "thermal",
+          "mechanical"
+        ]
+      },
+      "mitigations": [
+        "M-T-015",
+        "M-TD-T-004",
+        "M-TD-T-005",
+        "M-T-014",
+        "M-T-016"
+      ],
+      "verifications": [
+        "V-T-010",
+        "V-TD-T-003",
+        "V-TD-T-004",
+        "V-T-009"
+      ],
+      "isCustom": false,
+      "domain": "embedded"
+    },
+    {
+      "id": "T-022",
+      "strideCategory": "T",
+      "elementTypes": [
+        "Sensor"
+      ],
+      "context": {
+        "stimulusDomain": [
+          "chemical"
+        ]
+      },
+      "mitigations": [
+        "M-TD-T-004",
+        "M-TD-T-005",
+        "M-T-014",
+        "M-T-015",
+        "M-T-016"
+      ],
+      "verifications": [
+        "V-TD-T-003",
+        "V-TD-T-004",
+        "V-T-009",
+        "V-T-010"
+      ],
+      "isCustom": false,
+      "domain": "embedded"
+    },
+    {
+      "id": "T-025",
+      "strideCategory": "T",
+      "elementTypes": [
+        "Actuator"
+      ],
+      "context": {
+        "actuatorClass": [
+          "motion"
+        ]
+      },
+      "mitigations": [
+        "M-T-017",
+        "M-T-018",
+        "M-T-019",
+        "M-TD-D-003"
+      ],
+      "verifications": [
+        "V-T-011",
+        "V-TD-T-008",
+        "V-T-012"
+      ],
+      "isCustom": false,
+      "domain": "embedded"
+    },
+    {
+      "id": "T-026",
+      "strideCategory": "T",
+      "elementTypes": [
+        "Actuator"
+      ],
+      "context": {
+        "actuatorClass": [
+          "flow"
+        ]
+      },
+      "mitigations": [
+        "M-T-017",
+        "M-T-018",
+        "M-T-019"
+      ],
+      "verifications": [
+        "V-T-011",
+        "V-TD-T-008",
+        "V-T-012"
+      ],
+      "isCustom": false,
+      "domain": "embedded"
+    },
+    {
+      "id": "T-027",
+      "strideCategory": "T",
+      "elementTypes": [
+        "Actuator"
+      ],
+      "context": {
+        "actuatorClass": [
+          "power_switching"
+        ]
+      },
+      "mitigations": [
+        "M-T-017",
+        "M-T-019",
+        "M-TD-D-003",
+        "M-T-018"
+      ],
+      "verifications": [
+        "V-T-011",
+        "V-TD-T-008",
+        "V-T-012"
+      ],
+      "isCustom": false,
+      "domain": "embedded"
+    },
+    {
+      "id": "T-028",
+      "strideCategory": "T",
+      "elementTypes": [
+        "Actuator"
+      ],
+      "context": {
+        "actuatorClass": [
+          "thermal"
+        ]
+      },
+      "mitigations": [
+        "M-T-017",
+        "M-T-018",
+        "M-T-019"
+      ],
+      "verifications": [
+        "V-T-011",
+        "V-TD-T-008",
+        "V-T-012"
+      ],
+      "isCustom": false,
+      "domain": "embedded"
+    },
+    {
+      "id": "T-029",
+      "strideCategory": "T",
+      "elementTypes": [
+        "Actuator"
+      ],
+      "context": {
+        "actuatorClass": [
+          "dispensing"
+        ]
+      },
+      "mitigations": [
+        "M-T-017",
+        "M-T-018",
+        "M-T-019"
+      ],
+      "verifications": [
+        "V-T-011",
+        "V-TD-T-008",
+        "V-T-012"
+      ],
+      "isCustom": false,
+      "domain": "embedded"
+    },
+    {
+      "id": "T-030",
+      "strideCategory": "T",
+      "elementTypes": [
+        "Actuator"
+      ],
+      "context": {
+        "actuatorClass": [
+          "signaling"
+        ]
+      },
+      "mitigations": [
+        "M-T-017",
+        "M-TD-T-011",
+        "M-T-018",
+        "M-T-019"
+      ],
+      "verifications": [
+        "V-T-011",
+        "V-TD-T-009",
         "V-T-012"
       ],
       "isCustom": false,

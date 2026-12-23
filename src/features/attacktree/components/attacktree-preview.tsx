@@ -18,7 +18,7 @@ import {
   ZoomIn as ZoomInIcon,
   ZoomOut as ZoomOutIcon,
   CenterFocusStrong as FitIcon,
-  Download as ExportIcon,
+  Output as ExportIcon,
   Warning as WarningIcon,
 } from "@mui/icons-material";
 import * as d3 from "d3";

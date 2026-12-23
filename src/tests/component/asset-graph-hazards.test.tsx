@@ -115,6 +115,17 @@ describe("AssetGraphView — Hazard Items (FR-V11)", () => {
     expect(onSelectAsset).toHaveBeenCalledWith("f1");
   });
 
+  it("a hazard without an external reference is named by its id, in the diamond and on the card", () => {
+    const [first, ...rest] = source.hazards!.items;
+    const noRef = { ...source, hazards: { ...source.hazards!, items: [{ ...first, externalRef: undefined }, ...rest] } };
+    render(<AssetGraphView source={noRef} selectedAssetId={null} onSelectAsset={() => {}} />);
+    choosePreset("all");
+    const node = screen.getByTestId("asset-graph-node-hz:H1");
+    expect(node.textContent).toContain("H1");
+    fireEvent.click(node);
+    expect(screen.getByTestId("asset-graph-inspector-hazard").textContent).toContain("H1 Fire not detected");
+  });
+
   it("without the callback the card has no 'Open in Hazard tab'", () => {
     render(<AssetGraphView source={source} selectedAssetId={null} onSelectAsset={() => {}} />);
     choosePreset("all");

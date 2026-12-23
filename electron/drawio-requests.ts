@@ -19,6 +19,23 @@ import type { Session } from "electron";
 
 const DRAWIO_URLS = ["https://*.diagrams.net/*"];
 
+/** The origin the DFD editor embeds draw.io from (renderer: features/dfd/services/drawio-origin.ts). */
+export const DRAWIO_ORIGIN = "https://embed.diagrams.net";
+
+/**
+ * True for a frame showing the draw.io editor: its URL has exactly the
+ * draw.io origin. The scripts injected with executeJavaScript (plugin, page
+ * sync, SVG export) go to that frame only — before, any frame whose URL
+ * contained "diagrams.net" anywhere (also in a path or query) matched.
+ */
+export function isDrawioFrameUrl(url: string): boolean {
+  try {
+    return new URL(url).origin === DRAWIO_ORIGIN;
+  } catch {
+    return false;
+  }
+}
+
 /** Request headers without Referer and Origin (case-insensitive). */
 export function withoutReferrer(
   headers: Record<string, string>,

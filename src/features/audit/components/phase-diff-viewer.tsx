@@ -194,7 +194,8 @@ const ChangeItemsTable: React.FC<ChangeItemsTableProps> = ({ changes }) => {
                     fontFamily="monospace"
                     fontWeight="medium"
                   >
-                    {change.id}
+                    {/* an internal id says nothing to the analyst (0.21 item 39) */}
+                    {change.internalId ? "" : change.id}
                   </Typography>
                 </TableCell>
                 <TableCell>

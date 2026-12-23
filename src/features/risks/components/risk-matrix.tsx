@@ -123,6 +123,12 @@ export const RiskMatrix = React.memo<RiskMatrixProps>((props) =>
 const GenericRiskMatrix = React.memo<RiskMatrixProps>(
   ({ risks, configuration, onRiskClick, headerControls, assetDataRef }) => {
     const { t } = useTranslation();
+
+    // Risk level word of the configured scale ("High" …) in the UI language.
+    const riskLevelWord = (label: string) =>
+      t(`risks.scales.impact.${label.toLowerCase().replace(/ /g, "_")}`, {
+        defaultValue: label,
+      });
     const [selectedCell, setSelectedCell] = useState<{
       impact: number;
       likelihood: number;
@@ -280,12 +286,12 @@ const GenericRiskMatrix = React.memo<RiskMatrixProps>(
       const afterColor = getRiskColor(after, configuration);
       const beforeLabel =
         before > 0
-          ? getRiskLabel(before, configuration)
+          ? riskLevelWord(getRiskLabel(before, configuration))
           : undefined;
 
       const afterLabel =
         after > 0
-          ? getRiskLabel(after, configuration)
+          ? riskLevelWord(getRiskLabel(after, configuration))
           : undefined;
 
       const impact = getWorstImpactForRisk(risk, assetDataRef);
@@ -355,7 +361,7 @@ const GenericRiskMatrix = React.memo<RiskMatrixProps>(
             {/* BEFORE */}
             <Box>
               <Typography variant="caption" sx={{ opacity: 0.7 }}>
-                Before
+                {t("tabs.risks.matrix.before", { defaultValue: "Before" })}
               </Typography>
 
               <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
@@ -391,7 +397,7 @@ const GenericRiskMatrix = React.memo<RiskMatrixProps>(
             {/* AFTER */}
             <Box>
               <Typography variant="caption" sx={{ opacity: 0.7 }}>
-                After
+                {t("tabs.risks.matrix.after", { defaultValue: "After" })}
               </Typography>
 
               <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
@@ -433,7 +439,7 @@ const GenericRiskMatrix = React.memo<RiskMatrixProps>(
                   alignSelf: "flex-end",
                 }}
               >
-                Won't Fix
+                {t("tabs.risks.matrix.wontFix", { defaultValue: "Won't Fix" })}
               </Typography>
             )}
           </Box>
@@ -448,7 +454,9 @@ const GenericRiskMatrix = React.memo<RiskMatrixProps>(
               }}
             >
               <Typography variant="caption" sx={{ opacity: 0.7 }}>
-                Mitigations
+                {t("tabs.risks.dialog.tabMitigations", {
+                  defaultValue: "Mitigations",
+                })}
               </Typography>
               {mitigations.slice(0, 4).map((m: any) => {
                 const id = m.id ?? m;
@@ -471,7 +479,8 @@ const GenericRiskMatrix = React.memo<RiskMatrixProps>(
               })}
               {mitigations.length > 4 && (
                 <Typography variant="caption" sx={{ opacity: 0.6 }}>
-                  +{mitigations.length - 4} more
+                  +{mitigations.length - 4}{" "}
+                  {t("tabs.risks.matrix.more", { defaultValue: "more" })}
                 </Typography>
               )}
             </Box>
@@ -496,7 +505,7 @@ const GenericRiskMatrix = React.memo<RiskMatrixProps>(
           key={key}
           title={
             <Typography variant="caption">
-              {cell.label} — {count}{" "}
+              {riskLevelWord(cell.label)} — {count}{" "}
               {t("tabs.risks.risks", { defaultValue: "risk(s)" })}
             </Typography>
           }
@@ -861,7 +870,9 @@ const GenericRiskMatrix = React.memo<RiskMatrixProps>(
                       borderRadius: 1,
                     }}
                   />
-                  <Typography variant="caption">{level.label}</Typography>
+                  <Typography variant="caption">
+                    {riskLevelWord(level.label)}
+                  </Typography>
                 </Stack>
               ))}
             </Stack>

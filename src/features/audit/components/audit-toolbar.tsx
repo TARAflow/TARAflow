@@ -25,6 +25,8 @@ import {
   CheckCircle as CheckIcon,
   Warning as WarningIcon,
   Error as ErrorIcon,
+  Undo as DiscardIcon,
+  CallSplit as BranchIcon,
 } from "@mui/icons-material";
 
 // ==================== PROPS ====================
@@ -41,6 +43,8 @@ interface AuditToolbarProps {
   onToggleDetail: () => void;
   onCommit: () => void;
   onRefresh: () => void;
+  /** 0.21 item 43: restore the committed file; absent = no button. */
+  onDiscard?: () => void;
   
   // State
   showDetail: boolean;
@@ -58,6 +62,7 @@ export const AuditToolbar: React.FC<AuditToolbarProps> = ({
   onToggleDetail,
   onCommit,
   onRefresh,
+  onDiscard,
   showDetail,
   currentBranch,
 }) => {
@@ -157,14 +162,22 @@ export const AuditToolbar: React.FC<AuditToolbarProps> = ({
 
       <Box sx={{ flexGrow: 1 }} />
 
-      {/* Current Branch */}
+      {/* Current Branch — named, so the chip is not read as a tag or a status (manual test 0.21 F1) */}
       {currentBranch && (
-        <Chip
-          label={currentBranch}
-          size="small"
-          variant="outlined"
-          sx={{ fontFamily: "monospace" }}
-        />
+        <Tooltip
+          title={t("audit.toolbar.branchTooltip", {
+            defaultValue: "Current git branch — commits from this tab go to this branch",
+          })}
+        >
+          <Chip
+            icon={<BranchIcon />}
+            label={currentBranch}
+            size="small"
+            variant="outlined"
+            sx={{ fontFamily: "monospace" }}
+            data-testid="audit-current-branch"
+          />
+        </Tooltip>
       )}
 
       {/* Status */}
@@ -176,6 +189,20 @@ export const AuditToolbar: React.FC<AuditToolbarProps> = ({
       />
 
       <Divider orientation="vertical" flexItem />
+
+      {/* Discard (0.21 item 43) */}
+      {onDiscard && (
+        <Button
+          startIcon={<DiscardIcon />}
+          onClick={onDiscard}
+          disabled={!hasChanges}
+          size="small"
+          color="error"
+          data-testid="audit-discard-button"
+        >
+          {t("audit.toolbar.discard", { defaultValue: "Discard changes" })}
+        </Button>
+      )}
 
       {/* Commit Button */}
       <Button

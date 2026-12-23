@@ -16,6 +16,7 @@
 //     domain). Still missing → the placeholder stays, detectable for the next
 //     load. A text the analyst wrote is never touched.
 
+import type { DataFlowReference } from "shared";
 import type { Threat, ThreatData, ThreatTable } from "../models/threat-types";
 import { ALL_ELEMENT_TEMPLATES, ALL_INTERACTION_TEMPLATES } from "./catalog/threats/index";
 import {
@@ -64,7 +65,7 @@ export function repairThreatTexts(threat: Threat, method: "per-element" | "per-i
   const templates = (method === "per-element" ? ALL_ELEMENT_TEMPLATES : ALL_INTERACTION_TEMPLATES) as { id: string; domain?: string }[];
   const domain = templates.find((t) => t.id === templateId)?.domain ?? "general";
 
-  const flow = threat.dataFlow ?? {};
+  const flow: Partial<DataFlowReference> = threat.dataFlow ?? {};
   const placeholders = {
     sourceName: flow.sourceName ?? "",
     targetName: flow.targetName ?? "",

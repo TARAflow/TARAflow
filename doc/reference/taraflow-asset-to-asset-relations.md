@@ -242,6 +242,20 @@ Tier 2: Domain Extensions
 | `required_by` **[CORE]** | Data is needed for function execution | Tampering, DoS | transitive via function |
 | `configures` **[CORE]** | Data configures the behavior of a function | Tampering | direct if the function is safety-critical |
 
+**Data → System:**
+
+| Relationship | Semantics | STRIDE relevance | Safety relevance |
+|---|---|---|---|
+| `configures` **[CORE]** | Data configures the behavior of a system | Tampering | direct if the system is safety-critical |
+| `held_by` | The system holds the data and is in charge of protecting it (store, key, configuration kept on the system); read from the system: *holds* | InfoDisc, Tampering, DoS — what compromises the system reaches the data | transitive via system |
+
+> `held_by` says *who keeps* the data, not who uses it (`required_by`, `configures`) or
+> who owns it in the sense of a person or organisation (not modelled). Dependency
+> direction: the data depends on the system (source depends on target, like `hosted_on`).
+> The Asset tab grouping by system places data only by `held_by`; data without it is shown
+> as *not assigned* (`asset-tab-system-grouping-design.md`, R5). Added in 0.21 without a schema version:
+> older versions keep the edge and report it as not allowed.
+
 **Data → Human:**
 
 | Relationship | Semantics | STRIDE relevance | Safety relevance |
@@ -271,6 +285,14 @@ Tier 2: Domain Extensions
 |---|---|---|---|
 | `implemented_by` | Function is provided by a system | Tampering | direct if the function is safety-critical |
 | `depends_on` | Function needs the system to execute | DoS | transitive |
+
+**Function → Physical:** *(0.21)*
+
+| Relationship | Semantics | STRIDE relevance | Safety relevance |
+|---|---|---|---|
+| `implemented_by` | A device of the function's chain realizes it — the input or output device of a safety function (light curtain, door switch, contactor, e-stop button) | Tampering, DoS | direct if the function is a safety function |
+
+> **`implemented_by` vs. `enables`:** `implemented_by` names a device that is *part of* the function's sensor → logic → actuator chain; its failure or manipulation is the function's failure. `enables` (Physical → Function) names a passive precondition. One direction only — a physical asset executes nothing, so there is no `implements` from Physical. The barrier context reaches the device through this edge: a threat to the light curtain carries the safety function it implements (safety-function barrier design S8).
 
 **Function → Human:**
 
@@ -350,7 +372,7 @@ Tier 2: Domain Extensions
 | `enables` | Physical asset enables the execution of the function | Tampering | **direct** |
 | `triggers` | Physical event triggers the function | Spoofing | direct if the function is safety-critical |
 
-> **`enables` instead of `executes`:** A purely passive Physical Asset executes nothing — it *enables* a function through its physical presence or state. A hydraulic brake actuator enables the braking function; a mechanical key enables the access function. `executes` is reserved for DFD elements and Process Assets.
+> **`enables` instead of `executes`:** A purely passive Physical Asset executes nothing — it *enables* a function through its physical presence or state. A hydraulic brake actuator enables the braking function; a mechanical key enables the access function. `executes` is reserved for DFD elements and Process Assets. A device that is part of a safety function's chain is modelled from the function: Function ─implemented_by─► Physical (see Function → Physical).
 
 **Physical → System:**
 

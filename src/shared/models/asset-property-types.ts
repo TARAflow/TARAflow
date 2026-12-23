@@ -45,27 +45,6 @@ export type AssetDataType =
   | "custom";           // Domain-specific — describe in notes
 
 /**
- * Domain / industry sector of a Process Asset.
- * Values mirror tag-categories.ts domain tags for consistency.
- */
-export type AssetDomain =
-  | "aerospace"
-  | "automotive"
-  | "aviation"
-  | "consumer"
-  | "energy"
-  | "finance"
-  | "industrial"
-  | "medical"
-  | "military"
-  | "pharma"
-  | "public_sector"
-  | "railway"
-  | "telecom"
-  | "transportation"
-  | "water";
-
-/**
  * Automation level of a Process Asset.
  * Replaces the boolean `automated` field.
  * Affects threat scenarios: fully_automated processes have no human
@@ -75,40 +54,6 @@ export type AutomationLevel =
   | "manual"            // Human-operated, no automation
   | "partly_automated"  // Human-in-the-loop, assisted by automation
   | "fully_automated";  // No human intervention at runtime
-
-/**
- * Physical access control mechanism for Infrastructure Assets.
- * Replaces physicalAccessPossible (boolean) + isPhysicalBarrier (boolean).
- *
- * none:      No physical access control — anyone can reach the asset
- * lock:      Key or combination lock
- * biometric: Fingerprint, iris, or face recognition
- * guard:     Human guard or security personnel
- * barrier:   Physical barrier (cage, enclosure, sealed cabinet)
- * custom:    Domain-specific — document in notes
- */
-export type PhysicalAccessControl =
-  | "none"
-  | "lock"
-  | "biometric"
-  | "guard"
-  | "barrier"
-  | "custom";
-
-/**
- * Portability of a Physical Asset.
- * Extends the previous binary fixed/portable with transport method.
- *
- * fixed:             Cannot be moved (installed machinery, embedded component)
- * portable_human:    Can be carried by a person (prototype, key, tool)
- * portable_machine:  Requires mechanical transport (forklift, crane)
- * portable_vehicle:  Transported by vehicle (container, equipment truck)
- */
-export type Portability =
-  | "fixed"
-  | "portable_human"
-  | "portable_machine"
-  | "portable_vehicle";
 
 // ==================== SHARED SUB-TYPES ====================
 
@@ -133,7 +78,7 @@ export interface ExternalSafetyRef {
 /**
  * The single, canonical property bag on the asset record. Flat by design:
  * the "group" headings below are documentation, not nested structure — every
- * consumer reads flat (`properties?.isSafetyFunction`). A field applies where
+ * consumer reads flat (`properties?.automationLevel`). A field applies where
  * its group is relevant; not all fields apply to all asset groups.
  */
 export interface AssetProperties {
@@ -149,44 +94,24 @@ export interface AssetProperties {
   lifecycle?: "transient" | "stored" | "archived";
 
   // ---- FUNCTION ----
-  isSafetyFunction?: boolean;
   externalRefs?: ExternalSafetyRef[];
 
   // ---- PROCESS ----
   automationLevel?: AutomationLevel;
   changeFrequency?: "rarely" | "regular" | "frequent";
-  domain?: AssetDomain;
   regulatoryReference?: string;
   isValidatedProcess?: boolean;
   validationRationale?: string;
 
-  // ---- SYSTEM ----
-  /** Canonical: DFD union (the asset-tab side was a loose string). */
-  exposure?: "internal" | "dmz" | "internet";
-
-  // ---- INFRASTRUCTURE ----
-  physicalAccessControl?: PhysicalAccessControl;
-  /** Canonical: DFD union (the asset-tab side was a loose string). */
-  location?: "factory" | "datacenter" | "field" | "cloud";
-  environmentalHazard?: "fire" | "chemical" | "mechanical" | "none";
-
-  // ---- PHYSICAL ----
-  isUnique?: boolean;
-  uniquenessRationale?: string;
-  portability?: Portability;
+  // ---- SYSTEM, INFRASTRUCTURE, PHYSICAL: no fields of their own since
+  // 0.21 — the attack-surface context comes from the elements (retired
+  // fields below) ----
 
   // ---- SERVICE ----
-  serviceType?: "internal" | "external" | "cloud" | "managed";
   responsibility?: "owner" | "shared" | "third-party";
   responsibilityScope?: string;
   providerName?: string;
   slaReference?: string;
-
-  // ---- HUMAN ----
-  /** Canonical: DFD union (the asset-tab side was a loose string). */
-  role?: "operator" | "admin" | "developer" | "external";
-  securityRelevant?: boolean;
-  isProtectionTarget?: boolean;
 
   // ---- SHARED SAFETY (all groups) ----
   // Safety relevance and severity of an asset are DERIVED, not stored here:
@@ -234,6 +159,8 @@ export interface AssetProperties {
   highValueRationale?: string;
 
   // Retired fields (protection need, criticality, dead model fields, the
-  // legacy asset-tab strings): shared/models/retired-asset-fields.ts — older
-  // files may still carry them; they are dropped on load.
+  // legacy asset-tab strings — 0.19; the D2 context copies, isSafetyFunction
+  // and the other "retire" fields — 0.21): shared/models/retired-asset-
+  // fields.ts — older files may still carry them; they are dropped on load
+  // (0.21: a text or enum value is kept as a line in the notes).
 }

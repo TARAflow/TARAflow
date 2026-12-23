@@ -81,6 +81,8 @@ export interface IGeneratorStrategy {
     elementType: string,
     project: ThreatProjectData,
     elementProps: Record<string, unknown> | null,
+    /** Transducer design §4.2: the flow / other end the template may ask for. */
+    scope?: import("../services/threat-catalog-service").MatchScope,
   ): ElementTemplate | undefined;
 
   /**
@@ -91,6 +93,8 @@ export interface IGeneratorStrategy {
     perspective: "sender" | "receiver",
     project: ThreatProjectData,
     elementProps: Record<string, unknown>,
+    /** Transducer design §4.2: the perspective's own type, the flow, the other end. */
+    scope?: import("../services/threat-catalog-service").MatchScope,
   ): InteractionTemplate | undefined;
 }
 

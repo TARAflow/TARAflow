@@ -1,6 +1,7 @@
 {
   "tabs": {
     "assets": {
+      "linkQualifier": "qualifier: {{qualifier}}",
       "deleteWithInstance": "Removed with its component instance (delete the instance in the DFD)",
       "title": "Assets Management",
       "description": "Define and manage your system assets here.",
@@ -16,7 +17,18 @@
         "topLevel": "Top level",
         "shared": "Shared",
         "sharedHint": "held in several multiprocesses",
-        "notInDfd": "Not in the DFD"
+        "notInDfd": "Not in the DFD",
+        "grouping": "Grouping",
+        "byDiagram": "By diagram",
+        "bySystem": "By system",
+        "byDiagramHint": "Sections as in the DFD (one per decomposed multiprocess; one table for a classic DFD)",
+        "bySystemHint": "Sections by system asset: its functions (implements), processes (runs_on) and data (held_by)",
+        "sharedSystemsHint": "in several systems",
+        "sharedMark": "shared",
+        "sharedMarkHint": "Assigned to more than one system — also listed under Shared",
+        "notAssigned": "Not assigned",
+        "notAssignedHint": "no system yet — a function needs implemented_by, a process runs_on, data held_by",
+        "instanceHint": "imported component, no system assigned"
       },
       "noAssetsHint": "Add assets manually or sync from DFD to get started.",
       "noDFDImage": "No DFD image available",
@@ -277,7 +289,8 @@
       "tooltips": {
         "hazards": {
           "endangeredBy": "Endangered by",
-          "contributesTo": "Contributes to"
+          "contributesTo": "Contributes to",
+          "mitigates": "Mitigates (safety function)"
         },
         "safetyImpact": {
           "title": "Safety / Physical Impact",
@@ -285,6 +298,7 @@
           "manual": "Manual (Override)",
           "description": "Derived from DFD SafetyAnnotation via graph traversal. Manual override requires rationale.",
           "hazard": "Derived from hazard",
+          "barrier": "Derived from the hazard it mitigates (safety function)",
           "conflict": "Hazard item and safety annotation both rate this asset — the worse one applies."
         },
         "overallImpact": {
@@ -338,7 +352,25 @@
         "supply_chain": "Supply Chain"
       },
       "dialog": {
+        "leadTimeOption": {
+          "lt3m": "<3 months — low",
+          "m3to6": "3–6 months — medium",
+          "m6to12": "6–12 months — high",
+          "gt12m": ">12 months — critical"
+        },
+        "vendorOption": {
+          "multiVendor": "Multi-vendor",
+          "limited": "Limited suppliers",
+          "singleSource": "Single source"
+        },
+        "spareOption": {
+          "onSite": "On-site spare",
+          "supplier": "Orderable from supplier",
+          "none": "No spare available"
+        },
+        "hvaLeadTimeNotePlaceholder": "e.g. 18–24 months, ASML allocation queue",
         "importedFrom": "From {{component}}: name, description, DFD links and the component's security goals are read-only here. Impact, damage scenarios and further goals are rated by this machine.",
+        "notes": "Notes",
         "protectionStrength": "Protection Strength:",
         "levelRationale": "Override Rationale",
         "levelRationalePlaceholder": "Why does this protection level differ from the system suggestion?",
@@ -399,6 +431,8 @@
         }
       },
       "config": {
+        "formulaMax": "Overall = MAX(all criteria)",
+        "formulaAverage": "Overall = Σ(Value × Weight) / Σ(Weight)",
         "title": "Asset Impact Configuration",
         "info": "Select 4-6 impact criteria that are relevant for your project. This configuration affects all assets.",
         "impactScale": "Impact Scale",

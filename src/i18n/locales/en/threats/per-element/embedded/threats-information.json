@@ -24,6 +24,11 @@
       "threat": "Memory isolation bypass (read) — protected region readable across privilege domains",
       "cause": "The MPU/MMU region for the shared memory or MMIO block is misconfigured — isolation between domains is not enforced",
       "attack": "A low-privilege task or peripheral reads a memory region it should not reach, extracting secrets or sensor data"
+    },
+    "I-006": {
+      "threat": "Disclosure through the transducer's diagnostic, health or configuration read-out: configuration, calibration or process state leave the device",
+      "cause": "The diagnostic / configuration channel answers without authentication and stays open in operation",
+      "attack": "Attacker queries the transducer's diagnostic or configuration interface (service protocol, maintenance port, health telemetry) and reads its configuration, calibration or the process values it measures"
     }
   }
 }

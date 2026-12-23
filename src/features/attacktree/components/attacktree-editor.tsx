@@ -566,7 +566,12 @@ const AttackTreeEditorComponent: React.FC<AttackTreeEditorProps> = ({
                                 : "info.main",
                         }}
                       >
-                        <span>[Line {error.line}]</span>
+                        <span>
+                          {t("attacktree:tabs.attacktree.detail.editorLine", {
+                            line: error.line,
+                            defaultValue: "[Line {{line}}]",
+                          })}
+                        </span>
                         <span>
                           {t(error.messageKey, { ns: "attacktree", ...error.params })}
                         </span>

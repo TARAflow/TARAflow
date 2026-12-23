@@ -122,8 +122,8 @@ export function isPhysicalImpactDirect(
 
 /**
  * true when an asset is rated by BOTH safety paths: a SafetyAnnotation on one
- * of its DFD relations AND a hazard it takes part in (as cause or protection
- * target). Double bookkeeping of the same harm — the asset validator warns,
+ * of its DFD relations AND a hazard it takes part in (as cause, barrier or
+ * protection target). Double bookkeeping of the same harm — the asset validator warns,
  * the resolver takes the worst of both. Manual overrides are exempt.
  */
 export function hasDoubleSafetyModelling(
@@ -132,7 +132,7 @@ export function hasDoubleSafetyModelling(
 ): boolean {
   if (asset.physicalImpactSource === "manual" || !hazard) return false;
   const inHazard =
-    hazard.contributesTo.length > 0 || hazard.endangeredBy.length > 0;
+    hazard.contributesTo.length > 0 || hazard.endangeredBy.length > 0 || (hazard.mitigates?.length ?? 0) > 0;
   return inHazard && derivePhysicalImpact(asset.linkedDFDElements).level !== undefined;
 }
 

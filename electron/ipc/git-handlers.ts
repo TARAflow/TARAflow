@@ -6,7 +6,7 @@ import { simpleGit } from "simple-git";
 import { GitService } from "../services/git-service-main";
 import { rawGitInDir } from "./git-raw-in-dir";
 import { refuseGitArgs } from "./git-arg-policy";
-import { isFixedGitOp, runFixedGitOp } from "./git-fixed-ops";
+import { isFixedGitOp, runFixedGitOp, runRestoreFile } from "./git-fixed-ops";
 import { resolveRemoteRef } from "./remote-ref";
 
 let gitService: GitService;
@@ -125,6 +125,13 @@ export function registerGitHandlers() {
   ipcMain.handle("git:fixedOp", async (_, op: unknown, dir: string) => {
     if (!isFixedGitOp(op)) return { success: false, error: `unknown git operation ${String(op)}` };
     return { success: true, data: await runFixedGitOp(op, dir) };
+  });
+
+  // Audit "Discard changes" (0.21 item 43): one project file back to HEAD.
+  // The path is checked and taken literally in the main process
+  // (git-fixed-ops.ts restoreFileRefusal) — git:raw stays read-only.
+  ipcMain.handle("git:restoreFile", async (_, dir: string, relPath: unknown) => {
+    return { success: true, data: await runRestoreFile(dir, relPath) };
   });
 
   // Rebind the bound GitService to the discovered audit repo root. Called on

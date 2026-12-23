@@ -22,7 +22,7 @@
 
 import { i18n } from "i18n";
 import type { Project } from "../models/project-types";
-import { buildAnalysisView, buildDfdGraph, analyseLeveled, isLeveled } from "features/dfd";
+import { buildAnalysisView, buildDfdGraphWithRecords, analyseLeveled, isLeveled } from "features/dfd";
 import { withComponentMeasures } from "../utils/component-treatments";
 import {
   en50742Relevance,
@@ -71,6 +71,7 @@ import { attackPathControlTargets } from "../utils/attack-path-control-targets";
 import { buildComplianceMitigationEvidence } from "../utils/build-compliance-mitigation-evidence";
 import { buildEn50742View } from "../utils/build-en50742-view";
 import type { SafetyPathInput } from "../utils/safety-function-paths";
+import { selectSafetyFunctions } from "../utils/safety-functions";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -185,19 +186,29 @@ function attackPathThreatsOf(project: Project) {
   return buildAttackPathThreatReferences(project.attackTrees, false, project.info?.tags ?? EMPTY_PROJECT_TAGS);
 }
 
-export function prepareProjectCompliance(project: Project): ProjectComplianceContext | undefined {
-  const dfd = project.dfd as Any;
-  if (!dfd?.elements?.length) return undefined;
+export function prepareProjectCompliance(input: Project): ProjectComplianceContext | undefined {
+  if (!(input.dfd as Any)?.elements?.length) return undefined;
+  const stored = input.dfd as Any;
 
   const source = {
-    xml: dfd.xml,
-    pages: dfd.pages,
-    elements: dfd.elements,
-    connections: dfd.connections ?? [],
-    assets: dfd.assets ?? [],
+    xml: stored.xml,
+    pages: stored.pages,
+    elements: stored.elements,
+    connections: stored.connections ?? [],
+    assets: stored.assets ?? [],
   };
-  const analysis = buildAnalysisView(source);
-  const graph = buildDfdGraph(source, analysis) as Any;
+  // The evidence reads the derived values (exposure level) from the records —
+  // before 0.21 the graph builder wrote them into the project in place. Now a
+  // local view of the project carries them; the project itself is not changed
+  // (graph builder design G5).
+  const built = buildDfdGraphWithRecords(source, buildAnalysisView(source));
+  const analysis = built.view;
+  const graph = built.graph as Any;
+  const project: Project = {
+    ...input,
+    dfd: { ...stored, elements: built.elements, ...(stored.connections ? { connections: built.connections } : {}) },
+  };
+  const dfd = project.dfd as Any;
 
   // Leveled DFD: containment and the elements reached only by fallback flows.
   let containmentParent = new Map<string, string>();
@@ -294,8 +305,7 @@ export function prepareProjectCompliance(project: Project): ProjectComplianceCon
         const flow = graph.dataFlowAnalysis.get(id);
         return flow ? { from: flow.fromTrustBoundaryIds ?? [], to: flow.toTrustBoundaryIds ?? [] } : undefined;
       },
-      safetyFunctions: ((project.assets?.assets ?? []) as Any[])
-        .filter((a) => !!a.physicalImpact)
+      safetyFunctions: selectSafetyFunctions(project).assets
         .map((a) => ({
           id: a.id as string,
           linkedIds: ((a.linkedDFDElements ?? []) as Any[]).map((l) => l.elementId as string).filter(Boolean),
@@ -310,8 +320,7 @@ export function prepareProjectCompliance(project: Project): ProjectComplianceCon
       items.set(e.id, { type: e.type ?? "DataFlow", exposureLevel: e.properties?.exposureLevel });
     }
     isolation = new Map(
-      ((project.assets?.assets ?? []) as Any[])
-        .filter((a) => !!a.physicalImpact)
+      selectSafetyFunctions(project).assets
         .map((a) => [
           a.id as string,
           safetyFunctionIsolation(
@@ -465,10 +474,16 @@ function docComplianceOf(project: Project, language: string, standard: StandardM
       ? {
           srsl: {
             ...(achieved.srsl.windowOfOpportunity ? { windowOfOpportunity: achieved.srsl.windowOfOpportunity } : {}),
+            ...(achieved.srsl.safetyFunctionSource === "physicalImpact" && achieved.srsl.safetyFunctions.length > 0
+              ? { derivedFromPhysicalImpact: true }
+              : {}),
             safetyFunctions: achieved.srsl.safetyFunctions.map((sf) => ({
               name: sf.name,
               ...(sf.srsl !== null ? { srsl: sf.srsl } : {}),
               interfaces: sf.interfaces.map(name),
+              ...(sf.sfIds ? { sfIds: [...sf.sfIds] } : {}),
+              ...(sf.mitigates ? { mitigates: [...sf.mitigates] } : {}),
+              ...(sf.implementedBy ? { implementedBy: [...sf.implementedBy] } : {}),
             })),
           },
         }

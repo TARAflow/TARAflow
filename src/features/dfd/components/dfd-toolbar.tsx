@@ -26,8 +26,8 @@ import {
   Settings as SettingsIcon,
   DarkMode as DarkModeIcon,
   LightMode as LightModeIcon,
-  Upload as ImportIcon,
-  Download as ExportIcon,
+  ExitToApp as ImportIcon,
+  Output as ExportIcon,
   Draw as DrawIcon,
   Description as DescriptionIcon,
   Hub as AssetGraphIcon,
@@ -348,18 +348,6 @@ export const DFDToolbar = React.memo<DFDToolbarProps>(
           </>
         )}
 
-        {/* Export & Import */}
-        <Tooltip
-          title={t("tabs.dfd.toolbar.exportDFD", {
-            defaultValue: "Export DFD",
-          })}
-          slotProps={{ popper: { modifiers: NO_RESIZE_POPPER_MODIFIERS } }}
-        >
-          <IconButton onClick={onExport} size="small">
-            <ExportIcon fontSize="small" />
-          </IconButton>
-        </Tooltip>
-
         <Tooltip
           title={t("tabs.dfd.toolbar.importDFD", {
             defaultValue: "Import DFD",
@@ -368,6 +356,18 @@ export const DFDToolbar = React.memo<DFDToolbarProps>(
         >
           <IconButton onClick={onImport} size="small">
             <ImportIcon fontSize="small" />
+          </IconButton>
+        </Tooltip>
+
+        {/* Import & Export */}
+        <Tooltip
+          title={t("tabs.dfd.toolbar.exportDFD", {
+            defaultValue: "Export DFD",
+          })}
+          slotProps={{ popper: { modifiers: NO_RESIZE_POPPER_MODIFIERS } }}
+        >
+          <IconButton onClick={onExport} size="small">
+            <ExportIcon fontSize="small" />
           </IconButton>
         </Tooltip>
 

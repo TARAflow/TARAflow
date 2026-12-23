@@ -34,6 +34,11 @@
       "threat": "Interface privilege escalation — attacker uses the interface to gain elevated access or inject unauthorized firmware",
       "cause": "Interface exposes privileged functions without sufficient authentication and accepts firmware updates without signature verification",
       "attack": "Attacker exploits the interface to run privileged commands and bypass access controls, or uploads unsigned malicious firmware that disables security controls or installs a persistent backdoor"
+    },
+    "D-010": {
+      "threat": "Electrical damage through the USB port — a malicious device destroys the board behind the port",
+      "cause": "The USB port has no protection against electrical overstress — no overvoltage, surge or isolation stage between connector and the main board",
+      "attack": "Attacker plugs in a device that charges up and discharges high voltage onto the data and power lines (a “USB killer”) and permanently destroys the interface or the controller behind it"
     }
   }
 }

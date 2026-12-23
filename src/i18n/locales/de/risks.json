@@ -72,7 +72,7 @@
       "progressTooltip": "{{done}} von {{total}} Risiken erledigt: Behandlung ohne eigene Umsetzung (akzeptieren, übertragen / teilen, won't) oder alle ausgewählten Mitigations umgesetzt, verifiziert oder abgelehnt.",
       "progressSrslOpen": "{{count}} bleiben offen: ihre SRSL-Maßnahmen fehlen (EN 50742).",
       "openReasons": {
-        "summary": "{{done}} von {{total}} Risiken erledigt. Offen:",
+        "counts": "{{done}}/{{total}} erledigt, {{open}} offen",
         "srslOpen": "SRSL-Maßnahmen fehlen (EN 50742) ({{count}}): {{list}}",
         "noMitigation": "zu reduzieren, noch keine Mitigation gewählt ({{count}}): {{list}}",
         "mitigationsOpen": "Mitigations noch nicht umgesetzt ({{count}}): {{list}}"
@@ -131,6 +131,8 @@
         "safetyRelevant": "Safety",
         "safetyRelevantTooltip": "EN-50742-relevant: auf einem Interface oder Datenfluss der Safety-Zone / auf einem Pfad zu einer Safety-Funktion",
         "safetyRelevantYes": "safety",
+        "factorBreakdown": "Faktorenaufschlüsselung",
+        "notSafetyRelevant": "nicht safety-relevant",
         "srslPending": "Noch nicht bestimmt (kein Exposure-Anker oder keine Severity)",
         "feasibility": "Angriffsmöglichkeit",
         "riskValue": "Risiko (1–5)",
@@ -236,6 +238,18 @@
         "overallRisk": "Gesamtrisiko",
         "residualRisk": "Restrisiko",
         "copyFromBefore": "Von Vorher kopieren",
+        "linkedAssets": "Assets",
+        "riskScore": "Risiko-Score",
+        "scope": {
+          "label": "Gilt für:",
+          "overridden": "(überschrieben)",
+          "source": "Sender",
+          "sourceTooltip": "Gilt für das sendende Element (Quellprozess oder externe Entität)",
+          "target": "Empfänger",
+          "targetTooltip": "Gilt für das empfangende Element (Zielprozess oder externe Entität)",
+          "channel": "Kanal",
+          "channelTooltip": "Gilt für den Datenfluss-Kanal selbst"
+        },
         "selectedMitigations": "Ausgewählte Massnahmen",
         "mitigationStatus": "Status:",
         "mitigationPlaceholder": "Massnahme beschreiben...",
@@ -337,6 +351,11 @@
         "factorOverrideRationale": "Warum dies von der Bewertung der Komponente abweicht (Pflicht)",
         "rationaleExpand": "Begründung bearbeiten",
         "reliesOn": "beruht auf {{list}}",
+        "showDismissed": "Nicht anwendbare zeigen ({{count}})",
+        "dismissedReason": "Nicht anwendbar: {{reason}}",
+        "selectedDismissed": "auf dem Threat nicht anwendbar",
+        "implementedByDfd": "Laut DFD bereits umgesetzt ({{setting}}) — hier nichts auszuwählen. Trifft das nicht zu, das DFD anpassen.",
+        "selectedDismissedHint": "Auf dem Threat als nicht anwendbar markiert: {{reason}}. Hier abwählen oder den Vorschlag im Threat-Dialog wiederherstellen.",
         "rationaleCollapse": "Einklappen",
         "apLabel": "Attack Potential (AP)",
         "apNotDetermined": "Not yet determined",
@@ -417,6 +436,7 @@
         "roundingCeil": "Konservativ",
         "roundingCeilTitle": "Konservative Rundung (Math.ceil)",
         "roundingCeilDesc": "Rundet immer auf die höhere Risikostufe auf",
+        "noUpperBound": "R > vorherige (keine Obergrenze)",
         "assetImpact": "Asset-Auswirkung",
         "useAssetImpact": "Auswirkung aus Asset-Tab-Daten vorausfüllen",
         "useAssetImpactDesc": "Auswirkungsfaktoren werden aus verknüpften Asset-Kriterien vorausgefüllt (1:1-Zuordnung per ID). Der Analyst kann jeden Wert überschreiben — ein «Überschrieben»-Chip markiert Werte, die vom abgeleiteten Wert abweichen.",
@@ -467,6 +487,7 @@
         "showingBefore": "Vor der Massnahme",
         "showingAfter": "Nach der Massnahme (wo bewertet)",
         "mitigationProgress": "Massnahmenfortschritt",
+        "wontFix": "Wird nicht umgesetzt",
         "rated": "bewertet"
       },
       "status": {
@@ -492,11 +513,11 @@
         "eliminated": {
           "label": "Eliminiert"
         },
-        "partially_mitigated": {
-          "label": "Teilweise reduziert"
-        },
         "transferred": {
           "label": "Übertragen"
+        },
+        "partially-mitigated": {
+          "label": "Teilweise reduziert"
         }
       },
       "findings": {
@@ -515,7 +536,13 @@
         "uncertainThreats_one": "{{count}} Risiko beruht auf einer unsicheren Bedrohung — Relevanz im Tab „Bedrohungen“ bestätigen",
         "uncertainThreats_other": "{{count}} Risiken beruhen auf unsicheren Bedrohungen — Relevanz im Tab „Bedrohungen“ bestätigen",
         "doneWithoutEvidence_one": "{{count}} Risiko hat eine Massnahme, die ohne Ticket oder Nachweis als erledigt gilt ({{list}})",
-        "doneWithoutEvidence_other": "{{count}} Risiken haben eine Massnahme, die ohne Ticket oder Nachweis als erledigt gilt ({{list}})"
+        "doneWithoutEvidence_other": "{{count}} Risiken haben eine Massnahme, die ohne Ticket oder Nachweis als erledigt gilt ({{list}})",
+        "selectedDismissed_one": "{{count}} Risiko wählt eine Massnahme, die der Threat als nicht anwendbar markiert ({{list}}) — abwählen oder den Vorschlag wiederherstellen",
+        "selectedDismissed_other": "{{count}} Risiken wählen eine Massnahme, die der Threat als nicht anwendbar markiert ({{list}}) — abwählen oder den Vorschlag wiederherstellen",
+        "mitigationsOpen_one": "{{count}} Risiko hat noch nicht umgesetzte Massnahmen ({{list}})",
+        "mitigationsOpen_other": "{{count}} Risiken haben noch nicht umgesetzte Massnahmen ({{list}})",
+        "doneWithoutEvidenceOffline_one": "{{count}} Risiko hat eine Massnahme, die ohne Ticket, Nachweis oder Referenz als erledigt gilt ({{list}})",
+        "doneWithoutEvidenceOffline_other": "{{count}} Risiken haben eine Massnahme, die ohne Ticket, Nachweis oder Referenz als erledigt gilt ({{list}})"
       },
       "validation": {
         "required": "Pflichtfeld"
@@ -574,6 +601,10 @@
         "rejectedByTicket": "Ticket {{key}} geschlossen als {{resolution}}",
         "rejectionPlaceholder": "Begründung, warum diese Massnahme nicht umgesetzt wird...",
         "rejectionRequired": "Für Audit erforderlich",
+        "openLink": "Link öffnen",
+        "customMitigation": "Eigene Massnahme",
+        "previous": "Vorheriges Risiko",
+        "next": "Nächstes Risiko",
         "verifications": "Verifikationen (zur Testreferenz)"
       },
       "residual": {
@@ -789,6 +820,12 @@
       },
       "rejected": {
         "label": "Abgelehnt"
+      },
+      "planned": {
+        "label": "Geplant"
+      },
+      "selected": {
+        "label": "Ausgewählt"
       }
     },
     "implementation": {
@@ -809,6 +846,9 @@
       },
       "verified": {
         "label": "Verifiziert"
+      },
+      "partial": {
+        "label": "Teilweise"
       },
       "rejected": {
         "label": "Abgelehnt"

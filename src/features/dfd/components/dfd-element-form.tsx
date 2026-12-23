@@ -3,6 +3,7 @@
 // Type-safe wrapper around all element description forms
 
 import React from "react";
+import { useTranslation } from "react-i18next";
 import { Box, Alert, Typography } from "@mui/material";
 import type { AssetGroup } from "shared";
 import type { DFDElement, DFDConnection } from "../models/dfd-types";
@@ -78,6 +79,8 @@ const DFDElementTypeForm: React.FC<DFDElementFormProps> = ({
   extraTabs,
   tabRequest,
 }) => {
+  const { t } = useTranslation();
+
   // ==================== DATA FLOW (Connection) ====================
 
   if (connection) {
@@ -103,8 +106,10 @@ const DFDElementTypeForm: React.FC<DFDElementFormProps> = ({
       <Box sx={{ p: 2 }}>
         <Alert severity="info">
           <Typography variant="body2">
-            No element selected. Click on an element in the DFD or select from
-            the list.
+            {t("tabs.dfd.descriptionView.noElementSelected", {
+              defaultValue:
+                "No element selected. Click on an element in the DFD or select from the list.",
+            })}
           </Typography>
         </Alert>
       </Box>
@@ -215,10 +220,15 @@ const DFDElementTypeForm: React.FC<DFDElementFormProps> = ({
         <Box sx={{ p: 2 }}>
           <Alert severity="warning">
             <Typography variant="body2" fontWeight="bold">
-              Unknown element type: {element.type}
+              {t("tabs.dfd.descriptionView.unknownElementType", {
+                defaultValue: "Unknown element type: {{type}}",
+                type: element.type,
+              })}
             </Typography>
             <Typography variant="caption">
-              No description form available for this element type.
+              {t("tabs.dfd.descriptionView.noDescriptionForm", {
+                defaultValue: "No description form available for this element type.",
+              })}
             </Typography>
           </Alert>
         </Box>

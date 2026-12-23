@@ -227,6 +227,47 @@
       "verifications": [
         "V-CB-I-002"
       ]
+    },
+    {
+      "id": "M-CB-FI-001",
+      "strideCategory": "E",
+      "context": {
+        "platform": ["Embedded"]
+      },
+      "attackVectors": ["physical"],
+      "isCustom": false,
+      "iec62443": ["cr-3.11"],
+      "affectsProperties": [
+        {
+          "targetType": "ChipBoundary",
+          "property": "tamperProtection",
+          "expectedValue": "active",
+          "confidence": "heuristic"
+        }
+      ],
+      "verifications": ["V-CB-FI-001"]
+    },
+    {
+      "id": "M-CB-FI-002",
+      "strideCategory": "E",
+      "context": {
+        "platform": ["Embedded"]
+      },
+      "attackVectors": ["physical"],
+      "isCustom": false,
+      "affectsProperties": [],
+      "verifications": ["V-CB-FI-002"]
+    },
+    {
+      "id": "M-CB-MA-001",
+      "strideCategory": "I",
+      "context": {
+        "platform": ["Embedded"]
+      },
+      "attackVectors": ["local"],
+      "isCustom": false,
+      "affectsProperties": [],
+      "verifications": ["V-CB-MA-001"]
     }
   ]
 }

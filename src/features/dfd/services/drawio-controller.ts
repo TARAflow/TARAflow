@@ -6,6 +6,7 @@ import dfd1 from "../shapes/DFD_1.json";
 import dfd2 from "../shapes/DFD_2.json";
 import CORSCommunicator from "./cors-communicator";
 import LocalStorageModel from "./local-storage-model";
+import { isFromDrawio } from "./drawio-origin";
 import type { SelectionCallback } from "../interfaces/dfd-editor-interfaces";
 
 export default class DrawioController {
@@ -48,7 +49,7 @@ export default class DrawioController {
   };
 
   private handleIncomingEvents(message: MessageEvent) {
-    if (!message.origin.includes("diagrams.net")) return;
+    if (!isFromDrawio(message, this.drawio.getTarget())) return;
     if (
       !message.data ||
       (typeof message.data === "string" && message.data.length <= 0)

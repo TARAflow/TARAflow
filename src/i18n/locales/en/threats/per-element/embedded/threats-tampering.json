@@ -79,6 +79,66 @@
       "threat": "Unauthorized actuation — an attacker injects or alters actuation commands, driving the actuator to an unsafe state",
       "cause": "The command path lacks integrity protection and interlocks",
       "attack": "Attacker injects or modifies actuation commands to force an unintended state"
+    },
+    "T-017": {
+      "threat": "Acoustic or ultrasonic injection: out-of-band sound is demodulated by the front end's nonlinearity or drives a MEMS resonance, and the sensor reports a value that was never there",
+      "cause": "The analogue front end and the sensing element respond to energy outside the measurement band; immunity was tested only at the product-standard levels",
+      "attack": "Attacker emits amplitude-modulated ultrasound or sound at the sensing element's resonance (e.g. from a hidden speaker or a directional transducer), injecting a controlled signal into microphones, MEMS inertial or pressure sensors"
+    },
+    "T-018": {
+      "threat": "Light or laser injection: a projected or spoofed scene, or a modulated beam on the photodetector, makes the sensor report a false reading",
+      "cause": "The optical path accepts light from any direction or wavelength in the detector's range; no filtering, plausibility or diverse cross-check rejects the injected signal",
+      "attack": "Attacker aims a modulated laser or bright source at the photodetector or camera, or projects a fake scene, so the sensor measures the attacker's light instead of the real scene"
+    },
+    "T-019": {
+      "threat": "Electromagnetic interference injected into the sensor's front end or leads (a lead acts as an antenna) makes the reading follow the attacker's signal",
+      "cause": "Leads and input stage are susceptible beyond the product EMC levels (resonant lead lengths, missing filtering or shielding)",
+      "attack": "Attacker radiates or conducts an RF signal tuned to a lead resonance or the front end's demodulation, from a nearby transmitter or a coupling clamp, so the sensor output carries the injected waveform"
+    },
+    "T-020": {
+      "threat": "Magnetic field spoofing: an external field overrides the field a Hall, magnetometer or inductive sensor is meant to measure",
+      "cause": "The sensing element cannot tell its intended field from an external one; no shielding, plausibility or diverse cross-check",
+      "attack": "Attacker places a magnet or electromagnet near the sensor (e.g. on a meter, a position or speed sensor) so it reports a false position, speed or quantity"
+    },
+    "T-021": {
+      "threat": "Local manipulation of the measurand: heating or cooling, vibration or force at the sensing point changes what is measured, not the process",
+      "cause": "The measuring point is reachable and the reading is not cross-checked against a model or a second, independent measurement",
+      "attack": "Attacker heats or cools the sensing element, applies vibration or force at the mounting point, so the sensor faithfully reports a locally manipulated value"
+    },
+    "T-022": {
+      "threat": "Cross-sensitivity or poisoning of a chemical sensing element: another substance is reported as the measured one, or the element is degraded",
+      "cause": "The sensing element reacts to substances other than the measurand and its degradation is not detected",
+      "attack": "Attacker exposes the sensor to an interfering gas or substance, or to a poisoning agent, so it reports a false concentration or slowly loses its sensitivity"
+    },
+    "T-025": {
+      "threat": "Forced movement beyond the safe envelope: a manipulated command drives a motion actuator into crushing, impact or entanglement",
+      "cause": "Commands reach the motion actuator without integrity protection and no limit independent of the command channel stops an unsafe movement",
+      "attack": "Attacker who controls or spoofs the command path sends a movement command beyond the safe range, speed or force, or at the wrong moment"
+    },
+    "T-026": {
+      "threat": "Forced opening or closing of a flow actuator (valve, pump, damper) causes overpressure, leakage or loss of cooling",
+      "cause": "The flow actuator accepts commands without integrity protection and no independent limit (relief valve, pressure switch) holds the process safe",
+      "attack": "Attacker commands a valve shut against a running pump, opens a dump valve or stops a cooling pump, so pressure, level or temperature leave the safe range"
+    },
+    "T-027": {
+      "threat": "Unexpected energization or de-energization through a manipulated power-switching actuator (relay, contactor, breaker)",
+      "cause": "The switching command is not integrity-protected and no independent interlock prevents energizing an unsafe circuit",
+      "attack": "Attacker switches a contactor or breaker on while maintenance is under way, or off in a critical state, through the command path"
+    },
+    "T-028": {
+      "threat": "Overheating or overcooling: a manipulated command drives a thermal actuator (heater, cooler) beyond its limits",
+      "cause": "Heating or cooling power follows the command without an independent temperature limit",
+      "attack": "Attacker commands full heating or stops cooling, or falsifies the set point, so the temperature leaves the safe range (fire, material damage, loss of the process)"
+    },
+    "T-029": {
+      "threat": "Over- or under-dosing or contamination through a manipulated dispensing actuator (dosing pump, injector, sprayer)",
+      "cause": "Dose and timing follow the command without an independent limit or verification of the dispensed amount",
+      "attack": "Attacker changes the dose, rate or timing of a dosing pump or injector through the command path, so the product or patient receives too much, too little or the wrong substance"
+    },
+    "T-030": {
+      "threat": "Misleading indication: a frozen or falsified display, lamp or buzzer leads the operator to the wrong action",
+      "cause": "The indication path has no independent liveness check, so a stuck or falsified state looks like a valid one",
+      "attack": "Attacker freezes or falsifies what a display or signal lamp shows (e.g. 'safe' while it is not), so the operator does not react or reacts wrongly"
     }
   }
 }

@@ -78,35 +78,10 @@ function validateAssetGroupProperties(
       }
       break;
 
-    case "system":
-      // exposure — recorded with the asset; not evaluated (the flows' exposure level is)
-      if (!props?.exposure) {
-        note(ValidationMessages.ASSET_MISSING_EXPOSURE);
-      }
-      break;
-
-    case "infrastructure":
-      // physicalAccessControl — recorded with the asset; not evaluated (the physical boundary's is)
-      if (!props?.physicalAccessControl) {
-        note(ValidationMessages.ASSET_MISSING_PHYSICAL_ACCESS);
-      }
-      break;
-
     case "service":
-      // serviceType — recorded with the asset; no calculation reads it yet
-      if (!props?.serviceType) {
-        note(ValidationMessages.ASSET_MISSING_SERVICE_TYPE);
-      }
       // responsibility — context (third party, supply chain); not evaluated yet
       if (!props?.responsibility) {
         note(ValidationMessages.ASSET_MISSING_RESPONSIBILITY);
-      }
-      break;
-
-    case "human":
-      // role — recorded with the asset; not evaluated (the external entity's type is)
-      if (!props?.role) {
-        note(ValidationMessages.ASSET_MISSING_ROLE);
       }
       break;
 
@@ -117,9 +92,14 @@ function validateAssetGroupProperties(
       }
       break;
 
-    // function, physical: no mandatory fields — all optional by design
+    // function, physical: no mandatory fields — all optional by design.
+    // system, infrastructure, human: their fields are retired in 0.21
+    // (shared/models/retired-asset-fields.ts) — nothing to ask for.
     case "function":
     case "physical":
+    case "system":
+    case "infrastructure":
+    case "human":
       break;
   }
 }

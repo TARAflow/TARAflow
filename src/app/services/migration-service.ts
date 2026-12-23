@@ -32,6 +32,7 @@ import {
   migrate_11_to_12,
   migrate_12_to_13,
   migrate_13_to_14,
+  migrate_14_to_15,
 } from "./versions";
 import { normalizeThreatTables } from "../../features/threats/services/threat-table-normalize";
 import { dropRetiredAssetFields } from "./drop-retired-asset-fields";
@@ -305,6 +306,13 @@ export function applyMigrations(raw: any): {
     migrated = true;
   }
 
+  if ((data.schemaVersion ?? 0) < 15) {
+    const step = migrate_14_to_15(data);
+    data = step.data;
+    if (step.analysisChanged) changedBy.push(15);
+    migrated = true;
+  }
+
   // Add future version checks here:
   // if ((data.schemaVersion ?? 0) < 2) { data = migrate_1_to_2(data); migrated = true; }
 
@@ -429,9 +437,10 @@ export function parseAndRepair(raw: any): Project | null {
  * to decide whether to write back and show a UI notice.
  */
 export function parseAndRepairWithMetadata(input: any): MigrationResult | null {
-  // Step 0: retired fields (0.19: the asset protection need) — never analysis
-  // content, so a verification of the file as read stays valid: it is
-  // re-keyed to the state without them (drop-retired-asset-fields.ts).
+  // Step 0: retired fields (0.19: the asset protection need; 0.21: the last
+  // batch, values kept as note lines) — never analysis content, so a
+  // verification of the file as read stays valid: it is re-keyed to the
+  // state without them (drop-retired-asset-fields.ts).
   const raw = rekeyVerifications(input, dropRetiredAssetFields(input));
 
   // Hash of the analysis as read — before anything touches it (step 4).

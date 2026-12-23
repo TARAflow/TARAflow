@@ -473,3 +473,40 @@ describe("DiffService — threat catalogue stamp (catalogue divergence phase A)"
     expect(changes.find((p) => p.phase === "threats")).toBeUndefined();
   });
 });
+
+// 0.21 item 39 (manual test 0.20): the commit names records as the analyst
+// knows them, not by their internal id.
+describe("DiffService — records named as the analyst knows them", () => {
+  const uuid = "6f1c2a3b-4d5e-4f60-8a71-92b3c4d5e6f7";
+  const lineOf = (cur: Project, prev: Project) =>
+    generateCommitMessage({ round: "R", batchSize: 1, affectedPhases: [], author: "A", changes: svc.detectChanges(cur, prev) })
+      .split("\n")
+      .filter((l) => /^ {4}[+~-] /.test(l));
+
+  it("an asset with a display id: 'DA-007 Pump', its uuid nowhere; added, modified, deleted", () => {
+    const a = anAsset({ id: uuid, displayId: "DA-007", name: "Pump" });
+    expect(lineOf(project({ assets: { assets: [a] } }), project({ assets: { assets: [] } }))).toEqual(["    + DA-007 Pump"]);
+    expect(lineOf(project({ assets: { assets: [{ ...a, name: "Pump 2" }] } }), project({ assets: { assets: [a] } }))).toEqual(["    ~ DA-007 Pump 2"]);
+    expect(lineOf(project({ assets: { assets: [] } }), project({ assets: { assets: [a] } }))).toEqual(["    - DA-007 Pump"]);
+  });
+
+  it("an asset from before display ids keeps its id in front", () => {
+    expect(lineOf(project({ assets: { assets: [anAsset()] } }), project({ assets: { assets: [] } }))).toEqual(["    + DA-001: Meassure Data"]);
+  });
+
+  it("an asset link: its endpoints' display ids, the relation's id nowhere", () => {
+    const a = anAsset({ id: "a1", displayId: "DA-001", name: "Data" });
+    const b = anAsset({ id: "b1", displayId: "FU-001", name: "Function" });
+    const rel = { id: uuid, sourceAssetId: "a1", targetAssetId: "b1", relationType: "required_by" };
+    const lines = lineOf(project({ assets: { assets: [a, b], relations: [rel] } }), project({ assets: { assets: [a, b], relations: [] } }));
+    expect(lines).toEqual(["    + DA-001 required_by FU-001"]);
+  });
+
+  it("a goal (compared by id): 'CSG-01 …' alone — added, modified, deleted", () => {
+    const goal = { id: "csg-hl-01", displayId: "CSG-01", statement: "Protect the lamp request" };
+    const withGoals = (goals: object[]) => project({ cybersecurityConcept: { goals, claims: [], verifications: [] } });
+    expect(lineOf(withGoals([goal]), withGoals([]))).toEqual(["    + CSG-01 Protect the lamp request"]);
+    expect(lineOf(withGoals([{ ...goal, statement: "Changed" }]), withGoals([goal]))).toEqual(["    ~ CSG-01 Changed"]);
+    expect(lineOf(withGoals([]), withGoals([goal]))).toEqual(["    - CSG-01 Protect the lamp request"]);
+  });
+});

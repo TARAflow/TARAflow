@@ -659,7 +659,7 @@ export const InteractionThreatTable = React.memo<InteractionThreatTableProps>(
           groups[df.dataFlowId] = {
             dataFlowId: df.dataFlowId,
             connectionId: df.connectionId,
-            displayId: df.displayId,
+            // dataFlowId is the flow's display id (DataFlowReference has no displayId)
             dataFlowName: df.dataFlowName,
             sourceName: df.sourceName,
             targetName: df.targetName,

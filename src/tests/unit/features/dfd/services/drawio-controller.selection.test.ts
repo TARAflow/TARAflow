@@ -6,6 +6,8 @@ import DrawioController from "features/dfd/services/drawio-controller";
 import type CORSCommunicator from "features/dfd/services/cors-communicator";
 import type LocalStorageModel from "features/dfd/services/local-storage-model";
 
+const frame = { contentWindow: {} } as HTMLIFrameElement;
+
 function controllerWithInbox() {
   let deliver: (message: MessageEvent) => void = () => {};
   const comm = {
@@ -13,10 +15,11 @@ function controllerWithInbox() {
       deliver = handler;
     },
     send: vi.fn(),
+    getTarget: () => frame,
   } as unknown as CORSCommunicator;
   const controller = new DrawioController(comm, {} as LocalStorageModel, "p");
   const send = (data: object) =>
-    deliver({ origin: "https://embed.diagrams.net", data: JSON.stringify(data) } as MessageEvent);
+    deliver({ origin: "https://embed.diagrams.net", source: frame.contentWindow, data: JSON.stringify(data) } as MessageEvent);
   return { controller, send };
 }
 

@@ -3,6 +3,10 @@ import {
   inferProviderFromUrl,
   readGitDerivedInfo,
   deriveAuditConfigFromGit,
+  isSshRemote,
+  signingFormatOf,
+  signingFromGit,
+  gitSigningKeyFor,
   type GitConfigReader,
 } from "audit/services/derive-audit-config";
 import {
@@ -125,5 +129,79 @@ describe("deriveAuditConfigFromGit (non-destructive)", () => {
     });
     expect(out.signing?.sshSigningKeyPath).toBe("/mine.pub");
     expect(out.signing?.format).toBe("ssh"); // untouchedSigning=false → format kept
+  });
+});
+
+// 0.21 item 38 (manual test 0.19): the key git signs with is shown in its
+// field — also when the project's format differs from git's.
+describe("signing from the git config", () => {
+  it("signingFormatOf: gpg.format decides; unset = OpenPGP unless the key is plainly an SSH key", () => {
+    expect(signingFormatOf("ssh", "ABCD")).toBe("ssh");
+    expect(signingFormatOf("openpgp", "/k.pub")).toBe("gpg");
+    expect(signingFormatOf("x509", "ABCD")).toBe("gpg");
+    expect(signingFormatOf(null, "ABCD1234")).toBe("gpg");
+    for (const key of ["/keys/.ssh/k.pub", "~/.ssh/k", "C:\\keys\\k", "k.pub", "key::ssh-ed25519 AAAA", "ssh-ed25519 AAAA x", "ecdsa-sha2-nistp256 AAAA", "sk-ssh-ed25519@openssh.com AAAA"]) {
+      expect(signingFormatOf(undefined, key)).toBe("ssh");
+    }
+    expect(signingFormatOf(null, null)).toBeUndefined();
+  });
+
+  it("readGitDerivedInfo: a GPG key id without gpg.format is a GPG key, not an SSH path", async () => {
+    const info = await readGitDerivedInfo(fakeGit({ "config user.signingkey": "ABCD1234" }));
+    expect(info.signing).toEqual({ format: "gpg", keyId: "ABCD1234" });
+  });
+
+  it("without any key: git's format and key, also with signing on (the project said SSH, git signs with GPG)", () => {
+    expect(signingFromGit({ enabled: true, format: "ssh" }, { format: "gpg", keyId: "ABCD" })).toEqual({ enabled: true, format: "gpg", keyId: "ABCD" });
+    expect(signingFromGit({ enabled: true, format: "gpg" }, { format: "ssh", sshSigningKeyPath: "/k.pub" })).toEqual({ enabled: true, format: "ssh", sshSigningKeyPath: "/k.pub" });
+    // never enables signing
+    expect(signingFromGit({ enabled: false, format: "ssh" }, { format: "gpg", enabled: true, keyId: "ABCD" }).enabled).toBe(false);
+  });
+
+  it("a key of either format keeps the project's format; an empty field of git's format is filled", () => {
+    expect(signingFromGit({ enabled: true, format: "ssh", keyId: "OLD" }, { format: "gpg", keyId: "ABCD" })).toEqual({ enabled: true, format: "ssh", keyId: "OLD" });
+    expect(signingFromGit({ enabled: true, format: "ssh", keyId: "OLD" }, { format: "ssh", sshSigningKeyPath: "/k.pub" })).toEqual({
+      enabled: true,
+      format: "ssh",
+      keyId: "OLD",
+      sshSigningKeyPath: "/k.pub",
+    });
+    expect(signingFromGit({ enabled: true, format: "ssh", sshSigningKeyPath: "/mine" }, { format: "gpg", keyId: "ABCD" })).toEqual({
+      enabled: true,
+      format: "ssh",
+      sshSigningKeyPath: "/mine",
+      keyId: "ABCD",
+    });
+    const same = { enabled: true, format: "ssh" as const };
+    expect(signingFromGit(same, undefined)).toEqual(same);
+  });
+
+  it("gitSigningKeyFor: the key of that format", () => {
+    expect(gitSigningKeyFor({ sshSigningKeyPath: "/k", keyId: "A" }, "ssh")).toBe("/k");
+    expect(gitSigningKeyFor({ sshSigningKeyPath: "/k", keyId: "A" }, "gpg")).toBe("A");
+    expect(gitSigningKeyFor(undefined, "ssh")).toBeUndefined();
+  });
+});
+
+// Manual test 0.21, C7: a file without an audit block (restored by "Discard
+// changes") came back on PAT although the remote is SSH.
+describe("auth method from the remote", () => {
+  it("recognises SSH remotes", () => {
+    expect(isSshRemote("git@github.com:x/y.git")).toBe(true);
+    expect(isSshRemote("ssh://git@host:22/x/y.git")).toBe(true);
+    expect(isSshRemote("git@ssh.dev.azure.com:v3/org/p/r")).toBe(true);
+    expect(isSshRemote("https://github.com/x/y.git")).toBe(false);
+    expect(isSshRemote("https://user@host/x.git")).toBe(false);
+    expect(isSshRemote(undefined)).toBe(false);
+  });
+
+  it("an SSH remote sets SSH while the method is the default; a set method or PAT account stays", () => {
+    expect(deriveAuditConfigFromGit(base(), { remoteUrl: "git@github.com:x/y.git" }).auth.method).toBe("ssh");
+    expect(deriveAuditConfigFromGit(base(), { remoteUrl: "https://github.com/x/y.git" }).auth.method).toBe("pat");
+    const withAccount = { ...base(), auth: { method: "pat" as const, patAccount: "me" } };
+    expect(deriveAuditConfigFromGit(withAccount, { remoteUrl: "git@github.com:x/y.git" }).auth.method).toBe("pat");
+    // the project's own SSH remote counts too, not only git's
+    const ownRemote = { ...base(), remoteUrl: "git@github.com:x/y.git" };
+    expect(deriveAuditConfigFromGit(ownRemote, {}).auth.method).toBe("ssh");
   });
 });

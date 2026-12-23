@@ -28,7 +28,11 @@
 
 import {
   compareDisplayIds,
+  hazardRelationAssetId,
+  hazardRelationHazardId,
   isContributesTo,
+  isEndangers,
+  isMitigates,
   normalizeLegacySafetyImpact,
   worstEndangersSeverity,
   type AssetGroup,
@@ -105,9 +109,8 @@ export function buildAssetGraph(
       // FR-V11b: hazard edges link an asset of a visible layer and a hazard.
       if (hazardsOn) {
         for (const r of hazardRelations) {
-          const contributes = isContributesTo(r);
-          const asset = assetsById.get(contributes ? r.from : r.to);
-          const hz = HAZARD_PREFIX + (contributes ? r.to : r.from);
+          const asset = assetsById.get(hazardRelationAssetId(r));
+          const hz = HAZARD_PREFIX + hazardRelationHazardId(r);
           if (!asset || !hazardIds.has(hz) || !inVisibleLayer(asset)) continue;
           (neighbours.get(asset.id) ?? neighbours.set(asset.id, []).get(asset.id)!).push(hz);
           (neighbours.get(hz) ?? neighbours.set(hz, []).get(hz)!).push(asset.id);
@@ -200,12 +203,13 @@ export function buildAssetGraph(
       const distance = shown.get(nodeId);
       let linked = false;
       for (const r of hazardRelations) {
+        if (hazardRelationHazardId(r) !== item.id) continue;
         const contributes = isContributesTo(r);
-        if ((contributes ? r.to : r.from) !== item.id) continue;
-        const assetId = contributes ? r.from : r.to;
+        const assetId = hazardRelationAssetId(r);
         const asset = assetsById.get(assetId);
         if (!asset) continue; // dangling: nothing is invented
-        linked = true;
+        // "linked" = a cause or a protection target (FR-V11e); a barrier alone is neither
+        if (!isMitigates(r)) linked = true;
         if (!shown.has(assetId)) {
           if (visibleLayers.has(asset.assetGroup)) continue;
           const perLayer = stubCounts.get(nodeId) ?? stubCounts.set(nodeId, new Map()).get(nodeId)!;
@@ -221,7 +225,18 @@ export function buildAssetGraph(
             relationType: "contributes_to",
             relevance: r.relevance,
           });
-        } else {
+        } else if (isMitigates(r)) {
+          // the barrier (barrier design step 2): its own id — the same asset
+          // may also cause the hazard (M6 warns, the graph shows both)
+          pushEdge({
+            id: `${assetId}-|${nodeId}`,
+            kind: "mitigates",
+            source: assetId,
+            target: nodeId,
+            relationType: "mitigates",
+            ...(r.role ? { role: r.role } : {}),
+          });
+        } else if (isEndangers(r)) {
           const severity =
             r.impact.target === "human"
               ? normalizeLegacySafetyImpact(r.impact.severity) ?? r.impact.severity
@@ -241,7 +256,9 @@ export function buildAssetGraph(
         kind: "hazard",
         id: nodeId,
         hazardId: item.id,
-        displayId: item.externalRef?.trim() || item.label,
+        // as the Hazard table: the external reference, else the id (H-01) — the
+        // label is the name below the diamond, not twice (manual test 0.21 C3)
+        displayId: item.externalRef?.trim() || item.id,
         name: item.label,
         severity: normalizeLegacySafetyImpact(worst.severity) ?? worst.severity,
         severityRank: worst.rank,

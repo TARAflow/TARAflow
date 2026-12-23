@@ -7,6 +7,7 @@ import {
   hashInputs,
   readBuildInfo,
 } from "./scripts/electron-build-hash.mjs";
+import { contentSecurityPolicy } from "./scripts/content-security-policy.mjs";
 
 /**
  * Dev check (src/app/dev/electron-build-notice.tsx): the hash of the sources
@@ -50,8 +51,26 @@ function electronSourceHash(): Plugin {
   };
 }
 
+/**
+ * The Content Security Policy as the first element of <head>
+ * (scripts/content-security-policy.mjs): the packaged app's without eval or
+ * inline scripts, the dev server's with the Vite client.
+ */
+export function contentSecurityPolicyMeta(): Plugin {
+  let policy = contentSecurityPolicy("build");
+  return {
+    name: "taraflow-content-security-policy",
+    configResolved(config) {
+      policy = contentSecurityPolicy(config.command, config.server.port ?? 5173);
+    },
+    transformIndexHtml: () => [
+      { tag: "meta", attrs: { "http-equiv": "Content-Security-Policy", content: policy }, injectTo: "head-prepend" },
+    ],
+  };
+}
+
 export default defineConfig({
-  plugins: [react(), electronSourceHash()],
+  plugins: [react(), electronSourceHash(), contentSecurityPolicyMeta()],
   base: "./", // for Electron - relative path
   resolve: {
     alias: {

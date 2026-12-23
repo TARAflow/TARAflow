@@ -109,6 +109,23 @@ describe("detectGenerationDrift", () => {
     expect(hasDrift(d)).toBe(false);
   });
 
+  it("same key, another template → changed, not obsolete or added (manual test 0.21, B2)", () => {
+    // e.g. a sensor's stimulus domain changed: still one T threat on the
+    // element, but from another template — before, no banner said so.
+    const stored = generated(["I", "C"]);
+    const t = stored[0].threats.find((x) => x.strideCategory === "T")!;
+    const older = stored.map((tb) => ({
+      ...tb,
+      threats: tb.threats.map((x) => (x.id === t.id ? { ...x, templateId: "T-OLD" } : x)),
+    }));
+    const d = drift(["I", "C"], older);
+    expect(d.obsolete).toEqual([]);
+    expect(d.addedCount).toBe(0);
+    expect(d.changed).toEqual([{ threatId: t.id, displayId: t.displayId ?? t.id, reasons: ["template"] }]);
+    expect(hasDrift(d)).toBe(true);
+    expect(driftCount(d)).toBe(1);
+  });
+
   it("goal removed → the now-unproduced threat is obsolete, with its identity", () => {
     const stored = generated(["I", "C"]);
     const d = drift(["I"], stored);

@@ -42,8 +42,8 @@ describe("shouldEliminateThreat — Interface / PhysicalInterface", () => {
 });
 
 describe("shouldEliminateThreat — ChipBoundary / DataFlow", () => {
-  it("certified sideChannelProtection eliminates I only", () => {
-    expect(eliminated("ChipBoundary", { sideChannelProtection: "certified" })).toEqual(["I"]);
+  it("certified sideChannelProtection eliminates nothing (0.21, ChipBoundary F-2: the countermeasures are marked implemented instead)", () => {
+    expect(eliminated("ChipBoundary", { sideChannelProtection: "certified" })).toEqual([]);
   });
 
   it("buried DataFlow eliminates T only", () => {

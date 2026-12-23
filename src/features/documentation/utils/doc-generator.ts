@@ -108,6 +108,11 @@ export function validateProjectForDoc(project: DocProjectData): {
     warnings.push("DFD has no element descriptions");
   }
 
+  // 0.21 item 41 (0.20 manual test): a DFD without an image in the file —
+  // the report shows no diagram; say why and how it gets one.
+  const missingImage = dfdImageMissing(project.dfd);
+  if (missingImage) warnings.push(missingImage);
+
   // Check assets
   const assetCount = project.assets?.assets?.length ?? 0;
   if (assetCount === 0) {
@@ -149,6 +154,25 @@ export function validateProjectForDoc(project: DocProjectData): {
     errors,
     warnings,
   };
+}
+
+/**
+ * Why the report shows no DFD figure, or `null`: the diagram has elements but
+ * the file holds no image of it (a classic DFD's thumbnail, the pages of a
+ * leveled DFD). The image is a rendering of the editor — it is made when the
+ * DFD tab is shown (0.21 item 41) and after every save of the diagram.
+ */
+export function dfdImageMissing(dfd: DocProjectData["dfd"]): string | null {
+  if (!dfd || (dfd.elements?.length ?? 0) === 0) return null;
+  const hint = "Open the DFD tab once (desktop app): the image is rendered there and saved.";
+  const pages = dfd.pages ?? [];
+  if (pages.length > 1) {
+    const without = pages.filter((p) => !p.thumbnail).map((p) => p.name || p.pageId);
+    if (without.length === 0) return null;
+    return `DFD pages without an image in the file (${without.join(", ")}) — the report shows no diagram for them. ${hint}`;
+  }
+  if (dfd.thumbnail) return null;
+  return `The DFD has no image in the file — the report shows no diagram. ${hint}`;
 }
 
 // ==================== UTILITY FUNCTIONS ====================

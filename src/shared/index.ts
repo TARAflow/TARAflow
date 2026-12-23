@@ -95,6 +95,7 @@ export {
 // Threat
 export type {
   ThreatRelevanceRef,
+  DismissedMarker,
   MitigationDraftRef,
   ThreatReference,
   ThreatGoalLink,
@@ -320,8 +321,13 @@ export {
   DEFAULT_HAZARD_COMBINATION_TYPE,
   isContributesTo,
   isEndangers,
+  isMitigates,
+  HAZARD_BARRIER_GROUPS,
+  hazardRelationAssetId,
+  hazardRelationHazardId,
   type ContributesToRelation,
   type EndangersRelation,
+  type MitigatesRelation,
   type HazardCategory,
   type HazardCombinationType,
   type HazardItem,
@@ -346,6 +352,7 @@ export {
 
 // ==================== UI COMPONENTS ====================
 export { Button } from "./components/button";
+export { AssetTooltipContent } from "./components/asset-tooltip-content";
 export { Toast, ToastContainer } from "./components/toast";
 export { Badge } from "./components/badge";
 export { GenericAccordion } from "./components/generic-accordion";

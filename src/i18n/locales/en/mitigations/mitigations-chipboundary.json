@@ -34,5 +34,14 @@
   },
   "M-CB-SCA-004": {
     "mitigation": "Apply potting compound or conformal coating to security-critical PCB areas — prevent physical probing of bus traces between security elements"
+  },
+  "M-CB-FI-001": {
+    "mitigation": "Detect fault injection in hardware — voltage, clock and temperature glitch detectors, brown-out detection, light / EM sensors on the die; reset or erase the keys on detection"
+  },
+  "M-CB-FI-002": {
+    "mitigation": "Harden security-critical firmware decisions against instruction skips — redundant and complementary checks, non-trivial constants for boolean results, control-flow counters, random delays, fail to a secure state"
+  },
+  "M-CB-MA-001": {
+    "mitigation": "Separate secrets from untrusted code on the application processor — key operations in a TEE, secure enclave or dedicated core; microcode and kernel mitigations against speculative execution and cache timing kept current; no simultaneous multithreading across security domains"
   }
 }

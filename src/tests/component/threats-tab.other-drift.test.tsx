@@ -17,7 +17,7 @@ vi.mock("react-i18next", () => ({
   }),
 }));
 
-const detect = vi.fn((..._args: unknown[]) => ({ obsolete: [], addedCount: 0 }));
+const detect = vi.fn((..._args: unknown[]) => ({ obsolete: [], addedCount: 0, changed: [] }));
 vi.mock("features/threats/services/threat-generation-drift", async (orig) => ({
   ...(await orig<object>()),
   detectGenerationDrift: (...args: unknown[]) => detect(...args),

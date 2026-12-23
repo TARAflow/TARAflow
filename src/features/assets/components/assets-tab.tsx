@@ -35,7 +35,7 @@ import { calculateOverallImpact, refreshOverallImpacts } from "../services/asset
 import { createDefaultAssetData } from "../services/asset-factory";
 import { assetService } from "../services/asset-service";
 import { AssetsToolbar } from "./asset-toolbar";
-import { AssetTable, AssetTableToolbar, type AssetTableView } from "./asset-table";
+import { ASSET_GROUPINGS, AssetTable, AssetTableToolbar, type AssetGrouping, type AssetTableView } from "./asset-table";
 import { AssetGroupSections } from "./asset-group-sections";
 import { impactScaleFor } from "../models/asset-impact-types";
 import {
@@ -125,15 +125,37 @@ interface AssetTabView {
 }
 
 const DEFAULT_VIEW: AssetTabView = {
-  table: { factorsVisible: false, reviewOnly: false },
+  // grouping: by diagram until the analyst switches (G1, G6 — never in the file)
+  table: { factorsVisible: false, reviewOnly: false, grouping: "diagram" },
   filter: NO_ASSET_FILTER,
 };
 
 const viewMemory = new Map<string, AssetTabView>();
 
+/**
+ * G6 (user 2026-12-08): the grouping is remembered per viewer — in the
+ * browser storage, for every project, never in the file. The rest of the view
+ * stays per project and session.
+ */
+export const ASSET_GROUPING_STORAGE_KEY = "assets-tab-grouping";
+
+function storedGrouping(): AssetGrouping {
+  try {
+    const v = localStorage.getItem(ASSET_GROUPING_STORAGE_KEY);
+    return ASSET_GROUPINGS.includes(v as AssetGrouping) ? (v as AssetGrouping) : "diagram";
+  } catch {
+    return "diagram";
+  }
+}
+
 /** Test hook: forget the remembered views. */
 export function resetAssetTabViewMemory(): void {
   viewMemory.clear();
+  try {
+    localStorage.removeItem(ASSET_GROUPING_STORAGE_KEY);
+  } catch {
+    // no storage
+  }
 }
 
 // ==================== COMPONENT ====================
@@ -738,10 +760,24 @@ export const AssetsTab: React.FC<AssetTabProps> = ({
   const needsReview = useMemo(() => assetIdsNeedingReview(findings), [findings]);
 
   // One toolbar above the table — above all group tables with a leveled DFD (6c).
-  const [tabView, setTabView] = useState<AssetTabView>(() => viewMemory.get(project.id) ?? DEFAULT_VIEW);
+  const [tabView, setTabView] = useState<AssetTabView>(
+    () =>
+      viewMemory.get(project.id) ?? {
+        ...DEFAULT_VIEW,
+        table: { ...DEFAULT_VIEW.table, grouping: storedGrouping() },
+      },
+  );
   useEffect(() => {
     viewMemory.set(project.id, tabView);
   }, [project.id, tabView]);
+  const grouping = tabView.table.grouping ?? "diagram";
+  useEffect(() => {
+    try {
+      localStorage.setItem(ASSET_GROUPING_STORAGE_KEY, grouping);
+    } catch {
+      // storage unavailable: the choice holds for this session only
+    }
+  }, [grouping]);
   const tableView = tabView.table;
   const assetFilter = tabView.filter;
   const setTableView = useCallback((table: AssetTableView) => setTabView((v) => ({ ...v, table })), []);
@@ -974,7 +1010,10 @@ export const AssetsTab: React.FC<AssetTabProps> = ({
               groups={project.dfdTableGroups}
               assets={shownAssets}
               highlightRequest={tableHighlightRequest}
-              renderTable={(groupAssets, groupKey) => (
+              grouping={tableView.grouping}
+              allAssets={assetData.assets}
+              relations={assetData.relations}
+              renderTable={(groupAssets, groupKey, layout) => (
                 <AssetTable
                   assets={groupAssets}
                   configuration={assetData.configuration}
@@ -988,6 +1027,7 @@ export const AssetsTab: React.FC<AssetTabProps> = ({
                   highlightRequest={tableHighlightRequest}
                   autoHeight={groupKey !== ""}
                   view={tableView}
+                  rowLayout={layout}
                 />
               )}
             />

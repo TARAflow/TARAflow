@@ -40,7 +40,11 @@
       "signerManifestEmpty": "Signieren ist eingeschaltet, aber das Signer-Manifest ist leer. Zuerst dich selbst als Signer eintragen (Config → Signers).",
       "signerNotAuthorized": "Deine Autor-E-Mail ({{email}}) ist im committeten Signer-Manifest nicht berechtigt. Schlüssel unter dieser E-Mail eintragen (Config → Signers) und das Manifest committen.",
       "commit": "Commit",
-      "committing": "Wird committet…"
+      "committing": "Wird committet…",
+      "customBranchRequired": "Ein benutzerdefinierter Branch-Name ist erforderlich",
+      "invalidBranchName": "Ungültiger Branch-Name. Verwenden Sie nur alphanumerische Zeichen, Bindestriche und Schrägstriche.",
+      "customRound": "(benutzerdefiniert)",
+      "reviewerPlaceholder": "Name des Reviewers eingeben"
     },
     "config": {
       "verificationMaxAgeDays": "Verifikation gilt als veraltet nach (Tagen)",
@@ -90,12 +94,21 @@
       "gpgPrivateKeyHelp": "Füge deinen gepanzerten privaten Schlüssel ein. Leer lassen, um den bestehenden Schlüssel zu behalten oder einen neuen zu erzeugen.",
       "generateGPGKey": "GPG-Schlüssel erzeugen (Demnächst)",
       "signFormat": "Signaturformat",
+      "signingKeyFromGit": "Aus der Git-Konfiguration des Repositorys (user.signingkey) — Git signiert damit.",
       "sshSigningKey": "Pfad zum SSH-Signierschlüssel",
       "browse": "Durchsuchen…",
       "defaultRoundsHelp": "In deiner Sprache angezeigt; immer auf Englisch committet, damit die Trail sprachunabhängig bleibt.",
       "committedAs": "committet als \"{{label}}\"",
       "customRoundsHelp": "Ein Label in der Formulierung deiner Wahl. Es wird genau so angezeigt und committet, wie eingegeben — nie übersetzt.",
       "customRoundPlaceholder": "Rundenname",
+      "authorRequired": "Name und E-Mail des Autors sind erforderlich",
+      "pickSigningKeyTitle": "SSH-Signierschlüssel auswählen",
+      "pickAuthKeyTitle": "SSH-Schlüssel auswählen",
+      "pickSignerPubkeyTitle": "Öffentlichen Schlüssel des Signierers auswählen (.pub)",
+      "pickButton": "Auswählen",
+      "filterSshPublicKeys": "Öffentliche SSH-Schlüssel",
+      "filterAllFiles": "Alle Dateien",
+      "recommended": "(empfohlen)",
       "signing": {
         "section": "Commit-Signierung",
         "help": "Audit-Commits kryptografisch signieren, damit ihre Echtheit verifiziert werden kann.",
@@ -120,7 +133,8 @@
         "maintainerAdd": "Maintainer-Rolle vergeben (darf das Manifest ändern)",
         "maintainerFirst": "Maintainer (für den ersten Signer erforderlich)",
         "noMaintainer": "Dieses Manifest hat keinen Maintainer — niemand kann es ändern. Befördere einen Signer zum Maintainer.",
-        "fixMaintainer": "Mich zum Maintainer machen"
+        "fixMaintainer": "Mich zum Maintainer machen",
+        "remove": "Signierer entfernen"
       }
     },
     "diff": {
@@ -149,12 +163,31 @@
     "warnings": {
       "notConfigured": "Git-Konfiguration unvollständig. Bitte Git-Einstellungen vor dem Commit konfigurieren."
     },
+    "errors": {
+      "gitInitFailed": "Git konnte nicht initialisiert werden. Stellen Sie sicher, dass Git installiert ist.",
+      "gitInitFailedRepo": "Git konnte nicht initialisiert werden. Stellen Sie sicher, dass Git installiert und das Audit-Repo ausgewählt ist.",
+      "gitRepoInitFailed": "Git-Repository konnte nicht initialisiert werden",
+      "detectChangesFailed": "Änderungen konnten nicht erkannt werden",
+      "cannotCommit": "Commit nicht möglich: Konfiguration unvollständig oder keine Änderungen erkannt",
+      "repoNotBound": "Kein Audit-Repo verbunden",
+      "saveConfigFailed": "Konfiguration konnte nicht gespeichert werden",
+      "stageFailed": "Änderungen konnten nicht gestaged werden",
+      "createBranchFailed": "Branch konnte nicht erstellt werden",
+      "checkoutBranchFailed": "Branch konnte nicht ausgecheckt werden",
+      "commitFailed": "Commit fehlgeschlagen",
+      "pushFailedAfterCommit": "Commit erfolgreich, aber Push fehlgeschlagen: {{error}}",
+      "verifyUnavailable": "Kein Audit-Repo oder Anker zum Verifizieren vorhanden.",
+      "verifyFailed": "Verifikation konnte nicht ausgeführt werden.",
+      "readSignerManifestFailed": "Signer-Manifest konnte nicht gelesen werden"
+    },
     "toolbar": {
       "configure": "Git-Konfiguration",
       "refresh": "Änderungen aktualisieren",
       "showDetail": "Details anzeigen",
       "commit": "Commit",
-      "hideDetail": "Details ausblenden"
+      "hideDetail": "Details ausblenden",
+      "discard": "Änderungen verwerfen",
+      "branchTooltip": "Aktueller Git-Branch — Commits aus diesem Tab landen auf diesem Branch"
     },
     "status": {
       "notConfigured": "Nicht konfiguriert",
@@ -183,7 +216,7 @@
       "noAnchor": "Noch kein Audit-Anker — zuerst ein Signer-Manifest anlegen (Reiter „Signers“).",
       "run": "Audit-Trail verifizieren",
       "running": "Verifiziere…",
-      "strict": "Streng (Warnungen als Fehler behandeln)",
+      "strict": "Streng (Warnungen als Fehler, Quittungen ignoriert)",
       "ref": "Ref",
       "anchor": "Anker",
       "engineError": "Verifikation konnte nicht ausgeführt werden",
@@ -203,9 +236,27 @@
       "notRun": "Noch nicht geprüft.",
       "passTitle": "Trail verifiziert",
       "passBody": "Jede Änderung ist signiert und in Reihenfolge.",
+      "passBodyAcknowledged_one": "Alle offenen Prüfungen bestanden — {{count}} quittierter Befund unten.",
+      "passBodyAcknowledged_other": "Alle offenen Prüfungen bestanden — {{count}} quittierte Befunde unten.",
+      "acknowledge": {
+        "action": "Quittieren…",
+        "title": "Befund quittieren",
+        "files": "{{count}} Dateien",
+        "explain": "Der Eintrag kommt in .tara/audit-acknowledged.json, mit einem signierten audit:-Commit. Der Befund lässt die Prüfung danach nicht mehr scheitern (ausser mit «Streng»); ein neuer Befund derselben Art ist nicht abgedeckt.",
+        "rationale": "Begründung",
+        "as": "Erfasst als {{as}}",
+        "cancel": "Abbrechen",
+        "confirm": "Quittieren und committen"
+      },
+      "acknowledged": {
+        "title": "Quittiert ({{count}})",
+        "hint": "Quittiert in .tara/audit-acknowledged.json — sie lassen die Prüfung nicht scheitern (ausser mit «Streng»).",
+        "strict": "Streng: quittierte Befunde zählen mit ihrem Schweregrad.",
+        "countsStrict": "quittiert — zählt mit «Streng»",
+        "by": "{{by}}, {{at}}: {{rationale}}"
+      },
       "failTitle": "Probleme gefunden",
       "failBody": "Einige Prüfungen sind fehlgeschlagen — siehe Details unten.",
-      "details": "Details",
       "finding": {
         "ANCHOR_NOT_FOUND": {
           "title": "Kein Signer-Manifest in der History",
@@ -315,6 +366,22 @@
           "title": "Eine Runden-Nummer wurde übersprungen",
           "hint": "Informativ — meist harmlos."
         },
+        "ACK_INVALID": {
+          "title": "Eine Quittung ist fehlerhaft",
+          "hint": "Ein Eintrag in .tara/audit-acknowledged.json hat keinen Regelcode, Commit, Begründung, Wer oder Wann, oder nennt eine unbekannte Regel — er wurde ignoriert. In einem signierten audit:-Commit korrigieren."
+        },
+        "ACK_NOT_ALLOWED": {
+          "title": "Dieser Befund kann nicht quittiert werden",
+          "hint": "Eine gebrochene Vertrauenskette, ein veränderter Komponenten-Snapshot oder eine ungültige Signatur ist zu beheben, nicht zu quittieren. Den Eintrag entfernen."
+        },
+        "ACK_UNTRUSTED": {
+          "title": "Die Quittungen sind nicht vertrauenswürdig",
+          "hint": "Die Datei .tara/audit-acknowledged.json wurde ausserhalb eines signierten, autorisierten audit:-Commits geändert (oder stammt von vor dem Audit-Start). Keine Quittung gilt, bis sie wieder aus dem Audit-Tab committet wird."
+        },
+        "ACK_UNUSED": {
+          "title": "Eine Quittung passt zu keinem Befund",
+          "hint": "Der quittierte Befund tritt nicht mehr auf (oder nennt einen anderen Commit). Den Eintrag aus .tara/audit-acknowledged.json entfernen."
+        },
         "ENGINE_ERROR": {
           "title": "Eine Prüfung konnte nicht abgeschlossen werden",
           "hint": "Eine Prüfung konnte nicht laufen; die technische Meldung hat Details. Der Rest des Ergebnisses ist weiterhin gültig."
@@ -358,6 +425,13 @@
       "refinement": "Verfeinerung",
       "final": "Finale Entscheidung",
       "verification": "Verifikation"
+    },
+    "discard": {
+      "title": "Änderungen verwerfen?",
+      "intro": "{{file}} wird auf den letzten Commit zurückgesetzt und das Projekt neu geladen. Diese Änderungen gehen verloren:",
+      "warning": "Noch nicht gespeicherte Änderungen gehen ebenfalls verloren. Das lässt sich nicht rückgängig machen — git bewahrt keine Kopie nicht committeter Änderungen auf.",
+      "cancel": "Abbrechen",
+      "confirm": "Verwerfen und neu laden"
     }
   }
 }

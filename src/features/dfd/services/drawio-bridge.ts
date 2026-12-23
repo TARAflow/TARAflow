@@ -20,6 +20,7 @@ import type {
   PageRename,
 } from "./leveled/child-pages";
 import type { ContextCopySpec } from "./leveled/context-copies";
+import { isFromDrawio } from "./drawio-origin";
 
 /** Result of a page thumbnail export (leveled DFD 5i). */
 export interface PageSvgExport {
@@ -263,7 +264,7 @@ export class DrawioBridge implements IDrawioBridge {
         Promise.resolve({ scrollLeft: 0, scrollTop: 0 });
 
       const handler = async (e: MessageEvent) => {
-        if (!e.origin.includes("diagrams.net")) return;
+        if (!isFromDrawio(e, this.iframe)) return;
         try {
           const msg = JSON.parse(e.data);
           if (msg.event === "export" && typeof msg.xml === "string") {

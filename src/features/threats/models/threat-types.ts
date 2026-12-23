@@ -8,6 +8,9 @@ import type {
   AssetDataReference,
   CIANAAALevel,
   DFDReference,
+  DismissedMarker,
+  LinkedDFDElement,
+  DataFlowReference,
   MitigationPropertyRole,
   PhaseStatusMap,
   ProjectTags,
@@ -134,6 +137,13 @@ export interface MitigationDraft {
    * @example "certificate"
    */
   implementedByValue?: string;
+  /**
+   * Marked not applicable on this threat by the analyst, with the reason
+   * (dismissal design D-M1). Catalogue entries only (canDismiss), never set
+   * by the generator; carried over a regeneration by catalogue id like the
+   * notes (mergeProposedMitigations). Absent = not dismissed.
+   */
+  dismissed?: DismissedMarker;
 }
 
 // ==================== VERIFICATION DRAFT ====================
@@ -146,6 +156,8 @@ export interface VerificationDraft {
   /** Catalog ID (e.g. "V-S-001"). Undefined = custom entry added by analyst. */
   id?: string;
   notes?: string;
+  /** Marked not applicable on this threat (as MitigationDraft.dismissed). */
+  dismissed?: DismissedMarker;
 }
 
 // ==================== STRIDE DEFINITIONS ====================
@@ -324,11 +336,11 @@ export interface Threat {
   /** Sequential number per STRIDE category */
   sequenceNumber: number;
 
-  /** Linked DFD element — used by per-element method */
-  linkedElement: any | null;
+  /** Linked DFD element — used by per-element method (typed since 0.21; the stored shape was always this) */
+  linkedElement: LinkedDFDElement | null;
 
   /** Data flow reference — used by per-interaction method */
-  dataFlow: any | null;
+  dataFlow: DataFlowReference | null;
 
   /** Interaction context — used by per-interaction method */
   interactionContext?: any;
@@ -577,7 +589,10 @@ export type MitigationTargetType =
   | "ExternalEntity"
   | "Interface"
   | "PhysicalBoundary"
-  | "ChipBoundary";
+  | "ChipBoundary"
+  // 0.21, transducer phase 2 (design §8.2)
+  | "Sensor"
+  | "Actuator";
 
 /**
  * Describes the expected effect of a mitigation on a specific DFD element property.
@@ -736,6 +751,13 @@ export interface TemplateContext {
   debugInterfaceAccessible?: boolean;
 
   /**
+   * Element-level boolean flag: matches ChipBoundary.debugInterfaceLocked.
+   * When true in context: template only matches a chip whose debug port is
+   * locked (fault injection, EMB3D TID-105 — 0.21 item 16).
+   */
+  debugInterfaceLocked?: boolean;
+
+  /**
    * Element-level boolean flag: matches PhysicalBoundary.removableMediaAccessible.
    * When true in context: template only matches elements where this flag is true.
    */
@@ -794,15 +816,6 @@ export interface TemplateContext {
    */
   cryptoStandard?: string[];
 
-  /**
-   * Element-level: matches ChipBoundary.sideChannelProtection.
-   * Used to scope SCA templates to unprotected chips.
-   * Templates match when value is in the list; absent property defaults to "none".
-   * Threats are eliminated entirely when value is "certified" (shouldEliminateThreat).
-   * @example ["none"]
-   */
-  sideChannelProtection?: string[];
-
   // ── DataFlow context ──────────────────────────────────────────────────────
 
   /**
@@ -847,7 +860,86 @@ export interface TemplateContext {
    * @example ["none"]
    */
   encryptionInTransit?: string[];
+
+  // ── Transducer context (transducer-threat-catalogue-design.md §4.1, phase 1) ──
+  // Matched against the element itself. Identity keys need the value; control
+  // keys match an unset property as their weak value (FX-7).
+
+  /** Sensor.stimulusDomain (identity). */
+  stimulusDomain?: string[];
+  /** Sensor.transductionPrinciple (identity). */
+  transductionPrinciple?: string[];
+  /** secondaryChannelCapabilities — any of the listed (identity). */
+  secondaryChannel?: string[];
+  /** Actuator.actuatorClass (identity). */
+  actuatorClass?: string[];
+  /** Sensor.signalAuthentication — unset = "none". */
+  signalAuthentication?: string[];
+  /** Sensor.plausibilityCheck — unset = "none". */
+  plausibilityCheck?: string[];
+  /** Sensor.redundancy — a key of its own, `redundancy` keeps its data-flow meaning; unset = "none". */
+  sensorRedundancy?: string[];
+  /** Sensor.lossDetection — unset = "none". */
+  lossDetection?: string[];
+  /** Actuator.commandAuthentication — unset = "none". */
+  commandAuthentication?: string[];
+  /** Actuator.safeState — unset = "none_defined". */
+  safeState?: string[];
+  /** Actuator.feedbackVerification — unset = "none". */
+  feedbackVerification?: string[];
+  /** Actuator.hardwareInterlock — unset = "none". */
+  hardwareInterlock?: string[];
+
+  // ── Scope (§4.2) ──────────────────────────────────────────────────────────
+
+  /** The element's own type ("self is a Sensor") — interaction templates have no elementTypes. */
+  elementType?: string[];
+  /** Facts of the flow (per interaction: the data flow; per element: a transducer's inbound physical coupling). */
+  edge?: EdgeContext;
+  /** Facts of the other end of the flow. */
+  peer?: PeerContext;
 }
+
+/** Context keys of the flow (transducer design §4.2). */
+export interface EdgeContext {
+  medium?: string[];
+  /** unset = "passive_stimulus" */
+  couplingMode?: string[];
+  /** unset = "feasible" */
+  injectability?: string[];
+  /** unset = "uncontrolled" */
+  controllability?: string[];
+  messageType?: string[];
+  location?: string[];
+  /** unset = "none" */
+  redundancy?: string[];
+  protocol?: string[];
+  safetyFunction?: string[];
+  /** unset = "read_write" */
+  accessMode?: string[];
+  /** unset = "none" */
+  encryptionInTransit?: string[];
+  /** unset = "none" */
+  physicalPathProtection?: string[];
+}
+
+/** Context keys of the other end of the flow (transducer design §4.2): its type and the transducer keys. */
+export type PeerContext = Pick<
+  TemplateContext,
+  | "elementType"
+  | "stimulusDomain"
+  | "transductionPrinciple"
+  | "secondaryChannel"
+  | "actuatorClass"
+  | "signalAuthentication"
+  | "plausibilityCheck"
+  | "sensorRedundancy"
+  | "lossDetection"
+  | "commandAuthentication"
+  | "safeState"
+  | "feedbackVerification"
+  | "hardwareInterlock"
+>;
 
 // ==================== CONFIGURATION ====================
 
@@ -1036,6 +1128,14 @@ export type ImportedRelevanceDecision = {
 export interface ThreatRiskAttachment {
   /** Number of mitigations selected on the risk. */
   mitigationCount: number;
+  /** The risk's label as the user sees it (R-<threat display id>). */
+  riskLabel?: string;
+  /**
+   * Catalogue measures selected on the risk, by mitigation id: status and
+   * linked ticket. A measure selected there cannot be marked "not
+   * applicable" in the threat dialog (manual test 0.21, B4).
+   */
+  selectedMitigations?: Record<string, { status: string; ticketId?: string }>;
 }
 
 // ==================== SYNC STATUS ====================

@@ -57,7 +57,7 @@ function generatedThreats(p: ProjectJson): Record<string, string[]> {
     [...p.dfd.elements, ...p.dfd.connections].map((x: { id: string; displayId: string }) => [x.id, x.displayId]),
   );
   for (const t of elementThreatGenerator.generateThreatsForProject(data, config).flatMap((x) => x.threats)) {
-    const id = idToDisplay.get(t.linkedElement?.elementId) ?? t.linkedElement?.elementId ?? "?";
+    const id = (t.linkedElement ? idToDisplay.get(t.linkedElement.elementId) : undefined) ?? t.linkedElement?.elementId ?? "?";
     (byElement[id] ??= new Set()).add(t.strideCategory);
   }
   const order = "STRIDE";

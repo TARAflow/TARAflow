@@ -18,7 +18,8 @@
 //                  (§5, §9); `note` says what is proposed. The set is frozen:
 //                  the guard lets it shrink, never grow.
 //
-// The current truth of 0.20 (code at the 0.20 branch), not the target state.
+// The current truth of 0.20 (code at the 0.20 branch) less the fields retired
+// in 0.21 (shared/models/retired-asset-fields.ts), not the target state.
 // Plumbing does not count as a reader: the property types, defaults, option
 // lists, forms, mappers, migrations, the asset sync, the diff and the
 // validators that only ask for a value.
@@ -81,33 +82,20 @@ export const FIELD_PURPOSE_REGISTER: Readonly<Record<RegisteredInterface, Readon
     notes: pending("not in the report — documentation → report (model-field-purpose design §5)"),
     dataType: pending("deriver input or documentation (D4)"),
     lifecycle: pending("keep as rating context → window of opportunity (D3, phase 2)"),
-    isSafetyFunction: pending("retire — the derived safety chain replaces it (model-field-purpose design §5)"),
     externalRefs: pending("documentation → report (model-field-purpose design §5)"),
     automationLevel: pending("keep as rating context → intrusion detection, window of opportunity (D3, phase 2)"),
     changeFrequency: pending("keep as rating context → window of opportunity (D3, meaning to confirm)"),
-    domain: pending("retire — the project tag \"domain\" (model-field-purpose design §5)"),
     regulatoryReference: pending("documentation → report (model-field-purpose design §5)"),
     isValidatedProcess: pending("documentation → report (model-field-purpose design §5)"),
     validationRationale: pending("documentation → report (model-field-purpose design §5)"),
-    exposure: pending("retire in 0.21 (D2) — context from the elements"),
-    physicalAccessControl: pending("retire in 0.21 (D2) — context from the physical boundary"),
-    location: pending("retire in 0.21 (D2) — context from the elements"),
-    environmentalHazard: pending("retire — the hazard tab replaces it (model-field-purpose design §5)"),
-    isUnique: pending("retire or report (model-field-purpose design §5)"),
-    uniquenessRationale: pending("retire or report (model-field-purpose design §5)"),
-    portability: pending("retire in 0.21 (D2) — PhysicalBoundary.physicalMobility"),
-    serviceType: pending("retire in 0.21 (D2) — ExternalEntity.entityType"),
     responsibility: pending("keep as rating context → knowledge, threat source (D3, phase 2)"),
     responsibilityScope: pending("documentation → report (model-field-purpose design §5)"),
     providerName: pending("documentation → report (model-field-purpose design §5)"),
     slaReference: pending("documentation → report (model-field-purpose design §5)"),
-    role: pending("retire in 0.21 (D2) — context from the external entity"),
-    securityRelevant: pending("retire — every modelled asset is (model-field-purpose design §5)"),
-    isProtectionTarget: pending("retire — isHazardTarget replaces it (model-field-purpose design §5)"),
     isSecureStorage: calc("features/assets/services/asset-cianaaa-deriver.ts"),
     isBusinessSecret: calc("features/assets/services/asset-cianaaa-deriver.ts"),
     isPersonalData: calc("features/assets/services/asset-cianaaa-deriver.ts"),
-    physicalImpact: calc("features/threats/utils/stride-modifier.ts", "features/assets/services/asset-physical-impact-deriver.ts"),
+    physicalImpact: calc("features/threats/utils/threat-asset-utils.ts", "features/assets/services/asset-physical-impact-deriver.ts"),
     physicalImpactSource: calc("features/assets/services/asset-physical-impact-deriver.ts", "app/utils/commit-hazard-safety.ts"),
     physicalImpactRationale: calc("features/assets/services/asset-physical-impact-deriver.ts", "app/utils/commit-hazard-safety.ts"),
     isHighValueAsset: calc("features/assets/services/asset-hva-deriver.ts", "features/assets/services/asset-physical-impact-deriver.ts"),
@@ -213,7 +201,6 @@ export const FIELD_PURPOSE_REGISTER: Readonly<Record<RegisteredInterface, Readon
     threatActor: DOC,
     contractExists: DOC,
     rateLimited: calc("features/threats/services/catalog/mitigations/mitigations-denial.json"),
-    threatProfile: pending("dead (phase 3 F-scoring never built) — retire (model-field-purpose design §5 §5.2)"),
     securityControlOwnership: calc("app/hooks/use-security-drift.ts", "features/dfd/services/apply-control-suggestion.ts"),
     owner: DOC,
     notes: DOC,
@@ -262,7 +249,7 @@ export const FIELD_PURPOSE_REGISTER: Readonly<Record<RegisteredInterface, Readon
     couplingMode: pending("sensor / actuator model (transducer design) — not wired yet"),
     injectability: pending("sensor / actuator feasibility gating (transducer design) — keep"),
     controllability: pending("sensor / actuator feasibility gating (transducer design) — keep"),
-    redundancy: calc("features/threats/utils/stride-modifier.ts", "features/threats/services/threat-catalog-service.ts"),
+    redundancy: calc("features/threats/services/threat-catalog-service.ts"),
     physicalPathProtection: calc("features/threats/services/threat-elimination-filter.ts", "features/threats/services/threat-catalog-service.ts"),
     safetyFunction: calc("features/threats/services/threat-catalog-service.ts"),
     crossesSafetyBoundary: pending("named in the STRIDE modifier's comment and type, read by nothing"),
@@ -310,12 +297,13 @@ export const FIELD_PURPOSE_REGISTER: Readonly<Record<RegisteredInterface, Readon
   ChipBoundaryProperties: {
     chipType: calc("features/threats/utils/stride-modifier.ts", "features/threats/services/threat-catalog-service.ts"),
     defaultExposureLevel: calc("features/dfd/services/dfd-graph-builder.ts"),
+    sideChannelProtection: calc("features/threats/services/implemented-controls-mapper.ts"),
     debugInterfacePresent: calc("features/threats/utils/stride-modifier.ts", "features/compliance/data/evidence-rules.ts"),
-    debugInterfaceLocked: calc("features/threats/utils/stride-modifier.ts", "features/compliance/data/evidence-rules.ts"),
+    debugInterfaceLocked: calc("features/threats/utils/stride-modifier.ts", "features/compliance/data/evidence-rules.ts", "features/threats/services/threat-catalog-service.ts"),
     secureBootEnabled: calc("features/threats/utils/stride-modifier.ts", "features/compliance/data/evidence-rules.ts"),
     firmwareProtection: calc("features/threats/utils/stride-modifier.ts", "features/compliance/data/evidence-rules.ts"),
     bitstreamEncryption: calc("features/threats/utils/stride-modifier.ts"),
-    tamperProtection: calc("features/compliance/data/evidence-rules.ts"),
+    tamperProtection: calc("features/compliance/data/evidence-rules.ts", "features/threats/services/implemented-controls-mapper.ts"),
     supplyChainTrust: calc("features/threats/utils/stride-modifier.ts"),
     authenticatorStorage: calc("features/threats/services/threat-catalog-service.ts"),
     cryptoStandard: calc("features/threats/services/threat-catalog-service.ts"),

@@ -21,6 +21,7 @@ import { getImpactColor, getPhysicalImpactColor } from "../../utils/threat-asset
 
 const IMPACT_ORDER = ["CRITICAL", "HIGH+", "HIGH", "MED+", "MED", "LOW"];
 
+// i18n keys tabs.threats.impactCell.hva.<level>; English fallbacks.
 const HVA_LABELS: Record<string, string> = {
   critical: "Critical",
   high: "High",
@@ -72,12 +73,18 @@ function AssetTooltip({ asset }: { asset: AssetReference }): React.ReactElement 
       )}
       {asset.isHighValueAsset && asset.isHighValueAsset !== "low" && (
         <Typography variant="caption" display="block">
-          ★ HVA: {HVA_LABELS[asset.isHighValueAsset]}
+          ★ HVA:{" "}
+          {t(`tabs.threats.impactCell.hva.${asset.isHighValueAsset}`, {
+            defaultValue:
+              HVA_LABELS[asset.isHighValueAsset] ?? asset.isHighValueAsset,
+          })}
         </Typography>
       )}
       {asset.aggregatedImpact && (
         <Typography variant="caption" display="block">
-          ● Business: {asset.aggregatedImpact}
+          ●{" "}
+          {t("tabs.threats.impactCell.business", { defaultValue: "Business:" })}{" "}
+          {asset.aggregatedImpact}
         </Typography>
       )}
     </Box>

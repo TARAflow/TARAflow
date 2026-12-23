@@ -14,14 +14,18 @@
 //
 // The records (properties, asset relations) are the caller's — persisted or
 // merged — and only fall back to the parsed ones for cells the caller does
-// not know yet.
+// not know yet. The builder never writes into them (0.21, graph builder
+// design): a caller that saves the DFD takes the records with the derived
+// values from buildDfdGraphWithRecords.
 
 import { inspectDrawioPages } from "shared";
 import type { DFDConnection, DFDElement, DFDPage } from "../models/dfd-types";
 import type { DFDAsset } from "../models/dfd-asset-types";
 import type { DFDGraph } from "../models/dfd-graph-types";
 import {
+  applyDerivedProperties,
   DefaultDFDGraphBuilder,
+  type DerivedDfdProperties,
   type PrecomputedGraphFacts,
 } from "./dfd-graph-builder";
 import type { EffectiveModel } from "./leveled";
@@ -92,6 +96,48 @@ export function buildDfdGraph(
   view: AnalysisView = buildAnalysisView(source),
 ): DFDGraph {
   return new DefaultDFDGraphBuilder().build({ ...view, assets: source.assets });
+}
+
+/**
+ * The graph and the source's records with the derived values applied
+ * (graph builder design G3): for the callers that save the DFD. The source
+ * itself is never written; a record is replaced only when a derived value
+ * changes — the same arrays when nothing changes.
+ */
+export function buildDfdGraphWithRecords(
+  source: DfdGraphSource,
+  view: AnalysisView = buildAnalysisView(source),
+): {
+  graph: DFDGraph;
+  /** The source's records with the derived values — what a save writes. */
+  elements: DFDElement[];
+  connections: DFDConnection[];
+  /** The analysis view with the derived values — what validation and evidence read. */
+  view: AnalysisView;
+  derived: DerivedDfdProperties;
+} {
+  const { graph, derived } = new DefaultDFDGraphBuilder().buildWithDerived({ ...view, assets: source.assets });
+  return {
+    graph,
+    derived,
+    elements: applyDerivedProperties(source.elements, derived.elements),
+    connections: applyDerivedProperties(source.connections, derived.connections),
+    view: analysisViewWithDerived(view, derived),
+  };
+}
+
+/**
+ * The analysis view with the derived values: the validator and the
+ * compliance evidence read the exposure level from the view's records — they
+ * saw the derived values before because the builder wrote them in place.
+ */
+export function analysisViewWithDerived(view: AnalysisView, derived: DerivedDfdProperties): AnalysisView {
+  return {
+    ...view,
+    elements: applyDerivedProperties(view.elements, derived.elements),
+    connections: applyDerivedProperties(view.connections, derived.connections),
+    validationConnections: applyDerivedProperties(view.validationConnections, derived.connections),
+  };
 }
 
 /** More than one draw.io page = leveled DFD. */

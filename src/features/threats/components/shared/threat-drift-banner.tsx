@@ -57,6 +57,15 @@ export const ThreatDriftBanner = React.memo<ThreatDriftBannerProps>(
       );
     }
 
+    if (drift.changed.length > 0) {
+      parts.push(
+        t("tabs.threats.drift.banner.changed", {
+          count: drift.changed.length,
+          defaultValue: "{{count}} threats would be updated",
+        }),
+      );
+    }
+
     if (catalog) {
       parts.push(
         t("tabs.threats.drift.banner.catalog", {

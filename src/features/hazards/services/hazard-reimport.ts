@@ -15,7 +15,7 @@
 // edges, cause edges, bowtie; the label follows the description only while
 // the analyst has not changed it.
 
-import { isContributesTo, isEndangers, type HazardItem, type HazardRelation } from "shared";
+import { hazardRelationHazardId, isEndangers, type HazardItem, type HazardRelation } from "shared";
 import { shortLabel } from "./hazard-bridge";
 import type { HazardData } from "../models/hazard-data-types";
 
@@ -156,10 +156,9 @@ export function applyReimport(
       (r) => !(isEndangers(r) && replacedEdgesOf.has(r.from) && r.provenance === "derived"),
     ),
     ...newEdges,
-    // every edge of a new item: its person edges and its cause edges
-    ...incoming.relations.filter((r) =>
-      isEndangers(r) ? addedIds.has(r.from) : isContributesTo(r) && addedIds.has(r.to),
-    ),
+    // every edge of a new item: its person edges, its cause edges and its
+    // barrier edges (mitigates, 0.21)
+    ...incoming.relations.filter((r) => addedIds.has(hazardRelationHazardId(r))),
   ];
 
   return {

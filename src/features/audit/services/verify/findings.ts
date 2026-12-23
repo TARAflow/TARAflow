@@ -24,8 +24,10 @@
 /** AVE ruleset version. A change to what counts as pass/fail is a new version
  *  (AVE-v1.md §Versioning); it is recorded in every result so old results stay
  *  interpretable. v2 (2026-11-12): the check of imported component snapshots
- *  (CMP_SNAPSHOT_HASH_MISMATCH). */
-export const AVE_VERSION = 2;
+ *  (CMP_SNAPSHOT_HASH_MISMATCH). v3 (0.21): acknowledged findings
+ *  (`.tara/audit-acknowledged.json`, acknowledgements.ts) do not fail the
+ *  result except with --strict; the ACK_* rules. */
+export const AVE_VERSION = 3;
 
 // ── Severity ─────────────────────────────────────────────────────────────────
 
@@ -73,6 +75,11 @@ export type FindingId =
   // Round monotonicity (optional check)
   | "ROUND_NONMONOTONIC" // round numbers not monotonic
   | "ROUND_SKIPPED" // a round number was skipped
+  // Acknowledged findings (AVE v3, .tara/audit-acknowledged.json)
+  | "ACK_INVALID" // an entry of the file is malformed — ignored
+  | "ACK_NOT_ALLOWED" // an entry names a rule that cannot be acknowledged — ignored
+  | "ACK_UNTRUSTED" // the file was changed outside a signed audit: commit — no acknowledgement applies
+  | "ACK_UNUSED" // an entry matches no finding
   // Engine
   | "ENGINE_ERROR"; // a single check could not complete (a TOTAL failure is an
 //                    exception → CLI exit 3; this id is for a check that failed
@@ -120,6 +127,11 @@ export const DEFAULT_SEVERITY: Record<FindingId, Severity> = {
   // Rounds
   ROUND_NONMONOTONIC: "warning",
   ROUND_SKIPPED: "warning",
+  // Acknowledged findings
+  ACK_INVALID: "warning",
+  ACK_NOT_ALLOWED: "warning",
+  ACK_UNTRUSTED: "warning",
+  ACK_UNUSED: "info",
   // Engine
   ENGINE_ERROR: "error",
 };
@@ -170,6 +182,11 @@ export const DEFAULT_MESSAGE: Record<FindingId, string> = {
     "Branch-protection expectations are recorded (not observable for hosted remotes).",
   ROUND_NONMONOTONIC: "Round numbers are not monotonic.",
   ROUND_SKIPPED: "A round number was skipped.",
+  ACK_INVALID: "An entry of the acknowledged-findings file is malformed and was ignored.",
+  ACK_NOT_ALLOWED: "An acknowledgement names a rule that cannot be acknowledged; it was ignored.",
+  ACK_UNTRUSTED:
+    "The acknowledged-findings file was changed outside a signed, authorized audit: commit; no acknowledgement applies.",
+  ACK_UNUSED: "An acknowledgement matches no finding.",
   ENGINE_ERROR: "A verification check could not complete.",
 };
 
@@ -189,6 +206,11 @@ export interface Finding {
   commit?: string;
   /** Structured payload for machine consumers and localized rendering. */
   context?: Record<string, unknown>;
+  /**
+   * AVE v3: acknowledged in `.tara/audit-acknowledged.json` (rationale, who,
+   * when). Stays in the result; does not fail it except with --strict.
+   */
+  acknowledged?: { rationale: string; by: string; at: string };
 }
 
 /**
@@ -218,9 +240,12 @@ export function makeFinding(
 // ── Aggregation ──────────────────────────────────────────────────────────────
 
 export interface FindingsSummary {
+  /** Counts by effective severity — without the acknowledged findings, except with --strict. */
   error: number;
   warning: number;
   info: number;
+  /** Acknowledged findings (AVE v3), whatever their severity. */
+  acknowledged: number;
 }
 
 export interface FindingsResult {
@@ -243,26 +268,33 @@ export function applyStrict(findings: Finding[]): Finding[] {
   );
 }
 
-/** Count findings by severity. */
-export function summarize(findings: Finding[]): FindingsSummary {
-  const summary: FindingsSummary = { error: 0, warning: 0, info: 0 };
-  for (const f of findings) summary[f.severity]++;
+/**
+ * Count findings by severity. An acknowledged finding counts as acknowledged
+ * only — unless `strict`, where it counts at its severity too (AVE v3).
+ */
+export function summarize(findings: Finding[], strict = false): FindingsSummary {
+  const summary: FindingsSummary = { error: 0, warning: 0, info: 0, acknowledged: 0 };
+  for (const f of findings) {
+    if (f.acknowledged) summary.acknowledged++;
+    if (!f.acknowledged || strict) summary[f.severity]++;
+  }
   return summary;
 }
 
-/** True iff any finding is error-severity. */
-export function hasErrors(findings: Finding[]): boolean {
-  return findings.some((f) => f.severity === "error");
+/** True iff any finding is error-severity and not acknowledged (or `strict`). */
+export function hasErrors(findings: Finding[], strict = false): boolean {
+  return findings.some((f) => f.severity === "error" && (!f.acknowledged || strict));
 }
 
 /**
  * Assemble the serializable result. With `strict`, warnings are promoted first,
  * so both the emitted findings and the summary reflect the effective severity.
- * `result` is `fail` iff any (effective) error remains.
+ * `result` is `fail` iff any (effective) error remains — an acknowledged one
+ * only with `strict` (AVE v3).
  */
 export function toResult(findings: Finding[], strict = false): FindingsResult {
   const effective = strict ? applyStrict(findings) : findings;
-  const summary = summarize(effective);
+  const summary = summarize(effective, strict);
   return {
     aveVersion: AVE_VERSION,
     result: summary.error > 0 ? "fail" : "pass",

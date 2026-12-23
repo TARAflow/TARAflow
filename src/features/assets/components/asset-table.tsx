@@ -42,6 +42,8 @@ import {
   MenuItem,
   Select,
   Stack,
+  ToggleButton,
+  ToggleButtonGroup,
   Tooltip,
   Typography,
 } from "@mui/material";
@@ -148,12 +150,40 @@ export interface AssetTableProps {
    * table has no toolbar of its own and follows these settings.
    */
   view?: AssetTableView;
+  /**
+   * Grouping by system (asset-tab-system-grouping-design.md, G4): the rows
+   * come in the order of the hierarchy (no initial sort) and the ID cell is
+   * indented by `depth`; `shared` rows carry a mark (G3). Absent → as before.
+   */
+  rowLayout?: ReadonlyMap<string, AssetRowLayout>;
 }
+
+/** Indentation and shared mark of one row in the grouping by system. */
+export interface AssetRowLayout {
+  readonly depth: number;
+  readonly shared: boolean;
+}
+
+/**
+ * How the asset table is divided into sections. The toolbar offers every
+ * entry of ASSET_GROUPINGS, so a further mode (e.g. "by process", process
+ * assets orthogonal to the system) is one more entry, its texts and its
+ * section builder — no change of the toolbar.
+ */
+export type AssetGrouping = "diagram" | "system";
+export const ASSET_GROUPINGS: readonly AssetGrouping[] = ["diagram", "system"];
+
+const GROUPING_TEXT: Record<AssetGrouping, { label: string; hint: string; fallback: string }> = {
+  diagram: { label: "byDiagram", hint: "byDiagramHint", fallback: "By diagram" },
+  system: { label: "bySystem", hint: "bySystemHint", fallback: "By system" },
+};
 
 /** Settings of the asset table toolbar. */
 export interface AssetTableView {
   factorsVisible: boolean;
   reviewOnly: boolean;
+  /** Section mode; given → the toolbar offers the switch (G1, G6: a view setting, not in the file). */
+  grouping?: AssetGrouping;
 }
 
 // ==================== TOOLBAR ====================
@@ -224,6 +254,33 @@ export const AssetTableToolbar: React.FC<AssetTableToolbarProps> = ({
       }}
       data-testid="asset-table-toolbar"
     >
+      {view.grouping && (
+        <Stack direction="row" spacing={1} alignItems="center" data-testid="asset-grouping">
+          <Typography variant="body2" color="text.secondary">
+            {t("tabs.assets.groups.grouping", { defaultValue: "Grouping" })}
+          </Typography>
+          <ToggleButtonGroup
+            size="small"
+            exclusive
+            value={view.grouping}
+            onChange={(_, next: AssetGrouping | null) => {
+              if (next) onChange({ ...view, grouping: next });
+            }}
+          >
+            {ASSET_GROUPINGS.map((mode) => (
+              <Tooltip key={mode} arrow title={t(`tabs.assets.groups.${GROUPING_TEXT[mode].hint}`)}>
+                <ToggleButton
+                  value={mode}
+                  data-testid={`asset-grouping-${mode}`}
+                  sx={{ textTransform: "none", py: 0.25 }}
+                >
+                  {t(`tabs.assets.groups.${GROUPING_TEXT[mode].label}`, { defaultValue: GROUPING_TEXT[mode].fallback })}
+                </ToggleButton>
+              </Tooltip>
+            ))}
+          </ToggleButtonGroup>
+        </Stack>
+      )}
       {/* AF-2b: the two filter dropdowns first, then the buttons. */}
       {filter && filter.typeCounts.length > 0 && (
         <FormControl size="small" sx={{ minWidth: 190 }} data-testid="asset-type-filter">
@@ -403,6 +460,9 @@ export const AssetTableToolbar: React.FC<AssetTableToolbarProps> = ({
   );
 };
 
+/** Indentation per hierarchy level in the grouping by system (G4). */
+const INDENT_PX = 14;
+
 // ==================== CATEGORY ICONS ====================
 // Icons cannot live in shared (React elements) — kept local and merged with ASSET_GROUP_CONFIG
 
@@ -481,6 +541,7 @@ export const AssetTable = React.memo<AssetTableProps>(
     needsReview,
     autoHeight = false,
     view,
+    rowLayout,
   }) => {
     const { t, i18n } = useTranslation();
     const apiRef = useGridApiRef();
@@ -596,6 +657,10 @@ export const AssetTable = React.memo<AssetTableProps>(
       [assets],
     );
 
+    const maxDepth = useMemo(
+      () => (rowLayout ? Math.max(0, ...[...rowLayout.values()].map((l) => l.depth)) : 0),
+      [rowLayout],
+    );
     const columns = useMemo<GridColDef<Asset>[]>(() => {
       const scale = impactScaleFor(configuration.impactScale, impactLabelVocabulary);
 
@@ -606,12 +671,18 @@ export const AssetTable = React.memo<AssetTableProps>(
       const idColumn: GridColDef<Asset> = {
         field: "id",
         headerName: t("tabs.assets.columns.id"),
-        width: Math.max(95, Math.min(180, 36 + 7.5 * longestId)),
+        width: Math.max(95, Math.min(180, 36 + 7.5 * longestId)) + INDENT_PX * maxDepth,
         sortable: true,
         renderCell: (params: GridRenderCellParams<Asset>) => {
           const category = getCategoryFromAsset(params.row);
           const cfg = category ? ASSET_GROUP_CONFIG[category] : undefined;
+          const depth = rowLayout?.get(params.row.id)?.depth ?? 0;
           return (
+            <Box
+              component="span"
+              sx={{ pl: `${INDENT_PX * depth}px`, display: "inline-flex" }}
+              data-testid={rowLayout ? `asset-row-depth-${depth}` : undefined}
+            >
             <Tooltip title={params.row.displayId ?? String(params.value)}>
             <Chip
               label={params.row.displayId ?? params.value}
@@ -627,6 +698,7 @@ export const AssetTable = React.memo<AssetTableProps>(
               }}
             />
             </Tooltip>
+            </Box>
           );
         },
       };
@@ -639,6 +711,7 @@ export const AssetTable = React.memo<AssetTableProps>(
         minWidth: 100,
         sortable: true,
         renderCell: (params: GridRenderCellParams<Asset>) => (
+          <Stack direction="row" spacing={0.5} alignItems="center" sx={{ minWidth: 0 }}>
           <Tooltip title={params.value || ""}>
             <Typography
               variant="body2"
@@ -651,6 +724,22 @@ export const AssetTable = React.memo<AssetTableProps>(
               {params.value || "-"}
             </Typography>
           </Tooltip>
+          {rowLayout?.get(params.row.id)?.shared && (
+            <Tooltip
+              title={t("tabs.assets.groups.sharedMarkHint", {
+                defaultValue: "Assigned to more than one system — also listed under Shared",
+              })}
+            >
+              <Chip
+                label={t("tabs.assets.groups.sharedMark", { defaultValue: "shared" })}
+                size="small"
+                variant="outlined"
+                data-testid="asset-row-shared"
+                sx={{ height: 18, fontSize: "0.68rem", flexShrink: 0 }}
+              />
+            </Tooltip>
+          )}
+          </Stack>
         ),
       };
 
@@ -837,6 +926,7 @@ export const AssetTable = React.memo<AssetTableProps>(
           );
           const impact = resolved.level;
           const fromHazard = resolved.source === "hazard";
+          const fromBarrier = resolved.source === "barrier";
           const source: "derived" | "manual" | undefined =
             resolved.source === "manual"
               ? "manual"
@@ -881,6 +971,8 @@ export const AssetTable = React.memo<AssetTableProps>(
                         ? t("tabs.assets.tooltips.safetyImpact.hazard", {
                             defaultValue: "Derived from hazard",
                           })
+                        : fromBarrier
+                        ? t("tabs.assets.tooltips.safetyImpact.barrier")
                         : t(
                             isManual
                               ? "tabs.assets.tooltips.safetyImpact.manual"
@@ -1515,7 +1607,10 @@ export const AssetTable = React.memo<AssetTableProps>(
                         color="rgba(255,220,0,0.9)"
                         sx={{ mt: 0.25 }}
                       >
-                        qualifier: {link.qualifier}
+                        {t("tabs.assets.linkQualifier", {
+                          qualifier: link.qualifier,
+                          defaultValue: "qualifier: {{qualifier}}",
+                        })}
                       </Typography>
                     )}
                   </Box>
@@ -1636,10 +1731,12 @@ export const AssetTable = React.memo<AssetTableProps>(
         sortable: false,
         renderCell: (params: GridRenderCellParams<Asset>) => {
           const summary = hazardLinks?.[params.row.id];
+          const mitigated = summary?.mitigates ?? [];
           if (
             !summary ||
             (summary.endangeredBy.length === 0 &&
-              summary.contributesTo.length === 0)
+              summary.contributesTo.length === 0 &&
+              mitigated.length === 0)
           ) {
             return <Typography color="text.disabled">–</Typography>;
           }
@@ -1713,6 +1810,24 @@ export const AssetTable = React.memo<AssetTableProps>(
                       {summary.contributesTo.slice(0, 8).map(renderLink)}
                     </>
                   )}
+                  {mitigated.length > 0 && (
+                    <>
+                      <Typography
+                        variant="caption"
+                        fontWeight="bold"
+                        display="block"
+                        sx={{
+                          mt:
+                            summary.endangeredBy.length || summary.contributesTo.length
+                              ? 0.75
+                              : 0,
+                        }}
+                      >
+                        {t("tabs.assets.tooltips.hazards.mitigates")}
+                      </Typography>
+                      {mitigated.slice(0, 8).map(renderLink)}
+                    </>
+                  )}
                 </Box>
               }
             >
@@ -1740,6 +1855,20 @@ export const AssetTable = React.memo<AssetTableProps>(
                         ? `→ ${summary.contributesTo[0].relevance}`
                         : `→ ${summary.contributesTo.length}`
                     }
+                    size="small"
+                    variant="outlined"
+                    sx={{
+                      fontWeight: 600,
+                      fontSize: "0.75rem",
+                      height: 20,
+                      cursor: "help",
+                      "& .MuiChip-label": { px: 0.6 },
+                    }}
+                  />
+                )}
+                {mitigated.length > 0 && (
+                  <Chip
+                    label={`⊣ ${mitigated.length}`}
                     size="small"
                     variant="outlined"
                     sx={{
@@ -1808,6 +1937,8 @@ export const AssetTable = React.memo<AssetTableProps>(
       downstreamCounts,
       hazardLinks,
       assetLinks,
+      rowLayout,
+      maxDepth,
     ]);
 
     // ==================== EMPTY STATE ====================
@@ -1888,8 +2019,9 @@ export const AssetTable = React.memo<AssetTableProps>(
             pageSizeOptions={[10, 25, 50]}
             initialState={{
               pagination: { paginationModel: { pageSize: 25 } },
+              // by system: the hierarchy's order until the analyst sorts
               sorting: {
-                sortModel: [{ field: "aggregatedImpact", sort: "desc" }],
+                sortModel: rowLayout ? [] : [{ field: "aggregatedImpact", sort: "desc" }],
               },
             }}
             onRowClick={(params) => {

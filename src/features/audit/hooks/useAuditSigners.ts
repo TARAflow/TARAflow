@@ -7,6 +7,7 @@
 // Lives at: src/features/audit/hooks/useAuditSigners.ts
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { createIpcFileIO } from "../services/audit-git-adapters";
 import {
   runAddSigner,
@@ -40,6 +41,7 @@ export function useAuditSigners(
   const [entries, setEntries] = useState<SignerEntry[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const { t } = useTranslation();
 
   const fileIO = useMemo(() => createIpcFileIO(), []);
 
@@ -55,9 +57,14 @@ export function useAuditSigners(
       setEntries(text ? parseAllowedSigners(text) : []);
     } catch (e) {
       setError(
-        e instanceof Error ? e.message : "Failed to read signer manifest",
+        e instanceof Error
+          ? e.message
+          : t("audit.errors.readSignerManifestFailed", {
+              defaultValue: "Failed to read signer manifest",
+            }),
       );
     }
+    // t stays out: refresh feeds the effect below; a new t must not re-read
   }, [repoRoot, fileIO]);
 
   useEffect(() => {
@@ -89,7 +96,7 @@ export function useAuditSigners(
       maintainer = false,
     ): Promise<boolean> => {
       if (!repoRoot || !deps) {
-        setError("Audit repo not bound");
+        setError(t("audit.errors.repoNotBound", { defaultValue: "Audit repo not bound" }));
         return false;
       }
       setLoading(true);
@@ -109,7 +116,7 @@ export function useAuditSigners(
       await refresh();
       return true;
     },
-    [repoRoot, deps, config, refresh],
+    [repoRoot, deps, config, refresh, t],
   );
 
   const setRole = useCallback(
@@ -119,7 +126,7 @@ export function useAuditSigners(
       maintainer: boolean,
     ): Promise<boolean> => {
       if (!repoRoot || !deps) {
-        setError("Audit repo not bound");
+        setError(t("audit.errors.repoNotBound", { defaultValue: "Audit repo not bound" }));
         return false;
       }
       setLoading(true);
@@ -139,13 +146,13 @@ export function useAuditSigners(
       await refresh();
       return true;
     },
-    [repoRoot, deps, config, refresh],
+    [repoRoot, deps, config, refresh, t],
   );
 
   const removeSigner = useCallback(
     async (keyType: string, keyBlob: string): Promise<boolean> => {
       if (!repoRoot || !deps) {
-        setError("Audit repo not bound");
+        setError(t("audit.errors.repoNotBound", { defaultValue: "Audit repo not bound" }));
         return false;
       }
       setLoading(true);
@@ -164,7 +171,7 @@ export function useAuditSigners(
       await refresh();
       return true;
     },
-    [repoRoot, deps, config, refresh],
+    [repoRoot, deps, config, refresh, t],
   );
 
   return {

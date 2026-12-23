@@ -64,9 +64,11 @@ describe("catalog — vector mapping of the existing controls (D5)", () => {
   const vectors = (id: string) => byId.get(id)?.attackVectors;
 
   it("physical boundary, chip boundary, interface tamper and cable protection: physical", () => {
-    for (const m of mitigations.filter((x) => /^M-(PB|CB|IF-T)-/.test(x.id))) {
+    for (const m of mitigations.filter((x) => /^M-(PB|CB|IF-T)-/.test(x.id) && x.id !== "M-CB-MA-001")) {
       expect(m.attackVectors, m.id).toEqual(["physical"]);
     }
+    // a microarchitectural side channel is read by code on the same processor (EMB3D TID-103)
+    expect(vectors("M-CB-MA-001")).toEqual(["local"]);
     for (const id of ["M-IF-D-001", "M-IF-I-002", "M-T-008", "M-T-009", "M-T-015", "M-D-007"]) {
       expect(vectors(id), id).toEqual(["physical"]);
     }

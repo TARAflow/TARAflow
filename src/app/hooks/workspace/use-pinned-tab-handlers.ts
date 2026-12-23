@@ -19,8 +19,9 @@ import {
   EMPTY_PROJECT_TAGS,
   type useToast,
   type VerificationEntry,
+  type HazardItemId,
 } from "shared";
-import { hazardService, type HazardUpdateResult } from "features/hazards";
+import { hazardRelationService, hazardService, type HazardUpdateResult } from "features/hazards";
 import { addCreatedAssets } from "features/dfd";
 import type { AssetUpdateResult } from "features/assets";
 import { syncThreatsWithGraph } from "features/threats";
@@ -36,10 +37,10 @@ import {
   mapDFDConnectionsToAssetFeature,
   mapDFDElementsToAssetFeature,
 } from "../../utils/dfd-to-asset-mapper";
-import { resolveDfdGraph } from "../../utils/resolve-dfd-graph";
+import { resolveDfdGraphAndRecords } from "../../utils/resolve-dfd-graph";
 import { buildAssetDataReference } from "../../utils/build-asset-data-reference";
 import { buildAssetHazardLinks } from "../../utils/build-asset-hazard-links";
-import { rememberLocalSettings } from "../../services/local-user-settings";
+import { rememberLocalSettings, withLocalAuditOrDefault } from "../../services/local-user-settings";
 import { applyRegulationFromTags } from "../../services/regulation-preset-orchestrator";
 import { buildGeneralTabPatch } from "../../services/general-tab-update";
 import { buildAssetsUpdate } from "../../services/assets-update-patch";
@@ -191,6 +192,24 @@ export function usePinnedTabHandlers({
     [projectId, makeHazardsUpdateHandler],
   );
 
+  // A barrier drawn in the asset graph (barrier design step 2, 0.21): the
+  // mitigates edge goes into the hazard data through the Hazard tab's update
+  // path — phase status and everything derived from the hazards follow.
+  const graphHazardLinking = useMemo(() => {
+    const write = (change: (data: NonNullable<Project["hazards"]>) => NonNullable<Project["hazards"]>) => {
+      const current = findProject(projectId);
+      if (!current?.hazards) return;
+      const hazards = change(current.hazards);
+      void handleHazardsUpdate({ hazards, lastModified: hazards.lastModified });
+    };
+    return {
+      addMitigates: (assetId: string, hazardId: string) =>
+        write((data) => hazardRelationService.addMitigates(data, { assetId, hazardId: hazardId as HazardItemId })),
+      removeMitigates: (assetId: string, hazardId: string) =>
+        write((data) => hazardRelationService.removeMitigates(data, assetId, hazardId as HazardItemId)),
+    };
+  }, [findProject, projectId, handleHazardsUpdate]);
+
   // ── Assets tab ────────────────────────────────────────────────────────────
   // AssetsTab is keyed by project id, so each mounted instance owns a handler
   // pinned to its own project; its flush-on-unmount fires just after the
@@ -240,9 +259,14 @@ export function usePinnedTabHandlers({
             purged.assets.assets,
             buildAssetHazardLinks(purged.hazards ?? null),
             purged.assets.configuration?.impactScale ?? "4-level",
+            undefined,
+            purged.assets.relations,
           )
         : undefined;
-      const graph = resolveDfdGraph(purged.dfd as Project["dfd"]);
+      // The purged DFD is saved: a graph built here brings its derived
+      // values into the records (graph builder design G3, C7b).
+      const resolved = purged.dfd ? resolveDfdGraphAndRecords(purged.dfd as NonNullable<Project["dfd"]>) : { graph: undefined, dfd: purged.dfd };
+      const graph = resolved.graph;
       const threats = graph
         ? syncThreatsWithGraph(
             current.threats ?? null,
@@ -254,7 +278,7 @@ export function usePinnedTabHandlers({
           )
         : current.threats;
 
-      await updateProject({ id, ...purged, threats });
+      await updateProject({ id, ...purged, ...(resolved.dfd ? { dfd: resolved.dfd } : {}), threats });
     },
     [findProject, updateProject],
   );
@@ -312,7 +336,7 @@ export function usePinnedTabHandlers({
       onUpdate: (updates: AuditUpdateResult) => {
         const current = findProject(id);
         if (!current) return;
-        rememberLocalSettings(current.id, updates.audit, null);
+        rememberLocalSettings(current.id, updates.audit, null, { shown: withLocalAuditOrDefault(current.id, current.audit ?? null) });
         updateProject({
           id: current.id,
           audit: updates.audit,
@@ -374,6 +398,7 @@ export function usePinnedTabHandlers({
     ...shared,
     handleGeneralTabUpdate,
     handleHazardsUpdate,
+    graphHazardLinking,
     makeAssetsUpdateHandler,
     makeAssetDeleteHandler,
     handleRisksUpdate,

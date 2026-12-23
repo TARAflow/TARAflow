@@ -37,19 +37,19 @@ describe("migrate_13_to_14", () => {
     expect(analysisChanged).toBe(false);
   });
 
-  it("is the current schema", () => {
-    expect(CURRENT_SCHEMA_VERSION).toBe(14);
+  it("is part of the current schema", () => {
+    expect(CURRENT_SCHEMA_VERSION).toBeGreaterThanOrEqual(14);
   });
 
   it("a schema-13 file migrates to 14 with its analysis preserved", () => {
     const r = applyMigrations({ schemaVersion: 13, info: { name: "x" } });
-    expect(r.data.schemaVersion).toBe(14);
-    expect(r.applied).toEqual([14]);
+    expect(r.data.schemaVersion).toBe(CURRENT_SCHEMA_VERSION);
+    expect(r.applied[0]).toBe(14);
     expect(r.analysisPreserved).toBe(true);
   });
 
   it("a file from a newer TARAflow is refused", () => {
-    expect(() => applyMigrations({ schemaVersion: 15 })).toThrow(/Unsupported schema version: 15/);
+    expect(() => applyMigrations({ schemaVersion: CURRENT_SCHEMA_VERSION + 1 })).toThrow(/Unsupported schema version/);
   });
 
   it("the repair path keeps project.components", () => {

@@ -59,6 +59,7 @@ export type A2ARelationType =
   | "consumed_by"
   | "configures"
   | "exposes"
+  | "held_by"
   // Function → Data
   | "creates"
   | "reads"

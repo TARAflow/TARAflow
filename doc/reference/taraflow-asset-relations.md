@@ -2,6 +2,15 @@
 
 > German version: [taraflow-asset-beziehungen.md](taraflow-asset-beziehungen.md) — keep both in sync.
 
+> **Retired in 0.21** (field-retirement-0-21-plan.md): the asset properties `exposure`,
+> `physicalAccessControl`, `location`, `portability`, `serviceType`, `role`,
+> `isSafetyFunction`, `domain`, `environmentalHazard`, `securityRelevant`,
+> `isProtectionTarget`, `isUnique` and `uniquenessRationale` are no longer in the model —
+> the attack-surface context comes from the DFD elements, a safety function is a function
+> asset with a `mitigates` edge to the hazard. Older files keep a text value as a line in
+> the asset's notes ("Retired in 0.21: exposure = internet"). Where the sections below
+> still show these fields, they describe the earlier model.
+
 ## Concept
 
 The relationships between DFD elements and assets follow the **"active-impact model"** for precise threat analysis (TARA):
@@ -186,12 +195,14 @@ Combinatorial hazards need a Hazard Item.
 
 1. `manual` — the analyst's override with rationale always wins.
 2. Otherwise **worst-of** `hazard` (worst severity of the Hazard Item chain,
-   cause side) and `annotation` (worst safety annotation). On a tie,
-   `hazard` applies (richer audit trail); if either source is `direct`, the
-   impact counts as direct.
+   cause side), `barrier` (from 0.21: a function asset that `mitigates` a hazard —
+   a safety function — takes the hazard's worst severity; a barrier alone is
+   indirect) and `annotation` (worst safety annotation). On a tie, `hazard`
+   applies, then `barrier` (richer audit trail); if the cause or the annotation is
+   `direct`, the impact counts as direct.
 
 **Double modeling raises a warning.** If an asset has a safety annotation *and*
-takes part in a Hazard Item (as cause or protection target), asset validation
+takes part in a Hazard Item (as cause, barrier or protection target), asset validation
 reports a warning ("use only one of the two"). Until it is resolved,
 the worse rating applies — ignoring the warning never leads to an
 under-rating. The asset table tooltip shows the origin (`hazard` / `annotation`).
@@ -1304,18 +1315,29 @@ System "Safety Controller"
 
 ### Threat derivation
 
-> **Not implemented (corrected 2026-11-14, 0.19):** no code reads `isSafetyFunction`;
-> setting it changes nothing. Threats on safety functions are ordered through the
-> safety chain instead — a hazard target / physical impact of the linked asset
-> (`getThreatPriority`, safety model v9). The intent below is kept as design, see
-> `doc/design/Open/Risk/model-field-purpose-and-rating-context-design.md`.
+Since 0.21 (barrier design §4a, S10) a safety function is a Function Asset that
+**`mitigates`** a hazard — not a flag (`isSafetyFunction` is retired). It changes **no
+STRIDE category**: no T / D / S set is forced onto it or its elements. Instead the app
+layer marks it and the assets serving it (`AssetReference.safetyFunction`,
+`servesSafetyFunctionIds`: the assets it is `implemented_by` and the data that
+`configures` it or is `required_by` it, one hop), and threat generation reads that:
 
-Intended for Function Assets with `isSafetyFunction: true` (not implemented):
-the following threats prioritized automatically:
+> **Drawing it (0.21):** in the asset graph of the DFD tab, edit mode — drag a handle from
+> the function asset onto the hazard's diamond and choose *mitigates (barrier ⊣)*. The edge
+> is drawn green with a bar end; Delete or *Remove barrier* in its card removes it. Only
+> function, physical and infrastructure assets can be a barrier (a guard is a barrier, but
+> only a function asset is a safety function). Causes and protection targets are still set
+> in the Hazard tab. A safety function carries a green shield on its node (tooltip: SF-ID and
+> the hazards); *Safety functions only* shows them with their implementing assets, their
+> data and their hazards.
 
-- **Tampering (integrity):** manipulation of the function logic or parameters
-- **Denial of service (availability):** deactivation or interruption of the function
-- **Spoofing:** faking a validated safety function
+- **Priority:** a threat on an asset serving a safety function of irreversible or fatal
+  severity is in the safety tier (`getThreatPriority`), like one on the safety function.
+- **Catalogue context:** a data flow linked to such an asset — or delivering to an element
+  linked to one — matches the templates for safety-function flows (`safetyFunction`: T-010
+  / D-005 per element, T-007 / D-004 per interaction) as an assumption while its own
+  `safetyFunction` is unset; a value set on the flow wins, `none` included.
+- **Trace:** the threat dialog names the safety functions a threat can defeat.
 
 ### Note on the hierarchy
 
@@ -2021,6 +2043,7 @@ All relationships to Physical Assets are defined in
 - `Infrastructure → Physical` (`houses`)
 - `Physical → Infrastructure` (`located_in`)
 - `Physical → Function` (`enables`, `triggers`)
+- `Function → Physical` (`implemented_by` — a safety function's input / output device, 0.21)
 - `Physical → System` (`hosts`, `controlled_by`)
 - `Physical → Human` (`endangers`, `exposes`)
 

@@ -72,6 +72,18 @@ describe("phase indicators", () => {
     ]);
   });
 
+  it("threats a regeneration would update count in the badge and are named (manual test 0.21, B2)", () => {
+    const { counts, details } = phaseIndicators({
+      phaseStatus: stored,
+      info,
+      dfdValidation: null,
+      threatDrift: { obsolete: 0, added: 0, changed: 2 },
+      t,
+    });
+    expect(counts[PhaseId.Threats]).toEqual({ errors: 0, warnings: 2 });
+    expect(details[PhaseId.Threats]).toEqual(["2 threats would be updated"]);
+  });
+
   it("Hazard: the Hazard tab's messages; long lists are capped", () => {
     const errors = Array.from({ length: MAX_DETAILS + 2 }, (_, i) => `Hazard "H${i}" endangers no protection target.`);
     const { counts, details } = phaseIndicators({
@@ -84,6 +96,18 @@ describe("phase indicators", () => {
     expect(counts[PhaseId.Hazard]).toEqual({ errors: MAX_DETAILS + 2, warnings: 0 });
     expect(details[PhaseId.Hazard]).toHaveLength(MAX_DETAILS + 1);
     expect(details[PhaseId.Hazard].at(-1)).toBe("… 2 more");
+  });
+
+  it("Hazard: the status follows the current validation, not the stored one (manual test 0.21: \"incomplete\" with no finding)", () => {
+    const base = { phaseStatus: { ...stored, [PhaseId.Hazard]: "incomplete" as const }, info, dfdValidation: null, t };
+    const clean = phaseIndicators({ ...base, hazardValidation: { errors: [], warnings: [] }, hazardStatus: "complete" });
+    expect(clean.status[PhaseId.Hazard]).toBe("complete");
+    expect(clean.details[PhaseId.Hazard]).toBeUndefined();
+    const open = phaseIndicators({ ...base, hazardValidation: { errors: ["no protection target"], warnings: [] }, hazardStatus: "in-progress" });
+    expect(open.status[PhaseId.Hazard]).toBe("in-progress");
+    expect(open.details[PhaseId.Hazard]).toEqual(["no protection target"]);
+    // without a validation (phase not shown, no hazards) the stored status stays
+    expect(phaseIndicators({ ...base, hazardStatus: "complete" }).status[PhaseId.Hazard]).toBe("incomplete");
   });
 
   it("ISO/SAE 21434: the TARA verification counts on the General phase — open a warning, failed an error, verified nothing (user 2026-10-30)", () => {

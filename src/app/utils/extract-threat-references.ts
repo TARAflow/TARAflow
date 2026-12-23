@@ -64,6 +64,8 @@ export function extractThreatReferences(
           text: m.text,
           notes: m.notes,
           isCustom: m.isCustom,
+          // dismissal design D-M2: the risks feature reads the marker here
+          ...(m.dismissed ? { dismissed: m.dismissed } : {}),
         })),
         proposedVerifications: resolveVerificationDrafts(
           threat.proposedVerifications ?? [],
@@ -72,6 +74,8 @@ export function extractThreatReferences(
           text: v.text,
           notes: v.notes,
           isCustom: v.isCustom,
+          // dismissal design D-M2: the risks feature reads the marker here
+          ...(v.dismissed ? { dismissed: v.dismissed } : {}),
         })),
         sourceStrideMethod: strideMethod,
         elementName,

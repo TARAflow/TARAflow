@@ -14,6 +14,7 @@
 //   - syncProjectToStorage is the single write path for all saves.
 
 import { useState, useEffect, useCallback, useRef, useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import type { Project, ProjectMetadata } from "../models/project-types";
 import { projectService } from "../services/project-service";
 import { projectRepository } from "../services/project-repository";
@@ -21,6 +22,7 @@ import {
   settleMigrationOnOpen,
   type ConfirmMigration,
 } from "../services/project-migration-open";
+import { sameIdConflict, type ConfirmSameId } from "../services/same-project-id";
 import { projectRegistry } from "../services/project-registry";
 import storageService from "../services/storage-service";
 import { useProjectPersistence } from "./use-project-persistence";
@@ -64,6 +66,7 @@ export interface UseProjectManagerReturn {
   handleOpenFromFile: (
     filePath: string,
     confirmMigration?: ConfirmMigration,
+    confirmSameId?: ConfirmSameId,
   ) => Promise<void>;
   handleImportFile: (project: any) => Promise<void>;
 
@@ -124,12 +127,16 @@ export function useProjectManager(): UseProjectManagerReturn {
   // be recreated when toast changes identity between renders.
   const toastRef = useRef(toast);
   toastRef.current = toast;
+  // Same for the texts: a language switch must not recreate the callbacks.
+  const { t } = useTranslation();
+  const tRef = useRef(t);
+  tRef.current = t;
 
   const syncProjectToStorage = useCallback(
     async (project: Project): Promise<boolean> => {
       const result = await persistence.saveExistingProject(project);
       if (!result.success) {
-        toastRef.current.error(`Failed to save: ${result.error}`);
+        toastRef.current.error(tRef.current("messages.saveFailed", { error: result.error }));
         return false;
       }
       await projectRegistry.upsert(project);
@@ -243,7 +250,7 @@ export function useProjectManager(): UseProjectManagerReturn {
         );
       }, []),
       onError: useCallback((_projectId: string, error: string) => {
-        toastRef.current.error(`Auto-save failed: ${error}`);
+        toastRef.current.error(tRef.current("messages.autoSaveFailed", { error }));
       }, []),
     },
     persistence,
@@ -299,14 +306,14 @@ export function useProjectManager(): UseProjectManagerReturn {
 
         if (validProjects.length < result.data.length) {
           toastRef.current.warning(
-            `${result.data.length - validProjects.length} invalid project(s) were skipped`,
+            tRef.current("messages.invalidProjectsSkipped", { count: result.data.length - validProjects.length }),
           );
         }
       }
 
       await loadRecentProjects();
     } catch (error) {
-      toastRef.current.error(`Failed to load projects: ${error}`);
+      toastRef.current.error(tRef.current("messages.loadProjectsFailed", { error: String(error) }));
     } finally {
       setIsLoading(false);
     }
@@ -346,7 +353,7 @@ export function useProjectManager(): UseProjectManagerReturn {
         setProjects((prev) =>
           prev.map((p) => (p.id === projectId && p === project ? savedProject : p)),
         );
-        toastRef.current.success(`Project "${project.info.name}" saved`);
+        toastRef.current.success(tRef.current("messages.projectSaved", { name: project.info.name }));
       }
     },
     [syncProjectToStorage],
@@ -417,7 +424,7 @@ export function useProjectManager(): UseProjectManagerReturn {
 
       const result = await projectService.deleteProject(projectId);
       if (!result.success) {
-        toastRef.current.error(`Failed to delete: ${result.error}`);
+        toastRef.current.error(tRef.current("messages.deleteFailed", { error: result.error }));
         return false;
       }
 
@@ -431,7 +438,7 @@ export function useProjectManager(): UseProjectManagerReturn {
         setActivePhase(remaining[0]?.currentPhase ?? 0);
       }
 
-      toastRef.current.success(`Project "${project.info?.name}" deleted`);
+      toastRef.current.success(tRef.current("messages.projectDeleted", { name: project.info?.name }));
       return true;
     },
     [],
@@ -461,17 +468,23 @@ export function useProjectManager(): UseProjectManagerReturn {
 
   // ── File open / import ────────────────────────────────────────────────────
 
-  const handleOpenFromFile = useCallback(
+  const openFromFile = useCallback(
     async (
       filePath: string,
       confirmMigration?: ConfirmMigration,
+      confirmSameId?: ConfirmSameId,
     ): Promise<void> => {
       const result = await projectRepository.loadFromPath(filePath);
 
       if (!result.success || !result.data) {
-        toastRef.current.error(`Failed to read file: ${result.error}`);
+        toastRef.current.error(tRef.current("messages.readFileFailed", { error: result.error }));
         return;
       }
+
+      // 0.21 item 42: another file with the id of an open project would
+      // replace it — ask first (before a conversion writes anything).
+      const conflict = sameIdConflict(projectsRef.current, (result.data as { id?: string }).id, filePath);
+      if (conflict && confirmSameId && !(await confirmSameId(conflict))) return;
 
       const settled = await settleMigrationOnOpen(
         result.data,
@@ -480,7 +493,7 @@ export function useProjectManager(): UseProjectManagerReturn {
       );
       if (settled.status === "cancelled") return;
       if (settled.status === "failed") {
-        toastRef.current.error(`Failed to convert project: ${settled.error}`);
+        toastRef.current.error(tRef.current("messages.cannotConvertProject", { error: settled.error }));
         return;
       }
       const rawProject = settled.project;
@@ -500,8 +513,7 @@ export function useProjectManager(): UseProjectManagerReturn {
 
       if (settled.status === "migrated") {
         toastRef.current.success(
-          `Project "${project.info.name}" was converted from schema v${settled.fromVersion}. ` +
-            `Backup: ${settled.backupPath}`,
+          tRef.current("messages.projectConverted", { name: project.info.name, from: settled.fromVersion, backup: settled.backupPath }),
         );
       }
 
@@ -514,10 +526,32 @@ export function useProjectManager(): UseProjectManagerReturn {
       setActiveProjectId(project.id);
       setActivePhase(project.currentPhase ?? 0);
 
-      toastRef.current.success(`Project "${project.info.name}" opened!`);
+      toastRef.current.success(tRef.current("messages.projectOpened", { name: project.info.name }));
       await loadRecentProjects();
     },
     [ensureProjectGraph, loadRecentProjects],
+  );
+
+  // Anything that fails after the file was read (a conversion, the asset or
+  // safety commit, the registry) ended in an unhandled rejection: the project
+  // did not open and nothing said why (manual test 0.21, B3 — a file with
+  // `"assets": []`).
+  const handleOpenFromFile = useCallback(
+    async (
+      filePath: string,
+      confirmMigration?: ConfirmMigration,
+      confirmSameId?: ConfirmSameId,
+    ): Promise<void> => {
+      try {
+        await openFromFile(filePath, confirmMigration, confirmSameId);
+      } catch (error) {
+        console.error("[useProjectManager] Open failed:", error);
+        toastRef.current.error(
+          tRef.current("messages.openFailed", { error: error instanceof Error ? error.message : String(error) }),
+        );
+      }
+    },
+    [openFromFile],
   );
 
   const handleImportFile = useCallback(
@@ -546,11 +580,9 @@ export function useProjectManager(): UseProjectManagerReturn {
         setActivePhase(project.currentPhase || 0);
 
         await loadRecentProjects();
-        toastRef.current.success(
-          `Project "${project.info.name}" imported successfully!`,
-        );
+        toastRef.current.success(tRef.current("messages.projectImported", { name: project.info.name }));
       } catch (error: any) {
-        toastRef.current.error(`Failed to import project: ${error.message}`);
+        toastRef.current.error(tRef.current("messages.importFailed", { error: error.message }));
       }
     },
     [ensureProjectGraph, loadRecentProjects, persistence],

@@ -306,6 +306,15 @@
         }
       ],
       "verifications": ["V-IF-MON-001"]
+    },
+    {
+      "id": "M-IF-D-005",
+      "strideCategory": "D",
+      "context": {},
+      "attackVectors": ["physical"],
+      "isCustom": false,
+      "affectsProperties": [],
+      "verifications": ["V-IF-D-002"]
     }
   ]
 }

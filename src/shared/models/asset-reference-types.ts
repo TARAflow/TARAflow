@@ -56,6 +56,21 @@ export interface AssetReference {
    * Populated by memoizedAssetDataRef in main-layout.tsx.
    */
   impactRatings?: AssetImpactRatingRef[];
+  /**
+   * The asset is a safety function (barrier design M2, 0.21 step 7): a
+   * function asset that mitigates a hazard of the project. Severity = worst
+   * endangers severity of the mitigated hazards (M4). Derived by the app
+   * layer, never stored.
+   */
+  safetyFunction?: { mitigatedHazardIds: string[]; severity?: SafetySeverity };
+  /**
+   * The safety functions this asset serves (M3 / M3b): it implements one
+   * (`implemented_by` / `implements`) or is data it depends on (`configures`,
+   * `required_by`). Elements linked to it get the derived safety context
+   * (FR-S10 / FR-S11); it changes priority and the catalogue context match,
+   * never the STRIDE set (S10). Derived by the app layer, never stored.
+   */
+  servesSafetyFunctionIds?: string[];
 }
 
 // ==================== ASSET DATA REFERENCE ====================

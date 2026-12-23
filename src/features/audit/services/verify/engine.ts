@@ -27,6 +27,7 @@ import { checkFourEyes } from "./checks/four-eyes";
 import { checkTcsRepro } from "./checks/tcs-repro";
 import { checkComponentImport } from "./checks/component-import";
 import { checkProtectionAttestation } from "./checks/protection-attestation";
+import { applyAcknowledgements } from "./acknowledgements";
 
 const MANIFEST = ALLOWED_SIGNERS_REL_PATH;
 
@@ -100,5 +101,8 @@ export async function verifyAudit(
     findings.push(...(await check(ctx)));
   }
 
-  return toResult(findings, policy.strict);
+  // AVE v3: the acknowledgements of the verified tip — only with a usable
+  // anchor (without it the trust chain is broken, which is not acknowledgeable)
+  const final = anchorUsable ? await applyAcknowledgements({ reader, tip, history, findings }) : findings;
+  return toResult(final, policy.strict);
 }

@@ -129,6 +129,7 @@ contextBridge.exposeInMainWorld("git", {
   rawInDir: (dir: string, args: string[]) =>
     ipcRenderer.invoke("git:rawInDir", dir, args),
   fixedOp: (op: string, dir: string) => ipcRenderer.invoke("git:fixedOp", op, dir),
+  restoreFile: (dir: string, relPath: string) => ipcRenderer.invoke("git:restoreFile", dir, relPath),
 
   setRepoPath: (root: string) => ipcRenderer.invoke("git:setRepoPath", root),
 

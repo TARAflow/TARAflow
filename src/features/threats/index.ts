@@ -102,6 +102,8 @@ export {
   isProjectMitigationId,
 } from "./services/project-mitigations";
 export type { ProjectMitigationInput } from "./services/project-mitigations";
+// Dismissed proposals (dismissal design D-M1 … D-M7)
+export { canDismiss, dismissProposal, restoreProposal } from "./services/proposal-dismissal";
 
 export { syncThreatsWithGraph } from "./services/sync-threats-with-graph";
 export {

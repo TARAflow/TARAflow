@@ -9,6 +9,12 @@
 //   setHooksPath     git config core.hooksPath .tara/hooks       (audit hooks)
 //   untrackHookFile  git rm --cached --ignore-unmatch .tara/hooks/commit-msg
 //   fetchTags        git fetch --quiet --tags                    (component drift check)
+//   restoreFile      git checkout HEAD -- :(literal)<file>       (audit: discard changes)
+//
+// restoreFile is the one operation with an argument from the renderer: the
+// project file, repo-relative. It is checked here (restoreFileRefusal) and
+// passed as a literal pathspec, so it names exactly one .tara.json inside the
+// repository — no glob, no pathspec magic, no option, nothing outside.
 //
 // fetchTags reaches a remote: it runs with the user's git environment
 // (git-environment.ts) — SSH command, askpass, CA certificates — and ssh in
@@ -46,4 +52,26 @@ export async function runFixedGitOp(op: FixedGitOp, dir: string): Promise<RawGit
     default:
       return runGitInDir(dir, args);
   }
+}
+
+/**
+ * Why `relPath` may not be restored; null when it may. A repo-relative path
+ * of one project file: no absolute path, no "..", no option, no pathspec
+ * magic, no control character.
+ */
+export function restoreFileRefusal(relPath: unknown): string | null {
+  if (typeof relPath !== "string" || relPath.length === 0) return "no file to restore";
+  if (/[\u0000-\u001f]/.test(relPath)) return "the file name contains a control character";
+  if (relPath.startsWith("-") || relPath.startsWith(":")) return "the file name may not start with - or :";
+  if (/^([a-zA-Z]:)?[\\/]/.test(relPath)) return "the file must be given relative to the repository";
+  if (relPath.split(/[\\/]/).includes("..")) return "the file must lie inside the repository";
+  if (!/\.tara\.json$/i.test(relPath)) return "only a project file (.tara.json) can be restored";
+  return null;
+}
+
+/** git checkout HEAD -- <file>: the file at HEAD, in the index and the working tree; never throws. */
+export async function runRestoreFile(dir: string, relPath: unknown): Promise<RawGitResult> {
+  const refused = restoreFileRefusal(relPath);
+  if (refused) return { stdout: "", stderr: `refused: ${refused}`, code: 128 };
+  return runGitInDir(dir, ["checkout", "HEAD", "--", `:(literal)${relPath as string}`]);
 }

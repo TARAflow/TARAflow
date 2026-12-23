@@ -185,11 +185,21 @@ export function srslReached(min: number, view: En50742View): "yes" | "no" | "unk
 export function srslSummary(view: En50742View): SrslSummary {
   return {
     windowOfOpportunity: view.windowOfOpportunity,
+    safetyFunctionSource: view.safetyFunctionSource ?? "physicalImpact",
+    ...(view.ignoredMitigates ? { ignoredMitigates: true } : {}),
     safetyFunctions: view.safetyFunctions.map((sf) => {
       const levels = inPlay(view)
         .filter((r) => r.safetyFunctionIds.includes(sf.id) && typeof r.srsl === "number")
         .map((r) => r.srsl as SrslLevel);
-      return { id: sf.id, name: sf.name, interfaces: sf.interfaces, srsl: levels.length > 0 ? (Math.max(...levels) as SrslLevel) : null };
+      return {
+        id: sf.id,
+        name: sf.name,
+        interfaces: sf.interfaces,
+        srsl: levels.length > 0 ? (Math.max(...levels) as SrslLevel) : null,
+        ...(sf.sfIds ? { sfIds: sf.sfIds } : {}),
+        ...(sf.mitigates ? { mitigates: sf.mitigates } : {}),
+        ...(sf.implementedBy ? { implementedBy: sf.implementedBy } : {}),
+      };
     }),
   };
 }

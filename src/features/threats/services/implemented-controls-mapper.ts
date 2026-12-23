@@ -161,8 +161,85 @@ export function getImplementedMitigationHints(
     }
   }
 
+  // ── Sensor / Actuator (0.21, transducer phase 2, design §8.2) ─────────────
+  // A property set to a strong value marks its mitigation implemented; the
+  // threat stays (Reduce). Each mitigation is hinted for its own STRIDE
+  // category only.
+
+  if (elementType === "Sensor" || elementType === "Actuator") {
+    for (const rule of TRANSDUCER_CONTROLS) {
+      if (rule.elementType !== elementType || rule.stride !== strideCategory) continue;
+      const value = props[rule.property];
+      if (typeof value === "string" && rule.values(value)) hints.push(mark(rule.id, rule.property, value));
+    }
+  }
+
+  // ── ChipBoundary ──────────────────────────────────────────────────────────
+  // Side-channel protection (0.21, ChipBoundary F-2): the side-channel threats
+  // stay (a certification lowers the feasibility, the attack stays possible —
+  // an auditor wants to see the threat with the certification as evidence);
+  // their countermeasures are marked implemented.
+
+  if (elementType === "ChipBoundary" && strideCategory === "I") {
+    const level = props["sideChannelProtection"];
+    if (level === "basic" || level === "certified") {
+      for (const id of SIDE_CHANNEL_MEASURES[level]) hints.push(mark(id, "sideChannelProtection", level));
+    }
+  }
+
+  // Active tamper detection (glitch, temperature, mesh) is the hardware
+  // detection of fault injection (EMB3D TID-105, 0.21 item 16); the threat stays.
+  if (elementType === "ChipBoundary" && strideCategory === "E" && props["tamperProtection"] === "active") {
+    hints.push(mark("M-CB-FI-001", "tamperProtection", "active"));
+  }
+
   return hints;
 }
+
+/** Transducer properties whose strong values implement a mitigation (design §8.2, reverse direction). */
+const TRANSDUCER_CONTROLS: readonly {
+  elementType: "Sensor" | "Actuator";
+  property: string;
+  values: (v: string) => boolean;
+  id: string;
+  stride: StrideCategory;
+}[] = [
+  { elementType: "Sensor", property: "signalAuthentication", values: (v) => v === "cryptographic", id: "M-S-009", stride: "S" },
+  { elementType: "Sensor", property: "signalAuthentication", values: (v) => v === "source_authenticated" || v === "cryptographic", id: "M-S-010", stride: "S" },
+  { elementType: "Sensor", property: "plausibilityCheck", values: (v) => v === "range_rate" || v === "model_based", id: "M-S-011", stride: "S" },
+  { elementType: "Sensor", property: "plausibilityCheck", values: (v) => v === "model_based", id: "M-TD-T-005", stride: "T" },
+  { elementType: "Sensor", property: "redundancy", values: (v) => v === "homogeneous" || v === "diverse", id: "M-T-016", stride: "T" },
+  { elementType: "Sensor", property: "redundancy", values: (v) => v === "diverse", id: "M-TD-T-004", stride: "T" },
+  { elementType: "Sensor", property: "sensingExposure", values: (v) => v === "shielded", id: "M-TD-T-002", stride: "T" },
+  { elementType: "Sensor", property: "lossDetection", values: (v) => v === "detected_degraded" || v === "detected_failsafe", id: "M-TD-D-001", stride: "D" },
+  { elementType: "Sensor", property: "lossDetection", values: (v) => v === "detected_failsafe", id: "M-D-011", stride: "D" },
+  { elementType: "Actuator", property: "commandAuthentication", values: (v) => v === "cryptographic", id: "M-S-012", stride: "S" },
+  { elementType: "Actuator", property: "commandAuthentication", values: (v) => v === "cryptographic", id: "M-T-017", stride: "T" },
+  { elementType: "Actuator", property: "feedbackVerification", values: (v) => v === "closed_loop_independent", id: "M-S-015", stride: "S" },
+  { elementType: "Actuator", property: "hardwareInterlock", values: (v) => v === "independent", id: "M-T-019", stride: "T" },
+  { elementType: "Actuator", property: "hardwareInterlock", values: (v) => v === "independent", id: "M-TD-D-003", stride: "D" },
+  // any defined safe state (no property effect: the right value depends on the actuator class)
+  { elementType: "Actuator", property: "safeState", values: (v) => v !== "none_defined", id: "M-TD-D-002", stride: "D" },
+  { elementType: "Actuator", property: "failBehavior", values: (v) => v === "fail_safe", id: "M-D-014", stride: "D" },
+];
+
+/**
+ * The side-channel countermeasures a protection level covers (ChipBoundary
+ * F-2): basic — vendor countermeasures without an evaluation (generic SCA
+ * hardening only); certified — evaluated against side-channel attacks (e.g.
+ * CC AVA_VAN.5, FIPS 140-3, PSA Certified Level 3, SESIP — the vendor's crypto
+ * library evaluated with the chip, as usual for a certified secure element or
+ * MCU; the project's own firmware is not covered): power and EM analysis and
+ * constant time. Not
+ * covered by a property of the chip (review of patch 23): constant-time
+ * cryptography under basic (M-CB-SCA-003 is a property of the firmware, not of
+ * the chip) and the board-level anti-probing measure M-CB-SCA-004 (potting on
+ * the PCB is not part of a chip certification).
+ */
+const SIDE_CHANNEL_MEASURES: Record<"basic" | "certified", readonly string[]> = {
+  basic: ["M-CB-I-001"],
+  certified: ["M-CB-I-001", "M-CB-SCA-001", "M-CB-SCA-002", "M-CB-SCA-003"],
+};
 
 /**
  * Merges template mitigations with already-implemented hints.

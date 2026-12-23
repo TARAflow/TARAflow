@@ -24,6 +24,7 @@ import type {
   Threat,
   ThreatConfiguration,
   ThreatProjectData,
+  ThreatReviewReason,
   ThreatTable,
 } from "../models/threat-types";
 import type { DFDAnalysisContext } from "shared";
@@ -33,6 +34,7 @@ import { interactionThreatGenerator } from "./per-interaction/interaction-genera
 import {
   elementThreatNaturalKey,
   interactionThreatNaturalKey,
+  referenceChanges,
 } from "./threat-identity";
 import { elementThreatService } from "./per-element/element-threat-service";
 import { interactionThreatService } from "./per-interaction/interaction-threat-service";
@@ -66,14 +68,28 @@ function compareObsolete(a: ObsoleteThreat, b: ObsoleteThreat): number {
   );
 }
 
+/**
+ * A stored generated threat the current rules still produce under its key
+ * (element / flow + STRIDE) but from another template, or with another
+ * endpoint or boundary — e.g. after the stimulus domain of a sensor changed.
+ * A regeneration updates it and marks it for review (referenceChanges).
+ */
+export interface ChangedThreat {
+  threatId: string;
+  displayId: string;
+  reasons: ThreatReviewReason[];
+}
+
 export interface GenerationDrift {
   /** Stored generated threats the current rules no longer produce. */
   obsolete: ObsoleteThreat[];
   /** Threats the current rules would produce that are not stored yet. */
   addedCount: number;
+  /** Stored threats a regeneration would update (manual test 0.21, B2). */
+  changed: ChangedThreat[];
 }
 
-export const NO_DRIFT: GenerationDrift = { obsolete: [], addedCount: 0 };
+export const NO_DRIFT: GenerationDrift = { obsolete: [], addedCount: 0, changed: [] };
 
 // ==================== DETECTION ====================
 
@@ -120,8 +136,6 @@ export function threatElementName(threat: Threat): string {
   return (
     threat.linkedElement?.elementName ??
     threat.dataFlow?.dataFlowName ??
-    threat.dataFlow?.label ??
-    threat.dataFlow?.name ??
     ""
   );
 }
@@ -147,20 +161,28 @@ export function detectGenerationDrift(
   if (storedGenerated.length === 0 || !project.dfdGraph) return NO_DRIFT;
 
   const keyFn = keyFnFor(method);
-  const freshKeys = new Set(
-    generateFresh(project, dfdContext, configuration, method)
-      .flatMap((t) => t.threats)
-      .map(keyFn)
-      .filter((k): k is string => k !== null),
-  );
+  // First fresh threat per key — the generator's own dedup keeps one per key.
+  const freshByKey = new Map<string, Threat>();
+  for (const fresh of generateFresh(project, dfdContext, configuration, method).flatMap((t) => t.threats)) {
+    const key = keyFn(fresh);
+    if (key !== null && !freshByKey.has(key)) freshByKey.set(key, fresh);
+  }
+  const freshKeys = new Set(freshByKey.keys());
 
   const storedKeys = new Set<string>();
   const obsolete: ObsoleteThreat[] = [];
+  const changed: ChangedThreat[] = [];
   for (const threat of storedGenerated) {
     const key = keyFn(threat);
     if (key === null) continue;
     storedKeys.add(key);
-    if (!freshKeys.has(key)) {
+    const fresh = freshByKey.get(key);
+    if (fresh) {
+      const reasons = referenceChanges(threat, fresh);
+      if (reasons.length > 0) {
+        changed.push({ threatId: threat.id, displayId: threat.displayId ?? threat.id, reasons });
+      }
+    } else {
       obsolete.push({
         threatId: threat.id,
         displayId: threat.displayId ?? threat.id,
@@ -181,11 +203,11 @@ export function detectGenerationDrift(
   let addedCount = 0;
   for (const key of freshKeys) if (!storedKeys.has(key)) addedCount++;
 
-  return { obsolete: obsolete.sort(compareObsolete), addedCount };
+  return { obsolete: obsolete.sort(compareObsolete), addedCount, changed };
 }
 
 export function hasDrift(drift: GenerationDrift): boolean {
-  return drift.obsolete.length > 0 || drift.addedCount > 0;
+  return drift.obsolete.length > 0 || drift.addedCount > 0 || drift.changed.length > 0;
 }
 
 /**
@@ -213,9 +235,9 @@ export function projectGenerationDrift(
   return detectGenerationDrift(project, dfdContext, configuration, method);
 }
 
-/** Number of threats affected by the drift (to be removed + to be added). */
+/** Number of threats affected by the drift (to be removed + added + updated). */
 export function driftCount(drift: GenerationDrift): number {
-  return drift.obsolete.length + drift.addedCount;
+  return drift.obsolete.length + drift.addedCount + drift.changed.length;
 }
 
 // ==================== RESOLUTION (explicit analyst actions) ====================

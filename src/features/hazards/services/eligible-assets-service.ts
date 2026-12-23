@@ -27,6 +27,9 @@ export const HAZARD_CONTRIBUTOR_GROUPS: readonly string[] = [
   "infrastructure",
 ];
 
+/** Asset groups allowed as a mitigates source — in shared, the asset graph draws the edge too (0.21). */
+export { HAZARD_BARRIER_GROUPS } from "shared";
+
 /** Asset groups allowed as an endangers target (right side of the Bowtie). */
 export const HAZARD_TARGET_GROUPS: readonly string[] = [
   "human",

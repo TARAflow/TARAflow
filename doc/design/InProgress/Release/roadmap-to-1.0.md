@@ -1,6 +1,6 @@
 # TARAflow — roadmap to 1.0.0
 
-**Status:** v0.19 · 2026-12-04 · v0.19: the safety context changes priority, not the STRIDE set (verification 2026-12-04) · v0.18 · 2026-12-04 · v0.18: safety functions — marker in the asset graph, effect on threat generation, configuration data in the scope, schema fence (review 2026-12-04) · v0.17 · 2026-12-03 · v0.17: safety functions as barriers (`mitigates`) in 0.21, `isSafetyFunction` retired in the 0.21 batch (user 2026-12-03) · v0.16 · 2026-12-02 · v0.16: EN 40000-1-2 profile in 0.22 next to EN 40000-1-4 — same series (user 2026-12-02) · v0.15: EMB-2b wording — TID-210 / TID-217 vs. the unsigned-update gap T-004 (review 2026-12-02); EN 40000-1-2 profile after 1.0 (user 2026-12-02) · v0.14: EmbedRisk input — catalogue fixes F-1 – F-3 and the EMB3D hardware templates in 0.21, the EMB3D update / credential templates in 0.22, EMB3D references and the SL-T check after 1.0 (user 2026-12-02) · v0.13 · 2026-11-27 · v0.13: SSH key handling — the key path checked, no hanging ssh prompts, where Resolve takes its credentials from, in 0.21 (user 2026-11-27) · v0.12: open-work findings that click through to the implementation dialog, and an implementation status filter in the risks tab, in 0.21 (user 2026-11-27) · v0.11: dismiss unsuitable proposed mitigations / verifications per threat, and the catalogue leak of gap template I-001, in 0.21 (user 2026-11-27) · v0.10 · 2026-11-21 · v0.10: EN 50742 B done (0.20 patches 09 – 19), tag rules (one base method, A as an overlay — user 2026-11-21) · v0.9: results dump of 0.19 done (0.20 patch 01); four small
+**Status:** v0.26 · 2026-12-21 · v0.26: create the missing function asset from the barrier proposal dialog (0.22, manual test 0.21 C5) · v0.25 · 2026-12-20 · v0.25: R-16 (measures the DFD implements: shown ticked and locked in the risk dialog since 0.21 — count them in the risk's treatment?, without lowering the residual risk twice; manual test 0.21 B4); 0.22: format check when a project file is loaded · v0.24 · 2026-12-08 · v0.24: R-15 (removing the S6 fallback of the EN 50742 scope, 0.22 — review of patch 39); R-4 refined by the protocol (patch 40) · v0.23 · 2026-12-05 · v0.23: R-14 (per-interaction scope of processes / data stores outside every boundary, review of patch 11) · v0.22 · 2026-12-04 · v0.22: plan of the retirement commit, the fence and the one re-base of the snapshot hash test (`field-retirement-0-21-plan.md`); element fields keep text values as notes (user 2026-12-04) · v0.21: 0.21 cut line — all of 0.21 in one release with one schema fence; what depends on the fence comes first (user 2026-12-04) · v0.20 · 2026-12-04 · v0.20: 0.21 decisions R-3, R-4, R-5, R-11, R-13 and the list of retired fields (user 2026-12-04) · v0.19 · 2026-12-04 · v0.19: the safety context changes priority, not the STRIDE set (verification 2026-12-04) · v0.18 · 2026-12-04 · v0.18: safety functions — marker in the asset graph, effect on threat generation, configuration data in the scope, schema fence (review 2026-12-04) · v0.17 · 2026-12-03 · v0.17: safety functions as barriers (`mitigates`) in 0.21, `isSafetyFunction` retired in the 0.21 batch (user 2026-12-03) · v0.16 · 2026-12-02 · v0.16: EN 40000-1-2 profile in 0.22 next to EN 40000-1-4 — same series (user 2026-12-02) · v0.15: EMB-2b wording — TID-210 / TID-217 vs. the unsigned-update gap T-004 (review 2026-12-02); EN 40000-1-2 profile after 1.0 (user 2026-12-02) · v0.14: EmbedRisk input — catalogue fixes F-1 – F-3 and the EMB3D hardware templates in 0.21, the EMB3D update / credential templates in 0.22, EMB3D references and the SL-T check after 1.0 (user 2026-12-02) · v0.13 · 2026-11-27 · v0.13: SSH key handling — the key path checked, no hanging ssh prompts, where Resolve takes its credentials from, in 0.21 (user 2026-11-27) · v0.12: open-work findings that click through to the implementation dialog, and an implementation status filter in the risks tab, in 0.21 (user 2026-11-27) · v0.11: dismiss unsuitable proposed mitigations / verifications per threat, and the catalogue leak of gap template I-001, in 0.21 (user 2026-11-27) · v0.10 · 2026-11-21 · v0.10: EN 50742 B done (0.20 patches 09 – 19), tag rules (one base method, A as an overlay — user 2026-11-21) · v0.9: results dump of 0.19 done (0.20 patch 01); four small
 items from the 0.19 manual test and review in 0.20; EN 40000-1-4 with EN 18031 in 0.22 (user
 2026-11-20) · v0.8: the Audit SSH key field without effect (review 2026-11-20) · v0.7: 0.20 also hardens git:rawInDir and shows a component's boundary interfaces (review / user 2026-11-19/20) · v0.6: acknowledged audit findings in 0.20 (user 2026-11-17) · v0.5: snapshot hash test from 0.20 (reference 0.19, re-based in 0.21); where R-6 / R-7 go if decided for 1.0; the deliberate exception of 0.23 to rule 2 (review of cb0eabe5, second instance) · v0.4: review of the order against the design documents and
 the code (second instance, user 2026-11-14) — guard rails first in 0.20 (results dump,
@@ -182,6 +182,11 @@ loads, and saved again loads, with the content hash 0.19 recorded at its import
   not fail the result, except with `--strict`. New findings are never acknowledged
   automatically. Not acknowledgeable: a broken trust chain, CMP_SNAPSHOT_HASH_MISMATCH,
   an invalid signature — those are to fix.
+  **0.21 patch 62 (engine, CLI, display):** AVE v3, the file is
+  `.tara/audit-acknowledged.json` (next to the signer manifest), trusted only when
+  every commit that changed it is a signed, authorized `audit:` commit
+  (`AVE-v1.md` "Acknowledged findings"). **Patch 63:** "Acknowledge…" in the Verify
+  panel writes the entries of a row and makes the signed `audit:` commit.
 - **Hardening `git:rawInDir`** (review 2026-11-20): it runs any git arguments the renderer
   sends, with `allowUnsafeHooksPath`. Since the component import the renderer shows
   content from other people's files — an XSS there would become code execution through
@@ -235,6 +240,8 @@ loads, and saved again loads, with the content hash 0.19 recorded at its import
 - **Interfaces of an imported component on its physical boundary** (user 2026-11-19) appear
   on the machine's top page as attached reference copies on the border of the case copy,
   where the boundary flows cross them, set again on an update.
+  **0.21 patch 64:** done — drawing only, the analysis keeps taking the interfaces from the
+  component's page (multi-project design §6.2 "Interfaces on the case").
 - **Small items** (user / review 2026-11-19/20, manual test of 0.19):
   - the status chip of the Risks tab says "In Progress" without a reason: a tooltip naming
     the risks to reduce whose mitigations are not implemented yet (capped list, en / de),
@@ -250,8 +257,28 @@ loads, and saved again loads, with the content hash 0.19 recorded at its import
   - smaller notes: a label for the rationale of a "not fulfilled" AoU; boundary prefix
     variant A; the window title shows the project file; the signing key from the git
     config shown in its field.
+    **Signing key: 0.21 patch 65** — the field stayed empty when the project's format
+    differed from git's (project GPG, git SSH, or signing required with the project on SSH
+    and git on OpenPGP), and an unset `gpg.format` made every key an SSH path. Without any
+    key the project takes git's format and key; unset `gpg.format` is OpenPGP unless the key
+    is plainly an SSH key; the field says "From the repository's git config".
 
 ### 3.2 0.21 — physical attacks, sensors and actuators, field retirements
+
+**Cut line** (user 2026-12-04): the goal is **all of 0.21 in this release**, so 0.21 needs
+only **one schema fence (14 → 15)** — no second one in a 0.21.x or 0.22; the next and last
+structural fence is the ISO risk model of 0.23 (rule 6). 0.21 is the largest release up to
+1.0, so the work is ordered by what depends on the fence:
+
+| Order | Part | Why |
+|---|---|---|
+| 1 — fence-bound, cannot move | the one retirement commit (R-5) and the schema fence 14 → 15; `mitigates` as a hazard edge type (an older release misreads it); the data model of dismissed proposals (`dismissed` on the drafts — an older release drops it on save); transducer phase 0 F1 (carries the `physicalImpact` register change, plan RC-8; F2 – F5 are generator fixes and could move, but stay with F1); everything else that changes the **content of a component snapshot** — the DFD graph builder without side effects, typed `linkedElement` / `dataFlow` if it normalises stored threats — so the snapshot hash test is re-based **once** (rule 5) | moving any of it means a second fence, or a field kept until 2.0 (rule 4) |
+| 2 — result-changing, additive | transducer phases 3 + 4 (together); the generator source for flows crossing a physical boundary (R-4); EMB3D hardware templates (EMB-2a); ChipBoundary fixes F-1 – F-3; the safety-function context in threat generation; R-11 `authenticatorStorage: none`; `held_by` (asset grouping, additive A2A type — an older release reports it as unknown, the validator keeps it) | additive — if 0.21 has to be cut, they move to 0.22 (still before the RC, where results may change), never after 1.0 |
+| 3 — UI / workflow | dismiss / restore in the threat and risk dialogs and the report (on top of the data model of row 1); open-work findings with click-through; the safety-function marker in the asset graph; the items moved from 0.20 | no format or result change of their own |
+
+Progress: `doc/design/InProgress/Release/release-0-21-progress.md` (one checklist, ticked per patch).
+Rows 1 – 3 are the order of work, not of value: row 1 first, so a cut never leaves the
+format half done. A cut is decided explicitly and written here; it never moves a row-1 part.
 
 Designs: `doc/design/Open/Threat/transducer-threat-catalogue-design.md` (phase 0) and
 `doc/design/Open/Threat/taraflow-physicalboundary-threat-spec.md`.
@@ -263,27 +290,261 @@ Designs: `doc/design/Open/Threat/transducer-threat-catalogue-design.md` (phase 0
   cyber threats; F4 the "physical world" external entity gets S/R threats; F5 sensors
   outside every trust boundary get no per-interaction threats.
 - Flows crossing a physical boundary: `crossesPhysicalBoundary` is computed and read by
-  nothing — build the generator source, or drop the flag (R-4). Adding it after 1.0 would
-  change results.
-- Sensor / actuator templates: today generic `__generic-<STRIDE>` threats — either authored
-  templates now (transducer phases 3 + 4 together) or the generic output frozen as the 1.0
-  contract and the templates after 1.0 (R-3).
+  nothing — **the generator source is built in 0.21** (R-4, user 2026-12-04); adding it
+  after 1.0 would change results. Built in patch 36: a crossing flow with its `location`
+  unset counts as a field cable (an assumption, FX-7), so the existing cable templates
+  match — per element T-009 / D-004, per interaction T-006 / D-003 (receiver); a set location
+  wins. Refined in patch 40 (review of patch 36): the assumed medium follows the protocol —
+  none for `human_input` / `in_process_call` (no transport medium), `wireless_local` for a
+  radio protocol (group wireless), a field cable otherwise and when the protocol is unset. The PHY-INT01 – 04 templates of `taraflow-physicalboundary-threat-spec.md` §3 are
+  not built: they would take the same slots as the cable templates (siblings, one threat per
+  slot).
+- Sensor / actuator templates: today generic `__generic-<STRIDE>` threats — **authored
+  templates in 0.21**: transducer phases 0 – 4, phases 3 and 4 in the same release
+  (R-3, user 2026-12-04).
 - DFD graph builder without side effects (writes derived values into properties in place —
   root of the snapshot corruption fixed in patch 82 by copies).
-- **The one batch of field retirements** — the D2 fields of
-  `model-field-purpose-and-rating-context-design.md` (`exposure`, `physicalAccessControl`,
-  `location`, `portability`, `serviceType`, `role` on the asset), retired in **one** commit
+- **The one batch of field retirements** (R-5, user 2026-12-04), retired in **one** commit
   with the existing pattern (`retired-asset-fields.ts`, drop step before every load step,
-  verifications re-keyed, one diff entry per drop). Retiring deletes values an analyst may
-  have maintained — decide with D2 (R-5) whether the old values are kept as text in the
-  asset's notes ("Retired in 0.21: exposure = …") before they are dropped. Upgrade notes:
-  "Refresh stored state" once for component imports.
-- The snapshot hash test of rule 5 is re-based here: after the retirement commit, a
-  component saved with 0.21 becomes the reference. Keeping old values as notes (R-5)
-  changes asset content in the snapshot too — therefore in the **same commit** as the
-  retirements, so it falls into the one planned refresh.
+  verifications re-keyed, one diff entry per drop) — everything read by nothing that is
+  still in the model; after 0.21 a field in snapshots stays until 2.0 (rule 4):
+  - asset, D2 of `model-field-purpose-and-rating-context-design.md`: `exposure`,
+    `physicalAccessControl`, `location`, `portability`, `serviceType`, `role`;
+  - asset, `isSafetyFunction` (safety functions as barriers, S2);
+  - asset, marked "retire" in the field register without a release so far: `domain`,
+    `environmentalHazard`, `securityRelevant`, `isProtectionTarget`, `isUnique`,
+    `uniquenessRationale` (the HVA factors `replacementLeadTime`, `vendorDependency`,
+    `spareAvailability` already cover uniqueness; the rationale has no input field);
+  - elements: `ExternalEntity.threatProfile` (never built, not in the form) and
+    `Interface.implementedControls.mechanismDetail` (not in the register — the
+    recommendation is §5.2 of the design; no form sets it).
+
+  Old values: a **text or enum value** is kept as text in the asset's notes before it is
+  dropped ("Retired in 0.21: exposure = internet"); a **plain boolean** is dropped without a
+  note (noise) — except `isSafetyFunction = true`, whose note is a task ("marked as safety
+  function — link the hazard it mitigates", S2). The field register entry of
+  `physicalImpact` drops `stride-modifier.ts` as a reader in the transducer F1 commit that
+  removes that read (the asset field's reader is `getThreatPriority`,
+  `threat-asset-utils.ts`), so the guard test stays true in every commit (plan RC-8). The
+  two **element fields** keep a text value as a line in the element's notes too (user
+  2026-12-04, plan RC-3 — a test file of schema 2 holds `threatProfile` with the
+  analyst's rationale, so "never set" did not hold). Upgrade notes: "Refresh stored state"
+  once for component imports.
+- Plan of the commit, the fence and the re-base:
+  `doc/design/InProgress/Release/field-retirement-0-21-plan.md` (RC-1 – RC-12).
+- The snapshot hash test of rule 5 is re-based **once** (done 2026-12-05, patch 17: reference
+  `component-0.21/`, only the retirement commit changed snapshot content), after the row-1 parts that change
+  snapshot content (plan §5 A: the retirement commit, the DFD graph builder without side
+  effects, typed `linkedElement` / `dataFlow` if it writes); until then the 0.19 test
+  names the expected changes (plan RC-9). Keeping old values as notes (R-5) changes asset
+  content in the snapshot too — therefore in the **same commit** as the retirements, so it
+  falls into the one planned refresh.
 - Release note: threats on physical edges and on "physical world" entities disappear on
   regeneration.
+- Release note (catalogue version 2, patch 18): projects generated with an older catalogue
+  show "re-evaluate"; the gap template I-001 no longer proposes the chip side-channel
+  countermeasure `M-CB-I-001` (and `V-CB-I-001`) for processes — on regeneration the proposal
+  disappears (11 threats in 7 example projects); a selected one stays selected.
+- Release note (ChipBoundary F-1, patch 22): a chip boundary of type secure element (`se`)
+  now gets the side-channel threats I-013 / I-016 (and their countermeasures) on
+  regeneration — before, the templates tested a value the model does not have.
+- Release note (ChipBoundary F-2, patch 23): a chip boundary has a new optional field
+  *Side-channel protection* (none / basic / certified). It never removes a threat: the
+  side-channel threats stay, their countermeasures are shown as already implemented (residual
+  risk with the certification as evidence). Projects without the field are unchanged.
+- Release note (transducer phase 2, patch 27): new sensor / actuator mitigations and
+  verifications (`M-TD-…`, `V-TD-…`); strong sensor / actuator settings (e.g. cryptographic
+  signal authentication, diverse redundancy, an independent hardware interlock, a defined safe
+  state) show the matching mitigations as already implemented on regeneration.
+- Release note (chip side channel per chip type, patch 29): a chip boundary of type MCU,
+  FPGA or secure element gets one side-channel threat that lists every countermeasure that
+  fits its type — MCU: power, EM and timing analysis and board-level anti-probing; FPGA:
+  without timing; secure element: power analysis and anti-probing (before: power analysis
+  only). The MCU threat moves from template I-013 to I-015, the FPGA threat to I-014.
+  *Side-channel protection* certified no longer marks the board-level potting as
+  implemented, basic no longer marks constant-time cryptography.
+- Release note (measures of templates that never won, patch 30): some threats propose more
+  mitigations / verifications on regeneration — chip boundaries (secure boot on the elevation
+  threat; debug lock and readback protection on the generic side-channel threat), embedded
+  processes (digital signatures, read-only protocol access, tamper inspection on firmware
+  tampering), embedded shared-memory stores (hardware access control), multiprocess / process
+  repudiation (signature verification). Nothing is removed. *Side-channel protection*: the
+  tooltips say what basic and certified cover.
+- Release note (transducer phase 4, patch 34): per interaction, the physical stimulus into a
+  sensor (world → sensor, medium physical) gets threats at the sensor — manipulation and denial
+  of the measured quantity by stimulus domain, a false echo for an active sensor; readout,
+  command and feedback flows of sensors and actuators get sensor / actuator specific threats
+  that mirror the per-element ones. On a field-cable flow to or from a transducer the
+  transducer threat now takes the tampering row instead of the cable threat.
+- Release note (transducer phase 4, patch 35): per interaction, a sensor without a modelled
+  physical stimulus gets its manipulation and denial threats at the sensor itself — sync offers
+  to add them to existing projects. A threat on an actuator, or on a command flow into one,
+  now also links the assets of what the actuator moves (assets on its physical output and on
+  the world element it reaches), in both methods.
+- Release note (all safety functions reach the safety threats, patch 45): the catalogue's
+  safety-signal threats now cover every safety function a data flow can name — fire & gas
+  detection, limit switches, motor protection and "custom" were left out before (two values
+  the catalogue tested did not exist). On regeneration such flows get the safety-signal
+  integrity threat, and fire & gas / custom flows the disruption threat (the SmokeDetector,
+  SmokeDetector-leveled, ESE laser cell and Headlamp examples: 49 threats).
+- Release note (relation `held_by`, patch 46): a data asset can name the system asset that
+  holds it and is in charge of protecting it (data → system `held_by`, read from the
+  system as *holds*). No threat or risk changes; the Asset tab grouping by system will use
+  it. A file with this relation opened in an older version keeps the edge and shows it as
+  a relation not allowed for data → system — no schema version.
+- Release note (Asset tab grouped by system, patch 48): the asset table toolbar has a switch
+  *By diagram / By system*. *By system* shows one section per system asset with its
+  functions (`implements`), processes (`runs_on`) and data (`held_by`) indented under it,
+  assets in several systems marked *shared* and listed once more under *Shared*, imported
+  assets without a system under their component, the rest under *Not assigned*. A view
+  only: nothing in the file changes, no threat or risk result.
+- Release note (not applicable proposals, patch 49): in the threat dialog a catalogue
+  mitigation or verification of a generated threat can be marked *Not applicable* with a
+  reason; it moves to a collapsed group with its reason, can be restored, and stays marked
+  when the threats are regenerated.
+- Release note (not applicable proposals in the risk dialog, patch 50): after a risk sync
+  such proposals are hidden in the risk dialog and cannot be selected; *Show not applicable
+  (n)* lists them with their reason. A measure that was already selected stays selected and
+  is flagged, and the Risks findings warn about it until it is deselected or the proposal
+  restored.
+- Release note (audit lines for not applicable proposals, patch 51): the audit diff shows a
+  dismissal, a restore and an edited reason as one line per measure ("Mitigation M-…:
+  proposed → not applicable: <reason>") instead of the whole list.
+- Release note (not applicable proposals in the report, patch 52): the report (every format,
+  also the CLI report) lists a threat's remaining proposals and below them "Not applicable:
+  <measure> — <reason>" for each dismissed one.
+- Release note (audit commit lines, patch 66): the audit commit names a threat, risk, asset
+  or other record as you know it ("~ R-P1-T-1 (T)", "+ DA-007 Pump") instead of its internal
+  id in front ("~ R-fded5d2a-…: R-P1-T-1 (T)"); the change list in the Audit tab likewise.
+- Release note (signing key from git config, patch 65): the audit settings show the signing
+  key git signs with (`user.signingkey`) also when the project named the other format, and
+  say that it comes from the git config. A key you entered is never replaced.
+- Release note (interfaces on the case, patch 64): an imported component with a case shows
+  the interfaces its boundary flows pass on the border of the case on the machine's page,
+  where the flows cross it, as references to the component's interfaces. The analysis is
+  unchanged. Components imported before get them with their next update.
+- Release note (acknowledged audit findings, patch 62): an old audit finding — an
+  unsigned commit from before signing was set up, a file a script wrote — can be
+  acknowledged in `.tara/audit-acknowledged.json` with a rationale, who and when,
+  committed with a signed `audit:` commit. It stays visible ("Acknowledged" in the
+  Verify panel, `[acknowledged …]` in the CLI) and no longer fails the verification —
+  except with Strict / `--strict`. Broken trust chains, changed component snapshots and
+  invalid signatures cannot be acknowledged. Audit verification engine version 3.
+  "Acknowledge…" on a finding in the Verify panel asks for the rationale and makes the
+  signed commit itself (patch 63).
+- Release note (reference safety function, patch 60): the example
+  `en50742/EN50742-A-SafetyZone` models its E-Stop as a safety function — SF-01, barrier of
+  the hazard "Crushing by the moving axis", implemented by the controller and the E-stop
+  button, configured by the config data; the example is tagged EN 50742 A again.
+- Release note (safety functions in the report, patch 58): the EN 50742 A table "SRSL per
+  safety function" names per safety function its SF-ID, the hazards it mitigates and the
+  assets implementing it; a model still in the transitional rule (safety functions from the
+  physical impact) is told so in the report. A component's asset can now be the barrier of a
+  hazard of the machine (asset graph); a component update that removes it says "hazard …
+  loses its barrier …".
+- Release note (safety-function devices and barriers from the hazard import, patch 57): a
+  function asset may now be `implemented_by` a physical asset — the light curtain, door
+  switch or contactor of a safety function — and that device gets the safety function's
+  context in threat generation. Hazards imported with the column "Safety function" offer
+  `mitigates` proposals in the Hazard tab (matched by SF-ID, ID or name of the function
+  assets); nothing is created before *Create n barriers*, names without a function asset are
+  listed.
+- Release note (safety functions marked in the asset graph, patch 56): a function asset that
+  mitigates a hazard carries a green shield in the asset graph, its tooltip names the SF-ID
+  and the hazards; "Safety functions only" shows them with the assets implementing them,
+  their data, their hazards and those hazards' protection targets.
+- Release note (German UI and the Asset tab grouping, patch 55): texts of the Threats
+  toolbar, the strategy indicator and the attack tree table that showed in English in the
+  German UI are translated; the grouping *By diagram / By system* of the Asset tab is
+  remembered per viewer across projects and sessions (never in the file).
+- Release note (barriers in the asset graph, patch 54): the asset graph draws a
+  `mitigates` edge (safety function or guard → hazard) green with a bar end (⊣), and in edit
+  mode an asset dragged onto a hazard can be set as its barrier; Delete removes it.
+- Release note (open work in the findings, patch 53): the Risks findings list open work as
+  info (behind the panel's info chip) — risks with mitigations not implemented yet, and,
+  without a tracker, risks with a mitigation done without ticket, evidence or reference. A
+  click opens the implementation dialog on those risks (MoSCoW first, then threat id) with
+  previous / next, on each the first open mitigation or the one lacking evidence; browsing
+  saves a changed risk. With a tracker, the warning "done without ticket or evidence" opens
+  there too. The status chip's tooltip gives the numbers only ("23/59 done, 36 open").
+- Release note (safety-signal measures, patches 43 / 44): a data flow carrying or feeding a
+  safety function keeps the measures for the safety signal's integrity whatever else its
+  threat is about — for example a light-curtain cable out of an enclosure proposes both the
+  cable protection and the safety-signal integrity; when the flow's safety function is set
+  (or assumed) and the model gives no stronger fact, the threat is the safety-signal threat.
+- Release note (safety functions in threat generation, patch 42): the assets serving a
+  safety function — the ones implementing it and the data configuring it — now rank
+  threats like the safety function itself, and data flows linked to them or delivering to them get the threats
+  for safety-function signals (tampering with / suppressing the safety signal) while the
+  flow's own safety function is not set; setting it (or "none") on the flow decides. The
+  threat dialog names the safety functions a threat can defeat. No STRIDE category is added
+  or removed.
+- Release note (EN 50742 scope from the safety functions, patch 39): EN 50742 now looks at
+  the safety functions — function assets linked to the hazard they mitigate (*mitigates*) —
+  and the interfaces on a path to them, no longer at every asset with a safety impact. A
+  cause of a hazard (e.g. the robot arm's controller) keeps its safety impact but is no
+  safety function. Projects in which no function asset mitigates a hazard keep the previous
+  rule; the compliance tab then shows the warning "safety functions derived from physical
+  impact — link the hazards they mitigate" — with a warning of its own when *mitigates*
+  links exist but make no safety function (they point to a deleted hazard, or only a fence
+  or another physical guard mitigates). This fallback is removed before the release
+  candidate (R-15).
+- Release note (safety function rated from the hazard it mitigates, patch 38): a function
+  asset linked to a hazard with *mitigates* (a safety function) takes the hazard's worst
+  harm as its safety impact — corrupting it removes the barrier. It is not raised to the
+  critical override by this alone (the cause has to act too). The asset table shows the
+  source and the mitigated hazards, the asset dialog the derivation.
+- Release note (EMB3D hardware threats, patch 37): three new hardware threats with their
+  countermeasures — a microarchitectural side channel (cache timing, speculative execution)
+  on a system-on-module, fault injection (voltage / clock / EM glitching) on a chip whose
+  debug port is locked, and electrical damage through a USB port ("USB killer"). On
+  regeneration a USB interface gets the overstress threat instead of the generic interface
+  denial of service; active tamper protection on a chip marks the glitch detection as
+  implemented.
+- Release note (flows out of an enclosure, patch 36): a data flow between a physical
+  boundary and the outside (or between two boundaries) whose location is not set is now
+  treated as a field cable — on regeneration it gets the cable tampering and cable
+  disconnection threats with their measures (tap / splice protection, plug locking,
+  redundant paths) instead of the generic ones. Setting the flow's location replaces the
+  assumption. Also fixed: a flow threat added by the per-element DFD sync ignored the flow's
+  properties (location, protocol, …) and could get a different threat than a full generation.
+- Release note (the assumed medium follows the protocol, patch 40): the field-cable
+  assumption of patch 36 no longer applies to operator input (`human_input`) and in-process
+  calls — they have no medium — and a radio link (Bluetooth, ZigBee, WirelessHART, ISA100)
+  is assumed local wireless, not a cable: the cable tampering / plug-pulling threats leave
+  those flows on regeneration. Note: a flow between nested enclosures (a sensor in its own
+  housing to the controller in the cabinet) also counts as crossing and gets the cable
+  assumption, although it stays inside the cabinet — set its location (`in_enclosure`) to
+  remove the plug-pulling threat. Limit: an application protocol (MQTT, HTTPS, OPC UA, …)
+  says nothing about the medium — such a flow out of an enclosure with its location unset
+  still counts as a field cable, also when it runs over WLAN; set its location
+  (`wireless_local`) and the fact wins.
+- Release note (a specific threat keeps the general measures, patch 31): on regeneration
+  many threats propose more mitigations / verifications — every project changes, nothing is
+  removed. A specific threat (a gap finding such as "no update mechanism" or "crypto
+  standard not assessed", an embedded, cloud, mobile, interface or physical template, a
+  sensor / actuator template) now also lists the measures of the general threat it takes the
+  place of — e.g. a chip boundary whose crypto standard is not assessed gets debug lock,
+  readback protection, bitstream encryption and supply-chain checks again. Unfitting
+  proposals can be dismissed per threat.
+- Release note (transducer phase 3, patch 28): sensors and actuators get specific threats on
+  regeneration once their facts are set — by stimulus domain (acoustic, optical, RF, magnetic,
+  thermal / mechanical, chemical), by actuator class (motion, flow, power switching, thermal,
+  dispensing, signaling), a false-echo threat for active sensors, undetected blinding for a
+  sensor without loss detection, the missing or dangerous safe state of an actuator, and an
+  information-disclosure threat for a transducer with a diagnostics, health or configuration
+  channel (a new I row). An actuator without a safe state now gets D-010 instead of the generic
+  D-008. Threats carrying analyst data surface through the reconciliation.
+- Release note (graph builder without side effects, patch 14): a DFD save that changes only
+  properties (no element or flow moved, added or removed) now updates the analysis graph at
+  once — before, the graph kept the previous values until the next topology change or reload,
+  so a threat regeneration in the same session could run on old properties (e.g. a changed
+  `authenticatorStorage`). Regenerate threats once after upgrading if such edits were made
+  without a reload.
+- Release note (patch 20): an interface whose exposure level comes only from its physical
+  boundary (PEL → EL) keeps it on every DFD save — before it appeared only after a
+  property-only save and was removed at the next topology change. Risks and EN 50742 values
+  of such interfaces follow it.
 - **Moved from 0.20** (scope freeze 2026-11-22): the acknowledged audit findings
   (`.taraflow/audit-acknowledged.json`, §3.1); a component's interfaces on its physical
   boundary as attached reference copies on the machine's top page; the signing key from
@@ -292,13 +553,37 @@ Designs: `doc/design/Open/Threat/transducer-threat-catalogue-design.md` (phase 0
   - audit commit: a change item names the record as the analyst knows it
     (`R-P1-T-1 (T)`), not with its internal id in front (`R-fded5d2a-…: R-P1-T-1 (T)`)
     — the audit verification reads the message, so with a test of it;
+    **0.21 patch 66:** done — a change item with an internal id (threat, risk, asset with
+    a display id, asset link, attack tree, component import / instance, goals, claims and
+    the other records compared by id) is named by its name alone; the name of an asset
+    carries its display id; ids the analyst knows (DF-9, an asset from before display ids)
+    stay in front; the Audit tab's change list leaves the ID column empty for them;
   - the risk register follows a threat or DFD change in the same save: today a risk
     removed for a threat set to *not relevant*, or an EL dropped because a flow left the
     safety zone, reaches the file only with the next risk sync — and the commit of a
     later, unrelated change;
+    **0.21 patch 67:** done — after a change of the threats, the DFD, the assets, the
+    hazards, the attack trees, the imported components or the tags, the app runs the
+    Risks tab's sync (threats, then attack-tree likelihoods) and saves its result like a
+    tab change (validation, Risk phase status), so both reach the file in one save. Not
+    at opening or switching a project (the first values are the baseline, a stale
+    register stays until a real change); only with a register (an empty one is still
+    filled by the Risks tab when opened); deferred while the Risks tab is open (its own
+    working copy and sync button) and run on the register its flush saved when it is
+    left; nothing is written when the register is already in step. As with the button,
+    the risk of a threat set to *not relevant* goes with its ratings — the audit commit
+    lists it;
   - a DFD image missing in the file (the report shows no diagram) is rendered once the
     DFD tab is shown, without the 10 s limit at opening, and the Doc tab says why it is
     missing — unless done in 0.20.
+    **0.21 patch 68:** done — the editor waits for the DFD tab to be shown for as long as
+    it is mounted (no 10 s limit; it stops when the project is closed), renders the
+    image then and saves it, unless an edit's autosave made it meanwhile; the save goes
+    through the current persistence, not the one of the first render. The Doc tab's
+    warning chip names a DFD without an image in the file (a classic DFD, or the pages
+    of a leveled DFD without one) and says to open the DFD tab once. Leveled pages
+    already retried until shown (usePageThumbnails). The Doc tab's warnings are English
+    only (all of them, also before) — their translation is noted for 0.22;
   - **Two files with the same project id** (a copied `.tara.json`): the app knows a project
     by the id in the file, so opening the copy replaced the open original in the project
     list, and the local values kept per id (tracker status, audit settings) are shared. At
@@ -306,10 +591,25 @@ Designs: `doc/design/Open/Threat/transducer-threat-catalogue-design.md` (phase 0
     project id as the open project X — opening it replaces it"); whether to offer "open as a
     copy with a new id" is to decide — the project id is also the `componentId` machines
     import a component by.
+    **0.21 patch 69:** done — opening a file whose project id is that of an open project
+    from another file asks first ("Same project as an open one": both paths, the loss of
+    unsaved changes of the open one, the shared local settings); *Cancel* keeps the open
+    project, nothing is converted or registered; *Open and replace* behaves as before. The
+    same file opened again asks nothing (paths compared without case and separator
+    differences). "Open as a copy with a new id" is not offered — noted for 0.22;
   - Audit tab: **discard the changes** of the project file — restore its committed state
     (git checkout of the file, after a confirmation naming what is lost; the project is
     reloaded). For changes one does not want to keep, also when only timestamps differ
     from the commit (a value set and set back).
+    **0.21 patch 70:** done — *Discard changes* in the Audit tab toolbar (only when the
+    file has a committed state): the confirmation names the file and lists the changes like
+    the commit body, and that unsaved changes go too; then `git checkout HEAD -- <file>`
+    (index and working tree, this file only) and the project is opened again from the
+    file; the Audit tab stays shown. The tabs' keys carry the project's opening time, so
+    every tab — the DFD editor too, which loads its diagram once per mount — mounts on
+    the reloaded project; the risk register follow (patch 67) takes the reload as an
+    opening, not as a change. Known limit: a save landing between the checkout and the
+    reload (milliseconds) would write the old state again — the Audit tab then lists it;
 - **Dismiss unsuitable proposed mitigations / verifications** (user 2026-11-27, from a
   customer project: a mobile-app process got a chip side-channel countermeasure proposed).
   Today a proposal the analyst finds inapplicable stays selectable in the risk dialog and
@@ -327,7 +627,8 @@ Designs: `doc/design/Open/Threat/transducer-threat-catalogue-design.md` (phase 0
      text is deleted as today), never set by the generator. The merge on regeneration
      carries it by catalogue id like the notes; when the template no longer proposes the
      id, the marker goes with it. Audit register and a readable diff label
-     ("dismissed: reason"). A schema fence 14 → 15 without data change, so an older
+     ("dismissed: reason"). A schema fence 14 → 15 without data change (the one fence of
+     0.21, cut line row 1), so an older
      release does not drop the marker on save — shared with the bump of the field
      retirements above.
   3. **Threat dialog:** "Not applicable…" with a mandatory reason; dismissed entries
@@ -345,7 +646,14 @@ Designs: `doc/design/Open/Threat/transducer-threat-catalogue-design.md` (phase 0
   customer file): dismiss, regenerate, sync — stays dismissed, not selectable, one
   readable audit change, the reason in the report. Open: R-11.
 - **Open-work findings that click through to the right place** (user 2026-11-27; independent
-  of the dismissal above). The toolbar tooltip "23 of 59 risks done. Open: …"
+  of the dismissal above). **Done in 0.21 (patch 53)**, one commit; decisions taken there:
+  the tracker warning `doneWithoutEvidence` opens the implementation dialog too (the risk
+  dialog has no evidence field); the dialog browses in the finding's order (MoSCoW, then
+  threat id), the risk-dialog findings keep the table order; browsing waits, as Save does,
+  while a done status lacks its evidence (tracker only); `mitigationsOpen` follows the
+  progress rule, so an accepted or "won't" risk with open mitigations is not open work —
+  the 0.20.1 filter value "Mitigations not done" still lists it (left as it is: it filters by
+  status, not by progress; to be aligned if the manual test finds it confusing). The toolbar tooltip "23 of 59 risks done. Open: …"
   (`openRiskReasonLines`, `risk-progress.ts`) lists at most 8 ids and cannot be clicked; the
   findings panel opens the risk dialog — right for choosing mitigations, but status and
   evidence are set in `RiskMitigationStatusDialog`. And "done without evidence" is only a
@@ -462,6 +770,49 @@ Designs: `doc/design/Open/Threat/transducer-threat-catalogue-design.md` (phase 0
     either add it (optional, register entry, rule 5) or drop the context key and the rule;
   - F-3: embedded I-001 and shared I-013 both create a side-channel threat for an MCU chip
     boundary — confirm with a generation run, then narrow or merge.
+  - F-3 follow-up (item 47, patch 29): I-014 – I-016 could never win against I-013 — now one
+    side-channel template per chip type. The new guard `catalog-unreachable-templates.test.ts`
+    found 33 more element templates that can never win (general templates with an empty
+    context behind the first of their category, four embedded chip-boundary templates),
+    frozen as known.
+  - Item 48 (patch 30, decided 2026-12-05 after a review: in 0.21 because it is small): the
+    33 are not dead — the "create threat" dialog offers every applicable template as an
+    alternative — so none is retired; they are **manual alternatives, not generated**. Sorted
+    by script: 26 lose nothing (the winner proposes all their measures); 7 lose measures
+    (embedded T-002 / T-003 / I-002 / E-004 on chip boundaries, embedded T-006, embedded
+    T-013, general R-006 one verification). Those measures are merged into the winners (T-001,
+    I-001, E-003, T-004, T-012, R-002) — results change only by added proposals. The guard
+    now also fails when an unreachable template names a measure its winner lacks.
+  - Correction (review of patch 30): the merge of patch 30 reached further than embedded
+    T-006 — T-006 has two of the seven `technology` values of T-004 (protocol_stack, driver),
+    so a bootloader process now also gets M-T-002 / M-T-010 / V-IF-T-001; R-006 was
+    Multiprocess only, V-R-002 now reaches Process too. Harmless (proposals, dismissible) but
+    not a fit — see the 0.22 item below.
+  - Item 49 (patch 31, review of patch 30): **a template that wins a slot proposes at least
+    the measures of every more general template it displaces there** (one that matches
+    wherever the winner matches) — a more specific template is a specialisation, so modelling
+    more precisely (or the worst-case assumption for an unset control, FX-7) never loses
+    proposals. Started with the gap template T-005 on chip boundaries (crypto standard not
+    assessed, assumed when unset: secure boot was there, but debug lock, readback
+    protection, bitstream encryption and supply chain were lost); every gap template and many
+    specific templates did the same. Guard `catalog-displacement.test.ts` with the real
+    matcher (every pair of templates of a slot, every context that could meet both); 83
+    templates gained measures, nothing removed. Not item 24's solution (that one was a leak,
+    not a displacement). Seven measures are **not inherited** on purpose, each with its
+    reason in the guard (e.g. wireless interface D-009 without ESD protection, a blinded
+    sensor without flood rate limiting, an axis whose de-energized state is the hazard
+    without "enter safe state", on-board bus / debug port / shared memory without TLS).
+    Sibling templates (two specialisations matching one context, neither more general) are
+    not merged — that would give every template of a category the measures of all.
+  - Item 50 (found in patch 42, in 0.21 because it is small): the safety-function templates
+    T-010 / T-007 list `overspeed_protection` and `fire_suppression`, values the flow's
+    `safetyFunction` enum does not have; `limit_switch`, `fire_gas` and `motor_protection`
+    match no template. Align the lists with the enum (results change only for flows with
+    those values). Done in patch 45: integrity (T-010 / T-007) for every safety function,
+    disruption (D-005 / D-004) for emergency stop, safety gate, fire & gas (as the flow's
+    documentation says) and `custom` (worst case); guard `catalog-safety-function-values.test.ts`.
+    Not done: a spoofing template for fire & gas (false alarm — the flow's documentation names
+    S + D) → 0.22 with the other catalogue additions.
 - **EMB3D hardware templates** (EMB-2a, same doc §4.5): TID-103 microarchitectural side
   channels (`chipType: som`), TID-105 fault injection (ChipBoundary, `tamperProtection`),
   TID-118 electrical damage through a peripheral port (Interface `usb`). Physical attacks —
@@ -495,6 +846,63 @@ Designs: `doc/design/Open/Threat/transducer-threat-catalogue-design.md` (phase 0
   `keyRenewal` (fields since 0.18, so far DFD warnings only); then F-7 certificate
   management (CR 1.8). EN 18031 asks for the same properties (secure update, cryptographic
   keys).
+- **Embedded T-006 with a context of its own** (review of patch 30; before the RC — it
+  changes results, rule 1): OT protocol data tampering (`technology` protocol_stack / driver
+  plus a distinguishing key, e.g. a protocol on the process) so it is generated where it fits
+  instead of only offered in the create-threat dialog; then M-T-002 / M-T-010 / V-IF-T-001
+  leave T-004 again (patch 30 merged them, a bootloader does not need them). The same check
+  for the other manual alternatives of `catalog-unreachable-templates.test.ts` that describe
+  a genuinely different case.
+- **Touchscreen out of interface D-009, or ESD split from M-IF-D-001** (review of patch 31;
+  before the RC — it changes results, rule 1): D-009 covers wifi, bluetooth, nfc and
+  touchscreen and does not inherit M-IF-D-001 (patch 31, not-inherited list). Right for radio;
+  a touchscreen, though, is touched by people and must pass ESD testing (IEC 61000-4-2) —
+  only overcurrent protection and fuses are meaningless there. M-IF-D-001 bundles ESD,
+  overcurrent and fuses: either a D template of its own for the touchscreen with the ESD
+  measure, or the ESD part split into its own mitigation. Same catalogue pass as T-006.
+  Catalogue polish in the same pass, not a defect: M-D-015 bundles command timing
+  monitoring (fits every actuator) with "enter safe state on violation" (not inherited by
+  embedded D-011, where the de-energized state is the hazard) — splitting it lets D-011
+  keep the monitoring.
+- **Follow-ups of R-4** (0.21 patch 36; before the RC — results change, rule 1): (a) a
+  validator finding when a flow that crosses a physical boundary says `location: on_board`,
+  `in_enclosure` or `on_chip` — the model contradicts itself, the generator takes the analyst's
+  value; (b) `crossesChipBoundary`, `terminatesAtChipBoundary` (read only for the table of a
+  flow into a chip) and `terminatesAtPhysicalBoundary` are computed and read by no template,
+  as `crossesPhysicalBoundary` was — decide the same way (a flow between chips is on a board,
+  `on_board` assumed, which is where I-017 / T-009 apply) or drop the flags. A wireless flow out
+  of an enclosure with its location unset is assumed `wireless_local` since patch 40 (the
+  protocol is a fact, the medium follows from it — FX-7 asks for the worst case of the right
+  medium, not a wrong one). (c) No flow template matches `wireless_local` yet — jamming /
+  deauthentication of a radio link exists only on the Interface (D-009 by `interfaceType`);
+  a flow-level radio template (D, with a displacement check against D-009) belongs here.
+  (d) Nested physical boundaries: a flow from an inner boundary to the enclosing one counts
+  as crossing (field cable assumed, D-004 plug pulling) although it stays inside the outer
+  one — decide whether "crosses" should mean "leaves the outermost common boundary".
+- **Follow-ups of barrier step 4** (0.21 patch 39; S6 of the barrier design): the quick action
+  "Convert to `mitigates`" on the fallback warning (SHOULD — needs the hazard a safety function
+  mitigates, so it proposes, never creates). The fallback notice in the report came with
+  step 9 (0.21 patch 58). The fallback itself is removed
+  before the RC (R-15).
+- **Follow-ups of barrier steps 2 and 6** (0.21 patches 54, 56): a `mitigates` editor in the
+  Hazard tab (a barrier column in the Bowtie — today only the asset graph draws the edge),
+  the safety-function marker in the asset table and the DFD asset panel (M8 names them after
+  the graph), and the S11 finding "linked to a safety function, but marked not
+  safety-relevant" (hand-set `none` / `safetyRelevant: false` against the derived context) —
+  here. Steps 8 and 9 (patches 57, 58) took none of them: the import proposals need no
+  editor, the Bowtie barrier column stays an editor task; the Compliance tab's SRSL header
+  could show the step-9 columns (SF-ID, mitigates, implemented by) too.
+- **Create the missing function asset from the barrier proposal** (user 2026-12-21, manual test
+  0.21 C5): a "Safety function" cell no function asset matches (e.g. "SF-99") is listed in the
+  proposal dialog with the hint to create the asset in the Assets tab. A button next to the
+  line creates the function asset in place (name and SF-ID from the cell, the analyst renames
+  it later); the proposal then appears in the same dialog. Through an app-layer callback, no
+  jump to the Assets tab (feature independence). Additive, results do not change.
+- **FR-S4 info "safety function implemented by no asset"** (barrier design §6, noted with
+  0.21 patch 57): a hazard finding of severity info — needs an info severity in the hazard
+  findings and the distinction implementer (`implemented_by` / `implements`) vs. data
+  (`configures`, `required_by`); since patch 57 a physical device counts as implementer, so
+  the finding no longer fires wrongly for light curtains and contactors.
 - **EMB3D update / credential templates** (EMB-2b, user 2026-12-02,
   `embedrisk-input-emb3d-slc-design.md` §4.5): threats for properties that feed no template
   today, or not for this threat (TID-210, TID-217: `updateMechanism` feeds only the
@@ -507,6 +915,20 @@ Designs: `doc/design/Open/Threat/transducer-threat-catalogue-design.md` (phase 0
   and the threats read the same properties; EN 18031 asks for the same mechanisms (secure
   update, authentication).
 - **Time source** (F-13 `timeSource`; carried from the CRA coverage P-4).
+- **Open a copied project file as a copy with a new id** (noted with 0.21 patch 69): the
+  same-id notice offers only replace / cancel. A new id must not break what refers to the
+  id — a machine imports a component by its `componentId` (= project id), the local
+  settings and the registry are kept per id; decide whether the copy keeps a reference to
+  its origin.
+- **Doc tab warnings translated** (noted with 0.21 patch 68): `validateProjectForDoc` returns
+  English text ("No assets defined", the missing DFD image …) shown as is in a German UI —
+  codes + i18n keys, like the risk findings.
+- **Format check when a project file is loaded** (review of 0.21 patch 89, manual test B3):
+  a hand-built file with `"assets": []` instead of the asset object failed deep in the asset
+  sync; since patch 89 the open error is shown, but as the internal message ("assetData.assets
+  is not iterable"). Check the shape of the top-level sections after `parseAndRepair` and
+  name the field and the expected shape ("assets: object with assets[] expected"); the app
+  itself never writes such a file — files from other tools and AI-made files do.
 - New fields go into the seven security tabs (mapping in `security-tabs.tsx`); fields only
   where earlier settings make them meaningful; each one in the register (guard test) and
   optional (rule 5).
@@ -603,12 +1025,15 @@ list — users review once instead of twice; the rest changes no values.
 |---|---|---|---|
 | R-1 | The cut of §3 | 0.20 start | **decided** — v0.4 (user 2026-11-14) |
 | R-2 | EN 50742 text | 0.20 | **solved** — enquiry draft in `Standards/` (2026-11-14) |
-| R-3 | Sensor / actuator: authored templates before 1.0, or generic output frozen as the 1.0 contract? | 0.21 | open |
-| R-4 | Flows crossing a physical boundary: build the generator source, or drop the flag? | 0.21 | open |
-| R-5 | Model field purpose D2: which fields retire; old values kept as text in the notes? | 0.21 | open |
-| R-11 | `authenticatorStorage` unset counts as `software_only` whenever an element authenticates (FX-7, `threat-catalog-service.ts` contextMatch) — it also fires for a process that holds no authenticator. A value `none` ("stores no authenticator"), or a tighter "authenticates" for `logic_module`? The design doc proposes one; implemented as its own commit once decided | 0.21 | open |
+| R-3 | Sensor / actuator: authored templates before 1.0, or generic output frozen as the 1.0 contract? | 0.21 | **decided** — authored templates in 0.21, transducer phases 0 – 4, 3 and 4 together (user 2026-12-04) |
+| R-4 | Flows crossing a physical boundary: build the generator source, or drop the flag? | 0.21 | **decided** — build it in 0.21 (user 2026-12-04); built in patch 36 (crossing + location unset = field cable, assumed), refined in patch 40 (medium from the protocol: none for human_input / in_process_call, wireless_local for radio) |
+| R-5 | Model field purpose D2: which fields retire; old values kept as text in the notes? | 0.21 | **decided** — the list in §3.2 (D2, `isSafetyFunction`, the register's other "retire" fields, two element fields); text / enum values as a note, plain booleans without (user 2026-12-04); the element fields keep text values as an element note too (user 2026-12-04, plan RC-3) |
+| R-11 | `authenticatorStorage` unset counts as `software_only` whenever an element authenticates (FX-7, `threat-catalog-service.ts` contextMatch) — it also fires for a process that holds no authenticator. A value `none` ("stores no authenticator"), or a tighter "authenticates" for `logic_module`? The design doc proposes one; implemented as its own commit once decided | 0.21 | **decided** — a new value `none` ("stores no authenticator") for `authenticatorStorage`, so an unset value is no longer read as `software_only` for an element that holds no authenticator; own commit (user 2026-12-04); **done** in 0.21 patch 19 (Process and Multiprocess; I-001 also matches `system_software`, D5) |
 | R-12 | SSH key of a source binding's *Resolve*: (b) say that it uses the user's SSH setup, or (a) a per-host key, machine-local, wired to `CredentialRef.sshKeyPath`? | 0.20.1 | **decided** — (b) in 0.20.1, (a) on demand (user 2026-11-27) |
-| R-13 | Safety functions as barriers: S1–S11 of `safety-function-barrier-design.md`, first S1 (edge vs. object), S2 (`isSafetyFunction` retired in the 0.21 batch), S6 (fallback for existing EN 50742 projects), S8 (`implemented_by` to physical devices) and S11 (hand-set safety marks vs. the derived context) | 0.21 | open |
+| R-13 | Safety functions as barriers: S1–S11 of `safety-function-barrier-design.md`, first S1 (edge vs. object), S2 (`isSafetyFunction` retired in the 0.21 batch), S6 (fallback for existing EN 50742 projects), S8 (`implemented_by` to physical devices) and S11 (hand-set safety marks vs. the derived context) | 0.21 | **decided** — the recommended option of each of S1 – S11 in `safety-function-barrier-design.md` §5 (user 2026-12-04) |
+| R-14 | Per interaction, flows with no trust boundary at either end: since 0.21 (transducer F5) in scope when an end is a sensor or actuator; processes, multiprocesses and data stores outside every boundary have the same asymmetry (per element "Unbounded Elements", per interaction nothing). Widen the rule to them, or keep it? Changes results of ordinary models — before the RC (rule 1); `transducer-threat-catalogue-design.md` §12 | 0.22 (before the RC) | open |
+| R-15 | Remove the S6 fallback of the EN 50742 scope (`selectSafetyFunctions`: a project in which no function asset mitigates a hazard takes every asset with a physical impact, with a warning — 0.21 patches 39, 41). Removing it changes results of projects that never linked their safety functions (their EN 50742 scope goes empty), so before the RC (rule 1), after one release with the warning; with it the "Convert to `mitigates`" quick action should exist | 0.22 | open |
+| R-16 | Measures the DFD implements (a strong element setting at threat generation, or all affected properties set): since 0.21 the risk dialog shows them ticked and locked, display only — they are not in the risk's selection, so no status, ticket, progress or report line. Take them into the treatment: an entry with status *implemented* and the DFD setting as evidence, added and removed by the risk sync when the DFD changes, while a measure the analyst selected keeps its status and ticket? Changes saved projects, progress and the report — before the RC (rule 1); Risk After stays the analyst's (user 2026-12-20, manual test 0.21 B4). No double counting: a strong setting such as `sideChannelProtection: certified` is usually already reflected in the analyst's attack feasibility (Before); taken into the treatment, the measure must not lower the residual risk a second time — the entry documents it, Risk After is not derived from it (review of patch 93) | 0.22 (before the RC) | open |
 | R-5b | Model field purpose D3–D8 (`model-field-purpose-and-rating-context-design.md` §9) | 0.24 | open |
 | R-6 | Measure ownership (one status per measure): before 1.0, or 2.x? It changes the structure of measures — **if before 1.0, then as a release of its own before 0.23** (the later numbers move up), never inside the ISO release | before 0.23 | open |
 | R-7 | Safety profiles (`hazard-safety-profiles-design.md`): before 1.0, or after? It brings a schema plan of its own — **if before 1.0, then as a release of its own before 0.23** (the later numbers move up), never inside the ISO release; else 1.x / 2.x | before 0.23 | open |
@@ -619,6 +1044,19 @@ list — users review once instead of twice; the rest changes no values.
 ## 5. After 1.0 (1.x)
 
 - Issue trackers Polarion, Redmine, Gitee.
+- **Several threats per element and STRIDE category** (review of patch 30): today one
+  template wins each slot, so sibling templates (two specialisations that both match, e.g.
+  a gap finding and the element's own threat) compete and one is only offered in the
+  create-threat dialog (also: on a field-cable transducer flow the transducer template takes
+  the T slot from the cable template T-006, 0.21 patch 34). Several threats per slot changes the threat identity (element +
+  STRIDE) — a schema and reconciliation question, with a release note. Until then the
+  displacement rule of 0.21 item 49 keeps the measures of the more general templates.
+  First concrete case (review of 0.21 patch 42): the light-curtain cable into a safety PLC —
+  cable tampering (T-009) and suppressing the safety signal (T-010) are two threats, not
+  one. 0.21 patches 43 / 44 keep the safety measures on that flow whatever is set or assumed
+  (a matching `safetyFunction` template's measures go to the winner; on a tie on facts the
+  safety template wins and carries the others' measures) — one threat with both sets of
+  measures, not two threats; the threat text still names one of them.
 - **Rating suggestions** (model field purpose phase 3: suggestions from a validated hint
   table, starting with the window of opportunity; report "rating basis") — additive, they
   change values only of new ratings and need the hint table (D6).
