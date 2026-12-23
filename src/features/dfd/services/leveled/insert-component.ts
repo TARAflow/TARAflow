@@ -252,24 +252,44 @@ export interface ShellInterfaceCrossing {
   eeId: string;
 }
 
+type Box = { position?: { x: number; y: number }; size?: { width: number; height: number } };
+
+/**
+ * Whether the box `b` sits on the border of the rectangle `r`: it overlaps
+ * the rectangle but is not strictly inside it (a port drawn across the edge).
+ */
+export function onBorder(b: Box, r: Box): boolean {
+  if (!b.position || !b.size || !r.position || !r.size) return false;
+  const [bl, bt, br, bb] = [b.position.x, b.position.y, b.position.x + b.size.width, b.position.y + b.size.height];
+  const [rl, rt, rr, rb] = [r.position.x, r.position.y, r.position.x + r.size.width, r.position.y + r.size.height];
+  const overlaps = bl <= rr && br >= rl && bt <= rb && bb >= rt;
+  const strictlyInside = bl > rl && br < rr && bt > rt && bb < rb;
+  return overlaps && !strictlyInside;
+}
+
 /**
  * The component's interfaces on its physical shells (the case) that its
  * boundary flows cross, by the analysis' facts — per boundary flow, in the
- * component's flow order.
+ * component's flow order. Only an interface drawn on the border of a
+ * physical shell counts: a port on a chip boundary inside the case (JTAG on
+ * the sensor chip) is no port of the case (manual test F5, 2026-12-23).
  */
 export function shellInterfaceCrossings(component: ComponentDfdInput): ShellInterfaceCrossing[] {
   const { shells, graph } = shellsOf(component);
-  const typeOfId = new Map(component.elements.map((e) => [e.id, e.type]));
+  const byId = new Map(component.elements.map((e) => [e.id, e]));
+  const typeOfId = (id: string) => byId.get(id)?.type;
   // A physical shell holds every interface of the component (shellsOf counts
-  // interfaces for physical boundaries), so each crossed interface is on all
-  // of them; interfaceIds name interfaces only.
-  const physicalShells = shells.filter((id) => typeOfId.get(id) === "PhysicalBoundary");
+  // interfaces for physical boundaries); interfaceIds name interfaces only.
+  const physicalShells = shells.filter((id) => typeOfId(id) === "PhysicalBoundary");
   if (!graph || physicalShells.length === 0) return [];
-  const isEe = (id: string) => typeOfId.get(id) === "ExternalEntity";
+  const onShell = (interfaceId: string) =>
+    physicalShells.some((sid) => onBorder(byId.get(interfaceId) as Box, byId.get(sid) as Box));
+  const isEe = (id: string) => typeOfId(id) === "ExternalEntity";
   const out: ShellInterfaceCrossing[] = [];
   for (const c of component.connections) {
     if (isEe(c.from) === isEe(c.to)) continue; // inside the component, or EE → EE
     for (const interfaceId of graph.dataFlowAnalysis.get(c.id)?.interfaceIds ?? []) {
+      if (!onShell(interfaceId)) continue;
       out.push({ interfaceId, shells: physicalShells, flowId: c.id, eeId: isEe(c.from) ? c.from : c.to });
     }
   }

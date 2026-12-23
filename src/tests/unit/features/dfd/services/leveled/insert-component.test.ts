@@ -21,11 +21,13 @@ import {
   instanceAssetId,
   shellBoundaryIds,
   shellInterfaceCrossings,
+  onBorder,
   borderPoint,
 } from "features/dfd/services/leveled/insert-component";
 import { flow, mxfile, node, page } from "../../../../../fixtures/leveled-dfd-xml";
 import { analyseLeveled } from "features/dfd/services/leveled/leveled-analysis";
 import { danglingAttachedCopies } from "features/dfd/services/leveled/child-pages-steps";
+import { buildDfdGraph } from "features/dfd/services/build-dfd-graph";
 import { parseDfd } from "features/dfd";
 import { loadProjectFixture } from "../../../../../fixtures/load-fixture";
 
@@ -341,7 +343,7 @@ describe("insertComponentInstance — shells around the multiprocess", () => {
     `<object label="${label}" type="${type}" id="${id}"><mxCell style="rounded=0;dashed=1;" vertex="1" parent="1"><mxGeometry x="${x}" y="${y}" width="${w}" height="${h}" as="geometry"/></mxCell></object>`;
   const idl = (id: string, text: string) =>
     `<object label="${text}" type="idlabel" id="${id}_id"><mxCell connectable="0" parent="${id}" vertex="1"><mxGeometry width="35" height="18" relative="1" as="geometry"/></mxCell></object>`;
-  // Case ⊃ Zone ⊃ Chip ⊃ P-1; DS-1 in Zone, not in Chip; IF-1 in Case, not in Zone; EE outside.
+  // Case ⊃ Zone ⊃ Chip ⊃ P-1; DS-1 in Zone, not in Chip; IF-1 on the Case's border, not in Zone; EE outside.
   const caseXml = mxfile(
     page(
       "c_top",
@@ -351,7 +353,7 @@ describe("insertComponentInstance — shells around the multiprocess", () => {
         box("c_chip", "chipboundary", "Chip [CH]", 40, 80, 180, 120) +
         box("c_p1", "process", "Measure", 60, 110, 120, 60) + idl("c_p1", "P-1") +
         box("c_ds1", "datastorage", "Calibration", 280, 240, 120, 60) + idl("c_ds1", "DS-1") +
-        box("c_if1", "interface", "Port", 600, 180, 40, 40) + idl("c_if1", "IF-1") +
+        box("c_if1", "interface", "Port", 670, 180, 40, 40) + idl("c_if1", "IF-1") +
         box("c_ee", "externalentity", "Controller", 900, 180, 120, 60) + idl("c_ee", "EE-1") +
         flow("c_df1", "command", "DF-1", "c_ee", "c_p1") +
         flow("c_df2", "write", "DF-2", "c_p1", "c_ds1"),
@@ -597,6 +599,51 @@ describe("insertComponentInstance — shells around the multiprocess", () => {
     expect(shellInterfaceCrossings(component)).toEqual([]);
   });
 
+  // Manual test F5 (2026-12-23): JTAG sat on the sensor chip's boundary inside
+  // the case and was laid on the case on the machine's page like RS485.
+  it("a port on a chip boundary inside the case is no port of the case", () => {
+    const chipPortXml = mxfile(
+      page(
+        "j_top",
+        "Page-1",
+        box("j_case", "physicalboundary", "Case [CASE]", 0, 0, 700, 420) +
+          box("j_chip", "chipboundary", "Chip [CH]", 40, 80, 300, 200) +
+          box("j_p1", "process", "Measure", 60, 110, 120, 60) + idl("j_p1", "P-1") +
+          box("j_jtag", "interface", "JTAG", 125, 260, 40, 40) + idl("j_jtag", "IF-2") +
+          box("j_rs", "interface", "RS485", 680, 120, 40, 40) + idl("j_rs", "IF-1") +
+          box("j_ctl", "externalentity", "Controller", 900, 110, 120, 60) + idl("j_ctl", "EE-1") +
+          box("j_dbg", "externalentity", "Debugger", 140, 600, 120, 60) + idl("j_dbg", "EE-2") +
+          flow("j_df1", "command", "DF-1", "j_ctl", "j_p1") +
+          flow("j_df2", "debug", "DF-2", "j_dbg", "j_p1"),
+      ),
+    );
+    const parsedJ = dfdService.saveDFDFromXml(
+      { id: "j", name: "j", phaseStatus: {}, dfd: { xml: chipPortXml, elements: [], connections: [], assets: [] } } as unknown as DFDProjectData,
+      chipPortXml,
+    );
+    const chipPort = { xml: chipPortXml, elements: parsedJ.dfd.elements, connections: parsedJ.dfd.connections, assets: [] };
+    // the debug flow passes JTAG (the analysis' fact), but JTAG is not on the case
+    const analysis = buildDfdGraph({
+      xml: chipPort.xml,
+      elements: chipPort.elements as DFDElement[],
+      connections: chipPort.connections as DFDConnection[],
+      assets: [],
+    }).dataFlowAnalysis.get("j_df2");
+    expect(analysis?.interfaceIds).toContain("j_jtag");
+    expect(shellInterfaceCrossings(chipPort).map((x) => x.interfaceId)).toEqual(["j_rs"]);
+  });
+
+  it("onBorder: across the edge yes, inside or outside no", () => {
+    const rect = { position: { x: 0, y: 0 }, size: { width: 100, height: 100 } };
+    const at = (x: number, y: number) => ({ position: { x, y }, size: { width: 20, height: 20 } });
+    expect(onBorder(at(90, 40), rect)).toBe(true); // right edge
+    expect(onBorder(at(40, -10), rect)).toBe(true); // top edge
+    expect(onBorder(at(80, 40), rect)).toBe(true); // touches the edge from inside
+    expect(onBorder(at(40, 40), rect)).toBe(false); // inside
+    expect(onBorder(at(200, 40), rect)).toBe(false); // outside
+    expect(onBorder({}, rect)).toBe(false);
+  });
+
   it("an attached copy of the interface on the border of the case copy, on the line from the multiprocess to the machine element", () => {
     const r = insertCase();
     const top = pageXml(r.xml, "top");
@@ -665,8 +712,8 @@ describe("insertComponentInstance — shells around the multiprocess", () => {
       box("h_housing", "physicalboundary", "Housing [H]", 0, 0, 800, 500) +
         box("h_case", "physicalboundary", "Case [CASE]", 20, 40, 700, 420) +
         box("h_p1", "process", "Measure", 60, 110, 120, 60) + idl("h_p1", "P-1") +
-        box("h_p2", "process", "Relay", 660, 185, 40, 30) + idl("h_p2", "P-2") +
-        box("h_if1", "interface", "Port", 600, 180, 40, 40) + idl("h_if1", "IF-1") +
+        box("h_p2", "process", "Relay", 690, 185, 40, 30) + idl("h_p2", "P-2") +
+        box("h_if1", "interface", "Port", 690, 180, 40, 40) + idl("h_if1", "IF-1") +
         box("h_ee", "externalentity", "Controller", 900, 180, 120, 60) + idl("h_ee", "EE-1") +
         flow("h_df1", "command", "DF-1", "h_ee", "h_p1") +
         flow("h_df2", "status", "DF-2", "h_p1", "h_ee") +

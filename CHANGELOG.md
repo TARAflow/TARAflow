@@ -55,7 +55,8 @@ regeneration (see the upgrade notes).
 - **Discard changes** in the Audit tab: restores the committed state of the project file
   (this file only) after a confirmation listing what is lost, and reloads the project.
 - **A component's interfaces on its case:** the machine's top page shows the interfaces its
-  boundary flows pass, on the border of the case (drawing only).
+  boundary flows pass that sit on the border of the case — not a port on a chip boundary inside
+  it (drawing only).
 - **Same project id:** opening a file with the id of an open project from another file asks
   first; *Cancel* keeps the open project.
 - **Examples:** *en50742/EN50742-A-SafetyZone* models its E-Stop as safety function SF-01.
