@@ -55,6 +55,13 @@ export interface PhaseIndicatorInput {
    * version kept a status its findings no longer explain.
    */
   hazardStatus?: PhaseStatus;
+  /**
+   * The Threats phase status of the current threats (threatPhaseStatus):
+   * replaces the stored one, like the Hazard's — a file edited outside the
+   * Threats tab kept "in progress" with every threat rated and no reason
+   * (0.21 examples, 2026-12-23).
+   */
+  threatStatus?: PhaseStatus;
   /** The Risk tab's validation of the current state, translated (riskFindingLines, FX-4). */
   riskValidation?: { errors: readonly string[]; warnings: readonly string[] } | null;
   /** Why the risks not done are open, one line per reason (0.20 item 14) — details only, not counted. */
@@ -176,6 +183,8 @@ export function phaseIndicators(input: PhaseIndicatorInput): PhaseIndicators {
     const lines = [...input.hazardValidation.errors, ...input.hazardValidation.warnings];
     if (lines.length > 0) details[PhaseId.Hazard] = capped(lines, t);
   }
+
+  if (input.threatStatus) status = { ...status, [PhaseId.Threats]: input.threatStatus };
 
   // DFD: the current validation and the imported components' findings (6c), errors first.
   const cmpErrors = input.componentFindings?.errors ?? [];

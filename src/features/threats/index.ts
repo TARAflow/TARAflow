@@ -106,6 +106,7 @@ export type { ProjectMitigationInput } from "./services/project-mitigations";
 export { canDismiss, dismissProposal, restoreProposal } from "./services/proposal-dismissal";
 
 export { syncThreatsWithGraph } from "./services/sync-threats-with-graph";
+export { threatPhaseStatus } from "./services/threat-phase-status";
 export {
   projectGenerationDrift,
   driftCount,

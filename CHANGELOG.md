@@ -210,6 +210,8 @@ regeneration (see the upgrade notes).
   listed all factors before and after.
 - The *Open* button of the open dialog (and every disabled button of the shared style) looked
   enabled — blue — while nothing was selected; it is grey now.
+- The Threats phase showed *in progress* without a reason when the file stored an older status
+  although every threat was rated; it now shows the status of the current threats.
 
 ### Upgrade notes
 1. Open each project once: it is converted to schema 15 (backup next to it); afterwards

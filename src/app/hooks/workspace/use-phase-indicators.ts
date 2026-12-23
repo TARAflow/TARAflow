@@ -10,7 +10,7 @@ import { EMPTY_PROJECT_TAGS, type AssetDataReference, type DFDReference } from "
 import { verificationStatusText } from "features/overview";
 import { hazardValidator, hazardFindingLines, hazardService } from "features/hazards";
 import { dfdService, type DFDGraphAnalysisContext, type ValidationFinding } from "features/dfd";
-import { outdatedCatalog, projectGenerationDrift, NO_DRIFT, type ThreatProjectData } from "features/threats";
+import { outdatedCatalog, projectGenerationDrift, NO_DRIFT, threatPhaseStatus, type ThreatProjectData } from "features/threats";
 import { isTrackerConnected, openRiskReasonLines, openRiskReasons, riskFindingLines, riskFindings } from "features/risks";
 import { useAuditHints } from "features/audit";
 import type { Project } from "../../models/project-types";
@@ -167,6 +167,7 @@ export function usePhaseIndicators({
             threatCatalog,
             undescribed: undescribedOf(activeProject.dfd),
             unratedThreats: unratedThreatsOf(activeProject.threats),
+            ...(activeProject.threats ? { threatStatus: threatPhaseStatus(activeProject.threats) } : {}),
             verification: verification
               ? { kind: verification.kind, text: verificationStatusText(verification, t) }
               : undefined,

@@ -110,6 +110,19 @@ describe("phase indicators", () => {
     expect(phaseIndicators({ ...base, hazardStatus: "complete" }).status[PhaseId.Hazard]).toBe("incomplete");
   });
 
+  it("Threats: the status follows the current threats, not the stored one (0.21 examples: \"in progress\" with every threat rated)", () => {
+    const base = { phaseStatus: { ...stored, [PhaseId.Threats]: "in-progress" as const }, info, dfdValidation: null, t };
+    const done = phaseIndicators({ ...base, threatStatus: "complete" });
+    expect(done.status[PhaseId.Threats]).toBe("complete");
+    expect(done.details[PhaseId.Threats]).toBeUndefined();
+    // open threats: in progress, and the details name them
+    const open = phaseIndicators({ ...base, phaseStatus: { ...stored, [PhaseId.Threats]: "complete" as const }, threatStatus: "in-progress", unratedThreats: ["P1-S-1"] });
+    expect(open.status[PhaseId.Threats]).toBe("in-progress");
+    expect(open.details[PhaseId.Threats]?.join(" ")).toContain("P1-S-1");
+    // without threats the stored status stays
+    expect(phaseIndicators(base).status[PhaseId.Threats]).toBe("in-progress");
+  });
+
   it("ISO/SAE 21434: the TARA verification counts on the General phase — open a warning, failed an error, verified nothing (user 2026-10-30)", () => {
     const base = { phaseStatus: stored, info, dfdValidation: null, t };
     const open = phaseIndicators({ ...base, verification: { kind: "none", text: "Not verified yet — record the verification in the Audit tab." } });
