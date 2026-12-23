@@ -10,7 +10,7 @@
 // path-scoped commit) — no second git path. Pure, no React.
 
 import type { AuditConfig } from "../models/audit-types";
-import type { SignerFlowDeps } from "./audit-signer-flow";
+import { alwaysSignedConfig, SIGNING_KEY_REQUIRED, type SignerFlowDeps } from "./audit-signer-flow";
 import type { GitCommitResult } from "../models/git-types";
 import type { Finding } from "./verify/findings";
 import {
@@ -69,6 +69,8 @@ export async function runAcknowledge(deps: AcknowledgeFlowDeps, input: Acknowled
   if (findings.length === 0 || !findings.every(isAcknowledgeable)) {
     return { ok: false, error: "These findings cannot be acknowledged" };
   }
+  const signed = alwaysSignedConfig(config);
+  if (!signed) return { ok: false, error: SIGNING_KEY_REQUIRED };
 
   const absPath = acknowledgedPathOf(repoRoot);
   const raw = await deps.fileIO.read(absPath);
@@ -103,7 +105,7 @@ export async function runAcknowledge(deps: AcknowledgeFlowDeps, input: Acknowled
   const staged = await deps.stage(rel);
   if (!staged.success) return { ok: false, error: staged.error ?? `Failed to stage ${ACKNOWLEDGED_REL_PATH}` };
   // ALWAYS signed and audit: — the verification trusts the file only so
-  const committed = await deps.commit(acknowledgeSubject(added), config, true, rel);
+  const committed = await deps.commit(acknowledgeSubject(added), signed, true, rel);
   if (!committed.success || !committed.data) {
     return { ok: false, error: committed.error ?? `Failed to commit ${ACKNOWLEDGED_REL_PATH}` };
   }

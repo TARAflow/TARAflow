@@ -24,7 +24,10 @@ import type { AuditConfig } from "features/audit/models/audit-types";
 const REPO = "/repo";
 const ABS = "/repo/.tara/audit-acknowledged.json";
 const C1 = "c1aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
-const CONFIG = { author: { name: "Analyst", email: "a@example.com" } } as unknown as AuditConfig;
+const CONFIG = {
+  author: { name: "Analyst", email: "a@example.com" },
+  signing: { enabled: true, format: "ssh", sshSigningKeyPath: "~/.ssh/k.pub" },
+} as unknown as AuditConfig;
 
 function setup(initial?: string, over: Partial<AcknowledgeFlowDeps> = {}) {
   const store = new Map<string, string>();
@@ -45,6 +48,28 @@ const unsigned = makeFinding("SIG_UNSIGNED", { commit: C1 });
 const tcs = (path: string) => makeFinding("TCS_NONREPRODUCIBLE", { commit: C1, context: { path } });
 
 describe("runAcknowledge", () => {
+  it("signs even when the project file's switch is off — never an unsigned acknowledgement (manual test 0.21 F1)", async () => {
+    const { deps, commit } = setup();
+    const off = { ...CONFIG, signing: { enabled: false, format: "ssh", sshSigningKeyPath: "~/.ssh/k.pub" } } as AuditConfig;
+    const res = await runAcknowledge(deps, { repoRoot: REPO, config: off, findings: [unsigned], rationale: "r", at: "2026-12-11" });
+    expect(res.ok).toBe(true);
+    expect(commit).toHaveBeenCalledWith(
+      expect.stringContaining("audit: acknowledge"),
+      { ...off, signing: { enabled: true, format: "ssh", sshSigningKeyPath: "~/.ssh/k.pub" } },
+      true,
+      [ACKNOWLEDGED_REL_PATH],
+    );
+  });
+
+  it("no signing key: refused before anything is written", async () => {
+    const { deps, fileIO, commit } = setup();
+    const noKey = { ...CONFIG, signing: { enabled: true, format: "ssh" } } as AuditConfig;
+    const res = await runAcknowledge(deps, { repoRoot: REPO, config: noKey, findings: [unsigned], rationale: "r" });
+    expect(res).toEqual({ ok: false, error: expect.stringMatching(/signing key is required/) });
+    expect(fileIO.write).not.toHaveBeenCalled();
+    expect(commit).not.toHaveBeenCalled();
+  });
+
   it("writes the entry and makes a signed, path-scoped audit: commit", async () => {
     const { deps, store, stage, commit } = setup();
     const res = await runAcknowledge(deps, { repoRoot: REPO, config: CONFIG, findings: [unsigned], rationale: "  Before signing was set up. ", at: "2026-12-11" });

@@ -14,6 +14,7 @@ import {
   runAddSigner,
   runRemoveSigner,
   runSetRole,
+  alwaysSignedConfig,
   type SignerFlowDeps,
 } from "features/audit/services/audit-signer-flow";
 import {
@@ -33,7 +34,10 @@ const EMAIL = "me@example.com";
 const PUB1 = "ssh-ed25519 AAAAKEY1 first key";
 const PUB2 = "ssh-ed25519 AAAAKEY2 second key";
 
-const CONFIG = { author: { name: "Me", email: EMAIL } } as unknown as AuditConfig;
+const CONFIG = {
+  author: { name: "Me", email: EMAIL },
+  signing: { enabled: true, format: "ssh", sshSigningKeyPath: "~/.ssh/k.pub" },
+} as unknown as AuditConfig;
 
 /** In-memory FileIO honouring the ENOENT→null contract. */
 function fakeFileIO(initial?: string) {
@@ -394,6 +398,36 @@ describe("roles (maintainer)", () => {
       maintainer: true,
     });
     expect(res.ok).toBe(true);
+    expect(write).not.toHaveBeenCalled();
+    expect(commit).not.toHaveBeenCalled();
+  });
+});
+
+// Manual test 0.21 F1: an infra commit is ALWAYS signed — the main process
+// signs only with signing.enabled, so the flow switches it on itself, and
+// refuses when there is no key (never a silent unsigned commit).
+describe("alwaysSignedConfig", () => {
+  const base = { author: { name: "Me", email: EMAIL } } as unknown as AuditConfig;
+  it("switch off + SSH key: switched on, key kept", () => {
+    const c = { ...base, signing: { enabled: false, format: "ssh", sshSigningKeyPath: "~/.ssh/k.pub" } } as AuditConfig;
+    expect(alwaysSignedConfig(c)?.signing).toEqual({ enabled: true, format: "ssh", sshSigningKeyPath: "~/.ssh/k.pub" });
+  });
+  it("legacy gpg block: GPG with its key id", () => {
+    const c = { ...base, gpg: { enabled: false, keyId: "ABCD" } } as unknown as AuditConfig;
+    expect(alwaysSignedConfig(c)?.signing).toEqual({ enabled: true, format: "gpg", keyId: "ABCD" });
+  });
+  it("no key for the format: null", () => {
+    expect(alwaysSignedConfig(base)).toBeNull();
+    expect(alwaysSignedConfig({ ...base, signing: { enabled: true, format: "gpg" } } as AuditConfig)).toBeNull();
+  });
+  it("adding a signer without a key is refused before the manifest is written", async () => {
+    const { read, write } = { read: vi.fn(async () => null), write: vi.fn(async () => {}) };
+    const commit = vi.fn();
+    const res = await runAddSigner(
+      { fileIO: { read, write }, stage: vi.fn(), commit } as unknown as SignerFlowDeps,
+      { repoRoot: REPO, config: base, principal: EMAIL, pubkey: PUB1 } as never,
+    );
+    expect(res).toEqual({ ok: false, error: expect.stringMatching(/signing key is required/) });
     expect(write).not.toHaveBeenCalled();
     expect(commit).not.toHaveBeenCalled();
   });
