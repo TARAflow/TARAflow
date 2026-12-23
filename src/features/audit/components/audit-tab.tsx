@@ -1045,8 +1045,10 @@ const AuditTabView: React.FC<AuditTabProps> = ({
           />
         )}
 
-        {/* Audit trail verification */}
-        {auditData.config.signing?.enabled && (
+        {/* Audit trail verification — also when the repository signs (signer
+            manifest committed or anchored) while the file's switch is off: the
+            settings show signing as on then, so must the tab (manual test 0.21 F1) */}
+        {(auditData.config.signing?.enabled || signingRequired) && (
           <AuditVerifyPanel
             repoRoot={repoRootValue}
             anchor={protection.anchor}
