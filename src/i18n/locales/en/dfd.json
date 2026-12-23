@@ -3353,7 +3353,8 @@
           "errors": "Errors",
           "warnings": "Warnings",
           "infos": "Notes",
-          "apply": "Apply"
+          "apply": "Apply",
+          "planned": "Planned"
         },
         "conflict": {
           "label": "Conflict",

@@ -692,12 +692,23 @@ export const DFDNotificationsPanel: React.FC<DFDNotificationsPanelProps> = ({
                 ({infoCount})
               </MenuItem>
             )}
-            {securityCount + conflictCount > 0 && (
+            {/* Apply stays in the list while the model has controls, also at 0
+                (user 2026-12-23: it vanished with only planned ones). */}
+            {securityCount + conflictCount + plannedCount > 0 && (
               <MenuItem value="security" sx={{ fontSize: "0.85rem" }}>
                 {t("tabs.dfd.notifications.filter.apply", {
                   defaultValue: "Apply",
                 })}{" "}
                 ({securityCount + conflictCount})
+              </MenuItem>
+            )}
+            {/* The planned chip's filter: without its entry the select showed an empty text. */}
+            {plannedCount > 0 && (
+              <MenuItem value="planned" sx={{ fontSize: "0.85rem" }}>
+                {t("tabs.dfd.notifications.filter.planned", {
+                  defaultValue: "Planned",
+                })}{" "}
+                ({plannedCount})
               </MenuItem>
             )}
           </Select>

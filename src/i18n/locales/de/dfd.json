@@ -3335,7 +3335,8 @@
           "errors": "Fehler",
           "warnings": "Warnungen",
           "infos": "Hinweise",
-          "apply": "Anwenden"
+          "apply": "Anwenden",
+          "planned": "Geplant"
         },
         "conflict": {
           "label": "Konflikt",

@@ -214,8 +214,9 @@ regeneration (see the upgrade notes).
   although every threat was rated; it now shows the status of the current threats.
 - DFD findings panel: an element or flow without a description is an info row (a click selects
   it) — the phase said *in progress* for it, the panel showed nothing. Planned measures are
-  listed under *All* and counted there, have their own chip and stay out of *Notes* and
-  *Apply* (they cannot be applied).
+  listed under *All* and counted there, have their own chip and filter entry (*Planned*) and
+  stay out of *Notes* and *Apply* (they cannot be applied); *Apply* stays in the filter list
+  while the model has measures, also at 0.
 
 ### Upgrade notes
 1. Open each project once: it is converted to schema 15 (backup next to it); afterwards

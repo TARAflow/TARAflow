@@ -121,6 +121,26 @@ describe("DFD notification panel — closed loop by mitigation status", () => {
     expect(screen.queryByText("P2")).toBeNull();
   });
 
+  it("only planned rows: the filter names Planned when the chip is on, Apply stays in the list at 0 (user 2026-12-23)", () => {
+    const allOpen: Any = { risks: risks.risks.map((r: Any) => ({ ...r, selectedMitigations: [{ id: "M-T-FSAFE-001", status: "open" }] })) };
+    const instances = deriveControlInstances(threats, allOpen, dfd, getAllMitigations());
+    render(
+      <DFDNotificationsPanel
+        controlInstances={instances}
+        securityDrifts={computeSecurityDrifts(instances, dfd)}
+        elements={elements}
+        connections={[]}
+        onApply={() => {}}
+      />,
+    );
+    fireEvent.click(screen.getByTestId("dfd-notification-planned-toggle"));
+    const select = screen.getByRole("combobox");
+    expect(select.textContent).toMatch(/Planned \(\d+\)/);
+    fireEvent.mouseDown(select);
+    expect(screen.getByRole("option", { name: /Apply \(0\)/ })).toBeTruthy();
+    expect(screen.getByRole("option", { name: /Planned \(\d+\)/ })).toBeTruthy();
+  });
+
   it("a mitigation marked done but missing in the DFD offers Apply", () => {
     renderPanel();
     expect(screen.getAllByText("Apply").length).toBeGreaterThan(0);
