@@ -1,6 +1,6 @@
 # TARAflow — Asset tab grouped by system asset
 
-**Status:** v0.4 · 2026-12-08 · planned for 0.21 · v0.4: G1, G3 – G7 decided, R4 dropped — data only by `held_by` (user 2026-12-08); FR-G1 `systemGroupsOf` done (0.21 patch 47); FR-G2 / FR-G4 the view (patch 48) · v0.3: FR-G5 done (0.21 patch 46) — `held_by` in the rules, not KERN, inverse *holds*, InfoDisc / Tampering / DoS, dependency direction *source depends on target* (process view D10) · v0.2: G2 decided — `held_by`,
+**Status:** v0.5 · 2026-12-23 · done in 0.21 · v0.5: G1 checked in the manual test (E4), reference example built (step 5) · v0.4: G1, G3 – G7 decided, R4 dropped — data only by `held_by` (user 2026-12-08); FR-G1 `systemGroupsOf` done (0.21 patch 47); FR-G2 / FR-G4 the view (patch 48) · v0.3: FR-G5 done (0.21 patch 46) — `held_by` in the rules, not KERN, inverse *holds*, InfoDisc / Tampering / DoS, dependency direction *source depends on target* (process view D10) · v0.2: G2 decided — `held_by`,
 not `belongs_to` (user 2026-11-26) · v0.1: idea Juergen (2026-11-26), first cut from the
 discussion of the same day · the open decisions in §5 must be settled before any code.
 
@@ -104,8 +104,9 @@ D20 sections and only name each section by the system asset linked to its multip
 
 ## 7. Steps
 
-1. ~~Settle G1 and G3–G7; G2 is decided.~~ Done 2026-12-08 (§5); G1 is checked once more on a
-   real machine TARA at the end.
+1. ~~Settle G1 and G3–G7; G2 is decided.~~ Done 2026-12-08 (§5); G1 checked once more in the
+   manual test 0.21 (E4, user 2026-12-23): (a) stays — "a view of its own; one sees better what
+   belongs together under which system". (b) is not needed.
 2. ~~`systemGroupsOf` with unit tests: system with functions and data, data shared by two
    systems, a function without a system, `integrates` one level, imported assets without
    relations (R8), relations that point to deleted assets.~~ Done in 0.21 patch 47
@@ -125,10 +126,14 @@ D20 sections and only name each section by the system asset linked to its multip
    for after the reference example.
 4. ~~`held_by` (FR-G5) — rules, i18n, documents; validator test for older files.~~ Done in
    0.21 patch 46.
-5. Example project: one of the TARAflow_Examples gets system assets and relations, so the
-   view has a reference (no change of threat results). **Decided (user 2026-12-08):** a
-   project with several systems on one page — the ESE laser cell (today one system asset,
-   SY-001; it needs the cell's other systems and `held_by` for its data).
+5. ~~Example project~~ Done 2026-12-23 on the ESE laser cell (course project
+   `SmokeDetector-LaserCell-EN50742A`, kept outside this repository): the detector's data
+   `held_by` SY-001, the two process assets `runs_on` SY-001 — *Not assigned* is empty, results
+   dump SAME. System assets for the supplied safety PLC and machine PLC were tried and removed
+   again (user): unlinked they raise "asset not placed in the DFD", linked to the multiprocesses
+   MP-2 / MP-3 they change the threats there and on their flows (10 obsolete, source classic →
+   CIANAAA) — a modelling step for the course, not for the grouping. *Shared* is covered by the
+   unit tests and the manual test E2.
 6. Results dump of all examples: SAME; component tests for the switch and the sections.
 
 ## 8. Definition of done
