@@ -856,6 +856,12 @@
     "fatal": "Fatal",
     "tooltip": "Safety: {{severity}}"
   },
+  "assetTooltip": {
+    "group": "Group",
+    "impact": "Impact",
+    "safety": "Safety",
+    "securityGoals": "Security goals"
+  },
   "integration": {
     "title": "Issue tracker",
     "intro": "Connect an issue tracker to create tickets for mitigations and follow their status. The token is kept in the OS keychain, bound to this tracker address — never in the project file.",

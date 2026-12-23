@@ -14,7 +14,7 @@ import { IsoRiskPanel } from "../shared/iso-risk-panel";
 import { getFactorDefinition } from "../../models/risk-assessment-types";
 import { explainImpact } from "../../services/risk-calculation-service";
 import { ASSET_GROUP_CONFIG } from "shared";
-import { formatAssetLabel, isIrreversibleOrWorse } from "shared";
+import { AssetTooltipContent, formatAssetLabel, isIrreversibleOrWorse } from "shared";
 import { RiskScorePanel } from "../shared/risk-score-panel";
 import { SrslBadge } from "../shared/srsl-badge";
 import { SrslReferenceTables } from "../shared/srsl-reference-tables";
@@ -98,18 +98,20 @@ export function RiskBeforeTab({ m }: { m: RiskDialogModel }) {
                   asset.assetGroup as keyof typeof ASSET_GROUP_CONFIG
                 ];
               return (
-                <Chip
-                  key={asset.id}
-                  label={`${formatAssetLabel(asset)}${hasSafety ? " ⚠" : ""}${aImpact ? ` · ${aImpact}` : ""}`}
-                  size="small"
-                  sx={{
-                    fontSize: 11,
-                    height: 22,
-                    bgcolor: groupCfg?.colorLight ?? "grey.100",
-                    color: groupCfg?.color ?? "text.primary",
-                    border: `1px solid ${groupCfg?.color ?? "#ccc"}`,
-                  }}
-                />
+                <Tooltip key={asset.id} title={<AssetTooltipContent asset={asset} />} arrow placement="top">
+                  <Chip
+                    label={`${formatAssetLabel(asset)}${hasSafety ? " ⚠" : ""}${aImpact ? ` · ${aImpact}` : ""}`}
+                    size="small"
+                    data-testid="risk-asset-chip"
+                    sx={{
+                      fontSize: 11,
+                      height: 22,
+                      bgcolor: groupCfg?.colorLight ?? "grey.100",
+                      color: groupCfg?.color ?? "text.primary",
+                      border: `1px solid ${groupCfg?.color ?? "#ccc"}`,
+                    }}
+                  />
+                </Tooltip>
               );
             })}
           </Stack>

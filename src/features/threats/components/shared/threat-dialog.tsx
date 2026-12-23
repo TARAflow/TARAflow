@@ -91,6 +91,7 @@ import {
 } from "../../services/catalog-draft-ops";
 import {
   STRIDE_COLORS,
+  AssetTooltipContent,
   formatAssetLabel,
   isIrreversibleOrWorse,
 } from "shared";
@@ -1295,22 +1296,24 @@ export const ThreatEvalDialog: React.FC<ThreatEvalDialogProps> = ({
                         const hasSafety =
                           isIrreversibleOrWorse(asset.physicalImpact);
                         return (
-                          <Chip
-                            key={asset.id}
-                            label={`${formatAssetLabel(asset)}${hasSafety ? " ⚠" : ""}`}
-                            size="small"
-                            variant="outlined"
-                            sx={{
-                              fontSize: 11,
-                              height: 22,
-                              ...(aColors
-                                ? {
-                                    borderColor: aColors.border,
-                                    color: aColors.color,
-                                  }
-                                : {}),
-                            }}
-                          />
+                          <Tooltip key={asset.id} title={<AssetTooltipContent asset={asset} />} arrow placement="top">
+                            <Chip
+                              label={`${formatAssetLabel(asset)}${hasSafety ? " ⚠" : ""}`}
+                              size="small"
+                              variant="outlined"
+                              data-testid="threat-asset-chip"
+                              sx={{
+                                fontSize: 11,
+                                height: 22,
+                                ...(aColors
+                                  ? {
+                                      borderColor: aColors.border,
+                                      color: aColors.color,
+                                    }
+                                  : {}),
+                              }}
+                            />
+                          </Tooltip>
                         );
                       })}
                     </Stack>

@@ -30,9 +30,15 @@ export const Button: React.FC<ButtonProps> = ({
     lg: 'px-6 py-3 text-base'
   };
   
+  // A disabled button must look disabled: grey, no hover colour (manual test
+  // F11, 2026-12-23 — "Open" stayed blue with nothing selected).
+  const stateStyles = props.disabled
+    ? 'bg-gray-200 text-gray-400 cursor-not-allowed'
+    : variantStyles[variant];
+
   return (
     <button
-      className={`${baseStyles} ${variantStyles[variant]} ${sizeStyles[size]} ${className}`}
+      className={`${baseStyles} ${stateStyles} ${sizeStyles[size]} ${className}`}
       {...props}
     >
       {children}

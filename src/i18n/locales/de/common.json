@@ -856,6 +856,12 @@
     "fatal": "Tödlich",
     "tooltip": "Safety: {{severity}}"
   },
+  "assetTooltip": {
+    "group": "Gruppe",
+    "impact": "Impact",
+    "safety": "Safety",
+    "securityGoals": "Security Goals"
+  },
   "integration": {
     "title": "Issue-Tracker",
     "intro": "Verbinde einen Issue-Tracker, um für Massnahmen Tickets anzulegen und ihren Status zu verfolgen. Das Token liegt im Schlüsselbund des Betriebssystems, gebunden an diese Tracker-Adresse — nie in der Projektdatei.",

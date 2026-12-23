@@ -352,6 +352,7 @@ export {
 
 // ==================== UI COMPONENTS ====================
 export { Button } from "./components/button";
+export { AssetTooltipContent } from "./components/asset-tooltip-content";
 export { Toast, ToastContainer } from "./components/toast";
 export { Badge } from "./components/badge";
 export { GenericAccordion } from "./components/generic-accordion";

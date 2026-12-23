@@ -89,6 +89,8 @@ regeneration (see the upgrade notes).
   `gpg.format`) when the project sets none.
 - **Missing DFD image:** rendered once the DFD tab is shown, however late after opening; the
   Doc tab names a DFD without an image in the file.
+- Asset chips in the threat and risk dialogs have a tooltip: id and name, group,
+  description, impact, safety severity and the security goals with their level.
 
 ### Removed
 - **Retired model fields (schema 15):** on assets exposure, physical access control,
@@ -191,6 +193,8 @@ regeneration (see the upgrade notes).
   connection, as the Integration tab and the status dialog do.
 - A changed risk factor is one commit line (`Factor skill_level: 2 → 4`); before, the line
   listed all factors before and after.
+- The *Open* button of the open dialog (and every disabled button of the shared style) looked
+  enabled — blue — while nothing was selected; it is grey now.
 
 ### Upgrade notes
 1. Open each project once: it is converted to schema 15 (backup next to it); afterwards
