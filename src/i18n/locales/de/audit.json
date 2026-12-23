@@ -235,22 +235,22 @@
       "notRun": "Noch nicht geprüft.",
       "passTitle": "Trail verifiziert",
       "passBody": "Jede Änderung ist signiert und in Reihenfolge.",
-      "passBodyAcknowledged_one": "Alle offenen Prüfungen bestanden — {{count}} anerkannter Befund unten.",
-      "passBodyAcknowledged_other": "Alle offenen Prüfungen bestanden — {{count}} anerkannte Befunde unten.",
+      "passBodyAcknowledged_one": "Alle offenen Prüfungen bestanden — {{count}} quittierter Befund unten.",
+      "passBodyAcknowledged_other": "Alle offenen Prüfungen bestanden — {{count}} quittierte Befunde unten.",
       "acknowledge": {
-        "action": "Anerkennen…",
-        "title": "Befund anerkennen",
+        "action": "Quittieren…",
+        "title": "Befund quittieren",
         "files": "{{count}} Dateien",
         "explain": "Der Eintrag kommt in .tara/audit-acknowledged.json, mit einem signierten audit:-Commit. Der Befund lässt die Prüfung danach nicht mehr scheitern (ausser mit «Streng»); ein neuer Befund derselben Art ist nicht abgedeckt.",
         "rationale": "Begründung",
         "as": "Erfasst als {{as}}",
         "cancel": "Abbrechen",
-        "confirm": "Anerkennen und committen"
+        "confirm": "Quittieren und committen"
       },
       "acknowledged": {
-        "title": "Anerkannt ({{count}})",
-        "hint": "Anerkannt in .tara/audit-acknowledged.json — sie lassen die Prüfung nicht scheitern (ausser mit «Streng»).",
-        "strict": "Streng: anerkannte Befunde zählen mit ihrem Schweregrad.",
+        "title": "Quittiert ({{count}})",
+        "hint": "Quittiert in .tara/audit-acknowledged.json — sie lassen die Prüfung nicht scheitern (ausser mit «Streng»).",
+        "strict": "Streng: quittierte Befunde zählen mit ihrem Schweregrad.",
         "by": "{{by}}, {{at}}: {{rationale}}"
       },
       "failTitle": "Probleme gefunden",
@@ -366,20 +366,20 @@
           "hint": "Informativ — meist harmlos."
         },
         "ACK_INVALID": {
-          "title": "Eine Anerkennung ist fehlerhaft",
+          "title": "Eine Quittung ist fehlerhaft",
           "hint": "Ein Eintrag in .tara/audit-acknowledged.json hat keinen Regelcode, Commit, Begründung, Wer oder Wann, oder nennt eine unbekannte Regel — er wurde ignoriert. In einem signierten audit:-Commit korrigieren."
         },
         "ACK_NOT_ALLOWED": {
-          "title": "Dieser Befund kann nicht anerkannt werden",
-          "hint": "Eine gebrochene Vertrauenskette, ein veränderter Komponenten-Snapshot oder eine ungültige Signatur ist zu beheben, nicht anzuerkennen. Den Eintrag entfernen."
+          "title": "Dieser Befund kann nicht quittiert werden",
+          "hint": "Eine gebrochene Vertrauenskette, ein veränderter Komponenten-Snapshot oder eine ungültige Signatur ist zu beheben, nicht zu quittieren. Den Eintrag entfernen."
         },
         "ACK_UNTRUSTED": {
-          "title": "Die Anerkennungen sind nicht vertrauenswürdig",
-          "hint": "Die Datei .tara/audit-acknowledged.json wurde ausserhalb eines signierten, autorisierten audit:-Commits geändert (oder stammt von vor dem Audit-Start). Keine Anerkennung gilt, bis sie wieder aus dem Audit-Tab committet wird."
+          "title": "Die Quittungen sind nicht vertrauenswürdig",
+          "hint": "Die Datei .tara/audit-acknowledged.json wurde ausserhalb eines signierten, autorisierten audit:-Commits geändert (oder stammt von vor dem Audit-Start). Keine Quittung gilt, bis sie wieder aus dem Audit-Tab committet wird."
         },
         "ACK_UNUSED": {
-          "title": "Eine Anerkennung passt zu keinem Befund",
-          "hint": "Der anerkannte Befund tritt nicht mehr auf (oder nennt einen anderen Commit). Den Eintrag aus .tara/audit-acknowledged.json entfernen."
+          "title": "Eine Quittung passt zu keinem Befund",
+          "hint": "Der quittierte Befund tritt nicht mehr auf (oder nennt einen anderen Commit). Den Eintrag aus .tara/audit-acknowledged.json entfernen."
         },
         "ENGINE_ERROR": {
           "title": "Eine Prüfung konnte nicht abgeschlossen werden",
