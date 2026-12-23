@@ -33,6 +33,7 @@ const element = (id: string, failSafeOutputState: string, extra: Any = {}) => ({
   id,
   displayId: id.toUpperCase(),
   name: `Process ${id}`,
+  description: `Process ${id} of the test model`,
   type: "Process",
   properties: { failSafeOutputState, ...extra },
 });
@@ -75,7 +76,7 @@ const renderPanel = () => {
 };
 
 describe("DFD notification panel — closed loop by mitigation status", () => {
-  it("planned is not a warning: All shows done-but-missing, conflict and drift, one row each", () => {
+  it("planned is not a warning but listed: All shows planned, done-but-missing, conflict and drift, one row each", () => {
     const instances = renderPanel();
     expect(instances.map((i) => [i.elementId, i.planned])).toEqual([
       ["p1", true],
@@ -83,9 +84,10 @@ describe("DFD notification panel — closed loop by mitigation status", () => {
       ["p3", false],
       ["p4", true],
     ]);
+    // the count stays the warnings' — planned is not one
     expect(screen.getByText("3 notification(s)")).toBeTruthy();
-    expect(screen.queryByText("P1")).toBeNull();
-    for (const id of ["P2", "P3", "P4"]) expect(screen.getAllByText(id)).toHaveLength(1);
+    // planned listed under All too (user 2026-12-23)
+    for (const id of ["P1", "P2", "P3", "P4"]) expect(screen.getAllByText(id)).toHaveLength(1);
     expect(screen.getByText("1 planned")).toBeTruthy();
   });
 

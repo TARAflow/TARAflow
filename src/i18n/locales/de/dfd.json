@@ -236,7 +236,8 @@
         "required": "Erforderlich",
         "atLeastOneSecurityGoal": "Mindestens ein Sicherheitsziel erforderlich",
         "element": {
-          "missingProperty": "{{elementType}} \"{{name}}\": Feld '{{field}}' muss gesetzt sein"
+          "missingProperty": "{{elementType}} \"{{name}}\": Feld '{{field}}' muss gesetzt sein",
+          "noDescription": "{{elementType}} \"{{name}}\": keine Beschreibung — das DFD ist erst vollständig, wenn jedes Element und jeder Datenfluss beschrieben ist"
         },
         "df": {
           "label": {

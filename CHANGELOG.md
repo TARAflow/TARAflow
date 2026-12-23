@@ -212,6 +212,9 @@ regeneration (see the upgrade notes).
   enabled — blue — while nothing was selected; it is grey now.
 - The Threats phase showed *in progress* without a reason when the file stored an older status
   although every threat was rated; it now shows the status of the current threats.
+- DFD findings panel: an element or flow without a description is an info row (a click selects
+  it) — the phase said *in progress* for it, the panel showed nothing; *All* also lists the
+  planned measures (not counted as warnings).
 
 ### Upgrade notes
 1. Open each project once: it is converted to schema 15 (backup next to it); afterwards

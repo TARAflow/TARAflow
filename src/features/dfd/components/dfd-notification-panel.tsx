@@ -48,6 +48,7 @@ import CheckIcon from "@mui/icons-material/Check";
 import FilterListIcon from "@mui/icons-material/FilterList";
 
 import type { ValidationResult } from "../services/dfd-validator";
+import { ValidationMessages } from "../services/validators/validator-utils";
 import type { ControlInstance } from "shared/models/control-instance";
 import type { SecurityDrift } from "app/hooks/use-security-drift";
 import type {
@@ -205,6 +206,27 @@ function buildNotifications(
       elementId: f.elementId,
     });
   });
+
+  // Elements and flows without a description keep the DFD from complete
+  // (dfd-completeness.ts). The phase tooltip named them, the panel did not
+  // (0.21 examples, 2026-12-23): one info each, a click selects it.
+  const undescribed = (r: { description?: string }) => !r.description || r.description.trim().length === 0;
+  for (const r of [...elements.map((e) => ({ r: e, type: e.type as string })), ...connections.map((c) => ({ r: c, type: "DataFlow" }))]) {
+    if (!undescribed(r.r)) continue;
+    const displayId = r.r.displayId ?? r.r.name ?? r.r.id;
+    notifications.push({
+      key: `info:no-description:${r.r.id}`,
+      type: "info",
+      finding: {
+        key: ValidationMessages.ELEMENT_NO_DESCRIPTION,
+        displayId,
+        elementId: r.r.id,
+        params: { elementType: r.type, name: r.r.name ?? displayId },
+      },
+      displayId,
+      elementId: r.r.id,
+    });
+  }
 
   if (controlInstances.length > 0) {
     const elementById = new Map(elements.map((e) => [e.id, e]));
@@ -410,9 +432,11 @@ export const DFDNotificationsPanel: React.FC<DFDNotificationsPanelProps> = ({
   );
 
   const filteredNotifications = useMemo(() => {
-    // Information — validation notes and planned controls — stays out of "all".
+    // Validation notes (infos) stay out of "all" — behind their chip. Planned
+    // controls are listed (not counted as warnings): "all" left out 40 planned
+    // measures of SmokeDetector (0.21 examples, user 2026-12-23).
     if (activeFilter === "all")
-      return notifications.filter((n) => n.type !== "info" && n.type !== "planned");
+      return notifications.filter((n) => n.type !== "info");
     if (activeFilter === "error")
       return notifications.filter(
         (n) => n.type === "error" || n.type === "conflict",

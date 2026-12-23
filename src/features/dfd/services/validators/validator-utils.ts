@@ -44,6 +44,7 @@ export const ValidationMessages = {
   NO_PROCESS_OR_DATASTORE: "dfdValidation.noProcessOrDatastore",
   NO_DATAFLOWS: "dfdValidation.noDataflows",
   ELEMENT_MISSING_PROPERTY: "tabs.dfd.validation.element.missingProperty",
+  ELEMENT_NO_DESCRIPTION: "tabs.dfd.validation.element.noDescription",
   /** Unexpected exception during validation (caught in useDFDValidation) — not a structural finding. */
   INTERNAL_VALIDATION_ERROR: "dfdValidation.internalError",
   /**

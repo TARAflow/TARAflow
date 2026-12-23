@@ -53,4 +53,20 @@ describe("DFDNotificationsPanel — infos", () => {
     );
     expect(screen.getByTestId("dfd-notification-info-toggle")).toBeTruthy();
   });
+
+  // 0.21 examples (2026-12-23): the phase said "in progress — without a
+  // description (77)", the panel showed nothing.
+  it("an element or flow without a description is an info, a click target", () => {
+    const elements = [
+      { id: "p1", type: "Process", name: "Alarm", displayId: "P-1" },
+      { id: "p2", type: "Process", name: "Comm", displayId: "P-2", description: "Talks to the panel" },
+    ] as never;
+    const connections = [{ id: "c1", from: "p1", to: "p2", name: "alarm", displayId: "DF-1", description: "  " }] as never;
+    render(<DFDNotificationsPanel validation={{ ...validation, errors: [], warnings: [], infos: [] }} elements={elements} connections={connections} />);
+    fireEvent.click(screen.getByTestId("dfd-notification-info-toggle"));
+    expect(screen.getByText("P-1")).toBeTruthy();
+    expect(screen.getByText("DF-1")).toBeTruthy();
+    expect(screen.queryByText("P-2")).toBeNull();
+    expect(screen.getAllByText("tabs.dfd.validation.element.noDescription")).toHaveLength(2);
+  });
 });

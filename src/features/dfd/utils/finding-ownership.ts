@@ -39,6 +39,7 @@ export const FINDING_CLASS: Record<keyof typeof ValidationMessages, "structure" 
   NO_PROCESS_OR_DATASTORE: "structure",
   NO_DATAFLOWS: "structure",
   ELEMENT_MISSING_PROPERTY: "property",
+  ELEMENT_NO_DESCRIPTION: "property",
   INTERNAL_VALIDATION_ERROR: "structure",
   ADOPTION_PENDING: "structure",
   COMPRESSED_PAGE_NOT_SUPPORTED: "structure",
