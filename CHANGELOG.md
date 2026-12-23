@@ -122,6 +122,11 @@ regeneration (see the upgrade notes).
 - **draw.io messages** are accepted only from `https://embed.diagrams.net` and the DFD
   editor's own frame (before: any origin containing "diagrams.net"); the main process
   injects its scripts only into that frame.
+- **Dependencies:** `papaparse` 5.7.1 (quadratic-time parsing of a crafted CSV in the hazard
+  import), `semver` 7.8.6 (ReDoS in range parsing), `vite` 7.3.8 (remote code execution
+  through a network-exposed development server — development only, not in the app);
+  transitive development fixes (`axios`, `parse5`, …). `i18next` (deep-extend DoS, fix only
+  in the next major version) stays for 0.22.
 
 ### Fixed
 - A DFD save that changed only properties left the analysis graph on the old values until
