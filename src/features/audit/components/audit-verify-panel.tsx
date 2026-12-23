@@ -111,15 +111,29 @@ function FindingRowItem({ row, onAcknowledge }: { row: FindingRow; onAcknowledge
               </Typography>
             )}
             {row.first.acknowledged && (
-              // Strict: an acknowledged finding counts in its group again
-              <Chip
-                component="span"
-                size="small"
-                variant="outlined"
-                label={t("audit.verify.acknowledged.countsStrict", "acknowledged — counts with Strict")}
-                sx={{ display: "flex", width: "fit-content", mt: 0.5 }}
-                data-testid="audit-verify-row-acknowledged"
-              />
+              // Strict: an acknowledged finding counts in its group again; the
+              // Acknowledged group is not shown then, so the chip carries who,
+              // when and why (manual test 0.21 F1: it stood twice)
+              <Tooltip
+                title={`${t("audit.verify.acknowledged.strict", "Strict: acknowledged findings count at their severity.")} ${t(
+                  "audit.verify.acknowledged.by",
+                  {
+                    by: row.first.acknowledged.by,
+                    at: row.first.acknowledged.at,
+                    rationale: row.first.acknowledged.rationale,
+                    defaultValue: "{{by}}, {{at}}: {{rationale}}",
+                  },
+                )}`}
+              >
+                <Chip
+                  component="span"
+                  size="small"
+                  variant="outlined"
+                  label={t("audit.verify.acknowledged.countsStrict", "acknowledged — counts with Strict")}
+                  sx={{ display: "flex", width: "fit-content", mt: 0.5 }}
+                  data-testid="audit-verify-row-acknowledged"
+                />
+              </Tooltip>
             )}
             <Typography
               component="span"
@@ -269,7 +283,7 @@ function AcknowledgeDialog({
  * each with its rationale, who and when. They do not fail the result, except
  * with Strict.
  */
-function AcknowledgedGroup({ findings, strict }: { findings: Finding[]; strict: boolean }) {
+function AcknowledgedGroup({ findings }: { findings: Finding[] }) {
   const { t } = useTranslation();
   return (
     <Accordion disableGutters elevation={0} sx={{ mb: 1.5, bgcolor: "transparent", "&:before": { display: "none" } }} data-testid="audit-verify-acknowledged">
@@ -280,9 +294,7 @@ function AcknowledgedGroup({ findings, strict }: { findings: Finding[]; strict: 
       </AccordionSummary>
       <AccordionDetails sx={{ px: 0, pt: 0 }}>
         <Typography variant="caption" color="text.secondary" sx={{ display: "block", mb: 0.5 }}>
-          {strict
-            ? t("audit.verify.acknowledged.strict", "Strict: acknowledged findings count at their severity.")
-            : t("audit.verify.acknowledged.hint", "Acknowledged in .tara/audit-acknowledged.json — they do not fail the verification (except with Strict).")}
+          {t("audit.verify.acknowledged.hint", "Acknowledged in .tara/audit-acknowledged.json — they do not fail the verification (except with Strict).")}
         </Typography>
         <List dense disablePadding>
           {findings.map((f, i) => {
@@ -551,8 +563,9 @@ export const AuditVerifyPanel: React.FC<AuditVerifyPanelProps> = ({
             </>
           )}
 
-          {result && result.summary.acknowledged > 0 && (
-            <AcknowledgedGroup findings={result.findings.filter((f) => f.acknowledged)} strict={result.strict} />
+          {/* with Strict the acknowledged findings stand in their groups, marked */}
+          {result && result.summary.acknowledged > 0 && !result.strict && (
+            <AcknowledgedGroup findings={result.findings.filter((f) => f.acknowledged)} />
           )}
 
           {acknowledging && onAcknowledge && (
