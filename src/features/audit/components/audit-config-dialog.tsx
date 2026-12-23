@@ -468,56 +468,59 @@ export const AuditConfigDialog: React.FC<AuditConfigDialogProps> = ({
         })}
       </DialogTitle>
 
-      <DialogContent
+      {/* ==================== TABS ==================== */}
+      {/* Outside DialogContent: the tab bar stays, only the content below
+          scrolls (manual test 0.21 F1). */}
+
+      <Box
         sx={{
-          height: 520,
-          overflowY: "auto",
+          borderBottom: 1,
+          borderColor: "divider",
+          px: 3,
         }}
       >
-        {/* ==================== TABS ==================== */}
+        <Tabs value={activeTab} onChange={(_, value) => setActiveTab(value)}>
+          <Tab
+            label={t("audit.config.tabs.general", {
+              defaultValue: "General",
+            })}
+          />
 
-        <Box
-          sx={{
-            borderBottom: 1,
-            borderColor: "divider",
-            mb: 2,
-          }}
-        >
-          <Tabs value={activeTab} onChange={(_, value) => setActiveTab(value)}>
+          <Tab
+            label={t("audit.config.tabs.auth", {
+              defaultValue: "Authentication",
+            })}
+          />
+
+          <Tab
+            label={t("audit.config.tabs.rounds", {
+              defaultValue: "Round Names",
+            })}
+          />
+
+          <Tab
+            label={t("audit.config.tabs.signing", {
+              defaultValue: "Signing",
+            })}
+          />
+
+          {localConfig.signing?.enabled && (
             <Tab
-              label={t("audit.config.tabs.general", {
-                defaultValue: "General",
+              label={t("audit.config.tabs.protection", {
+                defaultValue: "Protection",
               })}
             />
+          )}
+        </Tabs>
+      </Box>
 
-            <Tab
-              label={t("audit.config.tabs.auth", {
-                defaultValue: "Authentication",
-              })}
-            />
-
-            <Tab
-              label={t("audit.config.tabs.rounds", {
-                defaultValue: "Round Names",
-              })}
-            />
-
-            <Tab
-              label={t("audit.config.tabs.signing", {
-                defaultValue: "Signing",
-              })}
-            />
-
-            {localConfig.signing?.enabled && (
-              <Tab
-                label={t("audit.config.tabs.protection", {
-                  defaultValue: "Protection",
-                })}
-              />
-            )}
-          </Tabs>
-        </Box>
-
+      <DialogContent
+        sx={{
+          height: 472,
+          overflowY: "auto",
+          pt: "16px !important",
+        }}
+      >
         {/* ==================== ERROR ==================== */}
 
         {error && (
