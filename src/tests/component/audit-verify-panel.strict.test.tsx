@@ -37,3 +37,14 @@ describe("AuditVerifyPanel — Strict next to the Verify button", () => {
     expect(setStrict).toHaveBeenCalledWith(true);
   });
 });
+
+describe("AuditVerifyPanel — provenance in the button row", () => {
+  it("ref and anchor next to Strict, no Details section to open", () => {
+    render(<AuditVerifyPanel repoRoot="/r" anchor="cb29c3341316741628" branch="try-f" />);
+    const button = screen.getByRole("button", { name: "Verify audit trail" });
+    const provenance = screen.getByTestId("audit-verify-provenance");
+    expect(button.parentElement!.contains(provenance)).toBe(true);
+    expect(provenance.textContent).toBe("ref: try-f · anchor: cb29c33413");
+    expect(screen.queryByText("Details")).toBeNull();
+  });
+});

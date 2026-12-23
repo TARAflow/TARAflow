@@ -6,8 +6,8 @@
 //                     onAcknowledge={…} acknowledgeAs="Name <email>" />
 //
 // UX: lead with a one-line purpose + a Verify button; the engine's technical
-// description lives behind an info tooltip; Strict sits next to the button, the
-// provenance (ref, anchor, engine version) lives in a collapsed "Details" section. After a run,
+// description lives behind an info tooltip; Strict and the provenance (ref,
+// anchor, engine version) sit in the button's row. After a run,
 // a big plain-language verdict is shown, and each finding is rendered as a
 // human title + an actionable hint (the stable rule code is kept, but secondary,
 // for auditors and the CLI). Plain-language text comes from finding-explanations.
@@ -431,6 +431,14 @@ export const AuditVerifyPanel: React.FC<AuditVerifyPanelProps> = ({
                 {t("audit.verify.notRun", "Not verified yet.")}
               </Typography>
             )}
+            {/* Provenance in the same row — no collapsed "Details" section to
+                open for one line (manual test 0.21 F1) */}
+            <Typography variant="caption" color="text.secondary" data-testid="audit-verify-provenance">
+              {t("audit.verify.ref", "ref")}: <code>{branch}</code>
+              {" · "}
+              {t("audit.verify.anchor", "anchor")}: <code>{anchor?.slice(0, 10)}</code>
+              {result ? ` · AVE v${result.aveVersion}` : ""}
+            </Typography>
           </Stack>
 
           {error && (
@@ -532,38 +540,6 @@ export const AuditVerifyPanel: React.FC<AuditVerifyPanelProps> = ({
             />
           )}
 
-          {/* Provenance (ref, anchor, engine version), collapsed by default. */}
-          <Accordion
-            disableGutters
-            elevation={0}
-            sx={{
-              mt: 1,
-              bgcolor: "transparent",
-              "&:before": { display: "none" },
-            }}
-          >
-            <AccordionSummary
-              expandIcon={<ExpandMoreIcon />}
-              sx={{ px: 0, minHeight: 0 }}
-            >
-              <Typography variant="body2" color="text.secondary">
-                {t("audit.verify.details", "Details")}
-              </Typography>
-            </AccordionSummary>
-            <AccordionDetails sx={{ px: 0, pt: 0 }}>
-              <Typography
-                variant="caption"
-                color="text.secondary"
-                sx={{ display: "block", mt: 0.5 }}
-              >
-                {t("audit.verify.ref", "ref")}: <code>{branch}</code>
-                {" · "}
-                {t("audit.verify.anchor", "anchor")}:{" "}
-                <code>{anchor?.slice(0, 10)}</code>
-                {result ? ` · AVE v${result.aveVersion}` : ""}
-              </Typography>
-            </AccordionDetails>
-          </Accordion>
         </>
       )}
     </Box>

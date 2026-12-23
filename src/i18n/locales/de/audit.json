@@ -256,7 +256,6 @@
       },
       "failTitle": "Probleme gefunden",
       "failBody": "Einige Prüfungen sind fehlgeschlagen — siehe Details unten.",
-      "details": "Details",
       "finding": {
         "ANCHOR_NOT_FOUND": {
           "title": "Kein Signer-Manifest in der History",

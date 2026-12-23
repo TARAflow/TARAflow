@@ -256,7 +256,6 @@
       },
       "failTitle": "Problems found",
       "failBody": "Some checks did not pass — see the details below.",
-      "details": "Details",
       "finding": {
         "ANCHOR_NOT_FOUND": {
           "title": "No signer manifest in the history",
