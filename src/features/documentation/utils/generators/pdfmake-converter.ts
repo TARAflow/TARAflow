@@ -1199,10 +1199,9 @@ export class PdfMakeConverter {
     return content;
   }
 
-  /** A threat's mitigation cell: the proposals, then "Not applicable: …" lines (FR-D7). */
+  /** A threat's mitigation cell: the proposals; "Not applicable" ones are left out (FR-D7). */
   private proposalText(proposals: readonly ReportProposal[]): string {
-    const { active, notApplicable } = proposalLines(proposals, this.t);
-    return [...active.map((s) => `• ${s}`), ...notApplicable].join("\n") || "-";
+    return proposalLines(proposals).map((s) => `• ${s}`).join("\n") || "-";
   }
 
   // ==================== RISKS ====================

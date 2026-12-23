@@ -1,7 +1,7 @@
 # TARAflow — Dismiss unsuitable proposed mitigations / verifications
 
 **Status:** v0.4 · 2026-12-05 · in work for 0.21 (roadmap §3.2, cut line: the data model
-in row 1, UI in row 3; R-11 decided) · v0.9: step 6 (report) done — all steps done; moves to Done with the 0.21 release · v0.8: step 5 (audit lines) done — §11 · v0.7: step 4 (risk dialog, guard finding) done — §11 · v0.6: step 3 (threat dialog) done — §11 · v0.5: step 7 (R-11) done — §11 · v0.4: step 1 (catalogue fix) done — §11 · v0.3: step 2
+in row 1, UI in row 3; R-11 decided) · v0.10 · 2026-12-23: FR-D7 changed — the report leaves dismissed proposals out (user, manual test 0.21 D4) · v0.9: step 6 (report) done — all steps done; moves to Done with the 0.21 release · v0.8: step 5 (audit lines) done — §11 · v0.7: step 4 (risk dialog, guard finding) done — §11 · v0.6: step 3 (threat dialog) done — §11 · v0.5: step 7 (R-11) done — §11 · v0.4: step 1 (catalogue fix) done — §11 · v0.3: step 2
 (data model) done — §10, §11 · v0.2:
 D1 – D5 decided, each with its check (§8) · v0.1: draft
 **Code baseline:** `main` / `feature/0.21-threat-results` at `d7bd40d9`
@@ -104,9 +104,11 @@ dismiss with a reason.
 diff gets a readable line per changed entry instead of the whole list:
 `M-CB-I-001 dismissed: <reason>` / `M-CB-I-001 restored`.
 
-**Report** — per threat, below its proposals: "Not applicable: <measure> — <reason>". A
-reviewer sees why a catalogue measure is not part of the treatment (IEC 62443-4-1
-traceability).
+**Report** — a dismissed proposal is left out of the threat's proposals; the report names
+neither the measure nor the reason. The report is about the threats — a line per unsuitable
+catalogue measure would make it much longer (user 2026-12-23, manual test 0.21 D4). Why a
+catalogue measure is not part of the treatment stays traceable (IEC 62443-4-1) in the project
+file, the threat dialog ("Not applicable (n)" with reason and date) and the audit trail.
 
 ## 5. Catalogue fix (Part A)
 
@@ -175,7 +177,7 @@ D-M7) is therefore in the first commits of 0.21; the dialogs and the report foll
 | FR-D4 | Threat dialog: dismiss with reason, collapsed group, restore, closed-loop hint. | MUST |
 | FR-D5 | Risk dialog: hidden and not selectable, *Show dismissed (n)*, guard finding (D1). | MUST |
 | FR-D6 | Audit diff line per entry (dismissed / restored / reason changed). | MUST |
-| FR-D7 | Report: "Not applicable" lines per threat, also in the CLI report. | SHOULD |
+| FR-D7 | Report: dismissed proposals left out of the threat's proposals, also in the CLI report (changed 2026-12-23: no "Not applicable" lines). | SHOULD |
 | FR-D8 | R-11: `authenticatorStorage: none` for Process **and** Multiprocess; `I-001` matches the multiprocess weak value `system_software` (§6, D5). | MUST |
 | NFR-D1 | i18n en / de for every text (action, reason field, toggle, finding, report line, diff label). | MUST |
 | NFR-D2 | No feature-to-feature import: risks read the flag from `shared`. | MUST |
@@ -207,9 +209,9 @@ the audit commit shows one readable line, the report names the reason.
 ## 11. Implementation status
 
 **Step 6 — report (0.21 patch 52):** `documentation/utils/proposal-lines.ts` — the threat's
-mitigation and verification cells list the remaining proposals as before and below them one line
-per dismissed proposal, "Not applicable: <measure> — <reason>" (`tabs.doc.notApplicable`,
-en / de). Used by the template generators (Markdown, AsciiDoc, HTML, StrictDoc — also the CLI
+mitigation and verification cells list the remaining proposals as before; a dismissed proposal is
+left out (changed 2026-12-23, user, manual test D4: first a "Not applicable: <measure> — <reason>"
+line per dismissal, `tabs.doc.notApplicable` — removed with the key). Used by the template generators (Markdown, AsciiDoc, HTML, StrictDoc — also the CLI
 report, which runs the same generators) for own and imported threats, and by the PDF converter.
 A project without dismissals gives the same report as before (results dump SAME). Test:
 `taraflow-reporter/tests/component/not-applicable-report.test.ts` on SmokeDetector, every

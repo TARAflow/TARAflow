@@ -1258,16 +1258,14 @@ export abstract class BaseDocumentGenerator {
   }
 
   /**
-   * A threat's mitigation / verification cell: one bullet per proposal, then
-   * one line per proposal marked "Not applicable" with its reason (FR-D7).
-   * Each entry escaped on its own so the <br> separators survive.
+   * A threat's mitigation / verification cell: one bullet per proposal; a
+   * proposal marked "Not applicable" is left out (FR-D7). Each entry escaped
+   * on its own so the <br> separators survive.
    */
   protected proposalCell(proposals: readonly ReportProposal[]): string {
-    const { active, notApplicable } = proposalLines(proposals, this.ctx.t);
-    return [
-      ...active.map((s) => `• ${this.escapeTableText(s)}`),
-      ...notApplicable.map((s) => this.escapeTableText(s)),
-    ].join("<br>");
+    return proposalLines(proposals)
+      .map((s) => `• ${this.escapeTableText(s)}`)
+      .join("<br>");
   }
 
   // ==================== IMPORTED THREATS (6a-1) ====================

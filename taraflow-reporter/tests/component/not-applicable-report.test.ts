@@ -1,9 +1,10 @@
 // taraflow-reporter/tests/component/not-applicable-report.test.ts
 //
-// proposed-mitigation-dismissal-design.md §4, step 6 (FR-D7): a proposal
-// marked "Not applicable" leaves the threat's proposal list in the report
-// and is written below it with its reason — in every format of the CLI
-// report and in the PDF; a project without dismissals reads as before.
+// proposed-mitigation-dismissal-design.md §4, step 6 (FR-D7, changed by the
+// user 2026-12-23): a proposal marked "Not applicable" is left out of the
+// threat's proposal list in the report — neither the measure nor its reason
+// is written, in every format of the CLI report and in the PDF; the report is
+// about the threats. A project without dismissals reads as before.
 
 import { describe, it, expect } from "vitest";
 import { fileURLToPath } from "url";
@@ -14,7 +15,6 @@ import { resolveCliChapters } from "../../cli/resolve-chapters";
 import { createCliGenerator } from "../../../src/features/documentation/utils/generators/cli-generators";
 import { PdfMakeConverter } from "../../../src/features/documentation/utils/generators/pdfmake-converter";
 import { proposalLines } from "../../../src/features/documentation/utils/proposal-lines";
-import { getLocalizedMitigation } from "../../../src/features/threats/services/threat-catalog-service";
 import { DEFAULT_DOC_CONFIGURATION, type DocConfiguration, type DocFormat } from "../../../src/features/documentation/models/doc-types";
 import type { Project } from "../../../src/app/models/project-types";
 
@@ -56,29 +56,21 @@ async function reports(dismiss: boolean) {
 }
 
 describe("report — Not applicable per threat (FR-D7)", () => {
-  it("proposalLines: active first, then one line per dismissed proposal; a '$' in the reason stays text", () => {
-    const lines = proposalLines(
-      [
-        { text: "Secure boot", isCustom: false },
-        { text: "Chip shield", isCustom: false, dismissed: { reason: "costs $1 — $& no" } },
-        { text: "", notes: "own idea", isCustom: true },
-      ],
-      stubT,
-    );
-    expect(lines).toEqual({
-      active: ["Secure boot", "[custom] own idea"],
-      notApplicable: ["Not applicable: Chip shield — costs $1 — $& no"],
-    });
+  it("proposalLines: the treatment only, dismissed proposals left out", () => {
+    const lines = proposalLines([
+      { text: "Secure boot", isCustom: false },
+      { text: "Chip shield", isCustom: false, dismissed: { reason: "costs $1 — $& no" } },
+      { text: "", notes: "own idea", isCustom: true },
+    ]);
+    expect(lines).toEqual(["Secure boot", "[custom] own idea"]);
   });
 
-  it("every format names the dismissed measure with its reason", async () => {
+  it("no format names a dismissal or its reason", async () => {
     const { out, dismissed } = await reports(true);
     expect(dismissed.length).toBeGreaterThan(0);
-    const measure = getLocalizedMitigation(dismissed[0]);
     for (const [format, text] of Object.entries(out)) {
-      expect(text, format).toContain("Not applicable: ");
-      expect(text, format).toContain(measure);
-      expect(text, format).toContain("No chip on this board");
+      expect(text, format).not.toContain("Not applicable: ");
+      expect(text, format).not.toContain("No chip on this board");
     }
   });
 
@@ -87,10 +79,5 @@ describe("report — Not applicable per threat (FR-D7)", () => {
     const { out, dismissed } = await reports(true);
     const bullet = (text: string) => text.split("•").length - 1;
     expect(bullet(out.markdown)).toBe(bullet(before) - dismissed.length);
-  });
-
-  it("without dismissals the report is unchanged", async () => {
-    const { out } = await reports(false);
-    for (const [format, text] of Object.entries(out)) expect(text, format).not.toContain("Not applicable: ");
   });
 });

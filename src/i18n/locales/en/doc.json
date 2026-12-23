@@ -3,7 +3,6 @@
     "doc": {
       "pdfFallback": "PDF generation failed. Saving as HTML instead.",
       "title": "Documentation",
-      "notApplicable": "Not applicable: {{measure}} — {{reason}}",
       "description": "Generate the complete documentation for compliance",
       "format": "Format",
       "docLanguage": "Document Language",

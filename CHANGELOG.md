@@ -42,7 +42,7 @@ regeneration (see the upgrade notes).
   barrier of a machine hazard; a component update that removes it says so.
 - **Not applicable proposals:** *Not applicable…* on a catalogue mitigation or verification
   of a generated threat, with a reason — restorable, kept on regeneration, hidden in the
-  risk dialog (*Show not applicable (n)*), one audit line per change, listed in the report.
+  risk dialog (*Show not applicable (n)*), one audit line per change, left out of the report.
   A dismissed measure still selected in a risk stays selected and is flagged.
 - **Assets held by a system:** the A2A relation `held_by` (data → system) and the Asset tab
   switch *By diagram / By system*, remembered per viewer, never in the file.
