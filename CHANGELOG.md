@@ -219,6 +219,10 @@ regeneration (see the upgrade notes).
   notes included; a filter entry is offered only when it lists something.
 - The audit commit of a project with many changes failed with *spawn E2BIG*: the message went
   to git as one command-line argument (limited to 128 KB on Linux); it goes through a file now.
+- The audit commit message carries only what is needed: short values old → new (ratings,
+  factors, status), lists of mitigations and verifications by the ids added and removed, long
+  texts by name only (*Text changed: …*) — the file diff has them. The converted SmokeDetector
+  example wrote 288 KB of description texts and raw JSON before, about 60 KB now.
 
 ### Upgrade notes
 1. Open each project once: it is converted to schema 15 (backup next to it); afterwards

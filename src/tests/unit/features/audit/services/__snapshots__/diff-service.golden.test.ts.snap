@@ -31,14 +31,14 @@ exports[`DiffService — commit body for single changes (SmokeDetector golden) >
 "- Changes:
   - DFD: 1 items
     ~ P-2: Sensor Communication Controller [semantic]
-        properties.notes: SPI-Protokoll CB-1-Seite. Empfängt Kommandos von CB-2, sendet Messdaten und Diagnosestatus. Puffert Daten bei SPI-Ausfall. → Changed note"
+        Text changed: properties.notes"
 `;
 
 exports[`DiffService — commit body for single changes (SmokeDetector golden) > hazard: description 1`] = `
 "- Changes:
   - Changes the audit diff does not list: 1 items
     ~ hazards.hazards[8a347696-0b01-43fc-afc5-e8a191ebd9d2].description: not listed by the audit diff
-        value: Beim Schweissen spezieller Werkstoffe kann der Geräuschpegel über 70 dB (A) liegen (Gefährdung durch Lärm, akkustische E… → Changed hazard"
+        Text changed: value"
 `;
 
 exports[`DiffService — commit body for single changes (SmokeDetector golden) > presentation: element position 1`] = `
@@ -134,7 +134,7 @@ exports[`DiffService — commit body for single changes (SmokeDetector golden) >
 "- Changes:
   - Threats: 1 items
     ~ SDC-S-1 (S)
-        Threat Description: Physical boundary identity spoofing — attacker impersonates authorized personnel to gain physical access → Changed threat text"
+        Text changed: Threat Description"
 `;
 
 exports[`DiffService — commit body for single changes (SmokeDetector golden) > threat: relevance 1`] = `

@@ -430,6 +430,78 @@ export function formatDetailValue(v: unknown): string {
   return String(v);
 }
 
+/** Longer values are not written into the commit message — the file diff has them. */
+const MESSAGE_VALUE_MAX = 60;
+
+/** A list value — an array, or a JSON array kept as a string (threat mitigations). */
+function asList(v: unknown): unknown[] | null {
+  if (Array.isArray(v)) return v;
+  if (typeof v === "string" && v.trimStart().startsWith("[")) {
+    try {
+      const parsed: unknown = JSON.parse(v);
+      return Array.isArray(parsed) ? parsed : null;
+    } catch {
+      return null;
+    }
+  }
+  return null;
+}
+
+function listItemKey(x: unknown): string {
+  if (x === null || x === undefined) return "";
+  if (typeof x !== "object") return String(x);
+  const o = x as Record<string, unknown>;
+  const id = o.id ?? o.mitigationId ?? o.verificationId ?? o.key;
+  return id !== undefined && id !== null ? String(id) : JSON.stringify(o);
+}
+
+/** A detail as the commit message carries it: a line of its own, or a field whose text changed. */
+type CommitDetail = { line: string } | { textChanged: string };
+
+function commitDetail(label: string, oldValue: unknown, newValue: unknown): CommitDetail | null {
+  const o = formatDetailValue(oldValue);
+  const n = formatDetailValue(newValue);
+  if (o === n) return null;
+  const ol = asList(oldValue ?? []);
+  const nl = asList(newValue ?? []);
+  if (ol && nl && JSON.stringify(ol) === JSON.stringify(nl)) return null; // "[]" and [] are the same list
+  const ofObjects = (l: unknown[] | null) => !!l?.some((x) => x !== null && typeof x === "object");
+  // a list of records (mitigations, verifications) by the ids it gained and lost
+  if (ol && nl && (ofObjects(ol) || ofObjects(nl) || o.length > MESSAGE_VALUE_MAX || n.length > MESSAGE_VALUE_MAX)) {
+    const ok = new Set(ol.map(listItemKey));
+    const nk = new Set(nl.map(listItemKey));
+    const parts = [
+      ...[...nk].filter((k) => !ok.has(k)).map((k) => `+${k}`),
+      ...[...ok].filter((k) => !nk.has(k)).map((k) => `-${k}`),
+    ];
+    return parts.length > 0 ? { line: `${label}: ${parts.join(", ")}` } : { textChanged: label };
+  }
+  if (o.length <= MESSAGE_VALUE_MAX && n.length <= MESSAGE_VALUE_MAX) return { line: `${label}: ${o} → ${n}` };
+  return { textChanged: label };
+}
+
+/**
+ * The detail lines of one change in the commit message — only what is needed
+ * (user 2026-12-24: the SmokeDetector message had 288 KB, full description
+ * texts and raw mitigation JSON). Short values old → new (ratings, factors,
+ * status); a list of records by the ids it gained (+) and lost (-); long
+ * texts only by name, together in one "Text changed:" line — the file diff
+ * has the text.
+ */
+export function commitDetailLines(details: ReadonlyArray<{ fieldLabel: string; oldValue?: unknown; newValue?: unknown }>): string[] {
+  const lines: string[] = [];
+  const texts: string[] = [];
+  for (const d of details) {
+    if (d.oldValue === d.newValue) continue;
+    const c = commitDetail(d.fieldLabel, d.oldValue, d.newValue);
+    if (!c) continue;
+    if ("line" in c) lines.push(c.line);
+    else texts.push(c.textChanged);
+  }
+  if (texts.length > 0) lines.push(`Text changed: ${texts.join(", ")}`);
+  return lines;
+}
+
 /**
  * Build the audit commit message: `[TARA] <round>` subject, a human-readable
  * change breakdown (body), and a contiguous git-trailer block at the end.
@@ -440,8 +512,6 @@ export function generateCommitMessage(data: CommitMessageData): string {
   const subject = `[TARA] ${data.round}${data.projectFile ? ` — ${data.projectFile}` : ""}`;
 
   // ---- Body: human-readable change breakdown ----
-  const fmt = (v: any): string => formatDetailValue(v);
-
   const body: string[] = ["- Changes:"];
   data.changes.forEach((phase) => {
     body.push(`  - ${phase.phaseLabel}: ${phase.changeCount} items`);
@@ -453,13 +523,9 @@ export function generateCommitMessage(data: CommitMessageData): string {
       body.push(`    ${prefix} ${changeLineLabel(change)}${category}`);
       // Detail deltas (e.g. impact ratings, security goals, and asset<->DFD
       // relations via "Linked DFD Elements") make the message concrete. Skip
-      // no-op details so the body stays signal, not noise.
-      (change.details ?? []).forEach((d) => {
-        if (d.oldValue === d.newValue) return;
-        body.push(
-          `        ${d.fieldLabel}: ${fmt(d.oldValue)} → ${fmt(d.newValue)}`,
-        );
-      });
+      // no-op details so the body stays signal, not noise; long values are
+      // shortened (commitDetailLines).
+      for (const line of commitDetailLines(change.details ?? [])) body.push(`        ${line}`);
     });
   });
 
