@@ -84,8 +84,8 @@ describe("DFD notification panel — closed loop by mitigation status", () => {
       ["p3", false],
       ["p4", true],
     ]);
-    // the count stays the warnings' — planned is not one
-    expect(screen.getByText("3 notification(s)")).toBeTruthy();
+    // the count is what All lists (user 2026-12-23: "All (0)" with 40 rows)
+    expect(screen.getByText("4 notification(s)")).toBeTruthy();
     // planned listed under All too (user 2026-12-23)
     for (const id of ["P1", "P2", "P3", "P4"]) expect(screen.getAllByText(id)).toHaveLength(1);
     expect(screen.getByText("1 planned")).toBeTruthy();
@@ -98,6 +98,27 @@ describe("DFD notification panel — closed loop by mitigation status", () => {
     expect(screen.getByText("planned")).toBeTruthy();
     expect(screen.queryByText("P2")).toBeNull();
     expect(screen.queryByText("Apply")).toBeNull();
+  });
+
+  it("planned stays out of Notes and Apply: Notes are the validation's infos, the planned chip shows planned only (user 2026-12-23)", () => {
+    const instances = deriveControlInstances(threats, risks, dfd, getAllMitigations());
+    const undescribed = { ...elements[1], id: "p9", displayId: "P9", description: undefined };
+    render(
+      <DFDNotificationsPanel
+        controlInstances={instances}
+        securityDrifts={computeSecurityDrifts(instances, dfd)}
+        elements={[...elements, undescribed]}
+        connections={[]}
+        onApply={() => {}}
+      />,
+    );
+    fireEvent.click(screen.getByTestId("dfd-notification-info-toggle"));
+    expect(screen.getByText("P9")).toBeTruthy();
+    expect(screen.queryByText("P1")).toBeNull(); // planned, not a note
+    fireEvent.click(screen.getByTestId("dfd-notification-planned-toggle"));
+    expect(screen.getAllByText("P1")).toHaveLength(1);
+    expect(screen.queryByText("P9")).toBeNull();
+    expect(screen.queryByText("P2")).toBeNull();
   });
 
   it("a mitigation marked done but missing in the DFD offers Apply", () => {

@@ -339,7 +339,7 @@ const OwnerChip: React.FC<{ owner: FindingOwner }> = ({ owner }) => (
 
 // ==================== COMPONENT ====================
 
-type FilterType = "all" | "error" | "warning" | "info" | "security";
+type FilterType = "all" | "error" | "warning" | "info" | "security" | "planned";
 
 export const DFDNotificationsPanel: React.FC<DFDNotificationsPanelProps> = ({
   validation,
@@ -445,11 +445,16 @@ export const DFDNotificationsPanel: React.FC<DFDNotificationsPanelProps> = ({
       return notifications.filter(
         (n) => n.type === "warning" || n.type === "drift",
       );
+    // Notes are the validation's infos only — 40 planned measures buried a
+    // real note (user 2026-12-23); planned has its own chip and "Apply".
     if (activeFilter === "info")
-      return notifications.filter((n) => n.type === "info" || n.type === "planned");
+      return notifications.filter((n) => n.type === "info");
+    if (activeFilter === "planned")
+      return notifications.filter((n) => n.type === "planned");
     if (activeFilter === "security")
       return notifications.filter(
-        (n) => n.type === "security" || n.type === "conflict" || n.type === "planned",
+        // "Apply" lists what can be applied — a planned measure has no Apply.
+        (n) => n.type === "security" || n.type === "conflict",
       );
     return notifications;
   }, [notifications, activeFilter]);
@@ -538,7 +543,7 @@ export const DFDNotificationsPanel: React.FC<DFDNotificationsPanelProps> = ({
       >
         <Typography variant="body2" fontWeight={600} sx={{ flexGrow: 1 }}>
           {t("tabs.dfd.notifications.title", {
-            count: notifications.length - infoCount - plannedCount,
+            count: notifications.length - infoCount,
             defaultValue: "{{count}} notification(s)",
           })}
         </Typography>
@@ -606,11 +611,11 @@ export const DFDNotificationsPanel: React.FC<DFDNotificationsPanelProps> = ({
               })}
               size="small"
               color="info"
-              variant={activeFilter === "info" ? "filled" : "outlined"}
+              variant={activeFilter === "planned" ? "filled" : "outlined"}
               onClick={(e) => {
                 e.stopPropagation();
                 setExpanded(true);
-                setActiveFilter((f) => (f === "info" ? "all" : "info"));
+                setActiveFilter((f) => (f === "planned" ? "all" : "planned"));
               }}
               sx={{ height: 22, fontSize: "0.82rem" }}
             />
@@ -661,7 +666,7 @@ export const DFDNotificationsPanel: React.FC<DFDNotificationsPanelProps> = ({
           >
             <MenuItem value="all" sx={{ fontSize: "0.85rem" }}>
               {t("tabs.dfd.notifications.filter.all", { defaultValue: "All" })}{" "}
-              ({notifications.length - infoCount - plannedCount})
+              ({notifications.length - infoCount})
             </MenuItem>
             {errorCount + conflictCount > 0 && (
               <MenuItem value="error" sx={{ fontSize: "0.85rem" }}>
@@ -679,20 +684,20 @@ export const DFDNotificationsPanel: React.FC<DFDNotificationsPanelProps> = ({
                 ({warningCount + driftCount})
               </MenuItem>
             )}
-            {infoCount + plannedCount > 0 && (
+            {infoCount > 0 && (
               <MenuItem value="info" sx={{ fontSize: "0.85rem" }}>
                 {t("tabs.dfd.notifications.filter.infos", {
                   defaultValue: "Notes",
                 })}{" "}
-                ({infoCount + plannedCount})
+                ({infoCount})
               </MenuItem>
             )}
-            {securityCount + conflictCount + plannedCount > 0 && (
+            {securityCount + conflictCount > 0 && (
               <MenuItem value="security" sx={{ fontSize: "0.85rem" }}>
                 {t("tabs.dfd.notifications.filter.apply", {
                   defaultValue: "Apply",
                 })}{" "}
-                ({securityCount + conflictCount + plannedCount})
+                ({securityCount + conflictCount})
               </MenuItem>
             )}
           </Select>

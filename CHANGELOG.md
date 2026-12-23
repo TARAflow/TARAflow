@@ -213,8 +213,9 @@ regeneration (see the upgrade notes).
 - The Threats phase showed *in progress* without a reason when the file stored an older status
   although every threat was rated; it now shows the status of the current threats.
 - DFD findings panel: an element or flow without a description is an info row (a click selects
-  it) — the phase said *in progress* for it, the panel showed nothing; *All* also lists the
-  planned measures (not counted as warnings).
+  it) — the phase said *in progress* for it, the panel showed nothing. Planned measures are
+  listed under *All* and counted there, have their own chip and stay out of *Notes* and
+  *Apply* (they cannot be applied).
 
 ### Upgrade notes
 1. Open each project once: it is converted to schema 15 (backup next to it); afterwards
