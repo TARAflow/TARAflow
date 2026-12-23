@@ -50,4 +50,14 @@ describe("AuditVerifyPanel — rows", () => {
     expect(rows[2].textContent).toContain("a.tara.json");
     expect(rows[2].textContent).toContain("b.tara.json");
   });
+
+  it("each group folds and unfolds (open at first)", () => {
+    render(<AuditVerifyPanel repoRoot="/r" anchor="anchor" branch="main" />);
+    const toggle = screen.getAllByTestId("audit-verify-group-error-toggle")[0];
+    expect(toggle.getAttribute("aria-expanded")).toBe("true");
+    fireEvent.click(toggle);
+    expect(toggle.getAttribute("aria-expanded")).toBe("false");
+    fireEvent.click(toggle);
+    expect(toggle.getAttribute("aria-expanded")).toBe("true");
+  });
 });

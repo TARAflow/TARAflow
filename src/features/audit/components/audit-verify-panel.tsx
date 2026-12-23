@@ -491,29 +491,46 @@ export const AuditVerifyPanel: React.FC<AuditVerifyPanelProps> = ({
                   if (count === 0) return null;
                   const rows = findingRows(open, sev, commitOrder);
                   return (
-                    <Box key={sev} sx={{ mb: 1.5 }} data-testid={`audit-verify-group-${sev}`}>
-                      <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 0.5 }}>
-                        <Box sx={{ width: 10, height: 10, borderRadius: "50%", bgcolor: `${CHIP_COLOR[sev]}.main` }} />
-                        <Typography variant="subtitle2">
-                          {t(`audit.verify.group.${sev}`, { count, defaultValue: GROUP_TITLE[sev] })}
-                        </Typography>
-                      </Stack>
-                      <List dense disablePadding>
-                        {rows.map((row) => (
-                          <FindingRowItem
-                            key={`${row.id}-${row.commit ?? ""}`}
-                            row={row}
-                            onAcknowledge={
-                              onAcknowledge && isAcknowledgeable(row.first)
-                                ? () =>
-                                    // every finding of the row: one entry per file
-                                    setAcknowledging(open.filter((f) => f.severity === sev && f.id === row.id && f.commit === row.commit))
-                                : undefined
-                            }
-                          />
-                        ))}
-                      </List>
-                    </Box>
+                    // each group folds (^ open, v closed) — long lists of one kind
+                    // can be put away (manual test 0.21 F1); open at first
+                    <Accordion
+                      key={sev}
+                      defaultExpanded
+                      disableGutters
+                      elevation={0}
+                      sx={{ mb: 1.5, bgcolor: "transparent", "&:before": { display: "none" } }}
+                      data-testid={`audit-verify-group-${sev}`}
+                    >
+                      <AccordionSummary
+                        expandIcon={<ExpandMoreIcon />}
+                        sx={{ px: 0, minHeight: 0, "& .MuiAccordionSummary-content": { my: 0.5 } }}
+                        data-testid={`audit-verify-group-${sev}-toggle`}
+                      >
+                        <Stack direction="row" spacing={1} alignItems="center">
+                          <Box sx={{ width: 10, height: 10, borderRadius: "50%", bgcolor: `${CHIP_COLOR[sev]}.main` }} />
+                          <Typography variant="subtitle2">
+                            {t(`audit.verify.group.${sev}`, { count, defaultValue: GROUP_TITLE[sev] })}
+                          </Typography>
+                        </Stack>
+                      </AccordionSummary>
+                      <AccordionDetails sx={{ px: 0, pt: 0 }}>
+                        <List dense disablePadding>
+                          {rows.map((row) => (
+                            <FindingRowItem
+                              key={`${row.id}-${row.commit ?? ""}`}
+                              row={row}
+                              onAcknowledge={
+                                onAcknowledge && isAcknowledgeable(row.first)
+                                  ? () =>
+                                      // every finding of the row: one entry per file
+                                      setAcknowledging(open.filter((f) => f.severity === sev && f.id === row.id && f.commit === row.commit))
+                                  : undefined
+                              }
+                            />
+                          ))}
+                        </List>
+                      </AccordionDetails>
+                    </Accordion>
                   );
                 })
               )}
