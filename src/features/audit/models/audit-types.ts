@@ -414,6 +414,23 @@ export function changeLineLabel(change: Pick<ChangeItem, "id" | "name" | "intern
 }
 
 /**
+ * A detail value as commit-message text: "—" for nothing, a list joined by
+ * ", ", an object as "key=value" pairs (before, "[object Object]" — manual
+ * test F3/F5 2026-12-23: a DFD threat profile, a component's source).
+ */
+export function formatDetailValue(v: unknown): string {
+  if (v === null || v === undefined || v === "") return "—";
+  if (Array.isArray(v)) return v.length === 0 ? "—" : v.map(formatDetailValue).join(", ");
+  if (typeof v === "object") {
+    const pairs = Object.entries(v as Record<string, unknown>)
+      .filter(([, x]) => x !== null && x !== undefined && x !== "")
+      .map(([k, x]) => `${k}=${typeof x === "object" ? JSON.stringify(x) : String(x)}`);
+    return pairs.length === 0 ? "—" : pairs.join(", ");
+  }
+  return String(v);
+}
+
+/**
  * Build the audit commit message: `[TARA] <round>` subject, a human-readable
  * change breakdown (body), and a contiguous git-trailer block at the end.
  */
@@ -423,8 +440,7 @@ export function generateCommitMessage(data: CommitMessageData): string {
   const subject = `[TARA] ${data.round}${data.projectFile ? ` — ${data.projectFile}` : ""}`;
 
   // ---- Body: human-readable change breakdown ----
-  const fmt = (v: any): string =>
-    v === null || v === undefined || v === "" ? "—" : String(v);
+  const fmt = (v: any): string => formatDetailValue(v);
 
   const body: string[] = ["- Changes:"];
   data.changes.forEach((phase) => {

@@ -106,6 +106,9 @@ function assetLabel(asset: Asset): string {
   return asset.displayId ? `${asset.displayId} ${name}` : name;
 }
 
+const isPlainRecord = (v: unknown): v is Record<string, unknown> =>
+  v !== null && typeof v === "object" && !Array.isArray(v);
+
 function valueTypeOf(value: unknown): ChangeDetail["valueType"] {
   if (Array.isArray(value)) return "array";
   if (value !== null && typeof value === "object") return "object";
@@ -1344,6 +1347,16 @@ export class DiffService {
         const a = (before as Record<string, unknown>)[field];
         const b = (x as Record<string, unknown>)[field];
         if (sameValue(a, b)) continue;
+        // A nested record (a component's source) names its changed fields
+        // ("source.commitSha: … → …") instead of the whole object.
+        if (isPlainRecord(a) && isPlainRecord(b)) {
+          for (const sub of new Set([...Object.keys(a), ...Object.keys(b)])) {
+            if (sameValue(a[sub], b[sub])) continue;
+            const f = `${field}.${sub}`;
+            details.push({ field: f, fieldLabel: f, oldValue: a[sub], newValue: b[sub], valueType: valueTypeOf(b[sub] ?? a[sub]) });
+          }
+          continue;
+        }
         details.push({ field, fieldLabel: field, oldValue: a, newValue: b, valueType: valueTypeOf(b ?? a) });
       }
       if (details.length > 0) {

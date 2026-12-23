@@ -48,7 +48,9 @@ describe("audit diff — components", () => {
     const cur = base({ imports: [imp("bbbbbbbb", "222")], instances: [] });
     const [section] = svc.detectChanges(cur, prev);
     const fields = section.changes[0].details!.map((d) => d.field).sort();
-    expect(fields).toEqual(["contentHash", "source"]);
+    // the source names its changed field (manual test F5: "source: [object Object] → [object Object]")
+    expect(fields).toEqual(["contentHash", "source.commitSha"]);
+    expect(section.changes[0].details!.find((d) => d.field === "source.commitSha")).toMatchObject({ oldValue: "aaaaaaaa", newValue: "bbbbbbbb" });
     expect(JSON.stringify(section)).not.toContain("xxxxxxxx");
   });
 

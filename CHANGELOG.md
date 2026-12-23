@@ -182,6 +182,9 @@ regeneration (see the upgrade notes).
 - Switching *Per element* / *Per interaction* in the Threats or Risks tab no longer changes
   the project: the choice is a view setting, kept per project on this machine. Before, the
   switch was saved into the file and the audit listed it as a change.
+- Commit messages showed `[object Object]` for structured values (a component's source, a
+  DFD element's threat profile). A component's source now names the changed field
+  (`source.commitSha: … → …`), other structured values read as `key=value` pairs.
 
 ### Upgrade notes
 1. Open each project once: it is converted to schema 15 (backup next to it); afterwards
