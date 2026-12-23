@@ -216,7 +216,7 @@
       "noAnchor": "No audit anchor yet — add a signer manifest (Signers tab) first.",
       "run": "Verify audit trail",
       "running": "Verifying…",
-      "strict": "Strict (treat warnings as errors)",
+      "strict": "Strict (warnings as errors, acknowledgements ignored)",
       "ref": "ref",
       "anchor": "anchor",
       "engineError": "Could not run verification",

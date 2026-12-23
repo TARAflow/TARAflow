@@ -6,8 +6,8 @@
 //                     onAcknowledge={…} acknowledgeAs="Name <email>" />
 //
 // UX: lead with a one-line purpose + a Verify button; the engine's technical
-// description lives behind an info tooltip, and the advanced knobs (Strict, ref,
-// anchor, engine version) live in a collapsed "Details" section. After a run,
+// description lives behind an info tooltip; Strict sits next to the button, the
+// provenance (ref, anchor, engine version) lives in a collapsed "Details" section. After a run,
 // a big plain-language verdict is shown, and each finding is rendered as a
 // human title + an actionable hint (the stable rule code is kept, but secondary,
 // for auditors and the CLI). Plain-language text comes from finding-explanations.
@@ -406,6 +406,26 @@ export const AuditVerifyPanel: React.FC<AuditVerifyPanelProps> = ({
                 ? t("audit.verify.running", "Verifying…")
                 : t("audit.verify.run", "Verify audit trail")}
             </Button>
+            {/* Strict next to the button — it changes what the run reports
+                (manual test 0.21 F1: hidden in "Details" it was not found) */}
+            <FormControlLabel
+              control={
+                <Checkbox
+                  checked={strict}
+                  onChange={(e) => setStrict(e.target.checked)}
+                  disabled={loading}
+                  size="small"
+                />
+              }
+              label={
+                <Typography variant="body2">
+                  {t(
+                    "audit.verify.strict",
+                    "Strict (warnings as errors, acknowledgements ignored)",
+                  )}
+                </Typography>
+              }
+            />
             {!result && !loading && (
               <Typography variant="body2" color="text.secondary">
                 {t("audit.verify.notRun", "Not verified yet.")}
@@ -512,7 +532,7 @@ export const AuditVerifyPanel: React.FC<AuditVerifyPanelProps> = ({
             />
           )}
 
-          {/* Advanced knobs + provenance, collapsed by default. */}
+          {/* Provenance (ref, anchor, engine version), collapsed by default. */}
           <Accordion
             disableGutters
             elevation={0}
@@ -531,24 +551,6 @@ export const AuditVerifyPanel: React.FC<AuditVerifyPanelProps> = ({
               </Typography>
             </AccordionSummary>
             <AccordionDetails sx={{ px: 0, pt: 0 }}>
-              <FormControlLabel
-                control={
-                  <Checkbox
-                    checked={strict}
-                    onChange={(e) => setStrict(e.target.checked)}
-                    disabled={loading}
-                    size="small"
-                  />
-                }
-                label={
-                  <Typography variant="body2">
-                    {t(
-                      "audit.verify.strict",
-                      "Strict (treat warnings as errors)",
-                    )}
-                  </Typography>
-                }
-              />
               <Typography
                 variant="caption"
                 color="text.secondary"

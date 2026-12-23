@@ -216,7 +216,7 @@
       "noAnchor": "Noch kein Audit-Anker — zuerst ein Signer-Manifest anlegen (Reiter „Signers“).",
       "run": "Audit-Trail verifizieren",
       "running": "Verifiziere…",
-      "strict": "Streng (Warnungen als Fehler behandeln)",
+      "strict": "Streng (Warnungen als Fehler, Quittungen ignoriert)",
       "ref": "Ref",
       "anchor": "Anker",
       "engineError": "Verifikation konnte nicht ausgeführt werden",
