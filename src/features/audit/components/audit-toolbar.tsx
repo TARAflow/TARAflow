@@ -26,6 +26,7 @@ import {
   Warning as WarningIcon,
   Error as ErrorIcon,
   Undo as DiscardIcon,
+  CallSplit as BranchIcon,
 } from "@mui/icons-material";
 
 // ==================== PROPS ====================
@@ -161,14 +162,22 @@ export const AuditToolbar: React.FC<AuditToolbarProps> = ({
 
       <Box sx={{ flexGrow: 1 }} />
 
-      {/* Current Branch */}
+      {/* Current Branch — named, so the chip is not read as a tag or a status (manual test 0.21 F1) */}
       {currentBranch && (
-        <Chip
-          label={currentBranch}
-          size="small"
-          variant="outlined"
-          sx={{ fontFamily: "monospace" }}
-        />
+        <Tooltip
+          title={t("audit.toolbar.branchTooltip", {
+            defaultValue: "Current git branch — commits from this tab go to this branch",
+          })}
+        >
+          <Chip
+            icon={<BranchIcon />}
+            label={currentBranch}
+            size="small"
+            variant="outlined"
+            sx={{ fontFamily: "monospace" }}
+            data-testid="audit-current-branch"
+          />
+        </Tooltip>
       )}
 
       {/* Status */}

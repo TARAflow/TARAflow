@@ -186,7 +186,8 @@
       "showDetail": "Details anzeigen",
       "commit": "Commit",
       "hideDetail": "Details ausblenden",
-      "discard": "Änderungen verwerfen"
+      "discard": "Änderungen verwerfen",
+      "branchTooltip": "Aktueller Git-Branch — Commits aus diesem Tab landen auf diesem Branch"
     },
     "status": {
       "notConfigured": "Nicht konfiguriert",

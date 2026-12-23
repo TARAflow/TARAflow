@@ -186,7 +186,8 @@
       "showDetail": "Show Details",
       "commit": "Commit",
       "hideDetail": "Hide Details",
-      "discard": "Discard changes"
+      "discard": "Discard changes",
+      "branchTooltip": "Current git branch — commits from this tab go to this branch"
     },
     "status": {
       "notConfigured": "Not Configured",
