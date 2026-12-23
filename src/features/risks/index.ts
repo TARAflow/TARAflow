@@ -144,6 +144,7 @@ export {
 // ==================== SERVICES ====================
 export { riskService } from "./services/risk-service";
 export { riskFindings, riskFindingLines, type RiskFinding } from "./services/risk-findings";
+export { isTrackerConnected } from "./services/mitigation-evidence";
 export { openRiskReasons, openRiskReasonLines, type OpenRiskReason } from "./utils/risk-progress";
 export { calculateRiskValues } from "./services/risk-calculation-service";
 // Multi-project TARA (I5): recalculate after ratings were copied between instances.

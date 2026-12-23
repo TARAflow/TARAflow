@@ -185,6 +185,10 @@ regeneration (see the upgrade notes).
 - Commit messages showed `[object Object]` for structured values (a component's source, a
   DFD element's threat profile). A component's source now names the changed field
   (`source.commitSha: … → …`), other structured values read as `key=value` pairs.
+- Risk findings counted a tracker as connected as soon as the file named a tracker project —
+  a placeholder in an example, or a tracker disconnected in the Integration tab, gave the
+  warning "done without ticket or evidence" instead of the info. They now follow the real
+  connection, as the Integration tab and the status dialog do.
 
 ### Upgrade notes
 1. Open each project once: it is converted to schema 15 (backup next to it); afterwards

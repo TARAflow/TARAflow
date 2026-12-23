@@ -50,6 +50,7 @@ import {
 
 import { RiskConfiguration, RiskValidation } from "../models/risk-config-types";
 import { RISK_FINDING_TARGET, riskFindingLines, riskFindingText, riskFindings, type RiskFindingTarget } from "../services/risk-findings";
+import { isTrackerConnected } from "../services/mitigation-evidence";
 import type { RiskDialogTab } from "./risk-dialog/types";
 import type { StrideMethod } from "shared";
 import { riskService } from "../services/risk-service";
@@ -449,7 +450,7 @@ const RisksTabView: React.FC<RiskTabProps> = ({
   // Every ticket link of the project — the link dialog marks and suggests from it (IT-13).
   const ticketLinks = useMemo(() => collectTicketLinks(riskData.risks), [riskData.risks]);
   // With a tracker, a mitigation done by hand needs a ticket or evidence (user 2026-11-10).
-  const trackerConnected = !!project.integration?.connection?.projectName;
+  const trackerConnected = isTrackerConnected(project.integration?.connection);
   const currentRelevance = useMemo(
     () => new Map(allThreats.map((t) => [t.id, t.relevance] as const)),
     [allThreats],

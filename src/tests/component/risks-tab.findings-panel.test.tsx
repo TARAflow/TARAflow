@@ -175,6 +175,32 @@ describe("RisksTab — findings panel", () => {
     expect(statusDialogProps.at(-1)!.focus).toBe("firstWithoutEvidence");
   });
 
+  // Manual test F6 (2026-12-23): an example names a tracker project only as a
+  // placeholder ("SCRUM" on example.atlassian.net) — nothing is connected, so
+  // "done without evidence" is the info, not the tracker warning.
+  it("a tracker project only named in the file is not connected: info, not the warning", () => {
+    const done = {
+      ...project,
+      externalFindings: [],
+      risks: {
+        ...project.risks!,
+        risks: [{ ...risk("r-z", "P-3-T-1", 3), treatment: "reduce", moscowPriority: "must", calculatedRiskAfterMitigation: 2, selectedMitigations: [{ id: "M-1", status: "implemented" }] }],
+      },
+      perElementThreats: [threat("r-z-threat", "P-3-T-1")],
+    };
+    const withConnection = (connection: object) => ({ ...done, integration: { connection } }) as unknown as RiskProjectData;
+    const named = { tool: "jira", projectName: "SCRUM", credentials: { baseUrl: "https://example.atlassian.net/" } };
+
+    render(<RisksTab project={withConnection(named)} onUpdate={vi.fn()} />);
+    expect(screen.queryAllByTestId("risk-notification-row").some((r) => r.textContent?.includes("done without ticket or evidence"))).toBe(false);
+    fireEvent.click(screen.getByTestId("risk-notification-info-toggle"));
+    expect(row("done without ticket, evidence or reference")).toBeTruthy();
+    cleanup();
+
+    render(<RisksTab project={withConnection({ ...named, status: "connected" })} onUpdate={vi.fn()} />);
+    expect(row("done without ticket or evidence")).toBeTruthy();
+  });
+
   it("nothing to report: no rows", () => {
     const quiet = {
       ...project,

@@ -11,7 +11,7 @@ import { verificationStatusText } from "features/overview";
 import { hazardValidator, hazardFindingLines, hazardService } from "features/hazards";
 import { dfdService, type DFDGraphAnalysisContext, type ValidationFinding } from "features/dfd";
 import { outdatedCatalog, projectGenerationDrift, NO_DRIFT, type ThreatProjectData } from "features/threats";
-import { openRiskReasonLines, openRiskReasons, riskFindingLines, riskFindings } from "features/risks";
+import { isTrackerConnected, openRiskReasonLines, openRiskReasons, riskFindingLines, riskFindings } from "features/risks";
 import { useAuditHints } from "features/audit";
 import type { Project } from "../../models/project-types";
 import { phaseIndicators } from "../../utils/phase-indicators";
@@ -152,7 +152,7 @@ export function usePhaseIndicators({
             riskValidation: activeProject.risks?.risks?.length
               ? (() => {
                   const lines = riskFindingLines(
-                    riskFindings(activeProject.risks, { trackerConnected: !!activeProject.integration?.connection?.projectName }),
+                    riskFindings(activeProject.risks, { trackerConnected: isTrackerConnected(activeProject.integration?.connection) }),
                     t,
                   );
                   // The component findings about risks count on the Risks
