@@ -189,6 +189,8 @@ regeneration (see the upgrade notes).
   a placeholder in an example, or a tracker disconnected in the Integration tab, gave the
   warning "done without ticket or evidence" instead of the info. They now follow the real
   connection, as the Integration tab and the status dialog do.
+- A changed risk factor is one commit line (`Factor skill_level: 2 → 4`); before, the line
+  listed all factors before and after.
 
 ### Upgrade notes
 1. Open each project once: it is converted to schema 15 (backup next to it); afterwards

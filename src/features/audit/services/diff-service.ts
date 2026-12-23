@@ -1146,20 +1146,25 @@ export class DiffService {
 
     // Factor ratings (value, source, override rationale) — a rationale or a
     // value change that leaves the calculated risk unchanged must still open
-    // the commit gate (multi-project TARA §7.2, patch 16).
+    // the commit gate (multi-project TARA §7.2, patch 16). One line per
+    // changed factor ("Factor skill_level: 2 → 4"), not all factors twice
+    // (manual test F7, 2026-12-23).
     for (const key of ["factorRatings", "mitigatedFactorRatings"] as const) {
-      const text = (r: Risk) =>
-        (r[key] ?? [])
-          .map((f) => `${f.factorId}=${f.value}${f.source ? ` (${f.source})` : ""}${f.overrideRationale ? ` — ${f.overrideRationale}` : ""}`)
-          .join(", ");
-      const before = text(previous);
-      const after = text(current);
-      if (before !== after) {
+      type Rating = Risk["factorRatings"][number];
+      const text = (f: Rating | undefined) =>
+        f ? `${f.value}${f.source ? ` (${f.source})` : ""}${f.overrideRationale ? ` — ${f.overrideRationale}` : ""}` : undefined;
+      const before = new Map((previous[key] ?? []).map((f) => [f.factorId, f]));
+      const after = new Map((current[key] ?? []).map((f) => [f.factorId, f]));
+      const label = key === "factorRatings" ? "Factor" : "Factor after mitigation";
+      for (const factorId of new Set([...after.keys(), ...before.keys()])) {
+        const a = text(before.get(factorId));
+        const b = text(after.get(factorId));
+        if (a === b) continue;
         details.push({
           field: key,
-          fieldLabel: key === "factorRatings" ? "Factor ratings" : "Factor ratings after mitigation",
-          oldValue: before,
-          newValue: after,
+          fieldLabel: `${label} ${factorId}`,
+          oldValue: a,
+          newValue: b,
           valueType: "string",
         });
       }
