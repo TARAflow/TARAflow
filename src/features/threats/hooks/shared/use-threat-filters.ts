@@ -83,7 +83,8 @@ export function useThreatFilters(scopeIndex?: DfdScopeIndex): UseThreatFiltersRe
       if (searchText.trim()) {
         const searchLower = searchText.toLowerCase();
         filtered = filtered.filter((t) => {
-          // Search in ID
+          // Search in the readable ID (P1-S-1) the table shows, and the internal id
+          if (t.displayId?.toLowerCase().includes(searchLower)) return true;
           if (t.id.toLowerCase().includes(searchLower)) return true;
 
           // Search in descriptions
