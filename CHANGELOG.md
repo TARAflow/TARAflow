@@ -176,6 +176,11 @@ regeneration (see the upgrade notes).
 - Hazard import: the suggested column mapping prefers an exact heading and gives each
   column to one field only — a column "Hazard ID" took the description (it contains
   "hazard"), so every hazard was described by its id.
+- The Threats tab search finds a threat by the ID the table shows (`SHE-R-1`); it
+  compared only the internal id, so the Risks tab found the risk but the Threats tab not.
+- Switching *Per element* / *Per interaction* in the Threats or Risks tab no longer changes
+  the project: the choice is a view setting, kept per project on this machine. Before, the
+  switch was saved into the file and the audit listed it as a change.
 
 ### Upgrade notes
 1. Open each project once: it is converted to schema 15 (backup next to it); afterwards

@@ -115,6 +115,10 @@ export interface RiskTabProps {
   uncreditedResiduals?: UncreditedResiduals | null;
 }
 
+
+/** Browser-storage key prefix (+ ":<project id>") for the STRIDE method the Risks tab shows. */
+export const RISKS_TAB_STRIDE_METHOD_KEY = "risks-tab-strideMethod";
+
 /**
  * One tab instance per project. The tab keeps a local working copy of the
  * risks (riskData) with a debounced auto-save; if the project changed in
@@ -166,6 +170,18 @@ const RisksTabView: React.FC<RiskTabProps> = ({
   const [showFilters, setShowFilters] = useState(() => {
     const saved = localStorage.getItem("risks-tab-showFilters");
     return saved === "true";
+  });
+  // The STRIDE method the tab shows is a view choice, per project and viewer:
+  // kept in the browser storage, never written to the file (user 2026-12-23).
+  // A value an older version saved in the file is still honoured as default.
+  const strideMethodKey = `${RISKS_TAB_STRIDE_METHOD_KEY}:${project.id}`;
+  const [viewStrideMethod, setViewStrideMethod] = useState<StrideMethod | undefined>(() => {
+    try {
+      const v = localStorage.getItem(strideMethodKey);
+      return v === "per-element" || v === "per-interaction" ? v : undefined;
+    } catch {
+      return undefined;
+    }
   });
 
   // Persist UI state
@@ -291,7 +307,7 @@ const RisksTabView: React.FC<RiskTabProps> = ({
     const perInteractionDisabled = (
       project.disabledStrideMethods ?? []
     ).includes("per-interaction");
-    const saved = riskData.configuration?.activeStrideMethod;
+    const saved = viewStrideMethod ?? riskData.configuration?.activeStrideMethod;
     // Auto-select only when a method has NO threats generated at all yet —
     // never based on how many of its threats are confirmed/eligible.
     // Gating on eligibility here would silently force the method back
@@ -320,6 +336,7 @@ const RisksTabView: React.FC<RiskTabProps> = ({
       ? "per-element"
       : method;
   }, [
+    viewStrideMethod,
     riskData.configuration?.activeStrideMethod,
     project.perElementThreats.length,
     project.perInteractionThreats.length,
@@ -738,18 +755,14 @@ const RisksTabView: React.FC<RiskTabProps> = ({
   const handleStrideMethodChange = useCallback(
     (_: React.MouseEvent<HTMLElement>, newMethod: StrideMethod | null) => {
       if (!newMethod || newMethod === activeStrideMethod) return;
-      const updatedData: RiskData = {
-        ...riskData,
-        configuration: {
-          ...riskData.configuration,
-          activeStrideMethod: newMethod,
-        },
-        lastModified: new Date().toISOString(),
-      };
-      setRiskData(updatedData);
-      markDirty();
+      setViewStrideMethod(newMethod);
+      try {
+        localStorage.setItem(strideMethodKey, newMethod);
+      } catch {
+        // storage unavailable: the choice holds for this session only
+      }
     },
-    [activeStrideMethod, riskData, markDirty],
+    [activeStrideMethod, strideMethodKey],
   );
 
   const handleEditRisk = useCallback(
