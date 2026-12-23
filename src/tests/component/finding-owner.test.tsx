@@ -46,7 +46,7 @@ describe("DFD notification panel — owner chip", () => {
 
   it("a property suggestion on a component cell: chip, no Apply", () => {
     // M-T-FSAFE-001 marked implemented, the DFD lacks it → Apply offered on the machine's own cell only
-    const element = (id: string): Any => ({ id, displayId: id.toUpperCase(), name: id, type: "Process", properties: { failSafeOutputState: "not_defined" } });
+    const element = (id: string): Any => ({ id, displayId: id.toUpperCase(), name: id, description: `${id} of the test model`, type: "Process", properties: { failSafeOutputState: "not_defined" } });
     const elements = [element("sd1_p1"), element("m_p1")];
     const threats: Any = {
       perElementTables: [{ threats: elements.map((e) => ({ id: `t-${e.id}`, linkedElement: { elementId: e.id, elementType: "Process" } })) }],

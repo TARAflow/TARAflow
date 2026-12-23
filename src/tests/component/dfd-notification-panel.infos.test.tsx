@@ -30,18 +30,19 @@ const validation: ValidationResult = {
 };
 
 describe("DFDNotificationsPanel — infos", () => {
-  it("hides infos until their chip is clicked, then shows only them", () => {
+  // All lists the infos too (user 2026-12-24); their chip shows only them.
+  it("lists infos under All, their chip shows only them", () => {
     render(<DFDNotificationsPanel validation={validation} />);
     expect(screen.getByText("k.error")).toBeTruthy();
     expect(screen.getByText("k.warning")).toBeTruthy();
-    expect(screen.queryByText("DF-7")).toBeNull();
+    expect(screen.getByText("DF-7")).toBeTruthy();
 
     fireEvent.click(screen.getByTestId("dfd-notification-info-toggle"));
     expect(screen.getByText("DF-7")).toBeTruthy();
     expect(screen.queryByText("k.error")).toBeNull();
 
     fireEvent.click(screen.getByTestId("dfd-notification-info-toggle"));
-    expect(screen.queryByText("DF-7")).toBeNull();
+    expect(screen.getByText("DF-7")).toBeTruthy();
     expect(screen.getByText("k.error")).toBeTruthy();
   });
 

@@ -215,8 +215,8 @@ regeneration (see the upgrade notes).
 - DFD findings panel: an element or flow without a description is an info row (a click selects
   it) — the phase said *in progress* for it, the panel showed nothing. Planned measures are
   listed under *All* and counted there, have their own chip and filter entry (*Planned*) and
-  stay out of *Notes* and *Apply* (they cannot be applied); *Apply* stays in the filter list
-  while the model has measures, also at 0.
+  stay out of *Notes* and *Apply* (they cannot be applied). *All* lists and counts everything,
+  notes included; a filter entry is offered only when it lists something.
 
 ### Upgrade notes
 1. Open each project once: it is converted to schema 15 (backup next to it); afterwards

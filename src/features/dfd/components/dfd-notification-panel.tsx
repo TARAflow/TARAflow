@@ -432,11 +432,9 @@ export const DFDNotificationsPanel: React.FC<DFDNotificationsPanelProps> = ({
   );
 
   const filteredNotifications = useMemo(() => {
-    // Validation notes (infos) stay out of "all" — behind their chip. Planned
-    // controls are listed (not counted as warnings): "all" left out 40 planned
-    // measures of SmokeDetector (0.21 examples, user 2026-12-23).
-    if (activeFilter === "all")
-      return notifications.filter((n) => n.type !== "info");
+    // "All" lists everything: notes and planned measures too — "All 40" left
+    // out the note next to them (SmokeDetector, user 2026-12-24).
+    if (activeFilter === "all") return notifications;
     if (activeFilter === "error")
       return notifications.filter(
         (n) => n.type === "error" || n.type === "conflict",
@@ -543,7 +541,7 @@ export const DFDNotificationsPanel: React.FC<DFDNotificationsPanelProps> = ({
       >
         <Typography variant="body2" fontWeight={600} sx={{ flexGrow: 1 }}>
           {t("tabs.dfd.notifications.title", {
-            count: notifications.length - infoCount,
+            count: notifications.length,
             defaultValue: "{{count}} notification(s)",
           })}
         </Typography>
@@ -666,7 +664,7 @@ export const DFDNotificationsPanel: React.FC<DFDNotificationsPanelProps> = ({
           >
             <MenuItem value="all" sx={{ fontSize: "0.85rem" }}>
               {t("tabs.dfd.notifications.filter.all", { defaultValue: "All" })}{" "}
-              ({notifications.length - infoCount})
+              ({notifications.length})
             </MenuItem>
             {errorCount + conflictCount > 0 && (
               <MenuItem value="error" sx={{ fontSize: "0.85rem" }}>
@@ -692,9 +690,8 @@ export const DFDNotificationsPanel: React.FC<DFDNotificationsPanelProps> = ({
                 ({infoCount})
               </MenuItem>
             )}
-            {/* Apply stays in the list while the model has controls, also at 0
-                (user 2026-12-23: it vanished with only planned ones). */}
-            {securityCount + conflictCount + plannedCount > 0 && (
+            {/* Like every filter entry: only when it lists something (user 2026-12-24). */}
+            {securityCount + conflictCount > 0 && (
               <MenuItem value="security" sx={{ fontSize: "0.85rem" }}>
                 {t("tabs.dfd.notifications.filter.apply", {
                   defaultValue: "Apply",

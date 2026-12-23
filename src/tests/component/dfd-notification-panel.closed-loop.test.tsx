@@ -112,6 +112,9 @@ describe("DFD notification panel — closed loop by mitigation status", () => {
         onApply={() => {}}
       />,
     );
+    // All lists the note too, and counts it (user 2026-12-24: "All 40" next to a note)
+    expect(screen.getByText("5 notification(s)")).toBeTruthy();
+    expect(screen.getByText("P9")).toBeTruthy();
     fireEvent.click(screen.getByTestId("dfd-notification-info-toggle"));
     expect(screen.getByText("P9")).toBeTruthy();
     expect(screen.queryByText("P1")).toBeNull(); // planned, not a note
@@ -121,7 +124,7 @@ describe("DFD notification panel — closed loop by mitigation status", () => {
     expect(screen.queryByText("P2")).toBeNull();
   });
 
-  it("only planned rows: the filter names Planned when the chip is on, Apply stays in the list at 0 (user 2026-12-23)", () => {
+  it("only planned rows: the filter names Planned when the chip is on, an empty Apply is not offered (user 2026-12-24)", () => {
     const allOpen: Any = { risks: risks.risks.map((r: Any) => ({ ...r, selectedMitigations: [{ id: "M-T-FSAFE-001", status: "open" }] })) };
     const instances = deriveControlInstances(threats, allOpen, dfd, getAllMitigations());
     render(
@@ -137,7 +140,7 @@ describe("DFD notification panel — closed loop by mitigation status", () => {
     const select = screen.getByRole("combobox");
     expect(select.textContent).toMatch(/Planned \(\d+\)/);
     fireEvent.mouseDown(select);
-    expect(screen.getByRole("option", { name: /Apply \(0\)/ })).toBeTruthy();
+    expect(screen.queryByRole("option", { name: /Apply/ })).toBeNull();
     expect(screen.getByRole("option", { name: /Planned \(\d+\)/ })).toBeTruthy();
   });
 
