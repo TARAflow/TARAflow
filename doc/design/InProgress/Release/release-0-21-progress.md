@@ -5,7 +5,7 @@ weight, so the progress after each patch is a count, not an estimate (user 2026-
 is ticked in the patch that finishes it. The weights are rough on purpose: a transducer phase-0
 fix counts like a dialog. Changes of scope (a cut, a new item) are written here and in §3.2.
 
-**Status:** 2026-12-23 · 50 of 51 done (98 %) · row 1: 10 of 10 (complete) · row 2: 20 of 20 (complete) · row 3: 20 of 21
+**Status:** 2026-12-24 · 51 of 51 done (100 %) · row 1: 10 of 10 (complete) · row 2: 20 of 20 (complete) · row 3: 21 of 21 (complete)
 
 ## Row 1 — fence-bound (cannot move)
 
@@ -64,5 +64,5 @@ fix counts like a dialog. Changes of scope (a cut, a new item) are written here 
 - [x] 42. Two files with the same project id — notice (0.20 manual test) (69)
 - [x] 43. Audit tab: discard the changes of the project file (0.20 manual test) (70)
 - [x] 44. Asset tab grouped by system asset (design decisions G1, G3 – G7, then the view) — decisions and `systemGroupsOf` (47), the view (48); G1 (a) confirmed in the manual test (E4, 2026-12-23: "a view of its own — one sees better what belongs together under which system"); the ESE laser cell as reference (course project, outside this repository: `held_by` / `runs_on` for all data and process assets, results dump SAME)
-- [ ] 45. Release: notes, examples saved again, manual test, tag — done: release note and test guide (72), version, CHANGELOG, README (73), test leftovers in the examples (71, texts only — the files stay at schema 14); open, in this order: manual test (`doc/Testing/manual/release-0.21.md`, incl. the G1 check E.2 of item 44), examples saved again with 0.21 (section G), results-dump reference `doc/Testing/results-dump/0.21`, CHANGELOG date checked against the release day, tag
+- [x] 45. Release: notes, examples saved again, manual test, tag — release note and test guide (72), version, CHANGELOG, README (73), test leftovers in the examples (71); manual test incl. the G1 check E.2 of item 44 (2026-12-23); examples converted to schema 15 and saved again with 0.21 (section G, TARAflow_Examples `f272743`); results-dump reference `doc/Testing/results-dump/0.21` and CHANGELOG date set to the release day (145); tag `v0.21.0-beta`
 - [x] 51. i18n key parity en / de (21 keys only in en, 24 only in de — review of the other instance, 2026-12-10) with a guard test; the Asset tab grouping remembered per viewer (G6) (55)

@@ -1,6 +1,6 @@
 # Results dump
 
-**Status:** 0.19 reference created 2026-11-20 (0.20 patch 01) · roadmap-to-1.0.md rule 3.1
+**Status:** 0.19 reference created 2026-11-20 (0.20 patch 01), 0.21 reference 2026-12-24 · roadmap-to-1.0.md rule 3.1
 
 A results dump records what the code computes from a project file: the threats a fresh
 generation produces, their drift against the stored threats, the risk values recalculated
@@ -175,3 +175,37 @@ as a supporting measure, as it already met 7.3.2 and 7.3.3. In both generated ex
 `DS-1` does: the rows go from `gap` (`noAuditRecordStore`) to `met`, source
 `supporting-measure`, `supportingElements: ["11"]`. The references in `0.20/en50742/` are
 updated; nothing else changed.
+
+## What changed in 0.21 (`0.21/`)
+
+Inputs: TARAflow_Examples at `f272743` (every example converted to schema 15 and saved
+again with 0.21, manual test section G), 17 projects, TARAflow at `0a7c3d79`. Every
+project changed, so `0.21/` holds all 17. Compare with `--compare doc/Testing/results-dump/0.21`
+alone.
+
+Most of the diff is the code of 0.21; part of it is the examples, which were edited and
+saved again (a different input, not a changed result):
+
+| Cause | Where | Code or input |
+|---|---|---|
+| `project.schemaVersion` 14 → 15 (field retirement) | all | code |
+| Threats: proposed mitigations / verifications added, more specific templates (sensors, actuators, chips, flows leaving an enclosure, EMB3D, safety functions) with new texts and template ids | all | code |
+| `risks.findings`: `mitigationsOpen` (item 30) | every project with risks | code |
+| No drift left: the obsolete threats of 0.19 / 0.20 are gone, SmokeDetectorController stores its 13 per-interaction threats | SmokeDetector (both), Simple_Test_Project (both), EN50742-B, `04-goal-impact`, SmokeDetectorController | input (regenerated) |
+| SmokeDetectorController: 98 risks instead of 60 | SmokeDetectorController | input (risks synced) |
+| cnc-ref: no risks. All 432 threats are *not relevant*; of the 35 old risks 25 had no threat any more and 10 were on not-relevant threats — *Update risks* removed them | cnc-ref | input |
+| SmokeDetector: five risks impact 3 → 4, risk before 6 → 8 (the stored impact ratings are higher) | SmokeDetector | input |
+| `threats.activeMethod`, attack-path display ids (`AT-1.2` → `AT-1.1`), single likelihood / impact values | several | input |
+| EN50742-A: four relevant risks lose SRSL, AP band and score; rows of 4.x / 7.x change | EN50742-A-SafetyZone | input, see below |
+
+**EN50742-A-SafetyZone.** The 0.20 reference was made from the generator output, not from
+the committed file (see *References for the generated EN 50742 examples*). The file in the
+examples repository never carried the EN 50742 factors: from its first commit (`a5e6f30`)
+its risks have no exposure level, attacker capability or window of opportunity, so no
+risk gets an SRSL — dumped with the 0.21 code, every committed version shows the same.
+Since the manual test the file has exposure level and attacker capability enabled, but
+attacker capability is not rated (0). The four relevant risks (`DF3-D-1`, `DF3-T-1`,
+`DF3-I-1`, the attack path) are therefore unrated, and the SRSL rows (4.3/229, 7.4.x) go
+to *unknown* with the reason `risksUnrated`.
+The generator `src/tests/examples/en50742-examples.test.ts` writes schema 14 and loses the
+safety-function work of 0.21; it is not used for this reference (fix in 0.22).

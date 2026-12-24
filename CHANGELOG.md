@@ -1,4 +1,4 @@
-## [0.21.0-beta] - 2026-12-23
+## [0.21.0-beta] - 2026-12-24
 
 **Physical attacks, sensors and actuators, and safety functions as barriers:** sensors,
 actuators, chips and flows that leave an enclosure get threats of their own; a function
