@@ -221,8 +221,9 @@ regeneration (see the upgrade notes).
   to git as one command-line argument (limited to 128 KB on Linux); it goes through a file now.
 - The audit commit message carries only what is needed: short values old → new (ratings,
   factors, status), lists of mitigations and verifications by the ids added and removed, long
-  texts by name only (*Text changed: …*) — the file diff has them. The converted SmokeDetector
-  example wrote 288 KB of description texts and raw JSON before, about 60 KB now.
+  texts by name only (*Text changed: …*) — the file diff has them. More than 10 changes in a
+  phase are grouped by what changed (*~ 283× Text changed: Threat Description, …*) with the
+  first 20 ids. The converted SmokeDetector example wrote 288 KB before, about 4 KB now.
 
 ### Upgrade notes
 1. Open each project once: it is converted to schema 15 (backup next to it); afterwards

@@ -502,6 +502,65 @@ export function commitDetailLines(details: ReadonlyArray<{ fieldLabel: string; o
   return lines;
 }
 
+/** Up to this many changes a phase lists each change with its details; more are grouped. */
+const GROUP_FROM = 10;
+/** A group names this many items; the rest is counted (the file diff has them). */
+const GROUP_IDS_MAX = 20;
+
+/** The short name of a changed item in a group: the id the analyst knows. */
+function shortChangeId(change: Pick<ChangeItem, "id" | "name" | "internalId">): string {
+  if (!change.internalId) return change.id;
+  // "R-P1-T-1 (T)", "DA-001 Sensor" → the id in front; a name without one
+  // ("Threat catalogue") stays whole
+  const first = change.name?.split(/[\s:]/)[0] ?? "";
+  return /\d/.test(first) ? first : change.name || change.id;
+}
+
+/**
+ * The changes of one phase, grouped: items whose same fields changed form one
+ * line "~ 412× Text changed: Threat Description, Attack Description" with
+ * their ids below. A detail that is the same for every item of the group
+ * ("properties.tlsTermination: — → none") is shown with its values, one that
+ * differs by its field name only.
+ */
+export function groupedChangeLines(changes: readonly ChangeItem[]): string[] {
+  const fieldOf = (line: string) => (line.startsWith("Text changed: ") ? line : line.slice(0, line.indexOf(": ")));
+  const groups = new Map<string, { type: ChangeType; category?: string; fields: string[]; lines: string[][]; ids: string[]; items: ChangeItem[] }>();
+  for (const change of changes) {
+    const lines = commitDetailLines(change.details ?? []);
+    const fields = lines.map(fieldOf);
+    const key = [change.type, change.category ?? "", ...fields].join("\u0000");
+    let g = groups.get(key);
+    if (!g) {
+      g = { type: change.type, category: change.category, fields, lines: [], ids: [], items: [] };
+      groups.set(key, g);
+    }
+    g.lines.push(lines);
+    g.ids.push(shortChangeId(change));
+    g.items.push(change);
+  }
+  const out: string[] = [];
+  for (const g of [...groups.values()].sort((a, b) => b.ids.length - a.ids.length)) {
+    const prefix = g.type === "added" ? "+" : g.type === "deleted" ? "-" : "~";
+    const category = g.category ? ` [${g.category}]` : "";
+    if (g.items.length === 1) {
+      // a group of one: the change as without grouping
+      out.push(`    ${prefix} ${changeLineLabel(g.items[0])}${category}`);
+      for (const line of g.lines[0]) out.push(`        ${line}`);
+      continue;
+    }
+    const what = g.fields
+      .map((f, i) => (g.lines.every((l) => l[i] === g.lines[0][i]) ? g.lines[0][i] : f))
+      .join("; ");
+    const plain = g.type === "added" ? "added" : g.type === "deleted" ? "removed" : "changed";
+    out.push(`    ${prefix} ${g.ids.length}×${category} ${what || plain}`);
+    const shown = g.ids.slice(0, GROUP_IDS_MAX).join(", ");
+    const rest = g.ids.length - GROUP_IDS_MAX;
+    out.push(`        ${shown}${rest > 0 ? ` (+${rest} more)` : ""}`);
+  }
+  return out;
+}
+
 /**
  * Build the audit commit message: `[TARA] <round>` subject, a human-readable
  * change breakdown (body), and a contiguous git-trailer block at the end.
@@ -515,6 +574,12 @@ export function generateCommitMessage(data: CommitMessageData): string {
   const body: string[] = ["- Changes:"];
   data.changes.forEach((phase) => {
     body.push(`  - ${phase.phaseLabel}: ${phase.changeCount} items`);
+    // Many changes in a phase: grouped by what changed (user 2026-12-24 —
+    // 447 regenerated threats, one block each, were too long).
+    if (phase.changes.length > GROUP_FROM) {
+      body.push(...groupedChangeLines(phase.changes));
+      return;
+    }
     phase.changes.forEach((change) => {
       const prefix =
         change.type === "added" ? "+" : change.type === "deleted" ? "-" : "~";
