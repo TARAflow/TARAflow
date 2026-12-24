@@ -62,6 +62,14 @@ export interface PhaseIndicatorInput {
    * (0.21 examples, 2026-12-23).
    */
   threatStatus?: PhaseStatus;
+  /** The Asset tab's validation, translated (assetFindingLines) — errors and warnings. */
+  assetValidation?: { errors: readonly string[]; warnings: readonly string[] } | null;
+  /**
+   * The Asset phase status that validation stands for (warnings keep it from
+   * complete): replaces the stored one, like the Hazard's — a green check
+   * next to open warnings (Headlamp, user 2026-12-24).
+   */
+  assetStatus?: PhaseStatus;
   /** The Risk tab's validation of the current state, translated (riskFindingLines, FX-4). */
   riskValidation?: { errors: readonly string[]; warnings: readonly string[] } | null;
   /** Why the risks not done are open, one line per reason (0.20 item 14) — details only, not counted. */
@@ -182,6 +190,17 @@ export function phaseIndicators(input: PhaseIndicatorInput): PhaseIndicators {
     };
     const lines = [...input.hazardValidation.errors, ...input.hazardValidation.warnings];
     if (lines.length > 0) details[PhaseId.Hazard] = capped(lines, t);
+  }
+
+  // Assets: the Asset tab's validation messages, and the status they stand for.
+  if (input.assetValidation) {
+    if (input.assetStatus) status = { ...status, [PhaseId.Assets]: input.assetStatus };
+    counts[PhaseId.Assets] = {
+      errors: input.assetValidation.errors.length,
+      warnings: input.assetValidation.warnings.length,
+    };
+    const lines = [...input.assetValidation.errors, ...input.assetValidation.warnings];
+    if (lines.length > 0) details[PhaseId.Assets] = capped(lines, t);
   }
 
   if (input.threatStatus) status = { ...status, [PhaseId.Threats]: input.threatStatus };

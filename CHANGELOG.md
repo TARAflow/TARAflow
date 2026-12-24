@@ -224,6 +224,9 @@ regeneration (see the upgrade notes).
   texts by name only (*Text changed: …*) — the file diff has them. More than 10 changes in a
   phase are grouped by what changed (*~ 283× Text changed: Threat Description, …*) with the
   first 20 ids. The converted SmokeDetector example wrote 288 KB before, about 4 KB now.
+- The Assets phase showed a green check next to open warnings (a manual rating without a
+  rationale): warnings keep it from complete now, as in the DFD, and the phase tooltip names
+  them.
 
 ### Upgrade notes
 1. Open each project once: it is converted to schema 15 (backup next to it); afterwards

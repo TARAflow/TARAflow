@@ -123,6 +123,23 @@ describe("phase indicators", () => {
     expect(phaseIndicators(base).status[PhaseId.Threats]).toBe("in-progress");
   });
 
+  it("Assets: warnings count, the status follows the validation, the tooltip names them (Headlamp: green next to 4 warnings, user 2026-12-24)", () => {
+    const base = { phaseStatus: { ...stored, [PhaseId.Assets]: "complete" as const }, info, dfdValidation: null, t };
+    const open = phaseIndicators({
+      ...base,
+      assetValidation: { errors: [], warnings: ["Asset FU-001: goal C decided manually without a rationale"] },
+      assetStatus: "in-progress",
+    });
+    expect(open.status[PhaseId.Assets]).toBe("in-progress");
+    expect(open.counts[PhaseId.Assets]).toEqual({ errors: 0, warnings: 1 });
+    expect(open.details[PhaseId.Assets]).toEqual(["Asset FU-001: goal C decided manually without a rationale"]);
+    const clean = phaseIndicators({ ...base, assetValidation: { errors: [], warnings: [] }, assetStatus: "complete" });
+    expect(clean.status[PhaseId.Assets]).toBe("complete");
+    expect(clean.details[PhaseId.Assets]).toBeUndefined();
+    // without assets the stored status stays
+    expect(phaseIndicators(base).status[PhaseId.Assets]).toBe("complete");
+  });
+
   it("ISO/SAE 21434: the TARA verification counts on the General phase — open a warning, failed an error, verified nothing (user 2026-10-30)", () => {
     const base = { phaseStatus: stored, info, dfdValidation: null, t };
     const open = phaseIndicators({ ...base, verification: { kind: "none", text: "Not verified yet — record the verification in the Audit tab." } });

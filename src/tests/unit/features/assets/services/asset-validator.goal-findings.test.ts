@@ -48,6 +48,10 @@ describe("goal findings in asset validation", () => {
     const v = validateAssetData(data(asset([])));
     expect(v.warnings).toContain("tabs.assets.validation.goalUnassessed:A-001 (Config DB):C");
     expect(v.warnings).toContain("tabs.assets.validation.goalUnassessed:A-001 (Config DB):I");
+    // warnings keep the phase from complete, as in the DFD (user 2026-12-24)
+    expect(v.errors).toEqual([]);
+    expect(v.isComplete).toBe(false);
+    expect(derivePhaseStatus(v)).toBe("in-progress");
   });
 
   it("manual decision without rationale → warning", () => {

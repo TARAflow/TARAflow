@@ -80,6 +80,12 @@ export { migrateAssetConfiguration } from "./services/asset-migration";
 
 // Service
 export { assetService } from "./services/asset-service";
+export {
+  assetFindingLines,
+  collectAssetFindings,
+  derivePhaseStatus as assetPhaseStatusOf,
+  validateAssetData,
+} from "./services/asset-validator";
 export type {
   AssetSaveResult,
   AssetLoadResult,

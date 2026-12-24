@@ -377,10 +377,14 @@ export function validateAssetData(
   const by = (sev: AssetFinding["severity"]) =>
     findings.filter((f) => f.severity === sev).map(findingToString);
   const errors = by("error");
+  const warnings = by("warning");
   return {
-    isComplete: errors.length === 0 && assetData.assets.length > 0,
+    // Warnings keep the phase from complete, as in the DFD — a green check
+    // next to four open rationale warnings (Headlamp, 0.21 examples,
+    // user 2026-12-24). Infos do not count.
+    isComplete: errors.length === 0 && warnings.length === 0 && assetData.assets.length > 0,
     errors,
-    warnings: by("warning"),
+    warnings,
     infos: by("info"),
     lastValidated: new Date().toISOString(),
   };
@@ -403,6 +407,30 @@ const STALE_KEY: Record<StaleReason, string> = {
   "level-lowered": "levelLowered",
   "basis-changed": "basisChanged",
 };
+
+/**
+ * The findings as text lines, the way the Asset tab's panel words them — for
+ * the phase tooltips (errors and warnings; infos left out).
+ */
+export function assetFindingLines(
+  findings: readonly AssetFinding[],
+  t: (key: string, options?: Record<string, unknown>) => string,
+): { errors: string[]; warnings: string[] } {
+  const line = (f: AssetFinding) =>
+    t(f.key, {
+      component: "",
+      id: f.assetLabel ?? "",
+      type: f.goal ?? "",
+      criterion: f.criterionId
+        ? t(`tabs.assets.impactCriteria.${f.criterionId}.name`, { defaultValue: f.criterionId })
+        : "",
+      ...f.params,
+    });
+  return {
+    errors: findings.filter((f) => f.severity === "error").map(line),
+    warnings: findings.filter((f) => f.severity === "warning").map(line),
+  };
+}
 
 export function derivePhaseStatus(validation: AssetValidation): PhaseStatus {
   if (validation.isComplete) return "complete";

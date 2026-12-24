@@ -13,6 +13,7 @@ import { dfdService, type DFDGraphAnalysisContext, type ValidationFinding } from
 import { outdatedCatalog, projectGenerationDrift, NO_DRIFT, threatPhaseStatus, type ThreatProjectData } from "features/threats";
 import { isTrackerConnected, openRiskReasonLines, openRiskReasons, riskFindingLines, riskFindings } from "features/risks";
 import { useAuditHints } from "features/audit";
+import { assetPhaseCheck } from "../../utils/asset-phase-check";
 import type { Project } from "../../models/project-types";
 import { phaseIndicators } from "../../utils/phase-indicators";
 import type { verificationStatus } from "../../services/verification-state";
@@ -135,6 +136,11 @@ export function usePhaseIndicators({
     [activeProject?.info?.safetyRelevant, hazards, assetDataRef],
   );
 
+  // The Asset tab's validation — the same the tab stores its status from
+  // (validateAssetData with the hazard links), counted on the phase.
+  const assetsData = activeProject?.assets;
+  const assetCheck = useMemo(() => assetPhaseCheck(assetsData, hazards, t), [assetsData, hazards, t]);
+
   // ── One computation keyed by PhaseId (tabs + Overview phase progress) ────
   const indicators = useMemo(
     () =>
@@ -149,6 +155,8 @@ export function usePhaseIndicators({
             // The Hazard tab's validation and the status it stands for, only where the phase is shown.
             hazardValidation: hazardCheck ? hazardFindingLines(hazardCheck.findings, t) : null,
             hazardStatus: hazardCheck ? hazardService.phaseStatusOf(hazardCheck) : undefined,
+            assetValidation: assetCheck?.lines ?? null,
+            ...(assetCheck ? { assetStatus: assetCheck.status } : {}),
             riskValidation: activeProject.risks?.risks?.length
               ? (() => {
                   const lines = riskFindingLines(
@@ -174,7 +182,7 @@ export function usePhaseIndicators({
             t,
           })
         : null,
-    [activeProject, dfdSavedValidation, threatDriftCounts, threatCatalog, assetDataRef, hazardCheck, verification, componentFindings, srslOpenRiskIds, t],
+    [activeProject, dfdSavedValidation, threatDriftCounts, threatCatalog, assetDataRef, hazardCheck, assetCheck, verification, componentFindings, srslOpenRiskIds, t],
   );
 
   return { threatDriftCounts, auditHintLines, indicators };
