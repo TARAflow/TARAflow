@@ -228,12 +228,13 @@ describe("phase indicators", () => {
       info,
       dfdValidation: null,
       threatDrift: { obsolete: 0, added: 0 },
-      threatCatalog: { stored: 1, current: 2 },
+      threatCatalog: { stored: 1, current: 2, methods: ["per-interaction"] },
       t,
     });
     expect(counts[PhaseId.Threats]).toEqual({ errors: 0, warnings: 1 });
+    // names the method: regenerating renews the active one only (Headlamp, 2026-12-24)
     expect(details[PhaseId.Threats]).toEqual([
-      "Generated with threat catalogue v1, current is v2 — regenerate in the Threats tab to re-evaluate the threats",
+      "STRIDE per Interaction: generated with threat catalogue v1, current is v2 — in the Threats tab choose this method and regenerate to re-evaluate the threats",
     ]);
   });
 });

@@ -54,10 +54,18 @@ describe("threat catalogue version", () => {
     expect(outdatedCatalog(threats("generated", "manual", { "per-element": current - 1, "per-interaction": current - 2 }))).toEqual({
       stored: current - 1,
       current,
+      methods: ["per-element"],
     });
     expect(outdatedCatalog(threats("generated", "generated", { "per-element": current - 1, "per-interaction": current - 2 }))).toEqual({
       stored: current - 2,
       current,
+      methods: ["per-element", "per-interaction"],
+    });
+    // Headlamp (2026-12-24): per element regenerated, per interaction not — the method is named
+    expect(outdatedCatalog(threats("generated", "generated", { "per-element": current }))).toEqual({
+      stored: 1,
+      current,
+      methods: ["per-interaction"],
     });
   });
 });

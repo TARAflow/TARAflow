@@ -80,7 +80,7 @@ export interface PhaseIndicatorInput {
    * The oldest threat catalogue version among the methods whose generated
    * threats are outdated (catalogue divergence phase A); absent = current.
    */
-  threatCatalog?: { stored: number; current: number };
+  threatCatalog?: { stored: number; current: number; methods?: readonly string[] };
   /**
    * DFD elements, flows and assets without a description (display ids):
    * the DFD is complete only when everything is described — a tooltip
@@ -233,12 +233,21 @@ export function phaseIndicators(input: PhaseIndicatorInput): PhaseIndicators {
   counts[PhaseId.Threats] = { errors: 0, warnings: obsolete + added + changed + (catalog ? 1 : 0) };
   const drift: string[] = [];
   if (catalog) {
+    // the method(s) to regenerate — regenerating renews the active one only (Headlamp, 2026-12-24)
+    const methodNames = (catalog.methods ?? [])
+      .map((m) =>
+        m === "per-interaction"
+          ? t("tabs.threats.perInteraction", { defaultValue: "STRIDE per Interaction" })
+          : t("tabs.threats.perElement", { defaultValue: "STRIDE per Element" }),
+      )
+      .join(", ");
     drift.push(
       t("phases.details.threatCatalog", {
         stored: catalog.stored,
         current: catalog.current,
+        methods: methodNames,
         defaultValue:
-          "Generated with threat catalogue v{{stored}}, current is v{{current}} — regenerate in the Threats tab to re-evaluate the threats",
+          "{{methods}}: generated with threat catalogue v{{stored}}, current is v{{current}} — in the Threats tab choose this method and regenerate to re-evaluate the threats",
       }),
     );
   }

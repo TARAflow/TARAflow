@@ -77,15 +77,19 @@ export function stampCatalog(
  */
 export function outdatedCatalog(
   threats: Pick<ThreatData, "catalogStamp" | "perElementTables" | "perInteractionTables"> | null | undefined,
-): { stored: number; current: number } | null {
+): { stored: number; current: number; methods: StrideMethod[] } | null {
   if (!threats) return null;
   const tables = { "per-element": threats.perElementTables, "per-interaction": threats.perInteractionTables } as const;
   let oldest: number | null = null;
+  // which methods — regenerating renews the active one only (Headlamp: per
+  // element regenerated, the hint stayed for the per-interaction threats)
+  const methods: StrideMethod[] = [];
   for (const method of ["per-element", "per-interaction"] as const) {
     const generated = (tables[method] ?? []).some((t) => t.threats.some((x) => x.source !== "manual"));
     if (!generated || !isCatalogOutdated(threats, method)) continue;
     const stored = storedCatalogVersion(threats, method);
     oldest = oldest === null ? stored : Math.min(oldest, stored);
+    methods.push(method);
   }
-  return oldest === null ? null : { stored: oldest, current: THREAT_CATALOG_VERSION };
+  return oldest === null ? null : { stored: oldest, current: THREAT_CATALOG_VERSION, methods };
 }
