@@ -336,6 +336,11 @@ export function usePinnedTabHandlers({
       onUpdate: (updates: AuditUpdateResult) => {
         const current = findProject(id);
         if (!current) return;
+        // After a commit, a file without an audit block keeps none: the local
+        // settings the tab shows (author, keys) are no block of the file, and
+        // writing one changed the file right after its commit (0.21 examples,
+        // user 2026-12-24: every example needed a second commit).
+        if (updates.commitStateOnly && !current.audit) return;
         rememberLocalSettings(current.id, updates.audit, null, { shown: withLocalAuditOrDefault(current.id, current.audit ?? null) });
         updateProject({
           id: current.id,

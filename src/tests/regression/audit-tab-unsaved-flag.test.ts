@@ -58,3 +58,41 @@ describe("interval autosave: the written revision goes back to the caller", () =
     expect(onSuccess).toHaveBeenCalledWith("p1", 7);
   });
 });
+
+// 0.21 examples (user 2026-12-24): every example needed a second commit — the
+// update after the commit wrote an audit block into a file that had none.
+describe("Audit tab: the update after a commit", () => {
+  const handlersFor = (p: Project) => {
+    const updateProject = vi.fn().mockResolvedValue(undefined);
+    const { result } = renderHook(() =>
+      usePinnedTabHandlers({
+        projectId: p.id,
+        activeProjectRef: { current: p },
+        projectsRef: { current: [p] },
+        updateProject,
+        toast: { success: vi.fn(), error: vi.fn(), warning: vi.fn(), info: vi.fn() } as never,
+        t: ((k: string) => k) as never,
+      }),
+    );
+    return { audit: result.current.auditHandlers, updateProject };
+  };
+  const audit = { config: { author: { name: "Ann", email: "" } }, lastCommitState: { commitHash: "abc" } } as never;
+
+  it("a file without an audit block keeps none", () => {
+    const { audit: h, updateProject } = handlersFor({ ...project, audit: null } as Project);
+    h.onUpdate({ audit, phaseStatus: {} as never, lastModified: "t", commitStateOnly: true });
+    expect(updateProject).not.toHaveBeenCalled();
+  });
+
+  it("a file with one gets the commit state", () => {
+    const { audit: h, updateProject } = handlersFor({ ...project, audit: { config: {} } } as unknown as Project);
+    h.onUpdate({ audit, phaseStatus: {} as never, lastModified: "t", commitStateOnly: true });
+    expect(updateProject).toHaveBeenCalledWith(expect.objectContaining({ id: "p1", audit }));
+  });
+
+  it("a settings save still writes the block", () => {
+    const { audit: h, updateProject } = handlersFor({ ...project, audit: null } as Project);
+    h.onUpdate({ audit, phaseStatus: {} as never, lastModified: "t" });
+    expect(updateProject).toHaveBeenCalled();
+  });
+});

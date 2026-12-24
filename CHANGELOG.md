@@ -219,6 +219,10 @@ regeneration (see the upgrade notes).
   notes included; a filter entry is offered only when it lists something.
 - The audit commit of a project with many changes failed with *spawn E2BIG*: the message went
   to git as one command-line argument (limited to 128 KB on Linux); it goes through a file now.
+- A project file without audit settings needed two audit commits: after the first, the tab
+  wrote the settings it had filled in from git into the file. They stay in memory now (saved
+  with the settings dialog), and the first message names the author git knows instead of
+  *Unknown*.
 - The phase hint about threats generated with an older catalogue names the method
   (*STRIDE per Interaction: …*): regenerating renews the active method only, and the hint
   stayed after the other one was regenerated.

@@ -268,7 +268,8 @@ const AuditTabView: React.FC<AuditTabProps> = ({
   // fields from the bound repository's git config, in memory only — what the
   // settings dialog pre-fills anyway. Before, the tab warned "No remote
   // repository URL configured" until the dialog was opened and saved
-  // (manual test 0.21, C7). Saved with the next settings save or commit.
+  // (manual test 0.21, C7). Saved with the next settings save — not with a
+  // commit, which would change the file it just committed.
   const repoBound = repo.outcome?.kind === "repo-ok" || repo.outcome?.kind === "repo-needs-attributes";
   const remoteMissing = !auditData.config.remoteUrl;
   // The warnings wait for that lookup — they flashed up and went away again.
@@ -294,10 +295,13 @@ const AuditTabView: React.FC<AuditTabProps> = ({
   // The commit message's Author trailer follows the configured author — the
   // message data is built when the tab opens, possibly before the author was
   // set (local-user-settings / git config), which left "Author: Unknown".
+  // Also when the data is built again after the name was known: the change
+  // detection reads the author of its own render ("Author: Unknown" in the
+  // first commit of every example, 2026-12-24).
   useEffect(() => {
     const name = auditData.config.author.name;
     setCommitMessageData((prev) => (prev && name && prev.author !== name ? { ...prev, author: name } : prev));
-  }, [auditData.config.author.name]);
+  }, [auditData.config.author.name, commitMessageData]);
 
   // ==================== EFFECTS ====================
 
@@ -799,12 +803,21 @@ const AuditTabView: React.FC<AuditTabProps> = ({
         // Reflect the just-made commit immediately, without a git round-trip.
         setLastCommitDate(updatedAuditData.lastCommitState?.commitDate);
 
-        // Save to project
-        onUpdate({
-          audit: updatedAuditData,
-          phaseStatus: project.phaseStatus,
-          lastModified: new Date().toISOString(),
-        });
+        // Save to project — the commit state only. The configuration stays the
+        // project's: what the tab filled in from git lives in memory only
+        // (see the git fill above), and writing it here changed the file right
+        // after its commit — every example needed a second commit for
+        // "audit: null → { config … }" (0.21 examples, user 2026-12-24). A
+        // project whose file has no audit block keeps none (commitStateOnly —
+        // the app knows the file's block; the tab sees local settings too).
+        if (project.audit) {
+          onUpdate({
+            audit: { ...updatedAuditData, config: project.audit.config },
+            phaseStatus: project.phaseStatus,
+            lastModified: new Date().toISOString(),
+            commitStateOnly: true,
+          });
+        }
 
         // Refresh
         setCurrentBranch(options.branchName);

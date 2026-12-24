@@ -340,6 +340,13 @@ export interface AuditUpdateResult {
   audit: AuditData;
   phaseStatus: PhaseStatusMap;
   lastModified: string;
+  /**
+   * The update after a commit: the commit state only (it is not written to
+   * disk). A project whose file has no audit block keeps none — writing one
+   * changed the file right after its commit (0.21 examples: every example
+   * needed a second commit).
+   */
+  commitStateOnly?: boolean;
 }
 
 // ==================== AUDIT TAB PROPS ====================
