@@ -1,0 +1,140 @@
+# Audit commit — a reason per tab instead of the change list (R-17)
+
+**Status:** v0.1 · 2026-12-27 · design approved by the user (all recommendations, 2026-12-27);
+step 1 (message format, schema, hook, engine) implemented — 0.22 patch 02.
+**Roadmap:** `roadmap-to-1.0.md` R-17 (decided 2026-12-27: (a) – (d)), §3.3; progress
+`release-0-22-progress.md` items 1 – 4.
+
+## 1. Why
+
+Until 0.21 `generateCommitMessage` wrote every change with old → new into the commit
+message, plus the fields the DiffService does not cover (`unlisted-changes.ts`, 0.20 item
+16). On large regenerations the message grew to hundreds of KB (E2BIG at `git commit`, the
+0.21 stopgap: grouped lines, message through a file). The list repeats what the commit
+already signs: the `.tara.json` of the parent against the commit. What the trail does not
+have is the **why**.
+
+From 0.22 a commit says why, per changed tab; the list of changes is rebuilt from the two
+files whenever someone asks ("Changes of this commit", §6).
+
+**The git diff stays the truth.** The rebuilt list comes from the DiffService of the
+TARAflow version that shows it; as the DiffService evolves, two releases may list the same
+commit differently (a field newly covered, a label renamed). The export says which version
+built it and gives the `git diff` command (§6).
+
+## 2. Message format
+
+```
+[TARA] Review round 2 — machine.tara.json
+
+- Threats: Review finding RF-12 (SEC-88): T-007 rated too low
+- Risks: Review finding RF-12 (SEC-88): residual risks re-rated
+
+Changed-Tabs: Threats (12), Risks (2)
+Reason: threats=review
+Reason: risks=review,customer-feedback
+Project: Smoke Detector [id]
+Project-File: machine.tara.json
+Affected-Phases: Threats, Risks
+Batch-Size: 14
+Author: …
+Reviewed-by: …
+Date: …
+```
+
+- **Subject** unchanged: `[TARA] <round> — <file>`.
+- **Body:** one line `- <Tab>: <reason>` per changed tab with a reason text, in tab-bar
+  order; line breaks of the text become spaces. The leading `- ` keeps a parser from taking
+  body lines for trailers. The text is free and committed as written (the language the
+  analyst chose); "same reason for all tabs" still writes one line per tab.
+- **`Changed-Tabs`:** the changed tabs with the number of changes, English labels
+  (`REASON_TAB_LABELS`).
+- **`Reason`:** one trailer per changed tab, `<tab-id>=<category>[,<category>…]`. The tab id
+  is in the value, so the pairing does not depend on the order of the trailers. Several
+  categories are allowed (a workshop that also closes a review finding).
+- **Tab ids** (`REASON_TABS`): `project` (General), `hazards`, `dfd`, `assets`, `threats`,
+  `attack-trees`, `risks`, `documentation`, `compliance`, `integration`, `audit`. The id of a
+  label is the label in lower case, spaces → hyphens.
+- **Categories** (`REASON_CATEGORIES`): `workshop`, `review`, `customer-feedback`,
+  `correction`, `regeneration`, `migration`, `derived`, `other`; a project's own templates
+  use `x-<name>`. Fixed, English, language-independent — the text is what is translated.
+- **The trailers of the old format stay**, all of them (`Affected-Phases`, `Batch-Size` are
+  required trailers of the schema since 0.15). The change list in the body is gone.
+- **Obligation switched off** (audit configuration, §5): `Changed-Tabs` and
+  `Reason: <tab>=other` per tab, no body line.
+
+Code: `features/audit/models/commit-reasons.ts` (pure, no imports — used by the message, the
+schema predicate and the hook); `generateCommitMessage` takes `reasons` (absent → the old
+format, until the commit dialog asks for reasons).
+
+## 3. Compatibility and checks
+
+- Messages of the old format (no `Changed-Tabs`, no `Reason`) stay valid — the required
+  trailers did not change. No project schema change.
+- **Consistency rule** (`reasonTrailerProblems`), only when a message has `Changed-Tabs` or
+  `Reason`: exactly one `Changed-Tabs`, each entry `<Label> (<n>)`, no tab twice; every tab of
+  it has exactly one `Reason`; every `Reason` names one of its tabs and has at least one
+  category, each known or `x-…`. The rule checks the pairing, not the list of tabs — a tab
+  added by a later release passes an older engine.
+- **Where:** in the shared predicate `validateAuditMessage` (problem `reason-mismatch`) →
+  the engine finding **`MSG_REASON`** (warning, acknowledgeable; **AVE v4**) and the managed
+  `commit-msg` hook (**HOOKS_VERSION 4**, POSIX sh generated from the same patterns). A test
+  runs the generated hook with `sh` against the predicate, message by message.
+- Every audit repository shows "Install git hooks" once after the update (version 3 → 4) —
+  release note.
+
+## 4. Tabs of a change (step 2)
+
+Every change of a commit belongs to exactly one tab, so none goes through without a reason:
+
+- DiffService phases: `dfd`, `assets`, `threats`, `risks`, `attacktrees` → the tab of the
+  same name; `item-definition`, `components` → `project`; `goals-claims`, `verification` →
+  the tab that shows them (checked in step 2).
+- Fields the DiffService does not cover (`unlisted-changes.ts`): the top-level key of the path
+  — `risks.*` → risks, `hazards.*` → hazards, `compliance.*` → compliance, `documentation.*`,
+  `integration.*`, `audit.*` likewise; `info`, `settings`, `methodSelected`, `strideMethod`,
+  `status`, `itemDefinition`, `sourceBindings`, `components`, `schemaVersion` → project;
+  `phaseStatus.<phase>` → the tab of that phase; an unknown key → project.
+- A guard test: every top-level key of `Project` is assigned.
+- The dialog shows a count line per tab ("Threats: 12 changed — 3 new, 8 changed,
+  1 deleted") with the detail list to expand (the phase diff viewer per tab).
+
+## 5. Commit dialog and reason catalogue (step 3)
+
+- Per changed tab a mandatory reason (text) and its categories; "Same reason for all tabs".
+- **Catalogue** (R-17 (d)): templates grouped by category; a click inserts the text and sets
+  the category; placeholders (`{participants}`, `{ticket}`, `{finding}`, `{version}`,
+  `{customer}`, `{date}`) become input fields and must be filled before the commit is
+  possible. Sources: default templates via i18n (UI language), the project's own templates
+  in the audit configuration (`reasonTemplates?: {id, category, text}[]`, optional, in the
+  field register), the reasons used recently in this project file (read from `git log`, not
+  stored). The text stays editable.
+- **Prefilled** for changes the tool made: schema of HEAD ≠ current → `migration`
+  ("Migration to schema N"); derived values only → `derived`; regeneration after a change
+  of the catalogue stamp → `regeneration` with the version.
+- The message field becomes a read-only preview — the reasons are where the analyst writes.
+- `reasonsRequired?: boolean` in the audit configuration (absent = true); off → §2 last
+  bullet.
+
+## 6. Changes of this commit (step 4)
+
+- A history section in the Audit tab: the `[TARA]` commits of the project file (subject,
+  author, date, signature, reasons per tab; old-format commits with their message).
+- "Show changes": the file at `<c>^` against `<c>`, DiffService + `unlistedChangesOf`,
+  grouped by tab (§4). Older files are migrated first — the loader is an app-layer callback
+  (feature independence).
+- **Export** for an auditor without TARAflow: **Markdown, CSV and HTML** (user 2026-12-27) —
+  header (hash, subject, author, date, signature), reasons per tab, changes per tab with old
+  → new incl. the uncovered fields, and the note "rebuilt by TARAflow <version>; the git diff
+  is the truth: `git diff <c>^ <c> -- <file>`".
+
+## 7. Steps
+
+| Step | Content | Patch | Item | State |
+|---|---|---|---|---|
+| 1 | Message format, consistency rule, hook v4, `MSG_REASON` (AVE v4), this document | 02 | 1 | done |
+| 2 | Tabs of a change, counts, guard test | 03 | 2 | |
+| 3a | Dialog: reason per tab, same for all, catalogue with default templates, placeholders, read-only preview | 04 | — | |
+| 3b | Own templates and switch-off in the audit configuration, recent reasons from git log, prefilled tool reasons | 05 | 3 | |
+| 4a | History and "Changes of this commit" | 06 | — | |
+| 4b | Export Markdown / CSV / HTML, manual test guide | 07 | 4 | |

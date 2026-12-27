@@ -169,3 +169,55 @@ describe("generateCommitMessage", () => {
     expect(changeLineLabel({ id: "DFD", name: "" })).toBe("DFD");
   });
 });
+
+// R-17 (0.22): with reasons per tab the message carries the why, not the list
+describe("generateCommitMessage — reasons per tab", () => {
+  const reasons = [
+    { tab: "threats" as const, count: 1, text: "Review finding RF-12", categories: ["review"] },
+    { tab: "assets" as const, count: 2, text: "Workshop with A. and B.", categories: ["workshop", "customer-feedback"] },
+  ];
+
+  it("a reason line per tab instead of the change list; Changed-Tabs and Reason lead the trailers", () => {
+    const msg = generateCommitMessage(baseData({ projectFile: "m.tara.json", reasons }));
+    const lines = msg.split("\n");
+    expect(lines.slice(0, 5)).toEqual([
+      "[TARA] Detail Review — m.tara.json",
+      "",
+      "- Assets: Workshop with A. and B.",
+      "- Threats: Review finding RF-12",
+      "",
+    ]);
+    expect(msg).not.toContain("- Changes:");
+    expect(msg).not.toContain("Battery ctrl");
+    expect(lines.slice(5, 8)).toEqual([
+      "Changed-Tabs: Assets (2), Threats (1)",
+      "Reason: assets=workshop,customer-feedback",
+      "Reason: threats=review",
+    ]);
+  });
+
+  it("keeps every trailer of the old format and passes the shared schema predicate", () => {
+    const msg = generateCommitMessage(baseData({ reasons, reviewer: "Anna", projectName: "Panel", projectId: "p1" }));
+    const { trailers } = parseCommitMessage(msg);
+    for (const key of ["Project", "Affected-Phases", "Batch-Size", "Author", "Reviewed-by", "Date", "Changed-Tabs", "Reason"]) {
+      expect(trailers[key]).toBeDefined();
+    }
+    expect(trailers["Reason"]).toHaveLength(2);
+    expect(validateAuditMessage(msg)).toEqual([]);
+  });
+
+  it("without reason text (obligation off) the message is subject and trailers", () => {
+    const msg = generateCommitMessage(baseData({ reasons: reasons.map((r) => ({ ...r, text: "", categories: ["other"] })) }));
+    const lines = msg.split("\n");
+    expect(lines[1]).toBe("");
+    expect(lines[2]).toBe("Changed-Tabs: Assets (2), Threats (1)");
+    expect(validateAuditMessage(msg)).toEqual([]);
+  });
+
+  it("without reasons the old format is unchanged", () => {
+    expect(generateCommitMessage(baseData({ reasons: [] })).replace(/^Date: .*$/m, "")).toBe(
+      generateCommitMessage(baseData()).replace(/^Date: .*$/m, ""),
+    );
+    expect(generateCommitMessage(baseData())).toContain("- Changes:");
+  });
+});

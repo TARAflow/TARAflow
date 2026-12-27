@@ -76,7 +76,7 @@ describe("acknowledged findings (AVE v3)", () => {
     const r = await run(repo({}));
     expect(r.result).toBe("fail");
     expect(ids(r)).toEqual(["SIG_UNSIGNED@U", "PRE_ANCHOR_COMMITS@A", "TCS_NONREPRODUCIBLE@U", "TCS_NONREPRODUCIBLE@U"]);
-    expect(r.aveVersion).toBe(3);
+    expect(r.aveVersion).toBe(4);
   });
 
   it("acknowledged in a signed audit: commit — visible, marked, not failing; --strict still fails", async () => {

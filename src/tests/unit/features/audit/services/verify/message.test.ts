@@ -32,6 +32,24 @@ describe("validateAuditMessage (shared predicate)", () => {
   });
 });
 
+// R-17 (0.22): reasons per tab — checked only when given
+describe("validateAuditMessage — reasons per tab", () => {
+  const withReasons = (lines: string[]) =>
+    ["[TARA] Detail Review", "", "- Threats: Review", "", ...lines, "Affected-Phases: Threats", "Batch-Size: 1", "Author: X", "Date: 2026-01-01T00:00:00Z"].join("\n");
+  it("accepts consistent Changed-Tabs / Reason trailers", () => {
+    expect(validateAuditMessage(withReasons(["Changed-Tabs: Threats (1)", "Reason: threats=review"]))).toEqual([]);
+  });
+  it("flags a changed tab without a reason", () => {
+    expect(validateAuditMessage(withReasons(["Changed-Tabs: Threats (1), Risks (2)", "Reason: threats=review"]))).toEqual([
+      { kind: "reason-mismatch", problems: ["no Reason for the changed tab Risks"] },
+    ]);
+  });
+  it("reports missing trailers and reason problems side by side", () => {
+    const msg = ["[TARA] X", "", "Reason: threats=review", "Author: X"].join("\n");
+    expect(validateAuditMessage(msg).map((p) => p.kind)).toEqual(["missing-trailers", "reason-mismatch"]);
+  });
+});
+
 describe("checkMessageSchema uses the shared predicate", () => {
   it("maps problems to per-commit findings", async () => {
     const findings = await checkMessageSchema({
@@ -43,5 +61,11 @@ describe("checkMessageSchema uses the shared predicate", () => {
     } as any);
     expect(findings.map((f: any) => f.commit)).toEqual(["bbb", "ccc"]);
     expect(findings.every((f: any) => f.id === "MSG_SCHEMA")).toBe(true);
+  });
+  it("a reason mismatch is MSG_REASON with the problems in the context", async () => {
+    const msg = ["[TARA] X", "", "Changed-Tabs: Risks (1)", "Affected-Phases: Risks", "Batch-Size: 1", "Author: Y", "Date: d"].join("\n");
+    const findings = await checkMessageSchema({ history: [{ hash: "ddd", message: msg }] } as any);
+    expect(findings).toHaveLength(1);
+    expect(findings[0]).toMatchObject({ id: "MSG_REASON", commit: "ddd", context: { problems: ["no Reason for the changed tab Risks"] } });
   });
 });

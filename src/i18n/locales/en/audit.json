@@ -306,6 +306,10 @@
           "title": "A commit message doesn't follow the required format",
           "hint": "Use '[TARA] <round>' with the required trailers, or 'audit:' for infra commits. The managed hook enforces this going forward."
         },
+        "MSG_REASON": {
+          "title": "A commit message gives no reason for a changed tab",
+          "hint": "Every tab named in 'Changed-Tabs' needs one 'Reason: <tab>=<category>' trailer, and no reason may name another tab. TARAflow writes both; check commits made by hand."
+        },
         "REVIEW_MISSING": {
           "title": "A change is missing a reviewer",
           "hint": "Add a 'Reviewed-by' trailer naming a second person when four-eyes review is required."

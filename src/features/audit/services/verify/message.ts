@@ -3,6 +3,12 @@
 // a `[TARA] <round>` subject, a human body, and a trailing block of
 // `Key: value` git trailers. Infra commits use an `audit:` subject and are
 // exempt from the round schema. Pure — no git, no I/O.
+//
+// R-17 (0.22): a [TARA] commit may carry a reason per changed tab
+// (`Changed-Tabs`, one `Reason` per tab — models/commit-reasons.ts). The old
+// format has neither and stays valid; when present they must agree.
+
+import { reasonTrailerProblems } from "../../models/commit-reasons";
 
 export interface ParsedMessage {
   subject: string;
@@ -60,12 +66,14 @@ export const REQUIRED_TARA_TRAILERS = [
 
 export type AuditMessageProblem =
   | { kind: "bad-subject"; subject: string }
-  | { kind: "missing-trailers"; missing: string[] };
+  | { kind: "missing-trailers"; missing: string[] }
+  | { kind: "reason-mismatch"; problems: string[] };
 
 /**
  * Validate ONE commit message against the audit schema. Returns [] when the
  * message is acceptable (an `audit:` infra commit, or a `[TARA] <round>` with
- * all required trailers). Pure — the engine check maps problems to Findings
+ * all required trailers and — when it gives reasons per tab — consistent
+ * `Changed-Tabs` / `Reason` trailers). Pure — the engine check maps problems to Findings
  * (with a commit hash); the commit-msg hook maps them to stderr + exit code.
  * ONE definition of "valid audit message" for both.
  */
@@ -73,6 +81,10 @@ export function validateAuditMessage(message: string): AuditMessageProblem[] {
   const { subject, trailers } = parseCommitMessage(message);
   if (isAuditSubject(subject)) return [];
   if (taraRound(subject) === null) return [{ kind: "bad-subject", subject }];
+  const out: AuditMessageProblem[] = [];
   const missing = REQUIRED_TARA_TRAILERS.filter((k) => !(k in trailers));
-  return missing.length ? [{ kind: "missing-trailers", missing: [...missing] }] : [];
+  if (missing.length) out.push({ kind: "missing-trailers", missing: [...missing] });
+  const reasons = reasonTrailerProblems(trailers);
+  if (reasons.length) out.push({ kind: "reason-mismatch", problems: reasons });
+  return out;
 }

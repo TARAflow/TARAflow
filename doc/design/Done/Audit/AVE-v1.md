@@ -116,6 +116,10 @@ nothing has been enforced upstream.
   never ends up empty or without a maintainer;
 - **message schema:** `[TARA] <round>` header + required trailers (infra commits
   use the `audit:` category and are exempt from the round schema);
+- **reasons per tab (AVE v4, 0.22):** a `[TARA]` commit with `Changed-Tabs` / `Reason`
+  trailers gives exactly one `Reason: <tab>=<category>[,…]` per changed tab and none for
+  another tab — `MSG_REASON` (warning) otherwise; old-format messages pass
+  (`audit-commit-reasons-design.md` §3);
 - **four-eyes:** where mandated, `Reviewed-by` present and reviewer ≠ author;
 - **history shape:** linear, no orphan commits, no unexpected merges (no rewrite
   evidence);
@@ -241,3 +245,4 @@ pass/fail is a new AVE version, recorded so results remain interpretable over ti
 - **v3 (0.21):** acknowledged findings (`.tara/audit-acknowledged.json`) do not fail the
   result except with `--strict`; the rules `ACK_INVALID`, `ACK_NOT_ALLOWED`,
   `ACK_UNTRUSTED`, `ACK_UNUSED`.
+- **v4 (0.22):** reasons per tab in the commit message (R-17) — `MSG_REASON`.

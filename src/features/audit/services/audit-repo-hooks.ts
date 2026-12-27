@@ -21,8 +21,13 @@
 
 import type { GitRunner, FileIO } from "./audit-repo-attributes";
 import { REQUIRED_TARA_TRAILERS } from "./verify/message";
+import { CUSTOM_CATEGORY_PATTERN, REASON_CATEGORIES, TAB_ID_PATTERN } from "../models/commit-reasons";
 
-export const HOOKS_VERSION = 3;
+// HOOKS_VERSION 4 (0.22, R-17): the commit-msg hook checks the reasons per
+// tab — when a message has `Changed-Tabs` or `Reason`, every changed tab has
+// exactly one `Reason: <tab>=<category>[,…]` with known categories, and no
+// reason names another tab (the rule of reasonTrailerProblems).
+export const HOOKS_VERSION = 4;
 export const MANAGED_HOOKS = ["commit-msg", "pre-commit"] as const;
 
 /**
@@ -113,9 +118,68 @@ export function hookScript(name: HookName): string {
     '  echo "taraflow: [TARA] commit is missing required trailer(s):${missing}." >&2',
     "  exit 1",
     "fi",
+    "",
+    ...reasonCheckLines(),
     "exit 0",
     "",
   ].join("\n");
+}
+
+/**
+ * The reason check of the commit-msg hook (R-17) — POSIX sh, the rule of
+ * reasonTrailerProblems: applies only when the message has `Changed-Tabs` or
+ * `Reason`; the patterns come from commit-reasons.ts. No `${…}` of the shell
+ * here — the template literal would take it.
+ */
+function reasonCheckLines(): string[] {
+  const categories = `(${[...REASON_CATEGORIES].join("|")}|${CUSTOM_CATEGORY_PATTERN})`;
+  return String.raw`# reasons per tab (R-17): only when the message gives them
+fail() { echo "taraflow: [TARA] commit: $1." >&2; exit 1; }
+msg=$(tr -d '\r' < "$msg_file")
+ct_count=$(printf '%s\n' "$msg" | grep -cE '^Changed-Tabs:[[:space:]]')
+reasons=$(printf '%s\n' "$msg" | grep -E '^Reason:[[:space:]]' | sed -e 's/^Reason:[[:space:]]*//' -e 's/[[:space:]]*$//')
+if [ "$ct_count" -gt 0 ] || [ -n "$reasons" ]; then
+  [ "$ct_count" -eq 1 ] || fail "reasons per tab need exactly one Changed-Tabs trailer"
+  ct=$(printf '%s\n' "$msg" | grep -E '^Changed-Tabs:[[:space:]]' | sed -e 's/^Changed-Tabs:[[:space:]]*//' -e 's/[[:space:]]*$//')
+  set -f
+  old_ifs=$IFS
+  tabs=""
+  IFS=','
+  for entry in $ct; do
+    entry=$(printf '%s' "$entry" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')
+    printf '%s\n' "$entry" | grep -qE '^[A-Za-z]([A-Za-z ]*[A-Za-z])? \([0-9]+\)$' || fail "Changed-Tabs is not a list of '<Tab> (<count>)'"
+    tab=$(printf '%s' "$entry" | sed 's/ ([0-9]*)$//' | tr '[:upper:]' '[:lower:]' | tr -s ' ' '-')
+    tabs="$tabs
+$tab"
+  done
+  IFS='
+'
+  dup=$(printf '%s\n' "$tabs" | grep -v '^$' | sort | uniq -d | head -n 1)
+  [ -z "$dup" ] || fail "a tab is named twice in Changed-Tabs: $dup"
+  seen=""
+  for r in $reasons; do
+    case "$r" in
+      *=*) ;;
+      *) fail "Reason is not '<tab>=<category>[,<category>]': $r" ;;
+    esac
+    tab=$(printf '%s' "$r" | sed -e 's/=.*$//' -e 's/[[:space:]]*$//')
+    cats=$(printf '%s' "$r" | sed 's/^[^=]*=//')
+    printf '%s\n' "$tab" | grep -qxE '${TAB_ID_PATTERN}' || fail "Reason is not '<tab>=<category>[,<category>]': $r"
+    printf '%s\n' "$tabs" | grep -qx "$tab" || fail "Reason for a tab not in Changed-Tabs: $tab"
+    if printf '%s\n' "$cats" | tr ',' '\n' | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' | grep -qvxE '${categories}'; then
+      fail "unknown reason category for $tab: $cats"
+    fi
+    seen="$seen
+$tab"
+  done
+  dup=$(printf '%s\n' "$seen" | grep -v '^$' | sort | uniq -d | head -n 1)
+  [ -z "$dup" ] || fail "more than one Reason for $dup"
+  for tab in $tabs; do
+    printf '%s\n' "$seen" | grep -qx "$tab" || fail "no Reason for the changed tab $tab"
+  done
+  IFS=$old_ifs
+  set +f
+fi`.split("\n");
 }
 
 /** The managed pre-commit hook: no secret in a staged *.tara.json. */

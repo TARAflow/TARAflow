@@ -6,6 +6,7 @@
 import type { CybersecurityConcept, VerificationEntry, VerificationScope } from "shared/models/cybersecurity-concept-types";
 import type { ItemDefinition } from "shared/models/item-definition-types";
 import type { PhaseStatusMap } from "shared/models/common-types";
+import { reasonBodyLines, reasonTrailerLines, type TabReason } from "./commit-reasons";
 
 // ==================== GIT PROVIDER ====================
 
@@ -261,6 +262,13 @@ export interface CommitMessageData {
   changes: PhaseChanges[]; // Detailed changes
   author: string; // Git author name
   reviewer?: string; // Optional reviewer name
+  /**
+   * R-17 (0.22): the reason per changed tab. Given → the message carries a
+   * reason line per tab, `Changed-Tabs` and one `Reason` trailer per tab
+   * instead of the change list; absent → the change list as before (until
+   * the commit dialog asks for reasons).
+   */
+  reasons?: TabReason[];
 }
 
 // ==================== AUDIT DATA ====================
@@ -569,17 +577,42 @@ export function groupedChangeLines(changes: readonly ChangeItem[]): string[] {
 }
 
 /**
- * Build the audit commit message: `[TARA] <round>` subject, a human-readable
- * change breakdown (body), and a contiguous git-trailer block at the end.
+ * Build the audit commit message: `[TARA] <round>` subject, a body, and a
+ * contiguous git-trailer block at the end. With reasons per tab (R-17) the
+ * body is one reason line per tab and the trailers start with `Changed-Tabs`
+ * and the `Reason` trailers; without, the body is the change breakdown.
  */
 export function generateCommitMessage(data: CommitMessageData): string {
   // `[TARA] <round> — <file>`: the round stays first (schema, hook); the file
   // tells the commits of several TARA files in one repository apart.
   const subject = `[TARA] ${data.round}${data.projectFile ? ` — ${data.projectFile}` : ""}`;
+  const reasons = data.reasons ?? [];
+  const body = reasons.length > 0 ? reasonBodyLines(reasons) : changeListBody(data.changes);
 
-  // ---- Body: human-readable change breakdown ----
+  // ---- Trailers: hyphenated keys, contiguous, LAST paragraph ----
+  const trailers: string[] = [...reasonTrailerLines(reasons)];
+  if (data.projectName) {
+    trailers.push(
+      `Project: ${data.projectName}${data.projectId ? ` [${data.projectId}]` : ""}`,
+    );
+  }
+  if (data.projectFile) trailers.push(`Project-File: ${data.projectFile}`);
+  trailers.push(`Affected-Phases: ${data.affectedPhases.join(", ")}`);
+  trailers.push(`Batch-Size: ${data.batchSize}`);
+  trailers.push(`Author: ${data.author}`);
+  if (data.reviewer) {
+    trailers.push(`Reviewed-by: ${data.reviewer}`);
+  }
+  trailers.push(`Date: ${new Date().toISOString()}`);
+
+  // no reason text (the obligation switched off): subject and trailers only
+  return [subject, "", ...(body.length > 0 ? [...body, ""] : []), ...trailers].join("\n");
+}
+
+/** The body of the old format: every change, grouped from GROUP_FROM on. */
+function changeListBody(changes: readonly PhaseChanges[]): string[] {
   const body: string[] = ["- Changes:"];
-  data.changes.forEach((phase) => {
+  changes.forEach((phase) => {
     body.push(`  - ${phase.phaseLabel}: ${phase.changeCount} items`);
     // Many changes in a phase: grouped by what changed (user 2026-12-24 —
     // 447 regenerated threats, one block each, were too long).
@@ -600,24 +633,7 @@ export function generateCommitMessage(data: CommitMessageData): string {
       for (const line of commitDetailLines(change.details ?? [])) body.push(`        ${line}`);
     });
   });
-
-  // ---- Trailers: hyphenated keys, contiguous, LAST paragraph ----
-  const trailers: string[] = [];
-  if (data.projectName) {
-    trailers.push(
-      `Project: ${data.projectName}${data.projectId ? ` [${data.projectId}]` : ""}`,
-    );
-  }
-  if (data.projectFile) trailers.push(`Project-File: ${data.projectFile}`);
-  trailers.push(`Affected-Phases: ${data.affectedPhases.join(", ")}`);
-  trailers.push(`Batch-Size: ${data.batchSize}`);
-  trailers.push(`Author: ${data.author}`);
-  if (data.reviewer) {
-    trailers.push(`Reviewed-by: ${data.reviewer}`);
-  }
-  trailers.push(`Date: ${new Date().toISOString()}`);
-
-  return [subject, "", ...body, "", ...trailers].join("\n");
+  return body;
 }
 
 /**

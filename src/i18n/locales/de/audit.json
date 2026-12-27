@@ -306,6 +306,10 @@
           "title": "Eine Commit-Message folgt nicht dem geforderten Format",
           "hint": "'[TARA] <Runde>' mit den erforderlichen Trailern verwenden, oder 'audit:' für Infra-Commits. Der gemanagte Hook erzwingt das künftig."
         },
+        "MSG_REASON": {
+          "title": "Eine Commit-Message nennt für einen geänderten Tab keine Begründung",
+          "hint": "Jeder Tab in 'Changed-Tabs' braucht genau einen Trailer 'Reason: <tab>=<kategorie>', und keine Begründung darf einen anderen Tab nennen. TARAflow schreibt beides; von Hand erstellte Commits prüfen."
+        },
         "REVIEW_MISSING": {
           "title": "Einer Änderung fehlt ein Reviewer",
           "hint": "Einen 'Reviewed-by'-Trailer mit einer zweiten Person ergänzen, wenn Vier-Augen-Review verlangt ist."

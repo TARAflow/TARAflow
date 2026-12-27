@@ -26,8 +26,10 @@
  *  interpretable. v2 (2026-11-12): the check of imported component snapshots
  *  (CMP_SNAPSHOT_HASH_MISMATCH). v3 (0.21): acknowledged findings
  *  (`.tara/audit-acknowledged.json`, acknowledgements.ts) do not fail the
- *  result except with --strict; the ACK_* rules. */
-export const AVE_VERSION = 3;
+ *  result except with --strict; the ACK_* rules. v4 (0.22, R-17): a [TARA]
+ *  commit that gives reasons per tab must give one for every changed tab
+ *  (MSG_REASON); messages of the old format pass as before. */
+export const AVE_VERSION = 4;
 
 // ── Severity ─────────────────────────────────────────────────────────────────
 
@@ -55,6 +57,7 @@ export type FindingId =
   | "MANIFEST_EMPTY" // manifest at some position is empty
   // Commit message + review
   | "MSG_SCHEMA" // `[TARA] <round>` header / required trailers malformed
+  | "MSG_REASON" // Changed-Tabs and the Reason trailers disagree (AVE v4, R-17)
   | "REVIEW_MISSING" // no `Reviewed-by` where policy mandates four-eyes
   | "REVIEW_SELF" // reviewer == author (four-eyes violated)
   // History shape + repo state
@@ -107,6 +110,7 @@ export const DEFAULT_SEVERITY: Record<FindingId, Severity> = {
   MANIFEST_EMPTY: "error",
   // Message + review
   MSG_SCHEMA: "warning",
+  MSG_REASON: "warning",
   REVIEW_MISSING: "error",
   REVIEW_SELF: "error",
   // History + repo
@@ -162,6 +166,8 @@ export const DEFAULT_MESSAGE: Record<FindingId, string> = {
   MANIFEST_EMPTY: "The signer manifest is empty at this position.",
   MSG_SCHEMA:
     "Commit message does not follow the required header/trailer schema.",
+  MSG_REASON:
+    "The reasons per tab of a commit message do not match the tabs it names as changed.",
   REVIEW_MISSING: "A required Reviewed-by trailer is missing.",
   REVIEW_SELF: "The reviewer is the same identity as the author (four-eyes violated).",
   HISTORY_NONLINEAR:
