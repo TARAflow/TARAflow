@@ -41,8 +41,12 @@ describe("validateAuditMessage — reasons per tab", () => {
   });
   it("flags a changed tab without a reason", () => {
     expect(validateAuditMessage(withReasons(["Changed-Tabs: Threats (1), Risks (2)", "Reason: threats=review"]))).toEqual([
-      { kind: "reason-mismatch", problems: ["no Reason for the changed tab Risks"] },
+      { kind: "reason-mismatch", problems: ["no Reason for the changed tab risks", "no reason line for the changed tab risks"] },
     ]);
+  });
+  it("reads only the last trailer block — a Reason line in the text of an old-format message does not count", () => {
+    const msg = ["[TARA] X", "", "Reason: threats=review was written by hand", "", "Affected-Phases: A", "Batch-Size: 1", "Author: X", "Date: d"].join("\n");
+    expect(validateAuditMessage(msg)).toEqual([]);
   });
   it("reports missing trailers and reason problems side by side", () => {
     const msg = ["[TARA] X", "", "Reason: threats=review", "Author: X"].join("\n");
@@ -63,9 +67,9 @@ describe("checkMessageSchema uses the shared predicate", () => {
     expect(findings.every((f: any) => f.id === "MSG_SCHEMA")).toBe(true);
   });
   it("a reason mismatch is MSG_REASON with the problems in the context", async () => {
-    const msg = ["[TARA] X", "", "Changed-Tabs: Risks (1)", "Affected-Phases: Risks", "Batch-Size: 1", "Author: Y", "Date: d"].join("\n");
+    const msg = ["[TARA] X", "", "- Risks: re-rated", "", "Changed-Tabs: Risks (1)", "Affected-Phases: Risks", "Batch-Size: 1", "Author: Y", "Date: d"].join("\n");
     const findings = await checkMessageSchema({ history: [{ hash: "ddd", message: msg }] } as any);
     expect(findings).toHaveLength(1);
-    expect(findings[0]).toMatchObject({ id: "MSG_REASON", commit: "ddd", context: { problems: ["no Reason for the changed tab Risks"] } });
+    expect(findings[0]).toMatchObject({ id: "MSG_REASON", commit: "ddd", context: { problems: ["no Reason for the changed tab risks"] } });
   });
 });

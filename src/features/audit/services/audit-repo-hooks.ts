@@ -21,12 +21,16 @@
 
 import type { GitRunner, FileIO } from "./audit-repo-attributes";
 import { REQUIRED_TARA_TRAILERS } from "./verify/message";
-import { CUSTOM_CATEGORY_PATTERN, REASON_CATEGORIES, TAB_ID_PATTERN } from "../models/commit-reasons";
+import { CHANGED_TAB_PATTERN, REASON_LINE_PATTERN, REASONS_NOT_REQUIRED, SLUG_PATTERN } from "../models/commit-reasons";
 
-// HOOKS_VERSION 4 (0.22, R-17): the commit-msg hook checks the reasons per
-// tab — when a message has `Changed-Tabs` or `Reason`, every changed tab has
-// exactly one `Reason: <tab>=<category>[,…]` with known categories, and no
-// reason names another tab (the rule of reasonTrailerProblems).
+// HOOKS_VERSION 4 (0.22, R-17): the commit-msg hook reads the trailer block
+// and the body like parseCommitMessage (until 3 it searched the whole
+// message — review of the other instance 2026-12-28: hook and engine judged
+// differently) and checks the reasons per tab: when the block has
+// `Changed-Tabs`, `Reason` or `Reasons`, every changed tab has exactly one
+// `Reason: <tab>=<category>[,…]` and — unless `Reasons: not-required` — a
+// reason line in the body; no reason names another tab; tab ids and
+// categories are checked by their form (the rule of reasonTrailerProblems).
 export const HOOKS_VERSION = 4;
 export const MANAGED_HOOKS = ["commit-msg", "pre-commit"] as const;
 
@@ -109,10 +113,14 @@ export function hookScript(name: HookName): string {
     "  exit 1",
     "fi",
     "",
-    "# the required trailers must all be present",
+    "# the trailer block and the body, read like parseCommitMessage",
+    "# (verify/message.ts) — the hook judges what the engine judges",
+    ...messagePartsLines(),
+    "",
+    "# the required trailers must all be present in the trailer block",
     'missing=""',
     `for key in ${keys}; do`,
-    '  grep -qE "^${key}:[[:space:]]" "$msg_file" || missing="${missing} ${key}"',
+    '  printf \'%s\\n\' "$trailers" | grep -qE "^${key}:[[:space:]]" || missing="${missing} ${key}"',
     "done",
     'if [ -n "$missing" ]; then',
     '  echo "taraflow: [TARA] commit is missing required trailer(s):${missing}." >&2',
@@ -126,59 +134,110 @@ export function hookScript(name: HookName): string {
 }
 
 /**
- * The reason check of the commit-msg hook (R-17) — POSIX sh, the rule of
- * reasonTrailerProblems: applies only when the message has `Changed-Tabs` or
- * `Reason`; the patterns come from commit-reasons.ts. No `${…}` of the shell
- * here — the template literal would take it.
+ * The message split like parseCommitMessage: from the end, blank lines are
+ * skipped up to the first trailer, then trailers up to a blank or another
+ * line; the body is what lies between subject and trailer block. Sets
+ * `$msg`, `$trailers`, `$body`. POSIX awk (no character classes — mawk).
+ */
+function messagePartsLines(): string[] {
+  return String.raw`msg=$(tr -d '\r' < "$msg_file")
+split_msg() {
+  printf '%s\n' "$msg" | awk -v want="$1" '
+    { line[NR] = $0 }
+    END {
+      start = NR + 1; n = 0
+      for (i = NR; i >= 1; i--) {
+        if (line[i] ~ /^[ \t]*$/) { if (n > 0) break; continue }
+        if (line[i] ~ /^[A-Za-z][A-Za-z0-9-]*:[ \t]/) { n++; start = i } else break
+      }
+      if (want == "trailers") { for (i = start; i < start + n; i++) print line[i] }
+      else { for (i = 2; i < start; i++) print line[i] }
+    }'
+}
+trailers=$(split_msg trailers)
+body=$(split_msg body)
+# the value of a trailer, trimmed: values KEY
+values() { printf '%s\n' "$trailers" | grep -E "^$1:[[:blank:]]" | sed -e "s/^$1:[[:space:]]*//" -e 's/[[:space:]]*$//'; }
+count() { printf '%s\n' "$trailers" | grep -cE "^$1:[[:blank:]]"; }`.split("\n");
+}
+
+/**
+ * The reason check of the commit-msg hook (R-17) — reasonTrailerProblems in
+ * POSIX sh, from the same patterns: only when the trailer block has
+ * `Changed-Tabs`, `Reason` or `Reasons`. No shell `${…}` here — the template
+ * literal would take it. A value list is checked for empty entries before it
+ * is split: `$(…)` drops trailing empty lines, the engine does not.
  */
 function reasonCheckLines(): string[] {
-  const categories = `(${[...REASON_CATEGORIES].join("|")}|${CUSTOM_CATEGORY_PATTERN})`;
   return String.raw`# reasons per tab (R-17): only when the message gives them
 fail() { echo "taraflow: [TARA] commit: $1." >&2; exit 1; }
-msg=$(tr -d '\r' < "$msg_file")
-ct_count=$(printf '%s\n' "$msg" | grep -cE '^Changed-Tabs:[[:space:]]')
-reasons=$(printf '%s\n' "$msg" | grep -E '^Reason:[[:space:]]' | sed -e 's/^Reason:[[:space:]]*//' -e 's/[[:space:]]*$//')
-if [ "$ct_count" -gt 0 ] || [ -n "$reasons" ]; then
-  [ "$ct_count" -eq 1 ] || fail "reasons per tab need exactly one Changed-Tabs trailer"
-  ct=$(printf '%s\n' "$msg" | grep -E '^Changed-Tabs:[[:space:]]' | sed -e 's/^Changed-Tabs:[[:space:]]*//' -e 's/[[:space:]]*$//')
-  set -f
-  old_ifs=$IFS
+ct_count=$(count Changed-Tabs)
+r_count=$(count Reason)
+o_count=$(count Reasons)
+if [ "$ct_count" -gt 0 ] || [ "$r_count" -gt 0 ] || [ "$o_count" -gt 0 ]; then
+  [ "$ct_count" -gt 0 ] || fail "Reason trailers without a Changed-Tabs trailer"
+  [ "$ct_count" -eq 1 ] || fail "more than one Changed-Tabs trailer"
+  [ "$o_count" -le 1 ] || fail "more than one Reasons trailer"
+  not_required=0
+  if [ "$o_count" -eq 1 ]; then
+    [ "$(values Reasons)" = "${REASONS_NOT_REQUIRED}" ] || fail "Reasons is not '${REASONS_NOT_REQUIRED}'"
+    not_required=1
+  fi
+  ct=$(values Changed-Tabs)
+  if printf '%s\n' "$ct" | grep -qE '(^|,)[[:space:]]*(,|$)'; then
+    fail "Changed-Tabs is not a list of '<Tab> (<count>)': $ct"
+  fi
   tabs=""
-  IFS=','
-  for entry in $ct; do
+  while IFS= read -r entry; do
     entry=$(printf '%s' "$entry" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')
-    printf '%s\n' "$entry" | grep -qE '^[A-Za-z]([A-Za-z ]*[A-Za-z])? \([0-9]+\)$' || fail "Changed-Tabs is not a list of '<Tab> (<count>)'"
+    printf '%s\n' "$entry" | grep -qE '${CHANGED_TAB_PATTERN}' || fail "Changed-Tabs is not a list of '<Tab> (<count>)': $ct"
     tab=$(printf '%s' "$entry" | sed 's/ ([0-9]*)$//' | tr '[:upper:]' '[:lower:]' | tr -s ' ' '-')
-    tabs="$tabs
-$tab"
-  done
-  IFS='
-'
-  dup=$(printf '%s\n' "$tabs" | grep -v '^$' | sort | uniq -d | head -n 1)
-  [ -z "$dup" ] || fail "a tab is named twice in Changed-Tabs: $dup"
+    tabs="$tabs$tab
+"
+  done <<TARAFLOW_TABS
+$(printf '%s\n' "$ct" | tr ',' '\n')
+TARAFLOW_TABS
+  dup=$(printf '%s' "$tabs" | sort | uniq -d | head -n 1)
+  [ -z "$dup" ] || fail "a tab is named twice in Changed-Tabs"
   seen=""
-  for r in $reasons; do
-    case "$r" in
-      *=*) ;;
-      *) fail "Reason is not '<tab>=<category>[,<category>]': $r" ;;
-    esac
-    tab=$(printf '%s' "$r" | sed -e 's/=.*$//' -e 's/[[:space:]]*$//')
-    cats=$(printf '%s' "$r" | sed 's/^[^=]*=//')
-    printf '%s\n' "$tab" | grep -qxE '${TAB_ID_PATTERN}' || fail "Reason is not '<tab>=<category>[,<category>]': $r"
-    printf '%s\n' "$tabs" | grep -qx "$tab" || fail "Reason for a tab not in Changed-Tabs: $tab"
-    if printf '%s\n' "$cats" | tr ',' '\n' | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' | grep -qvxE '${categories}'; then
-      fail "unknown reason category for $tab: $cats"
-    fi
-    seen="$seen
-$tab"
-  done
-  dup=$(printf '%s\n' "$seen" | grep -v '^$' | sort | uniq -d | head -n 1)
+  if [ "$r_count" -gt 0 ]; then
+    n=0
+    while IFS= read -r r; do
+      n=$((n + 1))
+      case "$r" in
+        *=*) ;;
+        *) fail "Reason is not '<tab>=<category>[,<category>]': $r" ;;
+      esac
+      tab=$(printf '%s' "$r" | sed -e 's/=.*$//' -e 's/[[:space:]]*$//')
+      cats=$(printf '%s' "$r" | sed 's/^[^=]*=//')
+      printf '%s\n' "$tab" | grep -qxE '${SLUG_PATTERN}' || fail "Reason is not '<tab>=<category>[,<category>]': $r"
+      printf '%s' "$tabs" | grep -qx "$tab" || fail "Reason for a tab not in Changed-Tabs: $tab"
+      if printf '%s\n' "$cats" | grep -qE '(^|,)[[:space:]]*(,|$)'; then
+        fail "malformed reason category for $tab: (empty)"
+      fi
+      if printf '%s\n' "$cats" | tr ',' '\n' | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' | grep -qvxE '${SLUG_PATTERN}'; then
+        fail "malformed reason category for $tab: $cats"
+      fi
+      seen="$seen$tab
+"
+    done <<TARAFLOW_REASONS
+$(values Reason)
+TARAFLOW_REASONS
+    # $(…) drops a trailing empty value — the engine counts it as malformed
+    [ "$n" -eq "$r_count" ] || fail "Reason is not '<tab>=<category>[,<category>]': (empty)"
+  fi
+  dup=$(printf '%s' "$seen" | sort | uniq -d | head -n 1)
   [ -z "$dup" ] || fail "more than one Reason for $dup"
-  for tab in $tabs; do
-    printf '%s\n' "$seen" | grep -qx "$tab" || fail "no Reason for the changed tab $tab"
-  done
-  IFS=$old_ifs
-  set +f
+  lines=$(printf '%s\n' "$body" | grep -E '${REASON_LINE_PATTERN}' | sed 's/^- \([^:]*\): .*$/\1/' | tr '[:upper:]' '[:lower:]' | tr -s ' ' '-')
+  while IFS= read -r tab; do
+    [ -n "$tab" ] || continue
+    printf '%s' "$seen" | grep -qx "$tab" || fail "no Reason for the changed tab $tab"
+    if [ "$not_required" -eq 0 ]; then
+      printf '%s\n' "$lines" | grep -qx "$tab" || fail "no reason line for the changed tab $tab"
+    fi
+  done <<TARAFLOW_TABS
+$tabs
+TARAFLOW_TABS
 fi`.split("\n");
 }
 

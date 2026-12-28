@@ -206,12 +206,15 @@ describe("generateCommitMessage — reasons per tab", () => {
     expect(validateAuditMessage(msg)).toEqual([]);
   });
 
-  it("without reason text (obligation off) the message is subject and trailers", () => {
-    const msg = generateCommitMessage(baseData({ reasons: reasons.map((r) => ({ ...r, text: "", categories: ["other"] })) }));
+  it("obligation off: subject and trailers, Reasons: not-required says so", () => {
+    const off = reasons.map((r) => ({ ...r, text: "", categories: ["other"] }));
+    const msg = generateCommitMessage(baseData({ reasons: off, reasonsNotRequired: true }));
     const lines = msg.split("\n");
     expect(lines[1]).toBe("");
-    expect(lines[2]).toBe("Changed-Tabs: Assets (2), Threats (1)");
+    expect(lines.slice(2, 4)).toEqual(["Changed-Tabs: Assets (2), Threats (1)", "Reasons: not-required"]);
     expect(validateAuditMessage(msg)).toEqual([]);
+    // the same without the trailer: a forgotten reason, not a switched-off one
+    expect(validateAuditMessage(generateCommitMessage(baseData({ reasons: off }))).map((p) => p.kind)).toEqual(["reason-mismatch"]);
   });
 
   it("without reasons the old format is unchanged", () => {

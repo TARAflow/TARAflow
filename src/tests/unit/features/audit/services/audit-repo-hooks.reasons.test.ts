@@ -1,6 +1,7 @@
 // R-17 (0.22): the generated commit-msg hook runs for real (POSIX sh) and
 // agrees with the shared predicate validateAuditMessage on the reasons per tab
-// — accept / reject, message by message. Skipped on Windows (no sh on PATH).
+// — accept / reject, message by message, incl. the cases the review of the
+// other instance found (2026-12-28). Skipped on Windows (no sh on PATH).
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { spawnSync } from "node:child_process";
 import { chmodSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
@@ -17,7 +18,8 @@ const CASES: [string, string][] = [
   ["old format, no reasons", ["[TARA] Detail Review", "", "- Changes:", "  - Threats: 1 items", "", ...TRAILERS].join("\n")],
   ["one tab", msg(["Changed-Tabs: Threats (1)", "Reason: threats=review"])],
   ["two tabs, two categories, own category", msg(["Changed-Tabs: Attack Trees (3), Risks (2)", "Reason: risks=review,customer-feedback", "Reason: attack-trees=x-supplier-audit"])],
-  ["obligation off: no body", msg(["Changed-Tabs: Threats (1)", "Reason: threats=other"], [])],
+  ["obligation off: Reasons: not-required, no body", msg(["Changed-Tabs: Threats (1)", "Reasons: not-required", "Reason: threats=other"], [])],
+  ["no body without Reasons: not-required", msg(["Changed-Tabs: Threats (1)", "Reason: threats=other"], [])],
   ["CRLF line ends", msg(["Changed-Tabs: Threats (1)", "Reason: threats=review"]).replace(/\n/g, "\r\n")],
   ["reason without Changed-Tabs", msg(["Reason: threats=review"])],
   ["changed tab without reason", msg(["Changed-Tabs: Threats (1), Risks (2)", "Reason: threats=review"])],
@@ -30,6 +32,28 @@ const CASES: [string, string][] = [
   ["tab twice in Changed-Tabs", msg(["Changed-Tabs: Threats (1), Threats (2)", "Reason: threats=review"])],
   ["two Changed-Tabs trailers", msg(["Changed-Tabs: Threats (1)", "Changed-Tabs: Risks (1)", "Reason: threats=review", "Reason: risks=review"])],
   ["glob characters do not expand", msg(["Changed-Tabs: Threats (1)", "Reason: threats=*"])],
+  // review of the other instance 2026-12-28: hook and engine judged these differently
+  ["trailing comma in Changed-Tabs", msg(["Changed-Tabs: Threats (1),", "Reason: threats=review"])],
+  ["empty Reason next to a valid one", msg(["Changed-Tabs: Threats (1)", "Reason: threats=review", "Reason: "])],
+  ["old format, a text line starting with Reason:", ["[TARA] Detail Review", "", "Reason: threats=review was hand-written", "", ...TRAILERS].join("\n")],
+  ["Reason:threats=review without a space ends the trailer block", msg(["Changed-Tabs: Threats (1)", "Reason:threats=review"])],
+  // the trailer block, like parseCommitMessage
+  ["required trailers only in the body", ["[TARA] Detail Review", "", ...TRAILERS, "- text after them"].join("\n")],
+  ["blank lines after the trailers", msg(["Changed-Tabs: Threats (1)", "Reason: threats=review"]) + "\n\n\n"],
+  ["empty Reason as the very last line", msg(["Changed-Tabs: Threats (1)", "Reason: threats=review"]) + "\nReason: "],
+  ["Reasons: optional", msg(["Changed-Tabs: Threats (1)", "Reasons: optional", "Reason: threats=review"])],
+  ["two Reasons trailers", msg(["Changed-Tabs: Threats (1)", "Reasons: not-required", "Reasons: not-required", "Reason: threats=review"])],
+  ["Reasons without Changed-Tabs", msg(["Reasons: not-required"])],
+  ["a changed tab without a reason line", msg(["Changed-Tabs: Threats (1), Risks (2)", "Reason: threats=review", "Reason: risks=review"])],
+  ["a blank reason line", msg(["Changed-Tabs: Threats (1)", "Reason: threats=review"], ["- Threats:    "])],
+  ["reason line with a colon in the text", msg(["Changed-Tabs: Threats (1)", "Reason: threats=review"], ["- Threats: RF-12: rated too low"])],
+  ["double space in a label", msg(["Changed-Tabs: Attack  Trees (1)", "Reason: attack-trees=review"], ["- Attack Trees: x"])],
+  ["trailing comma in the categories", msg(["Changed-Tabs: Threats (1)", "Reason: threats=review,"])],
+  ["empty category in the middle", msg(["Changed-Tabs: Threats (1)", "Reason: threats=review,,workshop"])],
+  ["empty entry in Changed-Tabs", msg(["Changed-Tabs: Threats (1), , Risks (2)", "Reason: threats=review", "Reason: risks=review"], ["- Threats: a", "- Risks: b"])],
+  ["upper-case category", msg(["Changed-Tabs: Threats (1)", "Reason: threats=Review"])],
+  ["category of a later release (well-formed)", msg(["Changed-Tabs: Threats (1)", "Reason: threats=assessor-visit"])],
+  ["tab of a later release (well-formed)", msg(["Changed-Tabs: Safety Case (1)", "Reason: safety-case=review"], ["- Safety Case: x"])],
 ];
 
 const onWindows = process.platform === "win32";
@@ -71,7 +95,7 @@ describe.skipIf(onWindows)("commit-msg hook — reasons per tab (real sh)", () =
   });
 
   it("names the tab that lacks a reason", () => {
-    const { stderr } = runHook(msg(["Changed-Tabs: Threats (1), Risks (2)", "Reason: threats=review"]));
+    const { stderr } = runHook(msg(["Changed-Tabs: Threats (1), Risks (2)", "Reason: threats=review"], ["- Threats: a", "- Risks: b"]));
     expect(stderr).toContain("no Reason for the changed tab risks");
   });
 });

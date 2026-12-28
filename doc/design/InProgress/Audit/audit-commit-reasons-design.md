@@ -1,6 +1,8 @@
 # Audit commit — a reason per tab instead of the change list (R-17)
 
-**Status:** v0.2 · 2026-12-28 · step 2 (tab of every change, counts) implemented — 0.22 patch 03 ·
+**Status:** v0.3 · 2026-12-28 · review of the other instance: hook reads the trailer block like
+the engine, `Reasons: not-required`, reason lines mandatory, categories by form — 0.22 patch 04 ·
+v0.2 · 2026-12-28 · step 2 (tab of every change, counts) implemented — 0.22 patch 03 ·
 v0.1 · 2026-12-27 · design approved by the user (all recommendations, 2026-12-27); step 1
 (message format, schema, hook, engine) implemented — 0.22 patch 02.
 **Roadmap:** `roadmap-to-1.0.md` R-17 (decided 2026-12-27: (a) – (d)), §3.3; progress
@@ -58,11 +60,15 @@ Date: …
   label is the label in lower case, spaces → hyphens.
 - **Categories** (`REASON_CATEGORIES`): `workshop`, `review`, `customer-feedback`,
   `correction`, `regeneration`, `migration`, `derived`, `other`; a project's own templates
-  use `x-<name>`. Fixed, English, language-independent — the text is what is translated.
+  use `x-<name>`. English, language-independent — the text is what is translated. The list
+  is the dialog's; the checks accept every well-formed category (§3), so a category added by
+  a later release passes an older verifier and needs no new hook version.
 - **The trailers of the old format stay**, all of them (`Affected-Phases`, `Batch-Size` are
   required trailers of the schema since 0.15). The change list in the body is gone.
-- **Obligation switched off** (audit configuration, §5): `Changed-Tabs` and
-  `Reason: <tab>=other` per tab, no body line.
+- **Obligation switched off** (audit configuration, §5): `Changed-Tabs`, the trailer
+  **`Reasons: not-required`** and `Reason: <tab>=other` per tab, no body line. Without that
+  trailer every changed tab must have its reason line — an auditor tells "switched off" from
+  "forgotten" (review of the other instance, 2026-12-28; user 2026-12-28).
 
 Code: `features/audit/models/commit-reasons.ts` (pure, no imports — used by the message, the
 schema predicate and the hook); `generateCommitMessage` takes `reasons` (absent → the old
@@ -72,15 +78,34 @@ format, until the commit dialog asks for reasons).
 
 - Messages of the old format (no `Changed-Tabs`, no `Reason`) stay valid — the required
   trailers did not change. No project schema change.
-- **Consistency rule** (`reasonTrailerProblems`), only when a message has `Changed-Tabs` or
-  `Reason`: exactly one `Changed-Tabs`, each entry `<Label> (<n>)`, no tab twice; every tab of
-  it has exactly one `Reason`; every `Reason` names one of its tabs and has at least one
-  category, each known or `x-…`. The rule checks the pairing, not the list of tabs — a tab
-  added by a later release passes an older engine.
+- **Consistency rule** (`reasonTrailerProblems`), only when the trailer block has
+  `Changed-Tabs`, `Reason` or `Reasons`: exactly one `Changed-Tabs`, each entry `<Label> (<n>)`
+  (no empty entry), no tab twice; `Reasons` at most once and only `not-required`; every tab of
+  `Changed-Tabs` has exactly one `Reason`; every `Reason` names one of its tabs and has at
+  least one category; tab ids and categories are checked by their **form** (lower-case words
+  joined by hyphens), not against a list — a tab or category added by a later release passes
+  an older engine; unless `Reasons: not-required`, every tab of `Changed-Tabs` has a reason
+  line `- <Tab>: <text>` with a text that is not blank.
+- **Hook and engine read the same parts.** The engine reads the last trailer block and the
+  body before it (`parseCommitMessage`: from the end, blank lines skipped up to the first
+  trailer, then trailers up to a blank or another line). Until hook version 3 the hook
+  searched the whole message; the review of the other instance (2026-12-28) found messages the
+  two judged differently — a trailing comma in `Changed-Tabs`, an empty `Reason` next to a
+  valid one (hook accepted, engine rejected: the hook's mistake would have stayed in the
+  signed trail), a hand-written text line starting with `Reason:` in an old-format message,
+  `Reason:` without a space. Since version 4 the hook splits the message with the same rule
+  (POSIX awk) and checks every value list for empty entries before splitting it (`$(…)` drops
+  trailing empty lines). This also applies to the required trailers: they must be in the
+  trailer block, as the engine has always required.
 - **Where:** in the shared predicate `validateAuditMessage` (problem `reason-mismatch`) →
   the engine finding **`MSG_REASON`** (warning, acknowledgeable; **AVE v4**) and the managed
   `commit-msg` hook (**HOOKS_VERSION 4**, POSIX sh generated from the same patterns). A test
-  runs the generated hook with `sh` against the predicate, message by message.
+  runs the generated hook with `sh` against the predicate, message by message (39 cases,
+  including the ones of the review).
+- **Not checked: `Changed-Tabs` against the change.** The trailer is what the dialog
+  computed; nobody compares it with the diff of the commit. The engine could do it once the
+  CLI carries the DiffService and the migrations — `change-tabs.ts` is a pure module for that
+  reason. Open, not planned for 0.22.
 - Every audit repository shows "Install git hooks" once after the update (version 3 → 4) —
   release note.
 
@@ -146,8 +171,9 @@ Every change of a commit belongs to exactly one tab, so none goes through withou
 | Step | Content | Patch | Item | State |
 |---|---|---|---|---|
 | 1 | Message format, consistency rule, hook v4, `MSG_REASON` (AVE v4), this document | 02 | 1 | done |
+| 1b | Review: hook reads the trailer block like the engine, `Reasons: not-required`, reason lines mandatory, categories by form | 04 | (1) | done |
 | 2 | Tabs of a change, counts, guard test | 03 | 2 | done |
-| 3a | Dialog: reason per tab, same for all, catalogue with default templates, placeholders, read-only preview | 04 | — | |
-| 3b | Own templates and switch-off in the audit configuration, recent reasons from git log, prefilled tool reasons | 05 | 3 | |
-| 4a | History and "Changes of this commit" | 06 | — | |
-| 4b | Export Markdown / CSV / HTML, manual test guide | 07 | 4 | |
+| 3a | Dialog: reason per tab, same for all, catalogue with default templates, placeholders, read-only preview | 06 | — | |
+| 3b | Own templates and switch-off in the audit configuration, recent reasons from git log, prefilled tool reasons | 07 | 3 | |
+| 4a | History and "Changes of this commit" | 08 | — | |
+| 4b | Export Markdown / CSV / HTML, manual test guide | 09 | 4 | |

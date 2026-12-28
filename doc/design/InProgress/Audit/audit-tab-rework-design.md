@@ -245,7 +245,7 @@ Provisioned via a **versioned** directory so the guardrail is itself part of the
 
 | Hook | Purpose (thin) | Status |
 |---|---|---|
-| `commit-msg` | Enforce `[TARA] <round>` header + required trailers (or `audit:` infra commit, exempt). Body **generated from `REQUIRED_TARA_TRAILERS`** so it cannot drift from the engine's schema check; blocks non-conforming commits. Since `HOOKS_VERSION` 4 (0.22) also the reasons per tab (`Changed-Tabs` / `Reason`, R-17 — `audit-commit-reasons-design.md` §3). | **Shipped.** |
+| `commit-msg` | Enforce `[TARA] <round>` header + required trailers (or `audit:` infra commit, exempt). Body **generated from `REQUIRED_TARA_TRAILERS`** so it cannot drift from the engine's schema check; blocks non-conforming commits. Since `HOOKS_VERSION` 4 (0.22) the hook reads the trailer block like the engine (`parseCommitMessage`) — until 3 it searched the whole message — and checks the reasons per tab (`Changed-Tabs` / `Reason` / `Reasons`, R-17 — `audit-commit-reasons-design.md` §3). | **Shipped.** |
 | `pre-commit` (TCS) | *Not a hook.* TCS canonicalisation cannot be reproduced faithfully in `sh`, so it stays with the engine (§5.D) and TARAflow's own canonical writes; a hand-edited non-canonical `*.tara.json` committed from the console is caught by the next verify. | Deliberately omitted. |
 | `pre-push`, `prepare-commit-msg`, `pre-receive` | Possible later additions (block force-push; prefill the message; server-side reject on generic remotes). Not part of the shipped Phase-4 set. | Future / server sample. |
 

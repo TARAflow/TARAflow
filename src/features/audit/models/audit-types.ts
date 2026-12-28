@@ -275,6 +275,12 @@ export interface CommitMessageData {
    * the commit dialog asks for reasons).
    */
   reasons?: TabReason[];
+  /**
+   * The obligation to give a reason is switched off (audit configuration):
+   * the message says so with `Reasons: not-required` — an auditor tells it
+   * from a forgotten reason.
+   */
+  reasonsNotRequired?: boolean;
 }
 
 // ==================== AUDIT DATA ====================
@@ -596,7 +602,7 @@ export function generateCommitMessage(data: CommitMessageData): string {
   const body = reasons.length > 0 ? reasonBodyLines(reasons) : changeListBody(data.changes);
 
   // ---- Trailers: hyphenated keys, contiguous, LAST paragraph ----
-  const trailers: string[] = [...reasonTrailerLines(reasons)];
+  const trailers: string[] = [...reasonTrailerLines(reasons, { notRequired: data.reasonsNotRequired })];
   if (data.projectName) {
     trailers.push(
       `Project: ${data.projectName}${data.projectId ? ` [${data.projectId}]` : ""}`,
@@ -611,7 +617,7 @@ export function generateCommitMessage(data: CommitMessageData): string {
   }
   trailers.push(`Date: ${new Date().toISOString()}`);
 
-  // no reason text (the obligation switched off): subject and trailers only
+  // no reason text (the obligation switched off, `Reasons: not-required`): subject and trailers only
   return [subject, "", ...(body.length > 0 ? [...body, ""] : []), ...trailers].join("\n");
 }
 

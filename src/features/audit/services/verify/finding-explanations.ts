@@ -80,7 +80,7 @@ const EXPLANATIONS: Record<FindingId, FindingExplanation> = {
   },
   MSG_REASON: {
     title: "A commit message gives no reason for a changed tab",
-    hint: "Every tab named in 'Changed-Tabs' needs one 'Reason: <tab>=<category>' trailer, and no reason may name another tab. TARAflow writes both; check commits made by hand.",
+    hint: "Every tab named in 'Changed-Tabs' needs one 'Reason: <tab>=<category>' trailer and a line '- <Tab>: <reason>' in the message (unless 'Reasons: not-required'), and no reason may name another tab. TARAflow writes all of them; check commits made by hand.",
   },
   REVIEW_MISSING: {
     title: "A change is missing a reviewer",

@@ -16,12 +16,16 @@
 //
 // The body lines start with "- " so no parser takes them for trailers. The
 // `Reason` trailer carries the tab id in its value, so the pairing does not
-// depend on the order of the trailers; tab ids and categories are fixed,
-// English and independent of the UI language — the text is free.
+// depend on the order of the trailers; tab ids and categories are
+// language-independent — the text is free. With the obligation switched off
+// the message says so (`Reasons: not-required`) and has no reason lines;
+// otherwise every changed tab has one (review of the other instance,
+// 2026-12-28: an auditor must tell "switched off" from "forgotten").
 //
 // Pure, no imports: used by the commit message (models/audit-types), the
 // shared schema predicate (services/verify/message — engine, CLI) and the
-// generated commit-msg hook (services/audit-repo-hooks).
+// generated commit-msg hook (services/audit-repo-hooks), which implements
+// reasonTrailerProblems in POSIX sh from the patterns below.
 
 /** The tabs a reason is given for, in the order of the tab bar. Ids as committed. */
 export const REASON_TABS = [
@@ -55,9 +59,10 @@ export const REASON_TAB_LABELS: Record<ReasonTab, string> = {
 };
 
 /**
- * The reason categories. A project's own templates use `x-<name>`
- * (CUSTOM_CATEGORY_PATTERN). Adding one here changes what the hook accepts —
- * raise HOOKS_VERSION with it.
+ * The reason categories the dialog offers. A project's own templates use
+ * `x-<name>`. The checks (engine, hook) test the FORM only (SLUG_PATTERN), so
+ * a category added by a later release passes an older verifier — adding one
+ * here needs no new hook version.
  */
 export const REASON_CATEGORIES = [
   "workshop",
@@ -71,19 +76,29 @@ export const REASON_CATEGORIES = [
 ] as const;
 export type ReasonCategory = (typeof REASON_CATEGORIES)[number];
 
-/** A project's own category: `x-` and lower-case words joined by hyphens. POSIX ERE and JS alike. */
-export const CUSTOM_CATEGORY_PATTERN = "x-[a-z0-9]+(-[a-z0-9]+)*";
+/** A project's own category: `x-` and lower-case words joined by hyphens. */
+export const CUSTOM_CATEGORY_RE = /^x-[a-z0-9]+(-[a-z0-9]+)*$/;
 
-/** A tab id in a `Reason` trailer, and a label made into an id — POSIX ERE and JS alike. */
-export const TAB_ID_PATTERN = "[a-z][a-z0-9]*(-[a-z0-9]+)*";
+/**
+ * A tab id or a category as the checks accept it: lower case, words joined by
+ * single hyphens. POSIX ERE and JS alike.
+ */
+export const SLUG_PATTERN = "[a-z][a-z0-9]*(-[a-z0-9]+)*";
 
-const CATEGORY_RE = new RegExp(`^(${[...REASON_CATEGORIES].join("|")}|${CUSTOM_CATEGORY_PATTERN})$`);
-const TAB_ID_RE = new RegExp(`^${TAB_ID_PATTERN}$`);
-/** `Threats (12)`, `Attack Trees (3)`. */
-const CHANGED_TAB_RE = /^([A-Za-z][A-Za-z ]*[A-Za-z]|[A-Za-z]) \((\d+)\)$/;
+/** `Reasons: not-required` — the obligation switched off in the audit configuration. */
+export const REASONS_NOT_REQUIRED = "not-required";
 
-export function isReasonCategory(value: string): boolean {
-  return CATEGORY_RE.test(value);
+const SLUG_RE = new RegExp(`^${SLUG_PATTERN}$`);
+/** `Threats (12)`, `Attack Trees (3)`. POSIX ERE and JS alike. */
+export const CHANGED_TAB_PATTERN = "^[A-Za-z]([A-Za-z ]*[A-Za-z])? \\([0-9]+\\)$";
+const CHANGED_TAB_RE = /^([A-Za-z](?:[A-Za-z ]*[A-Za-z])?) \((\d+)\)$/;
+/** A reason line `- <Tab>: <text>` with a text that is not blank. POSIX ERE and JS alike. */
+export const REASON_LINE_PATTERN = "^- [A-Za-z]([A-Za-z ]*[A-Za-z])?: .*[^[:space:]]";
+const REASON_LINE_RE = /^- ([A-Za-z](?:[A-Za-z ]*[A-Za-z])?): .*\S/;
+
+/** A category the dialog knows: the fixed set or a project's own `x-…`. */
+export function isKnownReasonCategory(value: string): boolean {
+  return (REASON_CATEGORIES as readonly string[]).includes(value) || CUSTOM_CATEGORY_RE.test(value);
 }
 
 /** The id of a tab label as `Changed-Tabs` writes it: lower case, spaces → hyphens ("Attack Trees" → attack-trees). */
@@ -96,9 +111,9 @@ export interface TabReason {
   tab: ReasonTab;
   /** How many changes of the tab the commit carries (the count of the dialog). */
   count: number;
-  /** The free text; empty when the obligation is switched off — then no body line. */
+  /** The free text; required unless the obligation is switched off. */
   text: string;
-  /** One or more categories (REASON_CATEGORIES or `x-…`), in the order chosen. */
+  /** One or more categories, in the order chosen. */
   categories: string[];
 }
 
@@ -114,12 +129,16 @@ export function reasonBodyLines(reasons: readonly TabReason[]): string[] {
     .map((r) => `- ${REASON_TAB_LABELS[r.tab]}: ${oneLine(r.text)}`);
 }
 
-/** The trailers: `Changed-Tabs: …`, then one `Reason: <tab>=<categories>` per tab. */
-export function reasonTrailerLines(reasons: readonly TabReason[]): string[] {
+/**
+ * The trailers: `Changed-Tabs: …`, `Reasons: not-required` when the
+ * obligation is off, then one `Reason: <tab>=<categories>` per tab.
+ */
+export function reasonTrailerLines(reasons: readonly TabReason[], opts: { notRequired?: boolean } = {}): string[] {
   const list = ordered(reasons);
   if (list.length === 0) return [];
   return [
     `Changed-Tabs: ${list.map((r) => `${REASON_TAB_LABELS[r.tab]} (${r.count})`).join(", ")}`,
+    ...(opts.notRequired ? [`Reasons: ${REASONS_NOT_REQUIRED}`] : []),
     ...list.map((r) => `Reason: ${r.tab}=${(r.categories.length > 0 ? r.categories : ["other"]).join(",")}`),
   ];
 }
@@ -137,11 +156,10 @@ export interface ChangedTab {
   count: number;
 }
 
-/** `Threats (12), Risks (2)` → entries; null when an entry does not have the form `<Label> (<n>)`. */
+/** `Threats (12), Risks (2)` → entries; null when an entry (also an empty one) is not `<Label> (<n>)`. */
 export function parseChangedTabs(value: string): ChangedTab[] | null {
-  const parts = value.split(",").map((p) => p.trim());
   const out: ChangedTab[] = [];
-  for (const part of parts) {
+  for (const part of value.split(",").map((p) => p.trim())) {
     const m = CHANGED_TAB_RE.exec(part);
     if (!m) return null;
     out.push({ label: m[1], id: tabIdOfLabel(m[1]), count: Number(m[2]) });
@@ -167,22 +185,43 @@ export function parseReasonTrailer(value: string): ReasonTrailer | null {
   };
 }
 
+/** The tab ids that have a reason line in the body. */
+export function reasonLineTabs(body: readonly string[]): Set<string> {
+  const tabs = new Set<string>();
+  for (const line of body) {
+    const m = REASON_LINE_RE.exec(line);
+    if (m) tabs.add(tabIdOfLabel(m[1]));
+  }
+  return tabs;
+}
+
 /**
- * The problems of the reason trailers of one message (English, for the
- * finding and the hook). Applies only when the message has `Changed-Tabs` or
- * `Reason` — a message of the old format has neither and passes.
- *   - `Changed-Tabs` once, every entry `<Label> (<n>)`;
+ * The problems of the reasons of one message (English, for the finding and
+ * the hook). Applies only when the trailer block has `Changed-Tabs`, `Reason`
+ * or `Reasons` — a message of the old format has none and passes.
+ *   - `Changed-Tabs` once, every entry `<Label> (<n>)`, no tab twice;
+ *   - `Reasons` at most once, and only `not-required`;
  *   - every tab of `Changed-Tabs` has exactly one `Reason`, every `Reason`
- *     names a tab of `Changed-Tabs`;
- *   - every `Reason` has at least one category, each a known one or `x-…`.
+ *     names a tab of `Changed-Tabs` and has at least one category, each a
+ *     lower-case slug (the form only — see REASON_CATEGORIES);
+ *   - unless `Reasons: not-required`: every tab of `Changed-Tabs` has a
+ *     reason line `- <Tab>: <text>` in the body.
+ * `body`: the lines between subject and trailer block (parseCommitMessage).
  */
-export function reasonTrailerProblems(trailers: Readonly<Record<string, readonly string[]>>): string[] {
+export function reasonTrailerProblems(
+  trailers: Readonly<Record<string, readonly string[]>>,
+  body: readonly string[] = [],
+): string[] {
   const changed = trailers["Changed-Tabs"] ?? [];
   const reasons = trailers["Reason"] ?? [];
-  if (changed.length === 0 && reasons.length === 0) return [];
+  const obligation = trailers["Reasons"] ?? [];
+  if (changed.length === 0 && reasons.length === 0 && obligation.length === 0) return [];
   const problems: string[] = [];
   if (changed.length === 0) return ["Reason trailers without a Changed-Tabs trailer"];
   if (changed.length > 1) problems.push("more than one Changed-Tabs trailer");
+  if (obligation.length > 1) problems.push("more than one Reasons trailer");
+  if (obligation.some((v) => v !== REASONS_NOT_REQUIRED)) problems.push(`Reasons is not '${REASONS_NOT_REQUIRED}'`);
+  const notRequired = obligation.length > 0;
   const tabs = parseChangedTabs(changed[0]);
   if (!tabs) return [...problems, `Changed-Tabs is not a list of '<Tab> (<count>)': ${changed[0]}`];
   const tabIds = new Set(tabs.map((t) => t.id));
@@ -190,19 +229,21 @@ export function reasonTrailerProblems(trailers: Readonly<Record<string, readonly
   const seen = new Map<string, number>();
   for (const value of reasons) {
     const r = parseReasonTrailer(value);
-    if (!r || !TAB_ID_RE.test(r.tab)) {
+    if (!r || !SLUG_RE.test(r.tab)) {
       problems.push(`Reason is not '<tab>=<category>[,<category>]': ${value}`);
       continue;
     }
     seen.set(r.tab, (seen.get(r.tab) ?? 0) + 1);
     if (!tabIds.has(r.tab)) problems.push(`Reason for a tab not in Changed-Tabs: ${r.tab}`);
-    const bad = r.categories.filter((c) => !CATEGORY_RE.test(c));
-    if (bad.length > 0) problems.push(`unknown reason category for ${r.tab}: ${bad.map((c) => c || "(empty)").join(", ")}`);
+    const bad = r.categories.filter((c) => !SLUG_RE.test(c));
+    if (bad.length > 0) problems.push(`malformed reason category for ${r.tab}: ${bad.map((c) => c || "(empty)").join(", ")}`);
   }
+  const lines = notRequired ? null : reasonLineTabs(body);
   for (const t of tabs) {
     const n = seen.get(t.id) ?? 0;
-    if (n === 0) problems.push(`no Reason for the changed tab ${t.label}`);
-    else if (n > 1) problems.push(`more than one Reason for ${t.label}`);
+    if (n === 0) problems.push(`no Reason for the changed tab ${t.id}`);
+    else if (n > 1) problems.push(`more than one Reason for ${t.id}`);
+    if (lines && !lines.has(t.id)) problems.push(`no reason line for the changed tab ${t.id}`);
   }
   return problems;
 }

@@ -118,8 +118,9 @@ nothing has been enforced upstream.
   use the `audit:` category and are exempt from the round schema);
 - **reasons per tab (AVE v4, 0.22):** a `[TARA]` commit with `Changed-Tabs` / `Reason`
   trailers gives exactly one `Reason: <tab>=<category>[,…]` per changed tab and none for
-  another tab — `MSG_REASON` (warning) otherwise; old-format messages pass
-  (`audit-commit-reasons-design.md` §3);
+  another tab, and a reason line per changed tab unless `Reasons: not-required` —
+  `MSG_REASON` (warning) otherwise; tab ids and categories by their form; old-format messages
+  pass (`audit-commit-reasons-design.md` §3);
 - **four-eyes:** where mandated, `Reviewed-by` present and reviewer ≠ author;
 - **history shape:** linear, no orphan commits, no unexpected merges (no rewrite
   evidence);

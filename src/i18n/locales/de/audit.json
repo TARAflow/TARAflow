@@ -308,7 +308,7 @@
         },
         "MSG_REASON": {
           "title": "Eine Commit-Message nennt für einen geänderten Tab keine Begründung",
-          "hint": "Jeder Tab in 'Changed-Tabs' braucht genau einen Trailer 'Reason: <tab>=<kategorie>', und keine Begründung darf einen anderen Tab nennen. TARAflow schreibt beides; von Hand erstellte Commits prüfen."
+          "hint": "Jeder Tab in 'Changed-Tabs' braucht genau einen Trailer 'Reason: <tab>=<kategorie>' und eine Zeile '- <Tab>: <Begründung>' in der Nachricht (ausser bei 'Reasons: not-required'), und keine Begründung darf einen anderen Tab nennen. TARAflow schreibt all das; von Hand erstellte Commits prüfen."
         },
         "REVIEW_MISSING": {
           "title": "Einer Änderung fehlt ein Reviewer",
