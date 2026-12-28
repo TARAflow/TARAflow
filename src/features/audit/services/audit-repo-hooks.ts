@@ -138,9 +138,17 @@ export function hookScript(name: HookName): string {
  * skipped up to the first trailer, then trailers up to a blank or another
  * line; the body is what lies between subject and trailer block. Sets
  * `$msg`, `$trailers`, `$body`. POSIX awk (no character classes — mawk).
+ * First the message as git will commit it: commit-msg runs before git's
+ * cleanup, so a message written in the editor still ends in git's comment
+ * lines (and, with -v, the diff after the scissors line) — read from the end,
+ * the trailer block was not found and every editor commit was refused.
+ * `git stripspace --strip-comments` honours core.commentChar.
  */
 function messagePartsLines(): string[] {
-  return String.raw`msg=$(tr -d '\r' < "$msg_file")
+  return String.raw`# what git commits: without the comment lines git adds in the editor (the
+# message is not cleaned yet when commit-msg runs) and without the diff after
+# the scissors line of commit -v (review of the other instance, 2026-12-28)
+msg=$(tr -d '\r' < "$msg_file" | sed '/^. -* >8 -*$/,$d' | git stripspace --strip-comments)
 split_msg() {
   printf '%s\n' "$msg" | awk -v want="$1" '
     { line[NR] = $0 }

@@ -10,7 +10,7 @@
 //   templates, the audit configuration can make reasons optional
 // - Push option
 
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import {
   Dialog,
@@ -224,21 +224,26 @@ export const CommitDialog: React.FC<CommitDialogProps> = ({
     ...(tabs.length > 0 && !reasonsRequired ? { reasonsNotRequired: true } : {}),
   });
 
-  // Reset state when dialog opens
+  // Reset state when the dialog opens — only then: the Audit tab hands in a
+  // new config object after its git lookups, and a reset on every new prop
+  // wiped what the analyst had typed (review of the other instance,
+  // 2026-12-28). Round and reviewer are set before the dialog opens.
+  const wasOpen = useRef(false);
   useEffect(() => {
-    if (open) {
-      setBranchMode("current");
-      setSelectedBranch(currentBranch);
-      setCustomBranchName("");
-      setRoundName(commitMessageData.round);
-      setReviewer(initialReviewer ?? "");
-      setPushAfterCommit(!!config.remoteUrl);
-      setSignCommit(signingEnabled);
-      setDrafts(prefill);
-      setSameForAll(false);
-      setError(null);
-    }
-  }, [open, currentBranch, commitMessageData.round, config, initialReviewer]);
+    const opening = open && !wasOpen.current;
+    wasOpen.current = open;
+    if (!opening) return;
+    setBranchMode("current");
+    setSelectedBranch(currentBranch);
+    setCustomBranchName("");
+    setRoundName(commitMessageData.round);
+    setReviewer(initialReviewer ?? "");
+    setPushAfterCommit(!!config.remoteUrl);
+    setSignCommit(signingEnabled);
+    setDrafts(prefill);
+    setSameForAll(false);
+    setError(null);
+  }, [open, currentBranch, commitMessageData.round, config, initialReviewer, signingEnabled, prefill]);
 
   // ==================== HANDLERS ====================
 

@@ -77,15 +77,17 @@ export function toolReasonDrafts(
   texts: ToolReasonTexts,
 ): Partial<Record<ReasonTab, ReasonDraft>> {
   const out: Partial<Record<ReasonTab, ReasonDraft>> = {};
-  const migration = facts.migration ? { text: texts.migration(facts.migration.from, facts.migration.to), categories: ["migration"] } : null;
+  // `auto`: set by the tool — a template the analyst picks replaces it
+  const draft = (text: string, category: string): ReasonDraft => ({ text, categories: [category], auto: [category] });
+  const migration = facts.migration ? texts.migration(facts.migration.from, facts.migration.to) : null;
   for (const tab of tabs) {
     if (tab.tab === "threats" && facts.regeneration) {
       const versions = facts.regeneration.map((r) => `${r.method} ${r.from} → ${r.to}`).join(", ");
-      out.threats = { text: texts.regeneration(versions), categories: ["regeneration"] };
-    } else if (migration && (tab.tab === "project" || onlyDerived(tab))) {
-      out[tab.tab] = { ...migration, categories: [...migration.categories] };
+      out.threats = draft(texts.regeneration(versions), "regeneration");
+    } else if (migration !== null && (tab.tab === "project" || onlyDerived(tab))) {
+      out[tab.tab] = draft(migration, "migration");
     } else if (onlyDerived(tab)) {
-      out[tab.tab] = { text: texts.derived(), categories: ["derived"] };
+      out[tab.tab] = draft(texts.derived(), "derived");
     }
   }
   return out;

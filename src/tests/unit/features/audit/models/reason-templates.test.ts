@@ -54,10 +54,21 @@ describe("placeholders", () => {
 describe("drafts", () => {
   const tpl = { text: "Workshop with {participants} on {date}", category: "workshop" };
 
-  it("a template sets the text and adds its category once", () => {
+  it("a template sets the text and adds its category once; a hand-chosen category stays", () => {
     const d = applyTemplate({ text: "old", categories: ["review"] }, tpl);
-    expect(d).toEqual({ text: tpl.text, categories: ["review", "workshop"], template: { text: tpl.text, values: {} } });
+    expect(d).toEqual({ text: tpl.text, categories: ["review", "workshop"], auto: ["workshop"], template: { text: tpl.text, values: {} } });
     expect(applyTemplate(d, tpl).categories).toEqual(["review", "workshop"]);
+  });
+
+  it("another template replaces the category of the previous one (review 2026-12-28)", () => {
+    const review = { text: "Review finding {finding}", category: "review" };
+    const d = applyTemplate(applyTemplate({ text: "", categories: [] }, tpl), review);
+    expect(d.categories).toEqual(["review"]);
+    // clicked by hand after the template: the analyst's — stays on the next pick
+    const kept = applyTemplate(toggleCategory(toggleCategory(applyTemplate({ text: "", categories: [] }, tpl), "workshop"), "workshop"), review);
+    expect(kept.categories).toEqual(["workshop", "review"]);
+    // editing the text keeps the pick's categories replaceable
+    expect(applyTemplate(setText(applyTemplate({ text: "", categories: [] }, tpl), "own words"), review).categories).toEqual(["review"]);
   });
 
   it("open placeholders block, filled ones do not", () => {
@@ -109,9 +120,11 @@ describe("step 3b — project templates, recent reasons, the obligation", () => 
     expect(ownCategoryName("x-safety-board")).toBe("safety board");
   });
 
-  it("applyRecent: the committed text, the categories added", () => {
+  it("applyRecent: the committed text, its categories instead of the previous pick's", () => {
     const draft = applyRecent({ text: "old", categories: ["review"], template: { text: "{ticket}", values: {} } }, { text: "Workshop", categories: ["workshop", "review"] });
-    expect(draft).toEqual({ text: "Workshop", categories: ["review", "workshop"] });
+    expect(draft).toEqual({ text: "Workshop", categories: ["review", "workshop"], auto: ["workshop"] });
+    // a recent reason after a template: the template's category goes
+    expect(applyRecent(applyTemplate({ text: "", categories: [] }, { text: "x", category: "correction" }), { text: "y", categories: ["review"] }).categories).toEqual(["review"]);
   });
 
   it("blockingDraftProblems: off → only an open placeholder blocks", () => {

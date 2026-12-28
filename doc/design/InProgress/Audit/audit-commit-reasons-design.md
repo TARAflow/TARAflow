@@ -1,6 +1,7 @@
 # Audit commit — a reason per tab instead of the change list (R-17)
 
-**Status:** v0.6 · 2026-12-28 · step 4a (history of the file, changes of a commit) implemented —
+**Status:** v0.7 · 2026-12-28 · second review of the other instance (editor commits, dialog)
+fixed — 0.22 patch 09 · v0.6 · 2026-12-28 · step 4a (history of the file, changes of a commit) implemented —
 0.22 patch 08 · v0.5 · 2026-12-28 · step 3b (own templates, switch-off, recent reasons, prefilled
 tool reasons) implemented — 0.22 patch 07 · v0.4 · 2026-12-28 · step 3a (dialog: reason per tab, catalogue with the default
 templates, read-only preview) implemented — 0.22 patch 06 · v0.3 · 2026-12-28 · review of the other instance: hook reads the trailer block like
@@ -100,11 +101,22 @@ format, until the commit dialog asks for reasons).
   (POSIX awk) and checks every value list for empty entries before splitting it (`$(…)` drops
   trailing empty lines). This also applies to the required trailers: they must be in the
   trailer block, as the engine has always required.
+- **The hook judges the message git commits** (second review, 2026-12-28): `commit-msg` runs
+  before git's cleanup, so a message written in the editor (`git commit`, `-v`, `--amend`)
+  still ends in git's comment lines — read from the end, version 4 as built in patch 04 found
+  no trailer block and refused every such commit (`-F` and the app were not affected). The
+  hook now cleans the message first, as git does: the diff after the scissors line of `-v`
+  goes, then `git stripspace --strip-comments` (honours `core.commentChar`; also drops trailing
+  white space). The parity test compares the hook with the predicate on that cleaned message
+  — what the engine reads from the history later — and a second test commits with a real git
+  in the editor, with `-v`, `--amend` and another comment character. Left open: `git commit -F`
+  keeps lines starting with `#` (cleanup "whitespace"); the hook ignores them, the engine
+  would see them. The app never writes such lines.
 - **Where:** in the shared predicate `validateAuditMessage` (problem `reason-mismatch`) →
   the engine finding **`MSG_REASON`** (warning, acknowledgeable; **AVE v4**) and the managed
   `commit-msg` hook (**HOOKS_VERSION 4**, POSIX sh generated from the same patterns). A test
   runs the generated hook with `sh` against the predicate, message by message (39 cases,
-  including the ones of the review).
+  including the ones of the review), plus the editor commits with a real git (patch 09).
 - **Not checked: `Changed-Tabs` against the change.** The trailer is what the dialog
   computed; nobody compares it with the diff of the commit. The engine could do it once the
   CLI carries the DiffService and the migrations — `change-tabs.ts` is a pure module for that
@@ -130,6 +142,9 @@ Every change of a commit belongs to exactly one tab, so none goes through withou
 - Every place the DiffService does not cover is listed now, each with its tab
   (`ChangeItem.tab`); the cap of 20 places (0.20 item 16) is gone — the counts per tab must
   be exact, and the old-format message groups long lists anyway.
+- Such a place counts as new when it was absent at HEAD and as deleted when it is gone (a
+  hazard added, another removed) — until patch 09 every one counted as changed, so the count
+  line read "0 new, 2 changed" (second review, 2026-12-28); the total was right.
 - Guards: `TOP_LEVEL_TAB` has exactly the keys of `ProjectOnDisk` (checked by `tsc` in
   `change-tabs.test.ts`); every phase id the DiffService writes is in `PHASE_TAB`; the top-level
   keys of the fixtures are assigned or known legacy keys; the counts of all tabs add up to the
@@ -166,6 +181,12 @@ Every change of a commit belongs to exactly one tab, so none goes through withou
   the commit dialog builds the message from round, reviewer and reasons and enables Commit
   only when every tab's draft is complete. Translated tab names follow the tab bar (the
   committed labels stay English).
+- **A pick replaces the previous pick's categories** (second review, 2026-12-28): the draft
+  remembers which categories the last template, recent reason or prefill set (`auto`); the
+  next pick removes them, a category clicked by hand stays. Before, "Workshop" then "Review"
+  committed `workshop,review` — a wrong statement in a signed trail. The dialog resets its
+  drafts only when it opens (a new config object after the Audit tab's git lookups wiped what
+  had been typed).
 - `reasonsRequired?: boolean` in the audit configuration (absent = true); off → §2 last
   bullet. The reasons are optional then, not hidden: a tab with a text gets its line as usual,
   a tab without one gets `Reason: <tab>=other` (or the categories chosen); an open placeholder
@@ -232,4 +253,5 @@ Every change of a commit belongs to exactly one tab, so none goes through withou
 | 3a | Dialog: reason per tab, same for all, catalogue with default templates, placeholders, read-only preview | 06 | — | done |
 | 3b | Own templates and switch-off in the audit configuration, recent reasons from git log, prefilled tool reasons | 07 | 3 | done |
 | 4a | History and "Changes of this commit" | 08 | — | done |
-| 4b | Export Markdown / CSV / HTML, manual test guide | 09 | 4 | |
+| 3c | Second review: hook cleans the message like git (editor commits), dialog resets only on opening, a template replaces the previous pick's category, count line new / deleted for uncovered fields | 09 | (1, 3) | done |
+| 4b | Export Markdown / CSV / HTML, manual test guide | 10 | 4 | |

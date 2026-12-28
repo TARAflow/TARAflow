@@ -310,7 +310,10 @@ const valueTypeOf = (v: unknown): ChangeDetail["valueType"] =>
  */
 export function unlistedChangeList(changes: UnlistedChanges): PhaseChanges[] {
   const items: ChangeItem[] = changes.changes.map((c) => ({
-    type: "modified" as const,
+    // a whole record or field new or gone counts as such — the count line of
+    // its tab said "0 new, 2 changed" for a hazard added and one deleted
+    // (review of the other instance, 2026-12-28)
+    type: c.before === undefined ? ("added" as const) : c.after === undefined ? ("deleted" as const) : ("modified" as const),
     id: c.path,
     ...(c.tab ? { tab: c.tab } : {}),
     name: changes.derivedOnly ? NOT_AUDITED_NAME[c.notAudited ?? "derived"] : "not listed by the audit diff",

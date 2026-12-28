@@ -58,7 +58,7 @@ describe("toolChangeFacts", () => {
 describe("toolReasonDrafts", () => {
   it("derived values only → derived; a tab with own changes gets nothing", () => {
     const drafts = toolReasonDrafts([tab("threats", ["threats"]), tab("risks", ["derived"])], {}, texts);
-    expect(drafts).toEqual({ risks: { text: "derived", categories: ["derived"] } });
+    expect(drafts).toEqual({ risks: { text: "derived", categories: ["derived"], auto: ["derived"] } });
   });
 
   it("a tab mixing derived and listed changes is the analyst's", () => {
@@ -72,8 +72,8 @@ describe("toolReasonDrafts", () => {
       texts,
     );
     expect(drafts).toEqual({
-      project: { text: "migration 14->15", categories: ["migration"] },
-      risks: { text: "migration 14->15", categories: ["migration"] },
+      project: { text: "migration 14->15", categories: ["migration"], auto: ["migration"] },
+      risks: { text: "migration 14->15", categories: ["migration"], auto: ["migration"] },
     });
   });
 
@@ -83,6 +83,6 @@ describe("toolReasonDrafts", () => {
       { regeneration: [{ method: "per-element", from: 2, to: 3 }, { method: "per-interaction", from: 1, to: 2 }] },
       texts,
     );
-    expect(drafts).toEqual({ threats: { text: "regeneration per-element 2 → 3, per-interaction 1 → 2", categories: ["regeneration"] } });
+    expect(drafts).toEqual({ threats: { text: "regeneration per-element 2 → 3, per-interaction 1 → 2", categories: ["regeneration"], auto: ["regeneration"] } });
   });
 });

@@ -116,6 +116,13 @@ describe("changesByTab", () => {
     expect(changedRisks.length).toBeGreaterThan(1);
   });
 
+  it("the count line: a record new or gone outside the DiffService counts as new / deleted (review 2026-12-28)", () => {
+    const before = { hazards: { hazards: [{ id: "h1", title: "kept" }, { id: "h2", title: "gone" }] } };
+    const after = { hazards: { hazards: [{ id: "h1", title: "changed" }, { id: "h3", title: "new" }] } };
+    const [hazards] = changesByTab(withUnlistedChanges([], JSON.stringify(before), JSON.stringify(after), true));
+    expect(hazards).toMatchObject({ tab: "hazards", count: 3, added: 1, modified: 1, deleted: 1 });
+  });
+
   it("a phase without items that still counts gets its tab", () => {
     expect(changesByTab([{ phase: "assets", phaseLabel: "Assets", changeCount: 1, changes: [] }]).map((t) => [t.tab, t.count])).toEqual([["assets", 1]]);
   });

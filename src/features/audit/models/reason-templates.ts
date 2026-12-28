@@ -116,24 +116,45 @@ export interface ReasonDraft {
   categories: string[];
   /** The template the text came from, while its placeholders are filled in the fields. */
   template?: { text: string; values: Partial<Record<ReasonPlaceholder, string>> };
+  /**
+   * The categories the last template, recent reason or prefill set — not the
+   * analyst. The next pick replaces them; a category clicked by hand stays
+   * (review of the other instance, 2026-12-28: "Workshop", then "Review"
+   * committed workshop,review — a wrong statement in a signed trail).
+   */
+  auto?: string[];
 }
 
 export const EMPTY_REASON_DRAFT: ReasonDraft = { text: "", categories: [] };
 
-/** A template chosen: its text, its placeholders still open, its category added. */
+/**
+ * The categories after a pick: the ones the previous pick set go, the hand-
+ * chosen ones stay, the pick's are added (`auto` = those not chosen by hand).
+ */
+function pickCategories(draft: ReasonDraft, picked: readonly string[]): { categories: string[]; auto: string[] } {
+  const previous = draft.auto ?? [];
+  const categories = draft.categories.filter((c) => !previous.includes(c));
+  const auto: string[] = [];
+  for (const c of picked) {
+    if (categories.includes(c)) continue;
+    categories.push(c);
+    auto.push(c);
+  }
+  return { categories, auto };
+}
+
+/** A template chosen: its text, its placeholders still open, its category instead of the previous pick's. */
 export function applyTemplate(draft: ReasonDraft, template: { text: string; category: string }): ReasonDraft {
   return {
     text: template.text,
-    categories: draft.categories.includes(template.category) ? draft.categories : [...draft.categories, template.category],
+    ...pickCategories(draft, [template.category]),
     template: { text: template.text, values: {} },
   };
 }
 
-/** A recent reason chosen: its text as it was committed, its categories added. */
+/** A recent reason chosen: its text as it was committed, its categories instead of the previous pick's. */
 export function applyRecent(draft: ReasonDraft, recent: RecentReason): ReasonDraft {
-  const categories = [...draft.categories];
-  for (const c of recent.categories) if (!categories.includes(c)) categories.push(c);
-  return { text: recent.text, categories };
+  return { text: recent.text, ...pickCategories(draft, recent.categories) };
 }
 
 /** A placeholder field changed: the text follows. */
@@ -145,14 +166,16 @@ export function setPlaceholder(draft: ReasonDraft, name: ReasonPlaceholder, valu
 
 /** The text edited by hand: the template's fields go; an open `{name}` stays and blocks the commit. */
 export function setText(draft: ReasonDraft, text: string): ReasonDraft {
-  return { text, categories: draft.categories };
+  return { text, categories: draft.categories, ...(draft.auto ? { auto: draft.auto } : {}) };
 }
 
 export function toggleCategory(draft: ReasonDraft, category: string): ReasonDraft {
   const categories = draft.categories.includes(category)
     ? draft.categories.filter((c) => c !== category)
     : [...draft.categories, category];
-  return { ...draft, categories };
+  // a click is the analyst's choice — the next pick leaves it alone
+  const auto = (draft.auto ?? []).filter((c) => c !== category);
+  return { ...draft, categories, auto };
 }
 
 export type ReasonDraftProblem = { kind: "empty" } | { kind: "placeholders"; names: ReasonPlaceholder[] } | { kind: "no-category" };

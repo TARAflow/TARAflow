@@ -194,3 +194,50 @@ describe("audit settings — commit reasons section", () => {
     expect(onChange2).toHaveBeenLastCalledWith({ reasonsRequired: undefined, reasonTemplates: undefined });
   });
 });
+
+describe("commit dialog — review of the other instance (2026-12-28)", () => {
+  it("a new config object while the dialog is open keeps what was typed (reset only on opening)", () => {
+    const props = {
+      open: true,
+      branches: [],
+      currentBranch: "main",
+      commitMessageData: data,
+      onCommit: vi.fn(),
+      onClose: () => {},
+    };
+    const { rerender } = render(<CommitDialog {...props} config={{ ...baseConfig }} />);
+    type("commit-reason-text-threats", "Typed before the git lookup");
+    rerender(<CommitDialog {...props} config={{ ...baseConfig, remoteUrl: "https://example.com/r.git" }} />);
+    expect(text("threats")).toBe("Typed before the git lookup");
+    // closed and opened again: a fresh start
+    rerender(<CommitDialog {...props} open={false} config={{ ...baseConfig }} />);
+    rerender(<CommitDialog {...props} config={{ ...baseConfig }} />);
+    expect(text("threats")).toBe("");
+  });
+
+  it("another template replaces the category of the previous one; a hand-chosen one stays", () => {
+    open();
+    const pick = (id: string) => {
+      fireEvent.click(screen.getByTestId("commit-reason-catalogue-threats"));
+      fireEvent.click(screen.getByTestId(`commit-reason-template-${id}`));
+    };
+    pick("workshop");
+    pick("review-finding");
+    const pressed = (c: string) => screen.getByTestId(`commit-reason-category-threats-${c}`).getAttribute("aria-pressed");
+    expect(pressed("workshop")).toBe("false");
+    expect(pressed("review")).toBe("true");
+    fireEvent.click(screen.getByTestId("commit-reason-category-threats-customer-feedback"));
+    pick("correction");
+    expect(pressed("review")).toBe("false");
+    expect(pressed("customer-feedback")).toBe("true");
+    expect(pressed("correction")).toBe("true");
+  });
+
+  it("a template replaces the prefilled tool category", () => {
+    open();
+    fireEvent.click(screen.getByTestId("commit-reason-catalogue-risks"));
+    fireEvent.click(screen.getByTestId("commit-reason-template-correction"));
+    expect(screen.getByTestId("commit-reason-category-risks-derived")).toHaveAttribute("aria-pressed", "false");
+    expect(screen.getByTestId("commit-reason-category-risks-correction")).toHaveAttribute("aria-pressed", "true");
+  });
+});
