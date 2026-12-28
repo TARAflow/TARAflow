@@ -509,6 +509,33 @@
       "final": "Final Decision",
       "verification": "Verification"
     },
+    "history": {
+      "title": "History of this file",
+      "empty": "No audit commit of this file yet.",
+      "more": "Load older commits",
+      "reviewedBy": "reviewed by {{name}}",
+      "oldFormat": "Commit before reasons per tab — its message:",
+      "showMessage": "Show message",
+      "hideMessage": "Hide message",
+      "notRequired": "no reason (not required)",
+      "noReason": "no reason line",
+      "showChanges": "Changes of this commit",
+      "hideChanges": "Hide changes of this commit",
+      "changesUnreadable": "The file could not be read at this commit.",
+      "firstVersion": "First version of the file — every value is new.",
+      "noChanges": "No change of the analysis found.",
+      "rebuiltNote": "Rebuilt by TARAflow from the two versions of the file; the git diff is the truth: {{command}}",
+      "signature": {
+        "G": "signed",
+        "U": "signed",
+        "N": "not signed",
+        "B": "bad signature",
+        "R": "signed, key revoked",
+        "X": "signed, expired",
+        "Y": "signed, expired",
+        "E": "signature not checked"
+      }
+    },
     "discard": {
       "title": "Discard the changes?",
       "intro": "{{file}} is restored to its last commit and the project is loaded again. These changes are lost:",

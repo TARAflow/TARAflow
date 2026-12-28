@@ -47,6 +47,9 @@ import { commitSigningMessage } from "./commit-signing-message";
 import { diffService } from "../services/diff-service";
 import { withUnlistedChanges } from "../services/unlisted-changes";
 import { loadRecentReasons } from "../services/recent-reasons";
+import { useAuditHistory } from "../hooks/useAuditHistory";
+import type { MigrateProjectFile } from "../services/audit-history";
+import { AuditHistory } from "./audit-history";
 import { toolChangeFacts, type ToolChangeFacts } from "../models/tool-reasons";
 import type { RecentReason } from "../models/reason-templates";
 import { createGitService } from "../services/git-service-renderer";
@@ -92,6 +95,7 @@ const AuditTabView: React.FC<AuditTabProps> = ({
   onDirtyChange,
   onVerificationsChange,
   onReloadFromDisk,
+  migrateProjectFile = asCommitted,
 }) => {
   const { t } = useTranslation();
 
@@ -433,6 +437,17 @@ const AuditTabView: React.FC<AuditTabProps> = ({
       );
     }
   };
+
+  // R-17 step 4a: the history of the file — read again after each commit
+  const rawGit = useCallback((args: string[]) => gitService.raw(args), [gitService]);
+  const history = useAuditHistory({
+    raw: rawGit,
+    repoRoot: isGitInitialized ? repoRootValue : undefined,
+    filePath: project.filePath,
+    // the app's migrations give projects (AuditTabProps keeps the type generic for the electron build)
+    migrate: migrateProjectFile as MigrateProjectFile,
+    refreshKey: lastCommitDate,
+  });
 
   // ==================== CHANGE DETECTION ====================
 
@@ -1068,6 +1083,18 @@ const AuditTabView: React.FC<AuditTabProps> = ({
           />
         )}
 
+        {/* R-17 step 4a: the [TARA] commits of this file, their reasons and changes */}
+        {repoRootValue && isGitInitialized && (
+          <AuditHistory
+            entries={history.entries}
+            loading={history.loading}
+            hasMore={history.hasMore}
+            onLoadMore={history.loadMore}
+            loadChanges={history.loadChanges}
+            projectFile={project.filePath ? repoRelativePath(repoRootValue, project.filePath) : undefined}
+          />
+        )}
+
         {/* TARA verification (ISO/SAE 21434 RQ-09-07, decision 25) */}
         {onVerificationsChange && project.verification && (
           <VerificationPanel
@@ -1155,3 +1182,9 @@ function parseJsonOr(text: string | null | undefined, fallback: unknown): unknow
     return fallback;
   }
 }
+
+/** Without the app's migrations: both versions of the file compared as committed. */
+const asCommitted = (before: unknown | null, after: unknown) => ({
+  before: (before ?? null) as Project | null,
+  after: after as Project,
+});

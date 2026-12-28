@@ -1,0 +1,199 @@
+// ==================== AUDIT HISTORY — THE [TARA] COMMITS OF A FILE (R-17 step 4a) ====================
+// The history section of the Audit tab (audit-commit-reasons-design.md §6):
+// the `[TARA]` commits of the project file with subject, author, date,
+// signature and the reasons per tab (old-format commits with their message),
+// and "Changes of this commit" — the file at `<c>^` against `<c>`, rebuilt by
+// the DiffService and the unlisted-field check, grouped by tab.
+//
+// Read from git, never stored. Both versions of the file go through
+// `migrate` first, as a pair (an app-layer callback — the migrations live in
+// the app, feature independence): a commit of an older file is compared in
+// today's model where the migration keeps the ids (the app decides), the
+// uncovered fields always from the committed text.
+
+import type { Project } from "app";
+import { parseCommitMessage, taraRound } from "./verify/message";
+import { REASON_LINE_RE, parseChangedTabs, parseReasonTrailer, tabIdOfLabel } from "../models/commit-reasons";
+import { changesByTab, type TabChanges } from "../models/change-tabs";
+import type { MigrateCommitPair, PhaseChanges } from "../models/audit-types";
+import { diffService } from "./diff-service";
+import { withUnlistedChanges } from "./unlisted-changes";
+import { repoRelativePath, type RawGit } from "./audit-prev-state";
+
+/** How many commits the history reads at once. */
+export const HISTORY_PAGE = 50;
+
+/** git's `%G?`: G good, U good with unknown validity, N none, others a problem (B bad, E cannot check, X/Y expired, R revoked). */
+export type SignatureCode = "G" | "U" | "N" | "B" | "E" | "X" | "Y" | "R";
+
+export interface HistoryReason {
+  /** Tab id (`threats`), from the label of the reason line. */
+  tab: string;
+  /** English label as committed (`Threats`). */
+  label: string;
+  text: string;
+  categories: string[];
+}
+
+export interface HistoryEntry {
+  hash: string;
+  subject: string;
+  /** The round of the subject (`Detail Review`). */
+  round: string;
+  author: string;
+  /** ISO date of the author. */
+  date: string;
+  signature: SignatureCode;
+  /** The changed tabs with their counts (`Changed-Tabs`); [] in the old format. */
+  changedTabs: { id: string; label: string; count: number }[];
+  /** A reason per changed tab; a tab without a reason line (switched off) has text "". */
+  reasons: HistoryReason[];
+  /** `Reasons: not-required`. */
+  reasonsNotRequired: boolean;
+  /** No `Changed-Tabs` — a commit before R-17: the message is shown as it is. */
+  oldFormat: boolean;
+  /** The full message (old format, and for the export). */
+  message: string;
+  reviewer?: string;
+}
+
+const RECORD = "\u001e";
+const FIELD = "\u001f";
+/** The git log format the history reads: hash, author, date, signature, message. */
+export const HISTORY_FORMAT = "--format=%x1e%H%x1f%an%x1f%aI%x1f%G?%x1f%B";
+const SIGNATURE_CODES = new Set(["G", "U", "N", "B", "E", "X", "Y", "R"]);
+
+/** The `[TARA]` commits of a `git log HISTORY_FORMAT` output, newest first. */
+export function historyFromLog(log: string): HistoryEntry[] {
+  const out: HistoryEntry[] = [];
+  for (const record of log.split(RECORD)) {
+    if (!record.trim()) continue;
+    const parts = record.split(FIELD);
+    if (parts.length < 5) continue;
+    const [hash, author, date, sig] = parts.map((p) => p.trim());
+    const message = parts.slice(4).join(FIELD).trim();
+    const { subject, body, trailers } = parseCommitMessage(message);
+    const round = taraRound(subject);
+    if (round === null) continue;
+    const changed = trailers["Changed-Tabs"]?.[0];
+    const changedTabs = (changed && parseChangedTabs(changed)) || [];
+    const categoriesOf = new Map<string, string[]>();
+    for (const value of trailers["Reason"] ?? []) {
+      const r = parseReasonTrailer(value);
+      if (r) categoriesOf.set(r.tab, r.categories);
+    }
+    const textOf = new Map<string, string>();
+    for (const line of body) {
+      const m = REASON_LINE_RE.exec(line);
+      if (m) textOf.set(tabIdOfLabel(m[1]), line.slice(m[1].length + 4).trim());
+    }
+    out.push({
+      hash,
+      subject,
+      round,
+      author,
+      date,
+      signature: (SIGNATURE_CODES.has(sig) ? sig : "E") as SignatureCode,
+      changedTabs,
+      reasons: changedTabs.map((t) => ({
+        tab: t.id,
+        label: t.label,
+        text: textOf.get(t.id) ?? "",
+        categories: categoriesOf.get(t.id) ?? [],
+      })),
+      reasonsNotRequired: (trailers["Reasons"] ?? []).length > 0,
+      oldFormat: changedTabs.length === 0,
+      message,
+      ...(trailers["Reviewed-by"]?.[0] ? { reviewer: trailers["Reviewed-by"][0] } : {}),
+    });
+  }
+  return out;
+}
+
+/** A page of the history: the `[TARA]` commits, and how many commits git returned (for `--skip`). */
+export interface HistoryPage {
+  entries: HistoryEntry[];
+  read: number;
+}
+
+/** The `[TARA]` commits of the project file, newest first; `skip` commits of the file for the next page. Empty without git. */
+export async function loadAuditHistory(
+  raw: RawGit,
+  repoRoot: string,
+  filePath: string,
+  opts: { skip?: number; max?: number } = {},
+): Promise<HistoryPage> {
+  const rel = repoRelativePath(repoRoot, filePath);
+  if (!rel) return { entries: [], read: 0 };
+  const args = ["log", `--max-count=${opts.max ?? HISTORY_PAGE}`, ...(opts.skip ? [`--skip=${opts.skip}`] : []), HISTORY_FORMAT, "--", rel];
+  try {
+    const res = await raw(args);
+    if (!res.success || !res.data) return { entries: [], read: 0 };
+    return { entries: historyFromLog(res.data), read: res.data.split(RECORD).filter((r) => r.trim()).length };
+  } catch {
+    return { entries: [], read: 0 };
+  }
+}
+
+/**
+ * The two versions of a commit's file → projects to compare (the app's
+ * migrations). One call for both: a migration that creates ids must give
+ * both versions the same ones, or every record looks new. `before` null =
+ * the file is new at the commit; a null result = not a project.
+ */
+export type MigrateProjectFile = MigrateCommitPair<Project>;
+
+export interface CommitChanges {
+  /** The changes, grouped by tab (the dialog's grouping). */
+  tabs: TabChanges[];
+  /** The file did not exist at the parent — every value is new. */
+  firstVersion: boolean;
+}
+
+async function fileAt(raw: RawGit, ref: string, rel: string): Promise<string | null> {
+  try {
+    const res = await raw(["show", `${ref}:${rel}`]);
+    return res.success && typeof res.data === "string" && res.data !== "" ? res.data : null;
+  } catch {
+    return null;
+  }
+}
+
+function parsed(text: string | null): unknown {
+  if (text === null) return null;
+  try {
+    return JSON.parse(text);
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * The changes of one commit: the file at `<hash>^` against `<hash>`. Null
+ * when the file cannot be read at the commit.
+ */
+export async function loadCommitChanges(
+  raw: RawGit,
+  repoRoot: string,
+  filePath: string,
+  hash: string,
+  migrate: MigrateProjectFile,
+): Promise<CommitChanges | null> {
+  const rel = repoRelativePath(repoRoot, filePath);
+  if (!rel) return null;
+  const afterText = await fileAt(raw, hash, rel);
+  const afterRaw = parsed(afterText);
+  if (!afterRaw) return null;
+  const beforeText = await fileAt(raw, `${hash}^`, rel);
+  const beforeRaw = parsed(beforeText);
+  try {
+    const { before, after } = migrate(beforeRaw, afterRaw);
+    if (!after) return null;
+    let changes: PhaseChanges[] = diffService.detectChanges(after, before);
+    // the fields the diff does not cover, as committed (old → new)
+    if (before) changes = withUnlistedChanges(changes, beforeText, afterText, beforeText !== afterText);
+    return { tabs: changesByTab(changes), firstVersion: !before };
+  } catch {
+    return null; // a version the diff cannot read
+  }
+}

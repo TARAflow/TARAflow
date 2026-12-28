@@ -397,7 +397,21 @@ export interface AuditTabProps {
    * restored to its committed state). Absent = no "Discard changes".
    */
   onReloadFromDisk?: () => Promise<void>;
+  /**
+   * R-17 step 4a: the two versions of a commit's file (history, "Changes of
+   * this commit") into today's model — the app's migrations (feature
+   * independence). Absent = compared as committed.
+   */
+  migrateProjectFile?: MigrateCommitPair;
 }
+
+/**
+ * The two versions of a commit's file → the projects to compare (R-17 step
+ * 4a; the app's migrations). Generic so this model stays free of the app's
+ * types — the electron build reads it (services/audit-history narrows it to
+ * Project).
+ */
+export type MigrateCommitPair<P = object> = (before: unknown | null, after: unknown) => { before: P | null; after: P | null };
 
 // ==================== GIT VALIDATION ====================
 

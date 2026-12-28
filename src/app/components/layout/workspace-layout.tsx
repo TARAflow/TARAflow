@@ -77,6 +77,7 @@ import { ComplianceFrame, suggestMitigations } from "features/compliance";
 import { notifyProjectMitigations, setProjectMitigations } from "shared/services/project-mitigation-registry";
 import { MatrixRequirementsContext } from "shared/hooks/matrix-requirements";
 import { transformProjectToDocData } from "app/services/doc-transform";
+import { migrateCommitPair } from "app/services/history-migration";
 import { buildAttackPathThreatReferences } from "app/utils/build-attack-path-threat-references";
 import { extractThreatReferences as extractThreatReferencesOf } from "app/utils/extract-threat-references";
 import { withComponentPrefill, withComponentThreats } from "app/utils/component-threats";
@@ -818,6 +819,7 @@ export const WorkspaceLayout: React.FC = () => {
             onVerificationsChange={handlers.auditHandlers.onVerificationsChange}
             onDirtyChange={handlers.auditHandlers.onDirtyChange}
             {...(reloadFromDisk ? { onReloadFromDisk: reloadFromDisk } : {})}
+            migrateProjectFile={migrateCommitPair}
           />
         )}
 

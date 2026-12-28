@@ -1,0 +1,113 @@
+// R-17 step 4a: the history section of the Audit tab — the reasons per tab
+// of each [TARA] commit, the message of an old-format commit, and "Changes of
+// this commit" loaded on demand, grouped by tab.
+
+import React from "react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { AuditHistory } from "features/audit/components/audit-history";
+import { generateCommitMessage, type CommitMessageData } from "features/audit/models/audit-types";
+import { historyFromLog, type CommitChanges } from "features/audit/services/audit-history";
+
+vi.mock("react-i18next", () => ({
+  useTranslation: () => ({
+    t: (k: string, o?: Record<string, unknown>) =>
+      ((o?.defaultValue as string | undefined) ?? k).replace(/\{\{(\w+)\}\}/g, (_, n) => String(o?.[n] ?? "")),
+    i18n: { language: "en", exists: () => false },
+  }),
+}));
+
+const base: CommitMessageData = { round: "Detail Review", batchSize: 3, affectedPhases: ["Threats"], changes: [], author: "Ann" };
+const rec = (hash: string, sig: string, message: string) => `\u001e${hash}\u001fAnn Example\u001f2026-12-28T10:00:00+01:00\u001f${sig}\u001f${message}\n`;
+const H1 = "1234567890abcdef1234567890abcdef12345678";
+const H2 = "abcdef1234567890abcdef1234567890abcdef12";
+const entries = historyFromLog(
+  rec(
+    H1,
+    "G",
+    generateCommitMessage({
+      ...base,
+      reasons: [
+        { tab: "threats", count: 2, text: "Workshop with QA", categories: ["workshop", "x-safety-board"] },
+        { tab: "risks", count: 1, text: "", categories: [] },
+      ],
+      reasonsNotRequired: true,
+    }),
+  ) +
+    rec(
+      H2,
+      "N",
+      generateCommitMessage({
+        ...base,
+        changes: [{ phase: "threats", phaseLabel: "Threats", changeCount: 1, changes: [{ type: "added", id: "T-1", name: "T-1", description: "" }] }],
+      }),
+    ),
+);
+
+const changes: CommitChanges = {
+  firstVersion: false,
+  tabs: [
+    {
+      tab: "threats",
+      label: "Threats",
+      count: 2,
+      added: 1,
+      modified: 1,
+      deleted: 0,
+      phases: [{ phase: "threats", phaseLabel: "Threats", changeCount: 2, changes: [{ type: "added", id: "T-9", name: "T-9", description: "new" }, { type: "modified", id: "T-2", name: "T-2", description: "" }] }],
+    },
+  ],
+};
+
+afterEach(cleanup);
+
+describe("audit history", () => {
+  const renderHistory = (loadChanges = vi.fn().mockResolvedValue(changes), more = false, onLoadMore = vi.fn()) => {
+    render(
+      <AuditHistory entries={entries} loading={false} hasMore={more} onLoadMore={onLoadMore} loadChanges={loadChanges} projectFile="sub/m.tara.json" />,
+    );
+    return { loadChanges, onLoadMore };
+  };
+
+  it("a commit with reasons: one line per tab with count, text and categories; signature", () => {
+    renderHistory();
+    const threats = screen.getByTestId("audit-history-reason-12345678-threats");
+    expect(threats.textContent).toContain("Threats (2):");
+    expect(threats.textContent).toContain("Workshop with QA");
+    expect(threats.textContent).toContain("Workshop");
+    expect(threats.textContent).toContain("safety board");
+    expect(screen.getByTestId("audit-history-reason-12345678-risks").textContent).toContain("no reason (not required)");
+    expect(screen.getByTestId("audit-history-signature-12345678").textContent).toBe("signed");
+    expect(screen.getByTestId("audit-history-signature-abcdef12").textContent).toBe("not signed");
+  });
+
+  it("an old-format commit shows its message on request", () => {
+    renderHistory();
+    expect(screen.queryByText(/- Threats:/)).toBeNull();
+    fireEvent.click(screen.getByTestId("audit-history-message-abcdef12"));
+    expect(screen.getByText(/- Threats:/)).toBeInTheDocument();
+  });
+
+  it("'Changes of this commit' loads once, shows the tabs with their count line and the git command", async () => {
+    const { loadChanges } = renderHistory();
+    fireEvent.click(screen.getByTestId("audit-history-changes-12345678"));
+    expect(await screen.findByTestId("audit-history-tab-12345678-threats")).toHaveTextContent("Threats: 2 changed — 1 new, 1 changed, 0 deleted");
+    expect(screen.getByText(/git diff 12345678\^ 12345678 -- sub\/m\.tara\.json/)).toBeInTheDocument();
+    fireEvent.click(screen.getByTestId("audit-history-changes-12345678"));
+    fireEvent.click(screen.getByTestId("audit-history-changes-12345678"));
+    expect(loadChanges).toHaveBeenCalledTimes(1);
+    expect(loadChanges).toHaveBeenCalledWith(H1);
+  });
+
+  it("an unreadable commit says so", async () => {
+    renderHistory(vi.fn().mockResolvedValue(null));
+    fireEvent.click(screen.getByTestId("audit-history-changes-abcdef12"));
+    expect(await screen.findByText("The file could not be read at this commit.")).toBeInTheDocument();
+  });
+
+  it("older commits on request", () => {
+    const { onLoadMore } = renderHistory(undefined, true);
+    fireEvent.click(screen.getByTestId("audit-history-more"));
+    expect(onLoadMore).toHaveBeenCalled();
+  });
+});

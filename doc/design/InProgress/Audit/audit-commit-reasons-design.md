@@ -1,6 +1,7 @@
 # Audit commit — a reason per tab instead of the change list (R-17)
 
-**Status:** v0.5 · 2026-12-28 · step 3b (own templates, switch-off, recent reasons, prefilled
+**Status:** v0.6 · 2026-12-28 · step 4a (history of the file, changes of a commit) implemented —
+0.22 patch 08 · v0.5 · 2026-12-28 · step 3b (own templates, switch-off, recent reasons, prefilled
 tool reasons) implemented — 0.22 patch 07 · v0.4 · 2026-12-28 · step 3a (dialog: reason per tab, catalogue with the default
 templates, read-only preview) implemented — 0.22 patch 06 · v0.3 · 2026-12-28 · review of the other instance: hook reads the trailer block like
 the engine, `Reasons: not-required`, reason lines mandatory, categories by form — 0.22 patch 04 ·
@@ -197,6 +198,25 @@ Every change of a commit belongs to exactly one tab, so none goes through withou
 - "Show changes": the file at `<c>^` against `<c>`, DiffService + `unlistedChangesOf`,
   grouped by tab (§4). Older files are migrated first — the loader is an app-layer callback
   (feature independence).
+- **Built in step 4a** (patch 08): `services/audit-history.ts` (`git log --max-count=50
+  --format=%x1e%H%x1f%an%x1f%aI%x1f%G?%x1f%B -- <file>`, only `[TARA]` subjects; a page holds
+  50 commits of the file, `--skip` counts all of them, not only the `[TARA]` ones),
+  `hooks/useAuditHistory.ts` (read when the repository is bound and after each commit),
+  `components/audit-history.tsx` below the summary of the Audit tab: round, date, author,
+  short hash, signature (`%G?`: G/U signed, N not signed, B bad, R revoked, X/Y expired,
+  E not checked), reviewer, the reasons per tab with count and categories (`no reason (not
+  required)` under `Reasons: not-required`); an old-format commit shows its message on
+  request. "Changes of this commit" loads on demand: `git show <c>:<file>` and
+  `<c>^:<file>`, the DiffService on the pair, the uncovered fields from the committed texts,
+  grouped by tab like the commit dialog, with the note "rebuilt by TARAflow — the git diff is
+  the truth: `git diff <c>^ <c> -- <file>`". A file new at the commit: every value new.
+- **The migration of the pair** (`app/services/history-migration.ts`, passed to the Audit tab
+  as `migrateProjectFile`): one call for both versions. The migrations 4→5, 5→6 and 6→7 give
+  records random UUIDs, so two versions before schema 7 migrated one by one would have
+  different ids and every record would look new (found while building 4a). Both versions of
+  schema ≥ 7 are migrated (`parseAndRepair`); a pair with a version before schema 7 is
+  compared as committed. Guard: every fixture of schema ≥ 7 migrates to the same project
+  twice.
 - **Export** for an auditor without TARAflow: **Markdown, CSV and HTML** (user 2026-12-27) —
   header (hash, subject, author, date, signature), reasons per tab, changes per tab with old
   → new incl. the uncovered fields, and the note "rebuilt by TARAflow <version>; the git diff
@@ -211,5 +231,5 @@ Every change of a commit belongs to exactly one tab, so none goes through withou
 | 2 | Tabs of a change, counts, guard test | 03 | 2 | done |
 | 3a | Dialog: reason per tab, same for all, catalogue with default templates, placeholders, read-only preview | 06 | — | done |
 | 3b | Own templates and switch-off in the audit configuration, recent reasons from git log, prefilled tool reasons | 07 | 3 | done |
-| 4a | History and "Changes of this commit" | 08 | — | |
+| 4a | History and "Changes of this commit" | 08 | — | done |
 | 4b | Export Markdown / CSV / HTML, manual test guide | 09 | 4 | |

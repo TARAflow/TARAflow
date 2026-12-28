@@ -509,6 +509,33 @@
       "final": "Finale Entscheidung",
       "verification": "Verifikation"
     },
+    "history": {
+      "title": "Verlauf dieser Datei",
+      "empty": "Noch kein Audit-Commit dieser Datei.",
+      "more": "Ältere Commits laden",
+      "reviewedBy": "geprüft von {{name}}",
+      "oldFormat": "Commit vor den Begründungen pro Tab – seine Nachricht:",
+      "showMessage": "Nachricht anzeigen",
+      "hideMessage": "Nachricht ausblenden",
+      "notRequired": "keine Begründung (nicht verlangt)",
+      "noReason": "keine Begründungszeile",
+      "showChanges": "Änderungen dieses Commits",
+      "hideChanges": "Änderungen dieses Commits ausblenden",
+      "changesUnreadable": "Die Datei konnte bei diesem Commit nicht gelesen werden.",
+      "firstVersion": "Erste Version der Datei – jeder Wert ist neu.",
+      "noChanges": "Keine Änderung der Analyse gefunden.",
+      "rebuiltNote": "Von TARAflow aus den beiden Versionen der Datei rekonstruiert; maßgeblich ist der git diff: {{command}}",
+      "signature": {
+        "G": "signiert",
+        "U": "signiert",
+        "N": "nicht signiert",
+        "B": "ungültige Signatur",
+        "R": "signiert, Schlüssel widerrufen",
+        "X": "signiert, abgelaufen",
+        "Y": "signiert, abgelaufen",
+        "E": "Signatur nicht geprüft"
+      }
+    },
     "discard": {
       "title": "Änderungen verwerfen?",
       "intro": "{{file}} wird auf den letzten Commit zurückgesetzt und das Projekt neu geladen. Diese Änderungen gehen verloren:",
