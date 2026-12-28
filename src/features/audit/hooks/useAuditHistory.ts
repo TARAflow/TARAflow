@@ -36,14 +36,15 @@ export function useAuditHistory(opts: {
   const [entries, setEntries] = useState<HistoryEntry[]>([]);
   const [loading, setLoading] = useState(false);
   const [hasMore, setHasMore] = useState(false);
-  // commits of the file read so far — the offset of the next page (not every one is a [TARA] commit)
-  const [read, setRead] = useState(0);
+  // how many commits of the file are asked for — grows by a page (no --skip:
+  // with --follow it counts commits of the repository; review 2026-12-28)
+  const [max, setMax] = useState(HISTORY_PAGE);
 
   useEffect(() => {
     if (!repoRoot || !filePath) {
       setEntries([]);
       setHasMore(false);
-      setRead(0);
+      setMax(HISTORY_PAGE);
       return;
     }
     let cancelled = false;
@@ -51,7 +52,7 @@ export function useAuditHistory(opts: {
     void loadAuditHistory(raw, repoRoot, filePath).then((page) => {
       if (cancelled) return;
       setEntries(page.entries);
-      setRead(page.read);
+      setMax(HISTORY_PAGE);
       setHasMore(page.read === HISTORY_PAGE);
       setLoading(false);
     });
@@ -63,13 +64,15 @@ export function useAuditHistory(opts: {
   const loadMore = useCallback(() => {
     if (!repoRoot || !filePath) return;
     setLoading(true);
-    void loadAuditHistory(raw, repoRoot, filePath, { skip: read }).then((page) => {
-      setEntries((prev) => [...prev, ...page.entries.filter((e) => !prev.some((p) => p.hash === e.hash))]);
-      setRead((n) => n + page.read);
-      setHasMore(page.read === HISTORY_PAGE);
+    const next = max + HISTORY_PAGE;
+    void loadAuditHistory(raw, repoRoot, filePath, { max: next }).then((page) => {
+      // the whole list again, newest first — never pieced together
+      setEntries(page.entries);
+      setMax(next);
+      setHasMore(page.read === next);
       setLoading(false);
     });
-  }, [raw, repoRoot, filePath, read]);
+  }, [raw, repoRoot, filePath, max]);
 
   const loadChanges = useCallback(
     (hash: string, path?: string) =>

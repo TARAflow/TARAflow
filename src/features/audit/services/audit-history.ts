@@ -83,7 +83,9 @@ export function historyFromLog(log: string): HistoryEntry[] {
     // message, then (after the closing separator) the path git printed
     const closed = parts.length >= 6;
     const message = (closed ? parts.slice(4, -1) : parts.slice(4)).join(FIELD).trim();
-    const path = closed ? parts[parts.length - 1].split("\n").map((l) => l.trim()).find((l) => l !== "") : undefined;
+    // -z: the path as it is (UTF-8, NUL-terminated) — without it git quotes a
+    // non-ASCII name ("T\303\274rsteuerung…", core.quotePath; review 2026-12-28)
+    const path = closed ? parts[parts.length - 1].split(/[\0\n]/).map((l) => l.trim()).find((l) => l !== "") : undefined;
     const { subject, body, trailers } = parseCommitMessage(message);
     const round = taraRound(subject);
     if (round === null) continue;
@@ -123,32 +125,30 @@ export function historyFromLog(log: string): HistoryEntry[] {
   return out;
 }
 
-/** A page of the history: the `[TARA]` commits, and how many commits git returned (for `--skip`). */
+/** A page of the history: the `[TARA]` commits, and how many commits of the file git returned (= max: there may be older ones). */
 export interface HistoryPage {
   entries: HistoryEntry[];
   read: number;
 }
 
-/** The `[TARA]` commits of the project file, newest first; `skip` commits of the file for the next page. Empty without git. */
+/**
+ * The `[TARA]` commits of the project file, newest first: the newest `max`
+ * commits of the file. The next page asks for more (`max` grows), never
+ * `--skip`: with `--follow`, git skips commits of the repository, not of the
+ * file, and loses the rename when it lies in the skipped part — commits went
+ * missing without a sign (review of the other instance, 2026-12-28).
+ * Empty without git.
+ */
 export async function loadAuditHistory(
   raw: RawGit,
   repoRoot: string,
   filePath: string,
-  opts: { skip?: number; max?: number } = {},
+  opts: { max?: number } = {},
 ): Promise<HistoryPage> {
   const rel = repoRelativePath(repoRoot, filePath);
   if (!rel) return { entries: [], read: 0 };
-  // --follow: the commits before a rename too (second review, 2026-12-28)
-  const args = [
-    "log",
-    "--follow",
-    "--name-only",
-    `--max-count=${opts.max ?? HISTORY_PAGE}`,
-    ...(opts.skip ? [`--skip=${opts.skip}`] : []),
-    HISTORY_FORMAT,
-    "--",
-    rel,
-  ];
+  // --follow: the commits before a rename too; -z: paths unquoted
+  const args = ["log", "--follow", "--name-only", "-z", `--max-count=${opts.max ?? HISTORY_PAGE}`, HISTORY_FORMAT, "--", rel];
   try {
     const res = await raw(args);
     if (!res.success || !res.data) return { entries: [], read: 0 };
@@ -214,12 +214,23 @@ async function succeeds(raw: RawGit, args: string[]): Promise<string | null> {
   }
 }
 
-/** The name-status line of `rel` in the commit (`R100\told\tnew`, `A\tnew`, …), or null. */
+/**
+ * How `rel` came into the commit: `["R100", old, new]`, `["A", new]`, … or
+ * null. `-z`: NUL-separated and unquoted (non-ASCII names).
+ */
 async function statusOf(raw: RawGit, hash: string, rel: string): Promise<string[] | null> {
-  const out = await succeeds(raw, ["show", "--format=", "--name-status", "-M", hash]);
-  for (const line of (out ?? "").split("\n")) {
-    const cols = line.split("\t");
-    if (cols.length >= 2 && cols[cols.length - 1] === rel) return cols;
+  const out = await succeeds(raw, ["show", "-z", "--format=", "--name-status", "-M", hash]);
+  const tokens = (out ?? "").split("\0").map((t) => t.replace(/^\n+/, ""));
+  for (let i = 0; i < tokens.length; ) {
+    const status = tokens[i];
+    if (!status) {
+      i++;
+      continue;
+    }
+    const paths = /^[RC]/.test(status) ? 2 : 1;
+    const entry = [status, ...tokens.slice(i + 1, i + 1 + paths)];
+    if (entry[entry.length - 1] === rel) return entry;
+    i += 1 + paths;
   }
   return null;
 }

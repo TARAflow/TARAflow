@@ -82,10 +82,11 @@ describe("historyFromLog", () => {
 });
 
 describe("loadAuditHistory", () => {
-  it("git log of the project file, a page at a time; `read` counts every commit for --skip", async () => {
+  it("git log of the project file, the newest `max` commits; `read` counts every commit of the file", async () => {
     const raw = vi.fn().mockResolvedValue({ success: true, data: record("a".repeat(40), "G", newFormat) + record("f".repeat(40), "N", "manual edit") });
-    const page = await loadAuditHistory(raw, "/repo", "/repo/sub/m.tara.json", { skip: 50 });
-    expect(raw).toHaveBeenCalledWith(["log", "--follow", "--name-only", `--max-count=${HISTORY_PAGE}`, "--skip=50", HISTORY_FORMAT, "--", "sub/m.tara.json"]);
+    const page = await loadAuditHistory(raw, "/repo", "/repo/sub/m.tara.json", { max: 2 * HISTORY_PAGE });
+    // no --skip: with --follow it counts commits of the repository (review 2026-12-28)
+    expect(raw).toHaveBeenCalledWith(["log", "--follow", "--name-only", "-z", `--max-count=${2 * HISTORY_PAGE}`, HISTORY_FORMAT, "--", "sub/m.tara.json"]);
     expect(page.entries).toHaveLength(1);
     expect(page.read).toBe(2);
   });
@@ -245,6 +246,103 @@ describe.skipIf(!hasGit)("history and changes against a real git: new, renamed, 
   it("an unreadable predecessor is not a first version", async () => {
     const res = await loadCommitChanges(raw, repo, join(repo, "machine.tara.json"), hashes[3], migrateCommitPair, "machine.tara.json");
     expect(res).toEqual({ tabs: [], previous: { kind: "unreadable" } });
+  });
+});
+
+// Fourth review of the other instance (2026-12-28): git quotes a non-ASCII
+// path in --name-only / --name-status output (core.quotePath) — the history
+// read "T\303\274rsteuerung…" and every commit was unreadable; and --skip with
+// --follow counts commits of the repository, so paging lost the rename and
+// commits went missing without a sign. Against a real git.
+describe.skipIf(!hasGit)("history against a real git: non-ASCII names, paging across a rename", () => {
+  let root = "";
+  let repo = "";
+  const env = {
+    ...process.env,
+    GIT_CONFIG_NOSYSTEM: "1",
+    GIT_AUTHOR_NAME: "Ann Example",
+    GIT_AUTHOR_EMAIL: "ann@example.com",
+    GIT_COMMITTER_NAME: "Ann Example",
+    GIT_COMMITTER_EMAIL: "ann@example.com",
+  };
+  const git = (args: string[], input?: string) => spawnSync("git", args, { cwd: repo, env: { ...env, HOME: root }, encoding: "utf8", input });
+  const raw = async (args: string[]) => {
+    const r = git(args);
+    return r.status === 0 ? { success: true, data: r.stdout } : { success: false, error: r.stderr };
+  };
+  const project = JSON.parse(readFileSync(join(__dirname, "../../../../fixtures/component-0.21/SmokeDetectorCase.tara.json"), "utf8"));
+  const tara = (round: string) =>
+    git(["commit", "-q", "-F", "-"], generateCommitMessage({ ...base, round, reasons: [{ tab: "risks", count: 1, text: round, categories: ["other"] }] }));
+  const write = (name: string, note: string) => {
+    project.risks.risks[0].note = note;
+    writeFileSync(join(repo, name), JSON.stringify(project, null, 2));
+    git(["add", "--", name]);
+  };
+  const other = (n: number) => {
+    writeFileSync(join(repo, "README.md"), `other ${n}\n`);
+    git(["add", "README.md"]);
+    git(["commit", "-q", "-m", `docs: other ${n}`]);
+  };
+
+  beforeAll(() => {
+    root = mkdtempSync(join(tmpdir(), "taraflow-history-z-"));
+    repo = join(root, "repo");
+    spawnSync("git", ["init", "-q", repo], { env });
+    // five commits as Türsteuerung.tara.json, foreign commits in between
+    for (let i = 1; i <= 5; i++) {
+      write("Türsteuerung.tara.json", `v${i}`);
+      tara(`Round ${i}`);
+      other(i);
+    }
+    // renamed to another non-ASCII name, four more
+    git(["mv", "Türsteuerung.tara.json", "Tür-Steuerung ä.tara.json"]);
+    write("Tür-Steuerung ä.tara.json", "v6");
+    tara("Round 6");
+    for (let i = 7; i <= 9; i++) {
+      other(i);
+      write("Tür-Steuerung ä.tara.json", `v${i}`);
+      tara(`Round ${i}`);
+    }
+  });
+  afterAll(() => {
+    if (root) rmSync(root, { recursive: true, force: true });
+  });
+
+  const file = () => join(repo, "Tür-Steuerung ä.tara.json");
+  const rounds = (n: number) => Array.from({ length: n }, (_, i) => `Round ${n - i}`);
+
+  it("the paths come unquoted: the current name and the old one", async () => {
+    const { entries } = await loadAuditHistory(raw, repo, file());
+    expect(entries.map((e) => e.round)).toEqual(rounds(9));
+    expect(entries[0].path).toBe("Tür-Steuerung ä.tara.json");
+    expect(entries[entries.length - 1].path).toBe("Türsteuerung.tara.json");
+  });
+
+  it("changes of a commit under a non-ASCII name, and of the renaming commit", async () => {
+    const { entries } = await loadAuditHistory(raw, repo, file());
+    const byRound = new Map(entries.map((e) => [e.round, e]));
+    const before = await loadCommitChanges(raw, repo, file(), byRound.get("Round 3")!.hash, migrateCommitPair, byRound.get("Round 3")!.path);
+    expect(before?.previous).toEqual({ kind: "same" });
+    expect(before?.tabs.map((t) => [t.tab, t.count])).toEqual([["risks", 1]]);
+    const renaming = await loadCommitChanges(raw, repo, file(), byRound.get("Round 6")!.hash, migrateCommitPair, byRound.get("Round 6")!.path);
+    expect(renaming?.previous).toEqual({ kind: "renamed", from: "Türsteuerung.tara.json" });
+    expect(renaming?.tabs.map((t) => [t.tab, t.count])).toEqual([["risks", 1]]);
+  });
+
+  it("paging across the rename with foreign commits in between: complete, in order, no duplicates", async () => {
+    // what the hook does: ask for the newest 3, 6, 9 … until fewer come back
+    const pageSize = 3;
+    let max = pageSize;
+    let page = await loadAuditHistory(raw, repo, file(), { max });
+    const seen: string[][] = [page.entries.map((e) => e.round)];
+    while (page.read === max) {
+      max += pageSize;
+      page = await loadAuditHistory(raw, repo, file(), { max });
+      seen.push(page.entries.map((e) => e.round));
+    }
+    expect(seen[seen.length - 1]).toEqual(rounds(9));
+    // every page is the newest part of the full list
+    for (const s of seen) expect(s).toEqual(rounds(9).slice(0, s.length));
   });
 });
 

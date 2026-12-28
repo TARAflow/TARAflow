@@ -1,6 +1,7 @@
 # Audit commit — a reason per tab instead of the change list (R-17)
 
-**Status:** v0.8 · 2026-12-28 · third review of the other instance (prefill, first commit, renames)
+**Status:** v0.9 · 2026-12-28 · fourth review of the other instance (non-ASCII paths, paging)
+fixed — 0.22 patch 11 · v0.8 · 2026-12-28 · third review of the other instance (prefill, first commit, renames)
 fixed — 0.22 patch 10 · v0.7 · 2026-12-28 · second review of the other instance (editor commits, dialog)
 fixed — 0.22 patch 09 · v0.6 · 2026-12-28 · step 4a (history of the file, changes of a commit) implemented —
 0.22 patch 08 · v0.5 · 2026-12-28 · step 3b (own templates, switch-off, recent reasons, prefilled
@@ -236,7 +237,7 @@ Every change of a commit belongs to exactly one tab, so none goes through withou
   (feature independence).
 - **Built in step 4a** (patch 08): `services/audit-history.ts` (`git log --max-count=50
   --format=%x1e%H%x1f%an%x1f%aI%x1f%G?%x1f%B -- <file>`, only `[TARA]` subjects; a page holds
-  50 commits of the file, `--skip` counts all of them, not only the `[TARA]` ones),
+  50 commits of the file — since patch 11 the next page asks for more instead of `--skip`),
   `hooks/useAuditHistory.ts` (read when the repository is bound and after each commit),
   `components/audit-history.tsx` below the summary of the Audit tab: round, date, author,
   short hash, signature (`%G?`: G/U signed, N not signed, B bad, R revoked, X/Y expired,
@@ -248,7 +249,13 @@ Every change of a commit belongs to exactly one tab, so none goes through withou
   the truth: `git diff <c>^ <c> -- <file>`". A file new at the commit: every value new.
 - **Step 3d** (patch 10, third review): the history follows renames (`git log --follow
   --name-only`, each entry carries the file's path at that commit, shown "as <path>" when it
-  differs, and its changes are loaded under that path). What the parent held is told apart
+  differs, and its changes are loaded under that path). Step 3e (patch 11, fourth review): with
+  `-z` (`git log -z --name-only`, `git show -z --name-status`) — without it git quotes a
+  non-ASCII path (`"T\303\274rsteuerung.tara.json"`, core.quotePath; `-c` is refused by the
+  git argument policy) and every commit of such a file was "unreadable"; and no `--skip`: with
+  `--follow` git skips commits of the repository and loses the rename in the skipped part —
+  commits went missing without a sign. "Load older commits" asks for the newest 100, 150 …
+  commits of the file and replaces the list. What the parent held is told apart
   (`PreviousVersion`): the same path; renamed in this commit (`git show --name-status -M`,
   compared with the old name, the git command names both paths); added in this commit;
   the first commit of the repository (`rev-parse <c>^` fails); unreadable (not JSON, or git
@@ -278,4 +285,5 @@ Every change of a commit belongs to exactly one tab, so none goes through withou
 | 4a | History and "Changes of this commit" | 08 | — | done |
 | 3c | Second review: hook cleans the message like git (editor commits), dialog resets only on opening, a template replaces the previous pick's category, count line new / deleted for uncovered fields | 09 | (1, 3) | done |
 | 3d | Third review: tool reasons prefilled only for tool-only tabs (else offered), first commit lists the uncovered fields, history follows renames and tells new / renamed / root / unreadable apart | 10 | (3) | done |
-| 4b | Export Markdown / CSV / HTML, manual test guide | 11 | 4 | |
+| 3e | Fourth review: non-ASCII paths (`-z`), paging without `--skip` across a rename | 11 | (4) | done |
+| 4b | Export Markdown / CSV / HTML, manual test guide | 12 | 4 | |
