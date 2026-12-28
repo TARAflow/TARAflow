@@ -946,8 +946,8 @@ criteria join the validators once 3b exists.
 2. > **Under review (roadmap to 1.0, R-10, user 2026-11-14):** the default becomes one risk
    > per threat scenario with impact = MAX over its damage scenarios (RQ-15-15; the
    > per-damage-scenario risk of NOTE 1 only on customer demand) — no change of risk keys,
-   > conditions in `doc/design/InProgress/Release/roadmap-to-1.0.md` §3.4. This decision is
-   > rewritten when 0.23 starts.
+   > conditions in `doc/design/InProgress/Release/roadmap-to-1.0.md` §3.5. This decision is
+   > rewritten when 0.24 starts (the ISO risk model moved from 0.23 to 0.24, 2026-12-28).
 
    **Damage scenarios 1:n per asset × property** (Phase 2) **[D]**. **Risk granularity [N/D]:**
    one risk per *threat scenario × damage scenario*; the risk value uses the

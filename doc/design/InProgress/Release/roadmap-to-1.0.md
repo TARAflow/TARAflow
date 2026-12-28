@@ -1,6 +1,6 @@
 # TARAflow — roadmap to 1.0.0
 
-**Status:** v0.30 · 2026-12-27 · v0.30: 0.22 progress checklist (`release-0-22-progress.md`); EN 40000-1-2 text available, EN 40000-1-4 as a preview profile from its Annex A; R-17 reason catalogue · v0.29 · 2026-12-27 · v0.29: R-17 decided (reason per tab with fill-in, category trailer, export for the auditor) · v0.28 · 2026-12-27 · v0.28: 0.22 items carried over from the 0.21 release (§3.3) · v0.27 · 2026-12-24 · v0.27: R-17 (audit commit message: a reason per changed tab instead of the change list; the list rebuilt from the commits — 0.22, user 2026-12-23 and review of the other instance) · v0.26 · 2026-12-21 · v0.26: create the missing function asset from the barrier proposal dialog (0.22, manual test 0.21 C5) · v0.25 · 2026-12-20 · v0.25: R-16 (measures the DFD implements: shown ticked and locked in the risk dialog since 0.21 — count them in the risk's treatment?, without lowering the residual risk twice; manual test 0.21 B4); 0.22: format check when a project file is loaded · v0.24 · 2026-12-08 · v0.24: R-15 (removing the S6 fallback of the EN 50742 scope, 0.22 — review of patch 39); R-4 refined by the protocol (patch 40) · v0.23 · 2026-12-05 · v0.23: R-14 (per-interaction scope of processes / data stores outside every boundary, review of patch 11) · v0.22 · 2026-12-04 · v0.22: plan of the retirement commit, the fence and the one re-base of the snapshot hash test (`field-retirement-0-21-plan.md`); element fields keep text values as notes (user 2026-12-04) · v0.21: 0.21 cut line — all of 0.21 in one release with one schema fence; what depends on the fence comes first (user 2026-12-04) · v0.20 · 2026-12-04 · v0.20: 0.21 decisions R-3, R-4, R-5, R-11, R-13 and the list of retired fields (user 2026-12-04) · v0.19 · 2026-12-04 · v0.19: the safety context changes priority, not the STRIDE set (verification 2026-12-04) · v0.18 · 2026-12-04 · v0.18: safety functions — marker in the asset graph, effect on threat generation, configuration data in the scope, schema fence (review 2026-12-04) · v0.17 · 2026-12-03 · v0.17: safety functions as barriers (`mitigates`) in 0.21, `isSafetyFunction` retired in the 0.21 batch (user 2026-12-03) · v0.16 · 2026-12-02 · v0.16: EN 40000-1-2 profile in 0.22 next to EN 40000-1-4 — same series (user 2026-12-02) · v0.15: EMB-2b wording — TID-210 / TID-217 vs. the unsigned-update gap T-004 (review 2026-12-02); EN 40000-1-2 profile after 1.0 (user 2026-12-02) · v0.14: EmbedRisk input — catalogue fixes F-1 – F-3 and the EMB3D hardware templates in 0.21, the EMB3D update / credential templates in 0.22, EMB3D references and the SL-T check after 1.0 (user 2026-12-02) · v0.13 · 2026-11-27 · v0.13: SSH key handling — the key path checked, no hanging ssh prompts, where Resolve takes its credentials from, in 0.21 (user 2026-11-27) · v0.12: open-work findings that click through to the implementation dialog, and an implementation status filter in the risks tab, in 0.21 (user 2026-11-27) · v0.11: dismiss unsuitable proposed mitigations / verifications per threat, and the catalogue leak of gap template I-001, in 0.21 (user 2026-11-27) · v0.10 · 2026-11-21 · v0.10: EN 50742 B done (0.20 patches 09 – 19), tag rules (one base method, A as an overlay — user 2026-11-21) · v0.9: results dump of 0.19 done (0.20 patch 01); four small
+**Status:** v0.31 · 2026-12-28 · v0.31: 0.22 split (user 2026-12-28, review of the other instance) — 0.22 = R-17, the result-changing items and maintenance; the standards (EN 18031, EN 40000-1-4, EN 40000-1-2) become 0.23; ISO risk model 0.24, EN 303 645 0.25, ISO compliance module 0.26; rule 6 boundaries follow; progress weighted S / M / L · v0.30 · 2026-12-27 · v0.30: 0.22 progress checklist (`release-0-22-progress.md`); EN 40000-1-2 text available, EN 40000-1-4 as a preview profile from its Annex A; R-17 reason catalogue · v0.29 · 2026-12-27 · v0.29: R-17 decided (reason per tab with fill-in, category trailer, export for the auditor) · v0.28 · 2026-12-27 · v0.28: 0.22 items carried over from the 0.21 release (§3.3) · v0.27 · 2026-12-24 · v0.27: R-17 (audit commit message: a reason per changed tab instead of the change list; the list rebuilt from the commits — 0.22, user 2026-12-23 and review of the other instance) · v0.26 · 2026-12-21 · v0.26: create the missing function asset from the barrier proposal dialog (0.22, manual test 0.21 C5) · v0.25 · 2026-12-20 · v0.25: R-16 (measures the DFD implements: shown ticked and locked in the risk dialog since 0.21 — count them in the risk's treatment?, without lowering the residual risk twice; manual test 0.21 B4); 0.22: format check when a project file is loaded · v0.24 · 2026-12-08 · v0.24: R-15 (removing the S6 fallback of the EN 50742 scope, 0.22 — review of patch 39); R-4 refined by the protocol (patch 40) · v0.23 · 2026-12-05 · v0.23: R-14 (per-interaction scope of processes / data stores outside every boundary, review of patch 11) · v0.22 · 2026-12-04 · v0.22: plan of the retirement commit, the fence and the one re-base of the snapshot hash test (`field-retirement-0-21-plan.md`); element fields keep text values as notes (user 2026-12-04) · v0.21: 0.21 cut line — all of 0.21 in one release with one schema fence; what depends on the fence comes first (user 2026-12-04) · v0.20 · 2026-12-04 · v0.20: 0.21 decisions R-3, R-4, R-5, R-11, R-13 and the list of retired fields (user 2026-12-04) · v0.19 · 2026-12-04 · v0.19: the safety context changes priority, not the STRIDE set (verification 2026-12-04) · v0.18 · 2026-12-04 · v0.18: safety functions — marker in the asset graph, effect on threat generation, configuration data in the scope, schema fence (review 2026-12-04) · v0.17 · 2026-12-03 · v0.17: safety functions as barriers (`mitigates`) in 0.21, `isSafetyFunction` retired in the 0.21 batch (user 2026-12-03) · v0.16 · 2026-12-02 · v0.16: EN 40000-1-2 profile in 0.22 next to EN 40000-1-4 — same series (user 2026-12-02) · v0.15: EMB-2b wording — TID-210 / TID-217 vs. the unsigned-update gap T-004 (review 2026-12-02); EN 40000-1-2 profile after 1.0 (user 2026-12-02) · v0.14: EmbedRisk input — catalogue fixes F-1 – F-3 and the EMB3D hardware templates in 0.21, the EMB3D update / credential templates in 0.22, EMB3D references and the SL-T check after 1.0 (user 2026-12-02) · v0.13 · 2026-11-27 · v0.13: SSH key handling — the key path checked, no hanging ssh prompts, where Resolve takes its credentials from, in 0.21 (user 2026-11-27) · v0.12: open-work findings that click through to the implementation dialog, and an implementation status filter in the risks tab, in 0.21 (user 2026-11-27) · v0.11: dismiss unsuitable proposed mitigations / verifications per threat, and the catalogue leak of gap template I-001, in 0.21 (user 2026-11-27) · v0.10 · 2026-11-21 · v0.10: EN 50742 B done (0.20 patches 09 – 19), tag rules (one base method, A as an overlay — user 2026-11-21) · v0.9: results dump of 0.19 done (0.20 patch 01); four small
 items from the 0.19 manual test and review in 0.20; EN 40000-1-4 with EN 18031 in 0.22 (user
 2026-11-20) · v0.8: the Audit SSH key field without effect (review 2026-11-20) · v0.7: 0.20 also hardens git:rawInDir and shows a component's boundary interfaces (review / user 2026-11-19/20) · v0.6: acknowledged audit findings in 0.20 (user 2026-11-17) · v0.5: snapshot hash test from 0.20 (reference 0.19, re-based in 0.21); where R-6 / R-7 go if decided for 1.0; the deliberate exception of 0.23 to rule 2 (review of cb0eabe5, second instance) · v0.4: review of the order against the design documents and
 the code (second instance, user 2026-11-14) — guard rails first in 0.20 (results dump,
@@ -69,17 +69,18 @@ once released); the design of each item stays in its own design document.
      **never written** on save;
    - **no migration or repair step writes defaults** into the parts of a component that
      go into the snapshot; a migration that adds a new object (e.g. damage scenarios in
-     0.23) adds it next to the existing data and leaves that data unchanged;
+     0.24) adds it next to the existing data and leaves that data unchanged;
    - a test proves it: a component TARA saved with the reference release gives the same
      content hash with the current version **when loaded** and **after saving it again**.
      The test starts in **0.20** with a component saved with 0.19 as the reference — 0.20
      already adds a field (retention, EN 50742 B) and a repair on load (raw i18n keys). In
      0.21 the reference is re-based on a component saved with 0.21, because the
-     retirements change the content there on purpose. It complements the hash test of 0.23
+     retirements change the content there on purpose. It complements the hash test of 0.24
      (damage scenarios not in the snapshot).
 6. **Format boundary.** Structural changes of the file (new objects, changed keys or
-   granularity) end with **0.23** (the ISO risk model). Additive optional fields under
-   rule 5 are possible until **0.25**. Until the RC the version rule stays as it is:
+   granularity) end with **0.24** (the ISO risk model). Additive optional fields under
+   rule 5 are possible until **0.26** (both one release later since the split of 0.22,
+   2026-12-28). Until the RC the version rule stays as it is:
    **a schema bump raises the minor version** (README); the 1.x rule (R-8) applies from
    1.0.
 7. **Feature independence and the regression net** (characterization test first,
@@ -95,11 +96,12 @@ once released); the design of each item stays in its own design document.
 | **0.19.0-beta** | Component import — **released 2026-11-14** | Polarion listed "planned" | file: yes (schema 14, retired asset fields) |
 | **0.20** | **Guard rails** (rule 3) and **EN 50742 Approach B** | EN 50742 A SRSL0 guard (after the stamp); repair of raw i18n keys saved as threat / risk text | results: yes (SRSL0 guard); file: additive (retention field), repair |
 | **0.21** | **Threat results correct** — physical attacks and sensors / actuators | **the one batch of field retirements** (D2, old values kept as text — R-5); DFD graph builder without side effects; typed `linkedElement` / `dataFlow`; ChipBoundary catalogue fixes F-1 – F-3 and three EMB3D hardware templates; safety functions as barriers (`mitigates`, EN 50742 scope) | results: yes (on regeneration); file: yes (snapshot hash — "Refresh stored state" once) |
-| **0.22** | **EN 18031-1 / -2 / -3** and **EN 40000-1-4** (shared mechanism catalogue); **EN 40000-1-2** profile | model coverage stage 2 (threats and matrix react to `updateEncryption`, `keyRenewal`; F-7 certificate management); EMB3D update / credential templates; time source | results: yes (stage 2 threats); file: additive |
-| **0.23** | **ISO/SAE 21434 risk model** — alone | phase 2 (damage scenarios as objects) and 3b under R-10; ISO safety impact (Se4); methodology sentences; manual ISO test with a component import | file: yes (schema — last structural change); ISO results: where several damage scenarios exist |
-| **0.24** | **EN 303 645** | rating context display (model field purpose phase 2); `DataFlow.frequency: once`; rest of phase 4; audit round model | file: additive (`frequency: once`); config / commits: yes (round field) |
-| **0.25** | **ISO/SAE 21434 compliance module** | ISO phase 5 (cybersecurity requirements, additive) | file: additive |
-| **1.0.0-rc** | **Feature freeze**, hardening only | see §3.8 | no |
+| **0.22** | **Audit reasons per tab (R-17)** and the **result-changing follow-ups** of 0.21 | model coverage stage 2 (threats and matrix react to `updateEncryption`, `keyRenewal`; F-7 certificate management); EMB3D update / credential templates; catalogue pass (T-006, D-009, R-4 follow-ups); R-14 – R-16; threat texts independent of the UI language; maintenance (git binding in the main process, guards, dependencies); time source | results: yes (stage 2 threats, catalogue pass, R-14 – R-16); file: additive; commits: reasons per tab (hook version 4) |
+| **0.23** | **EN 18031-1 / -2 / -3** and **EN 40000-1-4** (shared mechanism catalogue); **EN 40000-1-2** profile | | no (profiles are additive) |
+| **0.24** | **ISO/SAE 21434 risk model** — alone | phase 2 (damage scenarios as objects) and 3b under R-10; ISO safety impact (Se4); methodology sentences; manual ISO test with a component import | file: yes (schema — last structural change); ISO results: where several damage scenarios exist |
+| **0.25** | **EN 303 645** | rating context display (model field purpose phase 2); `DataFlow.frequency: once`; rest of phase 4; audit round model | file: additive (`frequency: once`); config / commits: yes (round field) |
+| **0.26** | **ISO/SAE 21434 compliance module** | ISO phase 5 (cybersecurity requirements, additive) | file: additive |
+| **1.0.0-rc** | **Feature freeze**, hardening only | see §3.9 | no |
 | **1.0.0** | the RC code base when the RC phase finds nothing serious | | no |
 
 **Why this order.** EN 50742 B and EN 18031 follow the user's priority. The physical /
@@ -112,6 +114,14 @@ plan demands: "release it alone") with two releases between it and the RC. It co
 ISO projects only (ISO plan decision 10: the 1–5 risk values are `iso-21434` only), so
 EN 18031 and EN 303 645 need not wait for it. EN 303 645 after EN 18031, because both ask
 for the same security properties and EN 303 645 reuses the fields EN 18031 brings.
+
+**Split of 0.22** (user 2026-12-28, review of the other instance): 0.22 as planned had 40
+items — R-17, a dozen result-changing items and three standards; that is more than one
+block (rule 2). The result-changing items stay in 0.22: they must come before the RC
+(rule 1), and the standards build on the corrected threats. The standards become 0.23, and
+every later release moves up by one number (ISO risk model 0.24, two releases before the RC
+as before). Model coverage stage 2 and the EMB3D update / credential templates stay in 0.22
+although EN 18031 asks for the same properties — they change threat results.
 
 **Fallback if 0.20 grows too large:** the guard rails ship as 0.20 on their own, Approach B
 follows as 0.21, and every later release moves up by one number. The depcruise baseline
@@ -267,7 +277,7 @@ loads, and saved again loads, with the content hash 0.19 recorded at its import
 
 **Cut line** (user 2026-12-04): the goal is **all of 0.21 in this release**, so 0.21 needs
 only **one schema fence (14 → 15)** — no second one in a 0.21.x or 0.22; the next and last
-structural fence is the ISO risk model of 0.23 (rule 6). 0.21 is the largest release up to
+structural fence is the ISO risk model (rule 6; 0.24 since the split of 0.22). 0.21 is the largest release up to
 1.0, so the work is ordered by what depends on the fence:
 
 | Order | Part | Why |
@@ -821,40 +831,11 @@ Designs: `doc/design/Open/Threat/transducer-threat-catalogue-design.md` (phase 0
 - Release note: the fixes and the new templates change ChipBoundary / Interface threats on
   regeneration.
 
-### 3.3 0.22 — EN 18031, EN 40000-1-4 and EN 40000-1-2
+### 3.3 0.22 — audit reasons per tab and the result-changing follow-ups
 
-Progress: `release-0-22-progress.md` (40 items of equal weight, 2026-12-27).
+Progress: `release-0-22-progress.md` (weighted S = 1, M = 2, L = 4 since 2026-12-28; 40 items
+of equal weight before the split). Split off on 2026-12-28: the standards → 0.23 (§3.4).
 
-- **EN 40000-1-4** (user 2026-11-20, after a talk with TÜV Süd): its technical controls are
-  the mechanisms of the EN 18031 series (ACM, AUM, SUM, SSM, SCM, LGM, DLM, UNM, RLM, NMM,
-  TCM, CCK, GEC, CRY) plus own ones — the table of contents shows DTM (data minimisation),
-  MON (monitoring of security activities), SPD (secure processed data) and LIM (limitation
-  of negative impact on external systems); TÜV speaks of six more, to be checked against
-  the text. One mechanism catalogue for both standards, the additional controls as a module
-  of their own. Only a table of contents so far — no matrix from headings: the draft text
-  is needed first. **Update 2026-12-27:** `Standards/` holds the table of contents of the
-  latest draft (JT013091) with the security objectives per clause 5.x, Annex A and Annex C.
-  Annex A is the selection chain essential requirement → Threat.X → security objective
-  (SO.X) → controls (informative, n:m); Annex C maps the controls to EN 18031 (ACM-1, AUM-1,
-  SSM-1, SCM-1 void — applicability moves to the risk assessment of EN 40000-1-2, which is
-  why the standard is not intended for citation). That is more than headings: a **preview
-  profile** is built from Annex A — lookup tables Threat.X → controls (SO as the reason) and
-  control → ECR, TARAflow threats mapped to Threat.X, and a Statement of Applicability from
-  the treated risks; controls by title until the requirement text is available. No new model
-  entity: the 1-4 *security objective* is solution-side (after the threat), not the TARAflow
-  *security goal* (a protection property of the asset, before the threat) — the doc says so.
-- **EN 40000-1-2** (user 2026-12-02, `embedrisk-input-emb3d-slc-design.md` §1): its clauses
-  as a compliance profile in the Compliance tab — in 0.22 because it is part of the same
-  series as EN 40000-1-4. Same condition: the draft text in `Standards/` first, no matrix
-  from headings; if it is not there when 0.22 starts, the profile moves to after 1.0 (§5)
-  instead of being built from the table of contents. A profile is additive — no change of
-  threat or risk results. Check the overlap with a possible 62443-4-1 profile (same doc
-  D4). **Update 2026-12-27:** the text is in `Standards/` (EN 40000-1-2:2026) — the profile
-  stays in 0.22.
-
-- Licensed texts: FprEN 18031-1 / -2 / -3 (May 2024) in `Standards/`. Coverage document
-  per part (requirement IDs exist: `[XXX-n]`), K-points first, then the modules — gate in
-  `model-coverage-implementation-plan.md` §8.
 - **Model coverage stage 2** — the matrix and the threats react to `updateEncryption` and
   `keyRenewal` (fields since 0.18, so far DFD warnings only); then F-7 certificate
   management (CR 1.8). EN 18031 asks for the same properties (secure update, cryptographic
@@ -963,7 +944,9 @@ Progress: `release-0-22-progress.md` (40 items of equal weight, 2026-12-27).
     first (sync on open, findings, rendering), then fix.
   - **`git:restoreFile` takes the repository directory from the renderer unchecked**, like
     the other git calls in arbitrary directories (review of the other instance after the
-    merge): limit them to the bound repository.
+    merge): limit them to the bound repository. `git:setRepoPath` binds any path the
+    renderer sends (review 2026-12-28), so the main process must derive the binding itself
+    (e.g. from the project file it opened) — otherwise "the bound repository" is no limit.
   - **Dependencies:** i18next major update (the one moderate advisory left in the shipped
     dependencies); `minimatch` via electron-builder (development only).
   - **i18n leftovers:** `dfd-formatters.ts` reads `tabs.dfd.levels.*`, which has no keys
@@ -980,11 +963,51 @@ Progress: `release-0-22-progress.md` (40 items of equal weight, 2026-12-27).
   where earlier settings make them meaningful; each one in the register (guard test) and
   optional (rule 5).
 
-### 3.4 0.23 — ISO/SAE 21434 risk model
+### 3.4 0.23 — EN 18031, EN 40000-1-4 and EN 40000-1-2
+
+Split off from 0.22 on 2026-12-28 (§3, "Split of 0.22"). Profiles and modules are additive —
+no change of threat or risk results. Items 18 – 22 of the 0.22 checklist before the split;
+the 0.23 checklist is written when 0.23 starts.
+
+- **EN 40000-1-4** (user 2026-11-20, after a talk with TÜV Süd): its technical controls are
+  the mechanisms of the EN 18031 series (ACM, AUM, SUM, SSM, SCM, LGM, DLM, UNM, RLM, NMM,
+  TCM, CCK, GEC, CRY) plus own ones — the table of contents shows DTM (data minimisation),
+  MON (monitoring of security activities), SPD (secure processed data) and LIM (limitation
+  of negative impact on external systems); TÜV speaks of six more, to be checked against
+  the text. One mechanism catalogue for both standards, the additional controls as a module
+  of their own. Only a table of contents so far — no matrix from headings: the draft text
+  is needed first. **Update 2026-12-27:** `Standards/` holds the table of contents of the
+  latest draft (JT013091) with the security objectives per clause 5.x, Annex A and Annex C.
+  Annex A is the selection chain essential requirement → Threat.X → security objective
+  (SO.X) → controls (informative, n:m); Annex C maps the controls to EN 18031 (ACM-1, AUM-1,
+  SSM-1, SCM-1 void — applicability moves to the risk assessment of EN 40000-1-2, which is
+  why the standard is not intended for citation). That is more than headings: a **preview
+  profile** is built from Annex A — lookup tables Threat.X → controls (SO as the reason) and
+  control → ECR, TARAflow threats mapped to Threat.X, and a Statement of Applicability from
+  the treated risks; controls by title until the requirement text is available. No new model
+  entity: the 1-4 *security objective* is solution-side (after the threat), not the TARAflow
+  *security goal* (a protection property of the asset, before the threat) — the doc says so.
+- **EN 40000-1-2** (user 2026-12-02, `embedrisk-input-emb3d-slc-design.md` §1): its clauses
+  as a compliance profile in the Compliance tab — together with EN 40000-1-4 because it is
+  part of the same series. Same condition: the draft text in `Standards/` first, no matrix
+  from headings; if it is not there when 0.22 starts, the profile moves to after 1.0 (§5)
+  instead of being built from the table of contents. A profile is additive — no change of
+  threat or risk results. Check the overlap with a possible 62443-4-1 profile (same doc
+  D4). **Update 2026-12-27:** the text is in `Standards/` (EN 40000-1-2:2026) — the profile
+  stays before 1.0 (with EN 40000-1-4 in 0.23 since the split).
+- Licensed texts: FprEN 18031-1 / -2 / -3 (May 2024) in `Standards/`. **Before the coverage
+  documents** (review of the other instance, 2026-12-28): the final EN 18031-1 / -2 / -3:2024
+  are cited in the Official Journal since January 2025 with restrictions (e.g. on the
+  default-password clauses) — get the final texts and the implementing decision, and write
+  the restrictions into the coverage documents. Coverage document per part (requirement IDs
+  exist: `[XXX-n]`), K-points first, then the modules — gate in
+  `model-coverage-implementation-plan.md` §8; the modules split per part.
+
+### 3.5 0.24 — ISO/SAE 21434 risk model
 
 Plan: `iso-21434-conformance-implementation-plan.md` phases 2 and 3.
 
-**Deliberate exception to rule 2:** besides the risk model, 0.23 carries the ISO safety
+**Deliberate exception to rule 2:** besides the risk model, 0.24 carries the ISO safety
 impact Se4, the hazard chapter skeleton, two methodology sentences and the manual ISO test.
 Se4 changes the values of the same ISO risks and lands on the same *decision to review*
 list — users review once instead of twice; the rest changes no values.
@@ -1021,7 +1044,7 @@ list — users review once instead of twice; the rest changes no values.
 - Release note: ISO risk values change only where several damage scenarios exist; the
   risks concerned are listed as *decision to review*.
 
-### 3.5 0.24 — EN 303 645
+### 3.6 0.25 — EN 303 645
 
 - Licensed text: ETSI EN 303 645 V2.1.1 (2020-06) in `Standards/`; Table B.1 gives the
   status per provision (32 mandatory). Coverage document, then the module.
@@ -1035,13 +1058,13 @@ list — users review once instead of twice; the rest changes no values.
   `risk-round-N` (audit tab rework phase 5) — changes what is written into config and
   commits.
 
-### 3.6 0.25 — ISO/SAE 21434 compliance module
+### 3.7 0.26 — ISO/SAE 21434 compliance module
 
 - Compliance-tab module for ISO/SAE 21434 on top of `iso-21434-rq-coverage.md` (27 met, 11
   partial, 8 gaps).
 - ISO phase 5 (cybersecurity requirements, RQ-09-09 / 10 / 11) — additive.
 
-### 3.7 Decided before 1.0.0-rc
+### 3.8 Decided before 1.0.0-rc
 
 - **Version rule for 1.x:** what makes a major (a file older versions cannot open? changed
   threat IDs / natural keys? removed fields?) and what a minor — written into the README.
@@ -1050,7 +1073,7 @@ list — users review once instead of twice; the rest changes no values.
   get fixes.
 - **Beta wording** leaves the README and the app.
 
-### 3.8 1.0.0-rc — hardening only
+### 3.9 1.0.0-rc — hardening only
 
 - Regression run on real customer projects — locally, outside the repository (rule 8),
   results compared with the dump of 0.19 and the catalogue stamp of 0.20.
@@ -1082,12 +1105,12 @@ list — users review once instead of twice; the rest changes no values.
 | R-15 | Remove the S6 fallback of the EN 50742 scope (`selectSafetyFunctions`: a project in which no function asset mitigates a hazard takes every asset with a physical impact, with a warning — 0.21 patches 39, 41). Removing it changes results of projects that never linked their safety functions (their EN 50742 scope goes empty), so before the RC (rule 1), after one release with the warning; with it the "Convert to `mitigates`" quick action should exist | 0.22 | open |
 | R-16 | Measures the DFD implements (a strong element setting at threat generation, or all affected properties set): since 0.21 the risk dialog shows them ticked and locked, display only — they are not in the risk's selection, so no status, ticket, progress or report line. Take them into the treatment: an entry with status *implemented* and the DFD setting as evidence, added and removed by the risk sync when the DFD changes, while a measure the analyst selected keeps its status and ticket? Changes saved projects, progress and the report — before the RC (rule 1); Risk After stays the analyst's (user 2026-12-20, manual test 0.21 B4). No double counting: a strong setting such as `sideChannelProtection: certified` is usually already reflected in the analyst's attack feasibility (Before); taken into the treatment, the measure must not lower the residual risk a second time — the entry documents it, Risk After is not derived from it (review of patch 93) | 0.22 (before the RC) | open |
 | R-17 | Audit commit message: the reason instead of the change list (user 2026-12-23, after E2BIG at commit and the 0.21 stopgap, patches 139 – 141). Today `generateCommitMessage` writes every change with old → new plus the fields the DiffService does not cover (`unlisted-changes.ts`, item 16 of 0.20). The change itself is signed by the commit (the `.tara.json` of HEAD~1 against HEAD), so the list can be rebuilt at any time; what is missing is the *why*. Proposal: (1) the commit dialog shows one mandatory *reason* per changed tab (DFD, Assets, Threats, Risks, Hazards, Compliance, project), with a count line ("Threats: 12 changed, 3 new") and the detail list to expand — shown, not committed; changes the tool made (migration, regeneration after an update) get a prefilled reason; the obligation can be switched off in the audit configuration. (2) Reason templates per tab ("Workshop with {participants}", "Review finding {ticket}", "Regeneration after TARAflow {version}", "Customer feedback"), defaults via i18n, own templates in the project's audit configuration like the own round names; the resolved text is committed, in the chosen language. (3) Short message: subject, one line per tab reason, then `Changed-Tabs: Threats (12), Risks (2)`, the existing trailers and `Refs:`. (4) "Changes of this commit" in the history / Verify panel, computed from HEAD~1 against HEAD, incl. the unlisted fields, with an export for an auditor without TARAflow. Constraints: `message-schema.ts` and the git hook accept both formats (old trails stay valid, no project schema change); a field not covered by the DiffService is assigned to the tab of its path (`risks.*` → Risks, `info.tags` → project), so no change goes through without a reason; reasons per field (an overridden factor) stay in the model; the rebuilt list may differ between releases as the DiffService evolves — the git diff stays the truth (write it into the design doc). **Decided** (user 2026-12-27): (a) a mandatory reason per changed tab; "same reason for all tabs" fills them in, the message still has one line per tab; (b) templates prefill the text and set a language-independent category written as a trailer (`Reason: review`, `workshop`, `regeneration`, `customer-feedback` …, one per tab line), the text stays free; (c) no change list in the message — an auditor without TARAflow gets the export of "Changes of this commit" (4); (d) a reason catalogue in the dialog: templates per category with placeholders that must be filled, the project's own templates and recently used reasons, the text stays editable (user 2026-12-27) | 0.22 | **decided** — built in 0.22 |
-| R-5b | Model field purpose D3–D8 (`model-field-purpose-and-rating-context-design.md` §9) | 0.24 | open |
-| R-6 | Measure ownership (one status per measure): before 1.0, or 2.x? It changes the structure of measures — **if before 1.0, then as a release of its own before 0.23** (the later numbers move up), never inside the ISO release | before 0.23 | open |
-| R-7 | Safety profiles (`hazard-safety-profiles-design.md`): before 1.0, or after? It brings a schema plan of its own — **if before 1.0, then as a release of its own before 0.23** (the later numbers move up), never inside the ISO release; else 1.x / 2.x | before 0.23 | open |
-| R-8 | Version rule for 1.x and support promise (§3.7) | 1.0.0-rc | open |
+| R-5b | Model field purpose D3–D8 (`model-field-purpose-and-rating-context-design.md` §9) | 0.25 | open |
+| R-6 | Measure ownership (one status per measure): before 1.0, or 2.x? It changes the structure of measures — **if before 1.0, then as a release of its own before the ISO risk model (0.24)** (the later numbers move up), never inside the ISO release | before 0.24 | open |
+| R-7 | Safety profiles (`hazard-safety-profiles-design.md`): before 1.0, or after? It brings a schema plan of its own — **if before 1.0, then as a release of its own before the ISO risk model (0.24)** (the later numbers move up), never inside the ISO release; else 1.x / 2.x | before 0.24 | open |
+| R-8 | Version rule for 1.x and support promise (§3.8) | 1.0.0-rc | open |
 | R-9 | EN 50742 Approach B for a whole machine (8.2, Table 3): an IEC 62443-3-3 SR edition (needs the licensed text) — decide when the first customer chooses B for a machinery system; until then 8.2 is a statement row (`en-50742-rq-coverage.md` O13) | on demand | open |
-| R-10 | ISO risk granularity: one risk per threat scenario with impact = MAX over its damage scenarios, instead of one per threat × damage scenario (ISO plan decision 2) | 0.23 | **decided as default** (user 2026-11-14), with the three conditions of §3.4; the per-damage-scenario variant on customer demand. ISO plan decision 2 is updated when 0.23 starts |
+| R-10 | ISO risk granularity: one risk per threat scenario with impact = MAX over its damage scenarios, instead of one per threat × damage scenario (ISO plan decision 2) | 0.24 | **decided as default** (user 2026-11-14), with the three conditions of §3.5; the per-damage-scenario variant on customer demand. ISO plan decision 2 is updated when 0.24 starts |
 
 ## 5. After 1.0 (1.x)
 
