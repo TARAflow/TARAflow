@@ -8,7 +8,7 @@ import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Alert, Box, Button, Chip, CircularProgress, Collapse, Paper, Typography } from "@mui/material";
 import { ExpandMore as ExpandMoreIcon, ExpandLess as ExpandLessIcon, History as HistoryIcon } from "@mui/icons-material";
-import type { CommitChanges, HistoryEntry, SignatureCode } from "../services/audit-history";
+import type { CommitChanges, HistoryEntry, PreviousVersion, SignatureCode } from "../services/audit-history";
 import { ownCategoryName } from "../models/reason-templates";
 import { PhaseDiffViewer } from "./phase-diff-viewer";
 
@@ -17,7 +17,7 @@ interface AuditHistoryProps {
   loading: boolean;
   hasMore: boolean;
   onLoadMore: () => void;
-  loadChanges: (hash: string) => Promise<CommitChanges | null>;
+  loadChanges: (hash: string, path?: string) => Promise<CommitChanges | null>;
   /** The project file relative to the repository — for the git command in the note. */
   projectFile?: string;
 }
@@ -63,9 +63,10 @@ const SIGNATURE_COLOR: Record<SignatureCode, "success" | "default" | "error" | "
 
 const HistoryItem: React.FC<{
   entry: HistoryEntry;
-  loadChanges: (hash: string) => Promise<CommitChanges | null>;
+  loadChanges: (hash: string, path?: string) => Promise<CommitChanges | null>;
   projectFile?: string;
 }> = ({ entry, loadChanges, projectFile }) => {
+  const file = entry.path ?? projectFile;
   const { t } = useTranslation();
   const [showMessage, setShowMessage] = useState(false);
   const [changes, setChanges] = useState<CommitChanges | null | undefined>(undefined);
@@ -85,7 +86,7 @@ const HistoryItem: React.FC<{
     if (changes !== undefined) return;
     setBusy(true);
     try {
-      setChanges(await loadChanges(entry.hash));
+      setChanges(await loadChanges(entry.hash, entry.path));
     } catch {
       setChanges(null);
     } finally {
@@ -106,6 +107,11 @@ const HistoryItem: React.FC<{
         <Typography variant="caption" fontFamily="monospace" color="text.secondary">
           {short}
         </Typography>
+        {entry.path && projectFile && entry.path !== projectFile && (
+          <Typography variant="caption" color="text.secondary" data-testid={`audit-history-path-${short}`}>
+            {t("audit.history.asPath", { path: entry.path, defaultValue: "as {{path}}" })}
+          </Typography>
+        )}
         <Chip
           size="small"
           variant="outlined"
@@ -177,12 +183,8 @@ const HistoryItem: React.FC<{
           )}
           {!busy && changes && (
             <>
-              {changes.firstVersion && (
-                <Typography variant="caption" color="text.secondary" component="div">
-                  {t("audit.history.firstVersion", { defaultValue: "First version of the file — every value is new." })}
-                </Typography>
-              )}
-              {changes.tabs.length === 0 && (
+              <PreviousNote previous={changes.previous} />
+              {changes.tabs.length === 0 && changes.previous.kind !== "unreadable" && (
                 <Typography variant="body2" color="text.secondary">
                   {t("audit.history.noChanges", { defaultValue: "No change of the analysis found." })}
                 </Typography>
@@ -206,7 +208,9 @@ const HistoryItem: React.FC<{
               ))}
               <Typography variant="caption" color="text.secondary" component="div" sx={{ mt: 1 }}>
                 {t("audit.history.rebuiltNote", {
-                  command: `git diff ${short}^ ${short} -- ${projectFile ?? "<file>"}`,
+                  command: `git diff ${changes.previous.kind === "renamed" ? "-M " : ""}${short}^ ${short} -- ${
+                    changes.previous.kind === "renamed" ? `${changes.previous.from} ` : ""
+                  }${file ?? "<file>"}`,
                   defaultValue: "Rebuilt by TARAflow from the two versions of the file; the git diff is the truth: {{command}}",
                 })}
               </Typography>
@@ -215,6 +219,31 @@ const HistoryItem: React.FC<{
         </Box>
       </Collapse>
     </Paper>
+  );
+};
+
+/** What the parent held of the file — new, renamed, unreadable (second review, 2026-12-28). */
+const PreviousNote: React.FC<{ previous: PreviousVersion }> = ({ previous }) => {
+  const { t } = useTranslation();
+  if (previous.kind === "same") return null;
+  if (previous.kind === "unreadable")
+    return (
+      <Alert severity="warning" data-testid="audit-history-previous-unreadable">
+        {t("audit.history.previousUnreadable", {
+          defaultValue: "The version before this commit could not be read — the changes cannot be rebuilt. The git diff below shows them.",
+        })}
+      </Alert>
+    );
+  const text =
+    previous.kind === "renamed"
+      ? t("audit.history.renamed", { from: previous.from, defaultValue: "Renamed in this commit from {{from}} — compared with the file under its old name." })
+      : previous.kind === "root"
+        ? t("audit.history.rootCommit", { defaultValue: "First commit of the repository — every value is new." })
+        : t("audit.history.firstVersion", { defaultValue: "File added in this commit — every value is new." });
+  return (
+    <Typography variant="caption" color="text.secondary" component="div" data-testid={`audit-history-previous-${previous.kind}`}>
+      {text}
+    </Typography>
   );
 };
 

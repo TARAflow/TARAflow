@@ -1,6 +1,7 @@
 # Audit commit — a reason per tab instead of the change list (R-17)
 
-**Status:** v0.7 · 2026-12-28 · second review of the other instance (editor commits, dialog)
+**Status:** v0.8 · 2026-12-28 · third review of the other instance (prefill, first commit, renames)
+fixed — 0.22 patch 10 · v0.7 · 2026-12-28 · second review of the other instance (editor commits, dialog)
 fixed — 0.22 patch 09 · v0.6 · 2026-12-28 · step 4a (history of the file, changes of a commit) implemented —
 0.22 patch 08 · v0.5 · 2026-12-28 · step 3b (own templates, switch-off, recent reasons, prefilled
 tool reasons) implemented — 0.22 patch 07 · v0.4 · 2026-12-28 · step 3a (dialog: reason per tab, catalogue with the default
@@ -165,9 +166,11 @@ Every change of a commit belongs to exactly one tab, so none goes through withou
   in the audit configuration (`reasonTemplates?: {id, category, text}[]`, optional, in the
   field register), the reasons used recently in this project file (read from `git log`, not
   stored). The text stays editable.
-- **Prefilled** for changes the tool made: schema of HEAD ≠ current → `migration`
-  ("Migration to schema N"); derived values only → `derived`; regeneration after a change
-  of the catalogue stamp → `regeneration` with the version.
+- **Prefilled** for changes the tool made — only where the tab holds nothing else: derived
+  values only → `derived` (`migration` when the schema changed). **Offered**, not prefilled,
+  where the analyst may have changed the tab too: a schema change → General `migration`
+  ("Migration from schema N to M"), a change of the catalogue stamp → Threats `regeneration`
+  with the versions (§5 step 3d).
 - The message field becomes a read-only preview — the reasons are where the analyst writes.
   The Audit tab's summary shows the changed tabs with their count line instead of a message
   preview (the message needs the reasons).
@@ -211,6 +214,18 @@ Every change of a commit belongs to exactly one tab, so none goes through withou
     catalogue stamp of a method changed while HEAD had generated threats → Threats
     `regeneration` with the versions ("per-element 2 → 3"). A first generation is not a
     regeneration.
+- **Step 3d** (patch 10, third review of the other instance, 2026-12-28): a tab is prefilled
+  only when it holds tool changes only. That is certain only for derived values — the
+  `derived` phase exists only when the file holds nothing else. Threats after a catalogue
+  update and General after a migration may hold the analyst's changes too: a hand change went
+  into the signed trail as `threats=regeneration`, and Commit was enabled without any input.
+  `toolReasons` now returns `drafts` (certain) and `suggestions` (offered under the count line
+  with "Use"; the tab stays open until the analyst takes it or writes their own; taking it is
+  a pick — a template afterwards replaces its category).
+- **First commit of a file** (step 3d): without a committed version the fields the DiffService
+  does not cover were not listed, so their tabs (hazards, compliance …) asked no reason. The
+  dialog now lists them as new, per record (`withFirstVersionChanges`: compared with the
+  file's empty shape — structure kept, lists emptied, values left out).
 
 ## 6. Changes of this commit (step 4)
 
@@ -231,6 +246,14 @@ Every change of a commit belongs to exactly one tab, so none goes through withou
   `<c>^:<file>`, the DiffService on the pair, the uncovered fields from the committed texts,
   grouped by tab like the commit dialog, with the note "rebuilt by TARAflow — the git diff is
   the truth: `git diff <c>^ <c> -- <file>`". A file new at the commit: every value new.
+- **Step 3d** (patch 10, third review): the history follows renames (`git log --follow
+  --name-only`, each entry carries the file's path at that commit, shown "as <path>" when it
+  differs, and its changes are loaded under that path). What the parent held is told apart
+  (`PreviousVersion`): the same path; renamed in this commit (`git show --name-status -M`,
+  compared with the old name, the git command names both paths); added in this commit;
+  the first commit of the repository (`rev-parse <c>^` fails); unreadable (not JSON, or git
+  cannot show it — nothing rebuilt, the git diff is pointed to). Before, all but the first
+  said "first version". A new file lists the uncovered fields as new too, as the dialog does.
 - **The migration of the pair** (`app/services/history-migration.ts`, passed to the Audit tab
   as `migrateProjectFile`): one call for both versions. The migrations 4→5, 5→6 and 6→7 give
   records random UUIDs, so two versions before schema 7 migrated one by one would have
@@ -254,4 +277,5 @@ Every change of a commit belongs to exactly one tab, so none goes through withou
 | 3b | Own templates and switch-off in the audit configuration, recent reasons from git log, prefilled tool reasons | 07 | 3 | done |
 | 4a | History and "Changes of this commit" | 08 | — | done |
 | 3c | Second review: hook cleans the message like git (editor commits), dialog resets only on opening, a template replaces the previous pick's category, count line new / deleted for uncovered fields | 09 | (1, 3) | done |
-| 4b | Export Markdown / CSV / HTML, manual test guide | 10 | 4 | |
+| 3d | Third review: tool reasons prefilled only for tool-only tabs (else offered), first commit lists the uncovered fields, history follows renames and tells new / renamed / root / unreadable apart | 10 | (3) | done |
+| 4b | Export Markdown / CSV / HTML, manual test guide | 11 | 4 | |

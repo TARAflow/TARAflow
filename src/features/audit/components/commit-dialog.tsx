@@ -6,7 +6,8 @@
 // - Round name selection
 // - A reason per changed tab (R-17, commit-reasons-editor) — the message is
 //   built from them and shown as a read-only preview; tool changes come
-//   prefilled, the catalogue offers recent reasons and the project's
+//   prefilled where certain (derived values only), offered otherwise; the
+//   catalogue offers recent reasons and the project's
 //   templates, the audit configuration can make reasons optional
 // - Push option
 
@@ -61,7 +62,7 @@ import {
   type ReasonDraft,
   type RecentReason,
 } from "../models/reason-templates";
-import { toolReasonDrafts, type ToolChangeFacts } from "../models/tool-reasons";
+import { toolReasons, type ToolChangeFacts } from "../models/tool-reasons";
 import { ALL_TABS, CommitReasonsEditor, type ReasonDraftKey } from "./commit-reasons-editor";
 
 // ==================== PROPS ====================
@@ -201,7 +202,7 @@ export const CommitDialog: React.FC<CommitDialogProps> = ({
   // the drafts the dialog opens with
   const prefill = useMemo(
     () =>
-      toolReasonDrafts(tabs, toolChanges ?? {}, {
+      toolReasons(tabs, toolChanges ?? {}, {
         migration: (from, to) =>
           t("audit.commit.reasons.prefill.migration", { from, to, defaultValue: "Migration from schema {{from}} to {{to}}" }),
         derived: () => t("audit.commit.reasons.template.derived", { defaultValue: "Derived values recalculated by TARAflow" }),
@@ -240,7 +241,7 @@ export const CommitDialog: React.FC<CommitDialogProps> = ({
     setReviewer(initialReviewer ?? "");
     setPushAfterCommit(!!config.remoteUrl);
     setSignCommit(signingEnabled);
-    setDrafts(prefill);
+    setDrafts(prefill.drafts);
     setSameForAll(false);
     setError(null);
   }, [open, currentBranch, commitMessageData.round, config, initialReviewer, signingEnabled, prefill]);
@@ -483,6 +484,7 @@ export const CommitDialog: React.FC<CommitDialogProps> = ({
               projectTemplates={projectTemplates}
               recentReasons={recentReasons}
               required={reasonsRequired}
+              suggestions={prefill.suggestions}
             />
           )}
 

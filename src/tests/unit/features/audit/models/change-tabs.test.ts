@@ -5,7 +5,7 @@ import { join } from "node:path";
 import type { ProjectOnDisk } from "app/services/prepare-for-disk";
 import { PHASE_TAB, TOP_LEVEL_TAB, changesByTab, tabOfPath } from "features/audit/models/change-tabs";
 import type { PhaseChanges } from "features/audit/models/audit-types";
-import { unlistedChangeList, unlistedChangesOf, withUnlistedChanges } from "features/audit/services/unlisted-changes";
+import { emptyShape, unlistedChangeList, unlistedChangesOf, withFirstVersionChanges, withUnlistedChanges } from "features/audit/services/unlisted-changes";
 
 // ── Guard: every key of the project file is assigned (checked by tsc) ─────────
 type DiskKey = keyof ProjectOnDisk;
@@ -129,5 +129,23 @@ describe("changesByTab", () => {
 
   it("nothing changed, no tab", () => {
     expect(changesByTab([])).toEqual([]);
+  });
+});
+
+describe("first version — every value new, also outside the DiffService (review 2026-12-28)", () => {
+  it("emptyShape keeps the structure, empties lists, drops values", () => {
+    expect(emptyShape({ a: 1, b: { c: [1, 2], d: "x", e: { f: [] } }, g: [{ id: "x" }] })).toEqual({ b: { c: [], e: { f: [] } }, g: [] });
+  });
+
+  it("a first commit lists every hazard as new, under its tab", () => {
+    const file = { info: { name: "A" }, hazards: { hazards: [{ id: "H-1", title: "a" }, { id: "H-2", title: "b" }], relations: [] } };
+    const tabs = changesByTab(withFirstVersionChanges([], JSON.stringify(file)));
+    expect(tabs.find((t) => t.tab === "hazards")).toMatchObject({ count: 2, added: 2, modified: 0 });
+    expect(tabs.find((t) => t.tab === "project")).toMatchObject({ added: 1 });
+  });
+
+  it("unreadable text: the diff's lines only", () => {
+    expect(withFirstVersionChanges([], "{ broken")).toEqual([]);
+    expect(withFirstVersionChanges([], null)).toEqual([]);
   });
 });

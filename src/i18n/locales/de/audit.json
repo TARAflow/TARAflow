@@ -53,6 +53,8 @@
         "optional": "Freiwillig",
         "recent": "Zuletzt verwendet",
         "projectTemplates": "Vorlagen dieses Projekts",
+        "suggested": "TARAflow hat diesen Tab geändert: {{text}}. Hast du auch etwas geändert? Dann schreib das dazu.",
+        "useSuggestion": "Übernehmen",
         "prefill": {
           "migration": "Migration von Schema {{from}} auf {{to}}",
           "regeneration": "Bedrohungen mit dem Bedrohungskatalog neu generiert ({{versions}})"
@@ -522,7 +524,11 @@
       "showChanges": "Änderungen dieses Commits",
       "hideChanges": "Änderungen dieses Commits ausblenden",
       "changesUnreadable": "Die Datei konnte bei diesem Commit nicht gelesen werden.",
-      "firstVersion": "Erste Version der Datei – jeder Wert ist neu.",
+      "firstVersion": "Datei in diesem Commit hinzugefügt – jeder Wert ist neu.",
+      "rootCommit": "Erster Commit des Repositorys – jeder Wert ist neu.",
+      "renamed": "In diesem Commit umbenannt von {{from}} – verglichen mit der Datei unter ihrem alten Namen.",
+      "previousUnreadable": "Die Version vor diesem Commit konnte nicht gelesen werden – die Änderungen lassen sich nicht rekonstruieren. Der git diff unten zeigt sie.",
+      "asPath": "als {{path}}",
       "noChanges": "Keine Änderung der Analyse gefunden.",
       "rebuiltNote": "Von TARAflow aus den beiden Versionen der Datei rekonstruiert; maßgeblich ist der git diff: {{command}}",
       "signature": {

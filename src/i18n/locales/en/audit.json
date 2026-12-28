@@ -53,6 +53,8 @@
         "optional": "Optional",
         "recent": "Recently used",
         "projectTemplates": "Templates of this project",
+        "suggested": "TARAflow changed this tab: {{text}}. Did you change something too? Then say so.",
+        "useSuggestion": "Use",
         "prefill": {
           "migration": "Migration from schema {{from}} to {{to}}",
           "regeneration": "Threats regenerated with the threat catalogue ({{versions}})"
@@ -522,7 +524,11 @@
       "showChanges": "Changes of this commit",
       "hideChanges": "Hide changes of this commit",
       "changesUnreadable": "The file could not be read at this commit.",
-      "firstVersion": "First version of the file — every value is new.",
+      "firstVersion": "File added in this commit — every value is new.",
+      "rootCommit": "First commit of the repository — every value is new.",
+      "renamed": "Renamed in this commit from {{from}} — compared with the file under its old name.",
+      "previousUnreadable": "The version before this commit could not be read — the changes cannot be rebuilt. The git diff below shows them.",
+      "asPath": "as {{path}}",
       "noChanges": "No change of the analysis found.",
       "rebuiltNote": "Rebuilt by TARAflow from the two versions of the file; the git diff is the truth: {{command}}",
       "signature": {

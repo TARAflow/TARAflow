@@ -45,7 +45,7 @@ import { commitSigning } from "../services/audit-signing-identity";
 import { deriveAuditConfigFromGit, readGitDerivedInfo, signingFromGit } from "../services/derive-audit-config";
 import { commitSigningMessage } from "./commit-signing-message";
 import { diffService } from "../services/diff-service";
-import { withUnlistedChanges } from "../services/unlisted-changes";
+import { withFirstVersionChanges, withUnlistedChanges } from "../services/unlisted-changes";
 import { loadRecentReasons } from "../services/recent-reasons";
 import { useAuditHistory } from "../hooks/useAuditHistory";
 import type { MigrateProjectFile } from "../services/audit-history";
@@ -507,6 +507,12 @@ const AuditTabView: React.FC<AuditTabProps> = ({
       ) {
         onDisk = await readWorkingFile(filePath);
         detectedChanges = withUnlistedChanges(detectedChanges, JSON.stringify(previousProject), onDisk, true);
+      }
+      // nothing committed yet: every value is new — also of the fields the
+      // diff does not cover (second review, 2026-12-28)
+      else if (!previousProject && repoRoot && filePath) {
+        onDisk = await readWorkingFile(filePath);
+        detectedChanges = withFirstVersionChanges(detectedChanges, onDisk);
       }
 
       // R-17 step 3b: the tool's changes (schema, catalogue stamp) — the file

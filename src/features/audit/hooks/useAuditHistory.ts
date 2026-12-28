@@ -21,7 +21,8 @@ export interface AuditHistoryState {
   /** A full page came back — there may be older commits. */
   hasMore: boolean;
   loadMore: () => void;
-  loadChanges: (hash: string) => Promise<CommitChanges | null>;
+  /** `path`: the file's path at that commit (HistoryEntry.path — renames). */
+  loadChanges: (hash: string, path?: string) => Promise<CommitChanges | null>;
 }
 
 export function useAuditHistory(opts: {
@@ -71,7 +72,8 @@ export function useAuditHistory(opts: {
   }, [raw, repoRoot, filePath, read]);
 
   const loadChanges = useCallback(
-    (hash: string) => (repoRoot && filePath ? loadCommitChanges(raw, repoRoot, filePath, hash, migrate) : Promise.resolve(null)),
+    (hash: string, path?: string) =>
+      repoRoot && filePath ? loadCommitChanges(raw, repoRoot, filePath, hash, migrate, path) : Promise.resolve(null),
     [raw, repoRoot, filePath, migrate],
   );
 

@@ -2,7 +2,7 @@
 // derived values only, regeneration after a catalogue stamp change.
 
 import { describe, expect, it } from "vitest";
-import { toolChangeFacts, toolReasonDrafts, type ToolReasonTexts } from "features/audit/models/tool-reasons";
+import { toolChangeFacts, toolReasons, type ToolReasonTexts } from "features/audit/models/tool-reasons";
 import type { TabChanges } from "features/audit/models/change-tabs";
 
 const texts: ToolReasonTexts = {
@@ -55,34 +55,34 @@ describe("toolChangeFacts", () => {
   });
 });
 
-describe("toolReasonDrafts", () => {
-  it("derived values only → derived; a tab with own changes gets nothing", () => {
-    const drafts = toolReasonDrafts([tab("threats", ["threats"]), tab("risks", ["derived"])], {}, texts);
+describe("toolReasons", () => {
+  it("derived values only → prefilled derived; a tab with own changes gets nothing", () => {
+    const { drafts, suggestions } = toolReasons([tab("threats", ["threats"]), tab("risks", ["derived"])], {}, texts);
     expect(drafts).toEqual({ risks: { text: "derived", categories: ["derived"], auto: ["derived"] } });
+    expect(suggestions).toEqual({});
   });
 
   it("a tab mixing derived and listed changes is the analyst's", () => {
-    expect(toolReasonDrafts([tab("risks", ["derived", "risks"])], {}, texts)).toEqual({});
+    expect(toolReasons([tab("risks", ["derived", "risks"])], {}, texts)).toEqual({ drafts: {}, suggestions: {} });
   });
 
-  it("migration → General and every derived-only tab say migration", () => {
-    const drafts = toolReasonDrafts(
+  it("migration → a derived-only tab is prefilled; General, which may hold the analyst's changes, is only offered it", () => {
+    const { drafts, suggestions } = toolReasons(
       [tab("project", ["unlisted"]), tab("threats", ["threats"]), tab("risks", ["derived"])],
       { migration: { from: 14, to: 15 } },
       texts,
     );
-    expect(drafts).toEqual({
-      project: { text: "migration 14->15", categories: ["migration"], auto: ["migration"] },
-      risks: { text: "migration 14->15", categories: ["migration"], auto: ["migration"] },
-    });
+    expect(drafts).toEqual({ risks: { text: "migration 14->15", categories: ["migration"], auto: ["migration"] } });
+    expect(suggestions).toEqual({ project: { text: "migration 14->15", categories: ["migration"] } });
   });
 
-  it("regeneration → Threats, with the versions", () => {
-    const drafts = toolReasonDrafts(
+  it("regeneration → Threats is offered it, with the versions — never prefilled (review 2026-12-28)", () => {
+    const { drafts, suggestions } = toolReasons(
       [tab("threats", ["threats"])],
       { regeneration: [{ method: "per-element", from: 2, to: 3 }, { method: "per-interaction", from: 1, to: 2 }] },
       texts,
     );
-    expect(drafts).toEqual({ threats: { text: "regeneration per-element 2 → 3, per-interaction 1 → 2", categories: ["regeneration"], auto: ["regeneration"] } });
+    expect(drafts).toEqual({});
+    expect(suggestions).toEqual({ threats: { text: "regeneration per-element 2 → 3, per-interaction 1 → 2", categories: ["regeneration"] } });
   });
 });

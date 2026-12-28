@@ -3,8 +3,10 @@
 // this commit": the file at <c>^ against <c>, both migrated by the app's
 // callback, grouped by tab.
 
-import { describe, expect, it, vi } from "vitest";
-import { readFileSync } from "node:fs";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { generateCommitMessage, type CommitMessageData } from "features/audit/models/audit-types";
 import {
@@ -83,7 +85,7 @@ describe("loadAuditHistory", () => {
   it("git log of the project file, a page at a time; `read` counts every commit for --skip", async () => {
     const raw = vi.fn().mockResolvedValue({ success: true, data: record("a".repeat(40), "G", newFormat) + record("f".repeat(40), "N", "manual edit") });
     const page = await loadAuditHistory(raw, "/repo", "/repo/sub/m.tara.json", { skip: 50 });
-    expect(raw).toHaveBeenCalledWith(["log", `--max-count=${HISTORY_PAGE}`, "--skip=50", HISTORY_FORMAT, "--", "sub/m.tara.json"]);
+    expect(raw).toHaveBeenCalledWith(["log", "--follow", "--name-only", `--max-count=${HISTORY_PAGE}`, "--skip=50", HISTORY_FORMAT, "--", "sub/m.tara.json"]);
     expect(page.entries).toHaveLength(1);
     expect(page.read).toBe(2);
   });
@@ -121,7 +123,7 @@ describe("loadCommitChanges", () => {
     expect(raw).toHaveBeenCalledWith(["show", "abc:m.tara.json"]);
     expect(raw).toHaveBeenCalledWith(["show", "abc^:m.tara.json"]);
     expect(migrate).toHaveBeenCalledTimes(1);
-    expect(res?.firstVersion).toBe(false);
+    expect(res?.previous).toEqual({ kind: "same" });
     expect(res?.tabs.map((t) => [t.tab, t.count])).toEqual([["risks", 2]]);
   });
 
@@ -130,15 +132,119 @@ describe("loadCommitChanges", () => {
     expect(res?.tabs.map((t) => [t.tab, t.count])).toEqual([["risks", 2]]);
   });
 
-  it("the file new at the commit: every value is new", async () => {
-    const res = await loadCommitChanges(raw, "/repo", "/repo/m.tara.json", "first", migrateCommitPair);
-    expect(res?.firstVersion).toBe(true);
-    expect(res!.tabs.length).toBeGreaterThan(0);
-    expect(res!.tabs.reduce((n, t) => n + t.added, 0)).toBeGreaterThan(0);
-  });
-
   it("null when the file cannot be read at the commit", async () => {
     expect(await loadCommitChanges(raw, "/repo", "/repo/m.tara.json", "nope", migrateCommitPair)).toBeNull();
     expect(await loadCommitChanges(raw, "/repo", "/repo/m.tara.json", "broken", migrateCommitPair)).toBeNull();
   });
 });
+
+// Second review of the other instance (2026-12-28): "first version" also
+// stood for an unreadable or renamed predecessor, and the history lost the
+// commits before a rename. Against a real git.
+const hasGit = process.platform !== "win32" && spawnSync("git", ["--version"]).status === 0;
+describe.skipIf(!hasGit)("history and changes against a real git: new, renamed, root, unreadable", () => {
+  let root = "";
+  let repo = "";
+  const env = {
+    ...process.env,
+    GIT_CONFIG_NOSYSTEM: "1",
+    GIT_AUTHOR_NAME: "Ann Example",
+    GIT_AUTHOR_EMAIL: "ann@example.com",
+    GIT_COMMITTER_NAME: "Ann Example",
+    GIT_COMMITTER_EMAIL: "ann@example.com",
+  };
+  const git = (args: string[], input?: string) => spawnSync("git", args, { cwd: repo, env: { ...env, HOME: root }, encoding: "utf8", input });
+  const raw = async (args: string[]) => {
+    const r = git(args);
+    return r.status === 0 ? { success: true, data: r.stdout } : { success: false, error: r.stderr };
+  };
+  const project = JSON.parse(readFileSync(join(__dirname, "../../../../fixtures/component-0.21/SmokeDetectorCase.tara.json"), "utf8"));
+  // hazards live outside the DiffService — the fixture has none
+  project.hazards = {
+    hazards: [
+      { id: "H-1", title: "Burn from the housing" },
+      { id: "H-2", title: "Alarm stays silent" },
+    ],
+    relations: [],
+  };
+  const commit = (round: string) => git(["commit", "-q", "-F", "-"], generateCommitMessage({ ...base, round, reasons: [{ tab: "risks", count: 1, text: round, categories: ["other"] }] }));
+  const hashes: string[] = [];
+  const head = () => git(["rev-parse", "HEAD"]).stdout.trim();
+
+  beforeAll(() => {
+    root = mkdtempSync(join(tmpdir(), "taraflow-history-"));
+    repo = join(root, "repo");
+    spawnSync("git", ["init", "-q", repo], { env });
+    // 1: the repository's first commit holds the file
+    writeFileSync(join(repo, "old.tara.json"), JSON.stringify(project, null, 2));
+    git(["add", "old.tara.json"]);
+    commit("Initial Assessment");
+    hashes.push(head());
+    // 2: a risk note changed
+    project.risks.risks[0].note = "after the workshop";
+    writeFileSync(join(repo, "old.tara.json"), JSON.stringify(project, null, 2));
+    git(["add", "old.tara.json"]);
+    commit("Detail Review");
+    hashes.push(head());
+    // 3: renamed, and a hazard-free change on the way
+    git(["mv", "old.tara.json", "machine.tara.json"]);
+    project.risks.risks[0].note = "renamed and changed";
+    writeFileSync(join(repo, "machine.tara.json"), JSON.stringify(project, null, 2));
+    git(["add", "machine.tara.json"]);
+    commit("Refinement");
+    hashes.push(head());
+    // 4: a broken file committed, then 5: fixed again
+    writeFileSync(join(repo, "machine.tara.json"), "{ broken");
+    git(["add", "machine.tara.json"]);
+    commit("Broken");
+    writeFileSync(join(repo, "machine.tara.json"), JSON.stringify(project, null, 2));
+    git(["add", "machine.tara.json"]);
+    commit("Fixed");
+    hashes.push(head());
+  });
+  afterAll(() => {
+    if (root) rmSync(root, { recursive: true, force: true });
+  });
+
+  it("the history follows the rename; each commit names the file's path then", async () => {
+    const page = await loadAuditHistory(raw, repo, join(repo, "machine.tara.json"));
+    expect(page.entries.map((e) => [e.round, e.path])).toEqual([
+      ["Fixed", "machine.tara.json"],
+      ["Broken", "machine.tara.json"],
+      ["Refinement", "machine.tara.json"],
+      ["Detail Review", "old.tara.json"],
+      ["Initial Assessment", "old.tara.json"],
+    ]);
+    expect(page.read).toBe(5);
+    expect(page.entries[0].reasons[0].text).toBe("Fixed");
+  });
+
+  it("a commit before the rename: compared under its path then", async () => {
+    const res = await loadCommitChanges(raw, repo, join(repo, "machine.tara.json"), hashes[1], migrateCommitPair, "old.tara.json");
+    expect(res?.previous).toEqual({ kind: "same" });
+    expect(res?.tabs.map((t) => [t.tab, t.count])).toEqual([["risks", 1]]);
+  });
+
+  it("the renaming commit: compared with the old name", async () => {
+    const res = await loadCommitChanges(raw, repo, join(repo, "machine.tara.json"), hashes[2], migrateCommitPair, "machine.tara.json");
+    expect(res?.previous).toEqual({ kind: "renamed", from: "old.tara.json" });
+    expect(res?.tabs.map((t) => [t.tab, t.count])).toEqual([["risks", 1]]);
+  });
+
+  it("the repository's first commit: every value new — the uncovered fields too, per record", async () => {
+    const res = await loadCommitChanges(raw, repo, join(repo, "machine.tara.json"), hashes[0], migrateCommitPair, "old.tara.json");
+    expect(res?.previous).toEqual({ kind: "root" });
+    const tabs = new Map(res!.tabs.map((t) => [t.tab, t]));
+    // hazards are outside the DiffService: listed, each one new
+    const hazardCount = project.hazards.hazards.length;
+    expect(hazardCount).toBeGreaterThan(1);
+    expect(tabs.get("hazards")!.added).toBeGreaterThanOrEqual(hazardCount);
+    expect(tabs.get("hazards")!.modified).toBe(0);
+  });
+
+  it("an unreadable predecessor is not a first version", async () => {
+    const res = await loadCommitChanges(raw, repo, join(repo, "machine.tara.json"), hashes[3], migrateCommitPair, "machine.tara.json");
+    expect(res).toEqual({ tabs: [], previous: { kind: "unreadable" } });
+  });
+});
+

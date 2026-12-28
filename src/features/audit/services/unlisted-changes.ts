@@ -358,3 +358,37 @@ export function withUnlistedChanges(
   if (extra.derivedOnly || extra.changes.length === 0) return listed;
   return [...listed, ...unlistedChangeList(extra)];
 }
+
+/**
+ * The file with its structure and without its values: objects kept, lists
+ * emptied, values left out. Compared with it, every record and value of the
+ * file is new — the base of a first version (second review of the other
+ * instance, 2026-12-28: without a committed version the fields the DiffService
+ * does not cover were not listed, so their tabs asked no reason).
+ */
+export function emptyShape(value: unknown): unknown {
+  if (Array.isArray(value)) return [];
+  if (!isObject(value)) return undefined;
+  const out: Json = {};
+  for (const [key, child] of Object.entries(value)) {
+    if (Array.isArray(child) || isObject(child)) out[key] = emptyShape(child);
+  }
+  return out;
+}
+
+/**
+ * The change list of a first version (nothing committed before): the audit
+ * diff's "added" lines, plus every value of the fields it does not cover, as
+ * new. Unreadable text → the diff's lines only.
+ */
+export function withFirstVersionChanges(listed: PhaseChanges[], fileText: string | null | undefined): PhaseChanges[] {
+  if (!fileText) return listed;
+  let file: unknown;
+  try {
+    file = JSON.parse(fileText);
+  } catch {
+    return listed;
+  }
+  return withUnlistedChanges(listed, JSON.stringify(emptyShape(file)), fileText, true);
+}
+

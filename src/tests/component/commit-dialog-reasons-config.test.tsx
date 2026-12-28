@@ -110,7 +110,7 @@ describe("commit dialog — prefilled reasons of tool changes", () => {
     expect(text("threats")).toBe("");
   });
 
-  it("a schema migration → the derived-only tab says migration; a catalogue change → threats say regeneration", () => {
+  it("a schema migration → the derived-only tab says migration; a catalogue change is only offered to Threats", () => {
     open({
       toolChanges: {
         migration: { from: 14, to: 15 },
@@ -118,11 +118,27 @@ describe("commit dialog — prefilled reasons of tool changes", () => {
       },
     });
     expect(text("risks")).toBe("Migration from schema 14 to 15");
+    // Threats may hold the analyst's changes too: nothing prefilled, the commit waits (review 2026-12-28)
+    expect(text("threats")).toBe("");
+    expect(commitButton()).toBeDisabled();
+    expect(screen.getByTestId("commit-reason-suggestion-threats").textContent).toContain(
+      "Threats regenerated with the threat catalogue (per-element 2 → 3)",
+    );
+    fireEvent.click(screen.getByTestId("commit-reason-suggestion-use-threats"));
     expect(text("threats")).toBe("Threats regenerated with the threat catalogue (per-element 2 → 3)");
+    expect(screen.queryByTestId("commit-reason-suggestion-threats")).toBeNull();
     expect(commitButton()).toBeEnabled();
     const msg = preview();
     expect(parseCommitMessage(msg).trailers.Reason).toEqual(["threats=regeneration", "risks=migration"]);
     expect(validateAuditMessage(msg)).toEqual([]);
+  });
+
+  it("the offered reason taken, then a template: the template's category replaces it", () => {
+    open({ toolChanges: { regeneration: [{ method: "per-element", from: 2, to: 3 }] } });
+    fireEvent.click(screen.getByTestId("commit-reason-suggestion-use-threats"));
+    fireEvent.click(screen.getByTestId("commit-reason-catalogue-threats"));
+    fireEvent.click(screen.getByTestId("commit-reason-template-correction"));
+    expect(screen.getByTestId("commit-reason-category-threats-regeneration")).toHaveAttribute("aria-pressed", "false");
   });
 });
 

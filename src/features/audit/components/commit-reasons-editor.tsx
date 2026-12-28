@@ -60,6 +60,8 @@ interface CommitReasonsEditorProps {
   recentReasons?: readonly RecentReason[];
   /** A reason per tab is required (audit configuration; default true). */
   required?: boolean;
+  /** Reasons of tool changes offered for a tab (a regeneration, a migration) — taken by a click. */
+  suggestions?: Partial<Record<ReasonTab, RecentReason>>;
 }
 
 /** What the catalogue offers besides the defaults — the same for every tab. */
@@ -80,6 +82,7 @@ export const CommitReasonsEditor: React.FC<CommitReasonsEditorProps> = ({
   projectTemplates = [],
   recentReasons = [],
   required = true,
+  suggestions = {},
 }) => {
   const { t } = useTranslation();
   const sources: CatalogueSources = { projectTemplates, recentReasons, required };
@@ -129,6 +132,13 @@ export const CommitReasonsEditor: React.FC<CommitReasonsEditorProps> = ({
         tabs.map((tab) => (
           <Paper key={tab.tab} variant="outlined" sx={{ p: 1.5 }} data-testid={`commit-reason-${tab.tab}`}>
             <TabHeader tab={tab} label={tabLabel(tab)} />
+            {suggestions[tab.tab] && (drafts[tab.tab]?.text ?? "") !== suggestions[tab.tab]!.text && (
+              <Suggestion
+                testKey={tab.tab}
+                suggestion={suggestions[tab.tab]!}
+                onUse={() => onDraftChange(tab.tab, applyRecent(drafts[tab.tab] ?? EMPTY, suggestions[tab.tab]!))}
+              />
+            )}
             <ReasonFields
               testKey={tab.tab}
               draft={drafts[tab.tab] ?? EMPTY}
@@ -138,6 +148,27 @@ export const CommitReasonsEditor: React.FC<CommitReasonsEditorProps> = ({
           </Paper>
         ))
       )}
+    </Box>
+  );
+};
+
+/**
+ * A reason of a tool change the tab may not be limited to — offered, the
+ * analyst decides (second review, 2026-12-28).
+ */
+const Suggestion: React.FC<{ testKey: string; suggestion: RecentReason; onUse: () => void }> = ({ testKey, suggestion, onUse }) => {
+  const { t } = useTranslation();
+  return (
+    <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 1 }} data-testid={`commit-reason-suggestion-${testKey}`}>
+      <Typography variant="caption" color="text.secondary">
+        {t("audit.commit.reasons.suggested", {
+          text: suggestion.text,
+          defaultValue: "TARAflow changed this tab: {{text}}. Did you change something too? Then say so.",
+        })}
+      </Typography>
+      <Button size="small" variant="outlined" onClick={onUse} data-testid={`commit-reason-suggestion-use-${testKey}`}>
+        {t("audit.commit.reasons.useSuggestion", { defaultValue: "Use" })}
+      </Button>
     </Box>
   );
 };

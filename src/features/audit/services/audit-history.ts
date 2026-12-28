@@ -17,7 +17,7 @@ import { REASON_LINE_RE, parseChangedTabs, parseReasonTrailer, tabIdOfLabel } fr
 import { changesByTab, type TabChanges } from "../models/change-tabs";
 import type { MigrateCommitPair, PhaseChanges } from "../models/audit-types";
 import { diffService } from "./diff-service";
-import { withUnlistedChanges } from "./unlisted-changes";
+import { withFirstVersionChanges, withUnlistedChanges } from "./unlisted-changes";
 import { repoRelativePath, type RawGit } from "./audit-prev-state";
 
 /** How many commits the history reads at once. */
@@ -55,12 +55,21 @@ export interface HistoryEntry {
   /** The full message (old format, and for the export). */
   message: string;
   reviewer?: string;
+  /**
+   * The file's path at this commit, repo-relative — the history follows
+   * renames (`--follow`), so an older commit may name it differently.
+   * Absent when git did not print it.
+   */
+  path?: string;
 }
 
 const RECORD = "\u001e";
 const FIELD = "\u001f";
-/** The git log format the history reads: hash, author, date, signature, message. */
-export const HISTORY_FORMAT = "--format=%x1e%H%x1f%an%x1f%aI%x1f%G?%x1f%B";
+/**
+ * The git log format the history reads: hash, author, date, signature,
+ * message — then `--name-only` prints the file's path at that commit.
+ */
+export const HISTORY_FORMAT = "--format=%x1e%H%x1f%an%x1f%aI%x1f%G?%x1f%B%x1f";
 const SIGNATURE_CODES = new Set(["G", "U", "N", "B", "E", "X", "Y", "R"]);
 
 /** The `[TARA]` commits of a `git log HISTORY_FORMAT` output, newest first. */
@@ -71,7 +80,10 @@ export function historyFromLog(log: string): HistoryEntry[] {
     const parts = record.split(FIELD);
     if (parts.length < 5) continue;
     const [hash, author, date, sig] = parts.map((p) => p.trim());
-    const message = parts.slice(4).join(FIELD).trim();
+    // message, then (after the closing separator) the path git printed
+    const closed = parts.length >= 6;
+    const message = (closed ? parts.slice(4, -1) : parts.slice(4)).join(FIELD).trim();
+    const path = closed ? parts[parts.length - 1].split("\n").map((l) => l.trim()).find((l) => l !== "") : undefined;
     const { subject, body, trailers } = parseCommitMessage(message);
     const round = taraRound(subject);
     if (round === null) continue;
@@ -105,6 +117,7 @@ export function historyFromLog(log: string): HistoryEntry[] {
       oldFormat: changedTabs.length === 0,
       message,
       ...(trailers["Reviewed-by"]?.[0] ? { reviewer: trailers["Reviewed-by"][0] } : {}),
+      ...(path ? { path } : {}),
     });
   }
   return out;
@@ -125,7 +138,17 @@ export async function loadAuditHistory(
 ): Promise<HistoryPage> {
   const rel = repoRelativePath(repoRoot, filePath);
   if (!rel) return { entries: [], read: 0 };
-  const args = ["log", `--max-count=${opts.max ?? HISTORY_PAGE}`, ...(opts.skip ? [`--skip=${opts.skip}`] : []), HISTORY_FORMAT, "--", rel];
+  // --follow: the commits before a rename too (second review, 2026-12-28)
+  const args = [
+    "log",
+    "--follow",
+    "--name-only",
+    `--max-count=${opts.max ?? HISTORY_PAGE}`,
+    ...(opts.skip ? [`--skip=${opts.skip}`] : []),
+    HISTORY_FORMAT,
+    "--",
+    rel,
+  ];
   try {
     const res = await raw(args);
     if (!res.success || !res.data) return { entries: [], read: 0 };
@@ -143,11 +166,25 @@ export async function loadAuditHistory(
  */
 export type MigrateProjectFile = MigrateCommitPair<Project>;
 
+/**
+ * What the commit's parent held of the file (second review, 2026-12-28:
+ * "first version" also stood for an unreadable or renamed predecessor).
+ */
+export type PreviousVersion =
+  | { kind: "same" }
+  /** Renamed in this commit — compared with the file under its old name. */
+  | { kind: "renamed"; from: string }
+  /** Added in this commit — every value is new. */
+  | { kind: "new" }
+  /** The first commit of the repository — every value is new. */
+  | { kind: "root" }
+  /** The parent's version could not be read (not JSON, or git could not show it) — nothing rebuilt. */
+  | { kind: "unreadable" };
+
 export interface CommitChanges {
-  /** The changes, grouped by tab (the dialog's grouping). */
+  /** The changes, grouped by tab (the dialog's grouping); [] when the previous version is unreadable. */
   tabs: TabChanges[];
-  /** The file did not exist at the parent — every value is new. */
-  firstVersion: boolean;
+  previous: PreviousVersion;
 }
 
 async function fileAt(raw: RawGit, ref: string, rel: string): Promise<string | null> {
@@ -168,9 +205,29 @@ function parsed(text: string | null): unknown {
   }
 }
 
+async function succeeds(raw: RawGit, args: string[]): Promise<string | null> {
+  try {
+    const res = await raw(args);
+    return res.success ? (res.data ?? "") : null;
+  } catch {
+    return null;
+  }
+}
+
+/** The name-status line of `rel` in the commit (`R100\told\tnew`, `A\tnew`, …), or null. */
+async function statusOf(raw: RawGit, hash: string, rel: string): Promise<string[] | null> {
+  const out = await succeeds(raw, ["show", "--format=", "--name-status", "-M", hash]);
+  for (const line of (out ?? "").split("\n")) {
+    const cols = line.split("\t");
+    if (cols.length >= 2 && cols[cols.length - 1] === rel) return cols;
+  }
+  return null;
+}
+
 /**
- * The changes of one commit: the file at `<hash>^` against `<hash>`. Null
- * when the file cannot be read at the commit.
+ * The changes of one commit: the file at `<hash>^` against `<hash>`. `path`:
+ * the file's path at the commit (HistoryEntry.path), else the project file's.
+ * Null when the file cannot be read at the commit itself.
  */
 export async function loadCommitChanges(
   raw: RawGit,
@@ -178,21 +235,42 @@ export async function loadCommitChanges(
   filePath: string,
   hash: string,
   migrate: MigrateProjectFile,
+  path?: string,
 ): Promise<CommitChanges | null> {
-  const rel = repoRelativePath(repoRoot, filePath);
+  const rel = path ?? repoRelativePath(repoRoot, filePath);
   if (!rel) return null;
   const afterText = await fileAt(raw, hash, rel);
   const afterRaw = parsed(afterText);
   if (!afterRaw) return null;
-  const beforeText = await fileAt(raw, `${hash}^`, rel);
+
+  // what the parent held: the same path, an old name, nothing, or no parent
+  let previous: PreviousVersion = { kind: "same" };
+  let beforeText = await fileAt(raw, `${hash}^`, rel);
+  if (beforeText === null) {
+    if ((await succeeds(raw, ["rev-parse", "--verify", "--quiet", `${hash}^`])) === null) previous = { kind: "root" };
+    else {
+      const status = await statusOf(raw, hash, rel);
+      if (status?.[0].startsWith("R") && status.length >= 3) {
+        previous = { kind: "renamed", from: status[1] };
+        beforeText = await fileAt(raw, `${hash}^`, status[1]);
+        if (beforeText === null) previous = { kind: "unreadable" };
+      } else previous = status?.[0] === "A" ? { kind: "new" } : { kind: "unreadable" };
+    }
+  }
   const beforeRaw = parsed(beforeText);
+  if (beforeText !== null && !beforeRaw) previous = { kind: "unreadable" };
+  if (previous.kind === "unreadable") return { tabs: [], previous };
+
   try {
     const { before, after } = migrate(beforeRaw, afterRaw);
     if (!after) return null;
     let changes: PhaseChanges[] = diffService.detectChanges(after, before);
-    // the fields the diff does not cover, as committed (old → new)
-    if (before) changes = withUnlistedChanges(changes, beforeText, afterText, beforeText !== afterText);
-    return { tabs: changesByTab(changes), firstVersion: !before };
+    // the fields the diff does not cover, as committed (old → new); a new
+    // file: every value of them new
+    changes = before
+      ? withUnlistedChanges(changes, beforeText, afterText, beforeText !== afterText)
+      : withFirstVersionChanges(changes, afterText);
+    return { tabs: changesByTab(changes), previous };
   } catch {
     return null; // a version the diff cannot read
   }

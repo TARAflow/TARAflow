@@ -45,7 +45,7 @@ const entries = historyFromLog(
 );
 
 const changes: CommitChanges = {
-  firstVersion: false,
+  previous: { kind: "same" },
   tabs: [
     {
       tab: "threats",
@@ -96,7 +96,7 @@ describe("audit history", () => {
     fireEvent.click(screen.getByTestId("audit-history-changes-12345678"));
     fireEvent.click(screen.getByTestId("audit-history-changes-12345678"));
     expect(loadChanges).toHaveBeenCalledTimes(1);
-    expect(loadChanges).toHaveBeenCalledWith(H1);
+    expect(loadChanges).toHaveBeenCalledWith(H1, undefined);
   });
 
   it("an unreadable commit says so", async () => {
@@ -110,4 +110,38 @@ describe("audit history", () => {
     fireEvent.click(screen.getByTestId("audit-history-more"));
     expect(onLoadMore).toHaveBeenCalled();
   });
+
+  it("what the parent held: added, renamed, first commit, unreadable — told apart (review 2026-12-28)", async () => {
+    const cases: [CommitChanges["previous"], string][] = [
+      [{ kind: "new" }, "File added in this commit — every value is new."],
+      [{ kind: "root" }, "First commit of the repository — every value is new."],
+      [{ kind: "renamed", from: "old.tara.json" }, "Renamed in this commit from old.tara.json — compared with the file under its old name."],
+    ];
+    for (const [previous, text] of cases) {
+      renderHistory(vi.fn().mockResolvedValue({ ...changes, previous }));
+      fireEvent.click(screen.getByTestId("audit-history-changes-12345678"));
+      expect(await screen.findByText(text)).toBeInTheDocument();
+      cleanup();
+    }
+    renderHistory(vi.fn().mockResolvedValue({ tabs: [], previous: { kind: "unreadable" } }));
+    fireEvent.click(screen.getByTestId("audit-history-changes-12345678"));
+    expect(await screen.findByTestId("audit-history-previous-unreadable")).toBeInTheDocument();
+    expect(screen.queryByText("No change of the analysis found.")).toBeNull();
+  });
+
+  it("a renamed file: the git command names both paths", async () => {
+    renderHistory(vi.fn().mockResolvedValue({ ...changes, previous: { kind: "renamed", from: "old.tara.json" } }));
+    fireEvent.click(screen.getByTestId("audit-history-changes-12345678"));
+    expect(await screen.findByText(/git diff -M 12345678\^ 12345678 -- old\.tara\.json sub\/m\.tara\.json/)).toBeInTheDocument();
+  });
+
+  it("a commit before a rename shows the path it had and loads its changes under it", async () => {
+    const loadChanges = vi.fn().mockResolvedValue(changes);
+    const older = [{ ...entries[0], path: "old.tara.json" }];
+    render(<AuditHistory entries={older} loading={false} hasMore={false} onLoadMore={() => {}} loadChanges={loadChanges} projectFile="sub/m.tara.json" />);
+    expect(screen.getByTestId("audit-history-path-12345678").textContent).toBe("as old.tara.json");
+    fireEvent.click(screen.getByTestId("audit-history-changes-12345678"));
+    await vi.waitFor(() => expect(loadChanges).toHaveBeenCalledWith(H1, "old.tara.json"));
+  });
 });
+
