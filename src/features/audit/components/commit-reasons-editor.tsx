@@ -3,7 +3,9 @@
 // to expand (shown, not committed), the text, its categories and the reason
 // catalogue (R-17 (d)). "Same reason for all tabs" edits one reason for every
 // tab — the message still has one line per tab. Controlled: the dialog owns
-// the drafts and builds the message from them.
+// the drafts and builds the message from them. Step 3b: the catalogue also
+// offers the recently used reasons and the project's own templates; with the
+// obligation switched off the reasons are optional.
 
 import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -26,14 +28,19 @@ import type { TabChanges } from "../models/change-tabs";
 import { REASON_CATEGORIES, type ReasonTab } from "../models/commit-reasons";
 import {
   DEFAULT_REASON_TEMPLATES,
+  applyRecent,
   applyTemplate,
+  blockingDraftProblems,
+  categoryChoices,
+  ownCategoryName,
   placeholdersOf,
-  reasonDraftProblems,
   setPlaceholder,
   setText,
   toggleCategory,
+  type ProjectReasonTemplate,
   type ReasonDraft,
   type ReasonPlaceholder,
+  type RecentReason,
 } from "../models/reason-templates";
 import { PhaseDiffViewer } from "./phase-diff-viewer";
 
@@ -47,6 +54,19 @@ interface CommitReasonsEditorProps {
   onDraftChange: (key: ReasonDraftKey, draft: ReasonDraft) => void;
   sameForAll: boolean;
   onSameForAllChange: (value: boolean) => void;
+  /** The project's own templates (audit configuration). */
+  projectTemplates?: readonly ProjectReasonTemplate[];
+  /** The reasons recently given for this project file (git log). */
+  recentReasons?: readonly RecentReason[];
+  /** A reason per tab is required (audit configuration; default true). */
+  required?: boolean;
+}
+
+/** What the catalogue offers besides the defaults — the same for every tab. */
+interface CatalogueSources {
+  projectTemplates: readonly ProjectReasonTemplate[];
+  recentReasons: readonly RecentReason[];
+  required: boolean;
 }
 
 const EMPTY: ReasonDraft = { text: "", categories: [] };
@@ -57,8 +77,12 @@ export const CommitReasonsEditor: React.FC<CommitReasonsEditorProps> = ({
   onDraftChange,
   sameForAll,
   onSameForAllChange,
+  projectTemplates = [],
+  recentReasons = [],
+  required = true,
 }) => {
   const { t } = useTranslation();
+  const sources: CatalogueSources = { projectTemplates, recentReasons, required };
   const tabLabel = (tab: TabChanges) => t(`audit.commit.reasons.tab.${tab.tab}`, { defaultValue: tab.label });
 
   return (
@@ -66,9 +90,14 @@ export const CommitReasonsEditor: React.FC<CommitReasonsEditorProps> = ({
       <Box>
         <Typography variant="subtitle2">{t("audit.commit.reasons.title", { defaultValue: "Reasons per tab" })}</Typography>
         <Typography variant="caption" color="text.secondary">
-          {t("audit.commit.reasons.hint", {
-            defaultValue: "Say why each tab changed. The commit itself holds the changes; the message holds the reasons.",
-          })}
+          {required
+            ? t("audit.commit.reasons.hint", {
+                defaultValue: "Say why each tab changed. The commit itself holds the changes; the message holds the reasons.",
+              })
+            : t("audit.commit.reasons.hintOptional", {
+                defaultValue:
+                  "Reasons are optional in this project (audit settings) — the message says so. A reason you give is committed as usual.",
+              })}
         </Typography>
       </Box>
       {tabs.length > 1 && (
@@ -93,13 +122,19 @@ export const CommitReasonsEditor: React.FC<CommitReasonsEditorProps> = ({
             testKey={ALL_TABS}
             draft={drafts[ALL_TABS] ?? EMPTY}
             onChange={(d) => onDraftChange(ALL_TABS, d)}
+            sources={sources}
           />
         </Paper>
       ) : (
         tabs.map((tab) => (
           <Paper key={tab.tab} variant="outlined" sx={{ p: 1.5 }} data-testid={`commit-reason-${tab.tab}`}>
             <TabHeader tab={tab} label={tabLabel(tab)} />
-            <ReasonFields testKey={tab.tab} draft={drafts[tab.tab] ?? EMPTY} onChange={(d) => onDraftChange(tab.tab, d)} />
+            <ReasonFields
+              testKey={tab.tab}
+              draft={drafts[tab.tab] ?? EMPTY}
+              onChange={(d) => onDraftChange(tab.tab, d)}
+              sources={sources}
+            />
           </Paper>
         ))
       )}
@@ -145,19 +180,26 @@ const TabHeader: React.FC<{ tab: TabChanges; label: string }> = ({ tab, label })
 };
 
 /** Text, catalogue, placeholder fields and categories of one reason. */
-const ReasonFields: React.FC<{ testKey: string; draft: ReasonDraft; onChange: (d: ReasonDraft) => void }> = ({
-  testKey,
-  draft,
-  onChange,
-}) => {
+const ReasonFields: React.FC<{
+  testKey: string;
+  draft: ReasonDraft;
+  onChange: (d: ReasonDraft) => void;
+  sources: CatalogueSources;
+}> = ({ testKey, draft, onChange, sources }) => {
   const { t } = useTranslation();
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
-  const problems = reasonDraftProblems(draft);
+  const problems = blockingDraftProblems(draft, sources.required);
+  const categoryLabel = (category: string) =>
+    category.startsWith("x-")
+      ? ownCategoryName(category)
+      : t(`audit.commit.reasons.category.${category}`, { defaultValue: category });
   const open = problems.find((p) => p.kind === "placeholders");
   const placeholderLabel = (name: ReasonPlaceholder) =>
     t(`audit.commit.reasons.placeholder.${name}`, { defaultValue: name });
   const helper = problems.some((p) => p.kind === "empty")
     ? t("audit.commit.reasons.required", { defaultValue: "A reason is required" })
+    : !sources.required && open === undefined
+      ? t("audit.commit.reasons.optional", { defaultValue: "Optional" })
     : open && open.kind === "placeholders"
       ? t("audit.commit.reasons.fillPlaceholders", {
           names: open.names.map(placeholderLabel).join(", "),
@@ -191,13 +233,46 @@ const ReasonFields: React.FC<{ testKey: string; draft: ReasonDraft; onChange: (d
           {t("audit.commit.reasons.catalogue", { defaultValue: "Catalogue" })}
         </Button>
         <Menu anchorEl={anchor} open={!!anchor} onClose={() => setAnchor(null)}>
+          {sources.recentReasons.length > 0 && (
+            <ListSubheader key="h-recent">{t("audit.commit.reasons.recent", { defaultValue: "Recently used" })}</ListSubheader>
+          )}
+          {sources.recentReasons.map((recent, i) => (
+            <MenuItem
+              key={`recent-${i}`}
+              data-testid={`commit-reason-recent-${i}`}
+              onClick={() => {
+                onChange(applyRecent(draft, recent));
+                setAnchor(null);
+              }}
+            >
+              {recent.text}
+            </MenuItem>
+          ))}
+          {sources.projectTemplates.length > 0 && (
+            <ListSubheader key="h-project">
+              {t("audit.commit.reasons.projectTemplates", { defaultValue: "Templates of this project" })}
+            </ListSubheader>
+          )}
+          {sources.projectTemplates.map((tpl) => (
+            <MenuItem
+              key={`project-${tpl.id}`}
+              data-testid={`commit-reason-project-template-${tpl.id}`}
+              onClick={() => {
+                onChange(applyTemplate(draft, { text: tpl.text, category: tpl.category }));
+                setAnchor(null);
+              }}
+            >
+              {tpl.text}
+              <Typography component="span" variant="caption" color="text.secondary" sx={{ ml: 1 }}>
+                {categoryLabel(tpl.category)}
+              </Typography>
+            </MenuItem>
+          ))}
           {REASON_CATEGORIES.flatMap((category) => {
             const templates = DEFAULT_REASON_TEMPLATES.filter((tpl) => tpl.category === category);
             if (templates.length === 0) return [];
             return [
-              <ListSubheader key={`h-${category}`}>
-                {t(`audit.commit.reasons.category.${category}`, { defaultValue: category })}
-              </ListSubheader>,
+              <ListSubheader key={`h-${category}`}>{categoryLabel(category)}</ListSubheader>,
               ...templates.map((tpl) => {
                 const text = t(`audit.commit.reasons.template.${tpl.key}`, { defaultValue: tpl.text });
                 return (
@@ -233,16 +308,20 @@ const ReasonFields: React.FC<{ testKey: string; draft: ReasonDraft; onChange: (d
         </Box>
       )}
       <Box sx={{ display: "flex", gap: 0.5, flexWrap: "wrap", alignItems: "center" }}>
-        <Typography variant="caption" color={draft.categories.length === 0 ? "error" : "text.secondary"} sx={{ mr: 0.5 }}>
+        <Typography
+          variant="caption"
+          color={problems.some((p) => p.kind === "no-category") ? "error" : "text.secondary"}
+          sx={{ mr: 0.5 }}
+        >
           {t("audit.commit.reasons.categories", { defaultValue: "Categories" })}:
         </Typography>
-        {REASON_CATEGORIES.map((category) => {
+        {categoryChoices(sources.projectTemplates, draft.categories).map((category) => {
           const on = draft.categories.includes(category);
           return (
             <Chip
               key={category}
               size="small"
-              label={t(`audit.commit.reasons.category.${category}`, { defaultValue: category })}
+              label={categoryLabel(category)}
               color={on ? "primary" : "default"}
               variant={on ? "filled" : "outlined"}
               onClick={() => onChange(toggleCategory(draft, category))}

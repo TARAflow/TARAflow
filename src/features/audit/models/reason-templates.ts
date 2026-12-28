@@ -4,12 +4,13 @@
 // the category; placeholders ({ticket}, {participants} …) become input fields
 // and must be filled before the commit is possible. The default texts come
 // from i18n (the UI language); the committed text is the resolved one, as the
-// analyst wrote it. The project's own templates and the recently used reasons
-// join in step 3b.
+// analyst wrote it. Step 3b: the project's own templates (audit
+// configuration, `reasonTemplates`) and the reasons used recently in the
+// project file (read from git log, services/recent-reasons.ts).
 //
 // Pure, no imports beyond the category ids.
 
-import type { ReasonCategory } from "./commit-reasons";
+import { CUSTOM_CATEGORY_RE, REASON_CATEGORIES, isKnownReasonCategory, type ReasonCategory } from "./commit-reasons";
 
 /** The placeholders a template may contain, in the order the fields are shown. */
 export const REASON_PLACEHOLDERS = ["participants", "date", "finding", "ticket", "customer", "version"] as const;
@@ -36,6 +37,61 @@ export const DEFAULT_REASON_TEMPLATES: readonly DefaultReasonTemplate[] = [
   { id: "derived", category: "derived", key: "derived", text: "Derived values recalculated by TARAflow" },
   { id: "ticket", category: "other", key: "ticket", text: "Change request {ticket}" },
 ];
+
+/**
+ * A template of the project (audit configuration `reasonTemplates`, step 3b):
+ * the text as written (not translated), placeholders as in the defaults, the
+ * category one of REASON_CATEGORIES or an own one `x-<name>`.
+ */
+export interface ProjectReasonTemplate {
+  id: string;
+  category: string;
+  text: string;
+}
+
+/** A reason used before in this project file (git log), newest first. */
+export interface RecentReason {
+  text: string;
+  categories: string[];
+}
+
+/** An own category from a name: `x-` and the name as a slug ("Safety board" → x-safety-board); null when nothing is left. */
+export function ownCategory(name: string): string | null {
+  const slug = name
+    .toLowerCase()
+    .replace(/^x-/, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+  if (!slug) return null;
+  const category = `x-${slug}`;
+  return CUSTOM_CATEGORY_RE.test(category) ? category : null;
+}
+
+/** Why a project template cannot be added; [] when it can. */
+export type ProjectTemplateProblem = "empty" | "category";
+export function projectTemplateProblems(template: { text: string; category: string }): ProjectTemplateProblem[] {
+  const problems: ProjectTemplateProblem[] = [];
+  if (template.text.trim() === "") problems.push("empty");
+  if (!isKnownReasonCategory(template.category)) problems.push("category");
+  return problems;
+}
+
+/** The project templates that can be used (a hand-edited file may hold broken ones). */
+export function usableProjectTemplates(templates: readonly ProjectReasonTemplate[] | undefined): ProjectReasonTemplate[] {
+  return (templates ?? []).filter((tpl) => tpl && typeof tpl.text === "string" && typeof tpl.category === "string" && projectTemplateProblems(tpl).length === 0);
+}
+
+/** The category chips: the defaults, then the own ones of the templates and of the draft, each once. */
+export function categoryChoices(templates: readonly ProjectReasonTemplate[], draftCategories: readonly string[] = []): string[] {
+  const out: string[] = [...REASON_CATEGORIES];
+  for (const c of [...templates.map((tpl) => tpl.category), ...draftCategories]) if (!out.includes(c)) out.push(c);
+  return out;
+}
+
+/** The label of a category: the translation of a default, the name of an own one (`x-safety-board` → "safety board"). */
+export function ownCategoryName(category: string): string {
+  return category.replace(/^x-/, "").replace(/-/g, " ");
+}
 
 const PLACEHOLDER_RE = new RegExp(`\\{(${REASON_PLACEHOLDERS.join("|")})\\}`, "g");
 
@@ -73,6 +129,13 @@ export function applyTemplate(draft: ReasonDraft, template: { text: string; cate
   };
 }
 
+/** A recent reason chosen: its text as it was committed, its categories added. */
+export function applyRecent(draft: ReasonDraft, recent: RecentReason): ReasonDraft {
+  const categories = [...draft.categories];
+  for (const c of recent.categories) if (!categories.includes(c)) categories.push(c);
+  return { text: recent.text, categories };
+}
+
 /** A placeholder field changed: the text follows. */
 export function setPlaceholder(draft: ReasonDraft, name: ReasonPlaceholder, value: string): ReasonDraft {
   if (!draft.template) return draft;
@@ -102,4 +165,14 @@ export function reasonDraftProblems(draft: ReasonDraft): ReasonDraftProblem[] {
   if (open.length > 0) problems.push({ kind: "placeholders", names: open });
   if (draft.categories.length === 0) problems.push({ kind: "no-category" });
   return problems;
+}
+
+/**
+ * What blocks the commit: every problem while reasons are required; with the
+ * obligation off (`reasonsRequired: false`) only an open placeholder — an
+ * empty reason is allowed then, a half-filled template is not.
+ */
+export function blockingDraftProblems(draft: ReasonDraft, required: boolean): ReasonDraftProblem[] {
+  const problems = reasonDraftProblems(draft);
+  return required ? problems : problems.filter((p) => p.kind === "placeholders");
 }

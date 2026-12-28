@@ -1,6 +1,7 @@
 # Audit commit — a reason per tab instead of the change list (R-17)
 
-**Status:** v0.4 · 2026-12-28 · step 3a (dialog: reason per tab, catalogue with the default
+**Status:** v0.5 · 2026-12-28 · step 3b (own templates, switch-off, recent reasons, prefilled
+tool reasons) implemented — 0.22 patch 07 · v0.4 · 2026-12-28 · step 3a (dialog: reason per tab, catalogue with the default
 templates, read-only preview) implemented — 0.22 patch 06 · v0.3 · 2026-12-28 · review of the other instance: hook reads the trailer block like
 the engine, `Reasons: not-required`, reason lines mandatory, categories by form — 0.22 patch 04 ·
 v0.2 · 2026-12-28 · step 2 (tab of every change, counts) implemented — 0.22 patch 03 ·
@@ -165,7 +166,29 @@ Every change of a commit belongs to exactly one tab, so none goes through withou
   only when every tab's draft is complete. Translated tab names follow the tab bar (the
   committed labels stay English).
 - `reasonsRequired?: boolean` in the audit configuration (absent = true); off → §2 last
-  bullet.
+  bullet. The reasons are optional then, not hidden: a tab with a text gets its line as usual,
+  a tab without one gets `Reason: <tab>=other` (or the categories chosen); an open placeholder
+  still blocks.
+- **Built in step 3b** (patch 07):
+  - `AuditConfig.reasonTemplates` (`ProjectReasonTemplate {id, category, text}`) and
+    `reasonsRequired`, edited in the audit settings (tab Rounds,
+    `components/reason-settings-section.tsx`): the switch on removes the field, the last template
+    removed removes the list — no defaults on disk. An own category is `x-` + the name as a slug.
+    Both are project policy: `prepareForDisk` keeps them, and the audit diff lists their change
+    (a path of `audit/config` the register does not name is audited). `normalizeAuditConfig`
+    now keeps every field but the retired ones — its list of kept fields had dropped
+    `verificationMaxAgeDays` on every save of the settings dialog.
+  - The catalogue: "Recently used" (`services/recent-reasons.ts`: `git log --max-count=30
+    --format=%x1e%B -- <file>`, the body lines with the categories of the tab's `Reason`
+    trailer, each text once, at most 8), "Templates of this project" (broken entries of a
+    hand-edited file are skipped), then the defaults by category. The category chips add the
+    own categories.
+  - Prefill (`models/tool-reasons.ts`), only into the drafts the dialog opens with: the schema
+    at HEAD (as committed) ≠ the file being committed → General and every derived-only tab
+    `migration` ("Migration from schema 14 to 15"); a derived-only tab otherwise `derived`; the
+    catalogue stamp of a method changed while HEAD had generated threats → Threats
+    `regeneration` with the versions ("per-element 2 → 3"). A first generation is not a
+    regeneration.
 
 ## 6. Changes of this commit (step 4)
 
@@ -187,6 +210,6 @@ Every change of a commit belongs to exactly one tab, so none goes through withou
 | 1b | Review: hook reads the trailer block like the engine, `Reasons: not-required`, reason lines mandatory, categories by form | 04 | (1) | done |
 | 2 | Tabs of a change, counts, guard test | 03 | 2 | done |
 | 3a | Dialog: reason per tab, same for all, catalogue with default templates, placeholders, read-only preview | 06 | — | done |
-| 3b | Own templates and switch-off in the audit configuration, recent reasons from git log, prefilled tool reasons | 07 | 3 | |
+| 3b | Own templates and switch-off in the audit configuration, recent reasons from git log, prefilled tool reasons | 07 | 3 | done |
 | 4a | History and "Changes of this commit" | 08 | — | |
 | 4b | Export Markdown / CSV / HTML, manual test guide | 09 | 4 | |

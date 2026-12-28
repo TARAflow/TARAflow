@@ -4,8 +4,15 @@ import { REASON_CATEGORIES } from "features/audit/models/commit-reasons";
 import {
   DEFAULT_REASON_TEMPLATES,
   REASON_PLACEHOLDERS,
+  applyRecent,
   applyTemplate,
+  blockingDraftProblems,
+  categoryChoices,
   fillPlaceholders,
+  ownCategory,
+  ownCategoryName,
+  projectTemplateProblems,
+  usableProjectTemplates,
   placeholdersOf,
   reasonDraftProblems,
   setPlaceholder,
@@ -72,5 +79,44 @@ describe("drafts", () => {
   it("empty text and no category block", () => {
     expect(reasonDraftProblems({ text: "  ", categories: [] }).map((p) => p.kind)).toEqual(["empty", "no-category"]);
     expect(toggleCategory(toggleCategory({ text: "x", categories: [] }, "review"), "review").categories).toEqual([]);
+  });
+});
+
+describe("step 3b — project templates, recent reasons, the obligation", () => {
+  it("ownCategory: x- and a slug of the name; null when nothing is left", () => {
+    expect(ownCategory("Safety Board")).toBe("x-safety-board");
+    expect(ownCategory("x-Audit 2027!")).toBe("x-audit-2027");
+    expect(ownCategory("  --  ")).toBeNull();
+  });
+
+  it("projectTemplateProblems: a text and a known or own category", () => {
+    expect(projectTemplateProblems({ text: "Board {date}", category: "x-board" })).toEqual([]);
+    expect(projectTemplateProblems({ text: " ", category: "review" })).toEqual(["empty"]);
+    expect(projectTemplateProblems({ text: "x", category: "Board" })).toEqual(["category"]);
+  });
+
+  it("usableProjectTemplates drops broken entries of a hand-edited file", () => {
+    const ok = { id: "a", category: "review", text: "Review {finding}" };
+    const broken = [{ id: "b", category: "No Slug", text: "x" }, { id: "c" } as never, null as never];
+    expect(usableProjectTemplates([ok, ...broken])).toEqual([ok]);
+    expect(usableProjectTemplates(undefined)).toEqual([]);
+  });
+
+  it("categoryChoices: the defaults, then own categories of templates and draft, each once", () => {
+    const choices = categoryChoices([{ id: "a", category: "x-board", text: "t" }, { id: "b", category: "review", text: "t" }], ["x-board", "x-legal"]);
+    expect(choices.slice(-2)).toEqual(["x-board", "x-legal"]);
+    expect(choices.filter((c) => c === "review")).toHaveLength(1);
+    expect(ownCategoryName("x-safety-board")).toBe("safety board");
+  });
+
+  it("applyRecent: the committed text, the categories added", () => {
+    const draft = applyRecent({ text: "old", categories: ["review"], template: { text: "{ticket}", values: {} } }, { text: "Workshop", categories: ["workshop", "review"] });
+    expect(draft).toEqual({ text: "Workshop", categories: ["review", "workshop"] });
+  });
+
+  it("blockingDraftProblems: off → only an open placeholder blocks", () => {
+    expect(blockingDraftProblems({ text: "", categories: [] }, true).map((p) => p.kind)).toEqual(["empty", "no-category"]);
+    expect(blockingDraftProblems({ text: "", categories: [] }, false)).toEqual([]);
+    expect(blockingDraftProblems({ text: "CR {ticket}", categories: [] }, false).map((p) => p.kind)).toEqual(["placeholders"]);
   });
 });

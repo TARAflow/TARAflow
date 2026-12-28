@@ -91,6 +91,19 @@ describe("legacy compatibility (defensive)", () => {
     });
   });
 
+  it("normalizeAuditConfig keeps every other field (the dialog's save dropped later ones)", () => {
+    const raw = {
+      ...DEFAULT_AUDIT_CONFIG,
+      verificationMaxAgeDays: 30,
+      reasonsRequired: false,
+      reasonTemplates: [{ id: "t1", category: "x-safety-board", text: "Safety board {date}" }],
+    } as AuditConfig;
+    const cfg = normalizeAuditConfig(raw);
+    expect(cfg.verificationMaxAgeDays).toBe(30);
+    expect(cfg.reasonsRequired).toBe(false);
+    expect(cfg.reasonTemplates).toEqual(raw.reasonTemplates);
+  });
+
   it("DEFAULT_AUDIT_CONFIG no longer carries the retired fields", () => {
     expect(DEFAULT_AUDIT_CONFIG).not.toHaveProperty("featureBranchTemplate");
     expect(DEFAULT_AUDIT_CONFIG).not.toHaveProperty("lastRoundNumber");

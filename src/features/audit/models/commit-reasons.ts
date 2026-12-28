@@ -88,13 +88,13 @@ export const SLUG_PATTERN = "[a-z][a-z0-9]*(-[a-z0-9]+)*";
 /** `Reasons: not-required` — the obligation switched off in the audit configuration. */
 export const REASONS_NOT_REQUIRED = "not-required";
 
-const SLUG_RE = new RegExp(`^${SLUG_PATTERN}$`);
+export const SLUG_RE = new RegExp(`^${SLUG_PATTERN}$`);
 /** `Threats (12)`, `Attack Trees (3)`. POSIX ERE and JS alike. */
 export const CHANGED_TAB_PATTERN = "^[A-Za-z]([A-Za-z ]*[A-Za-z])? \\([0-9]+\\)$";
 const CHANGED_TAB_RE = /^([A-Za-z](?:[A-Za-z ]*[A-Za-z])?) \((\d+)\)$/;
 /** A reason line `- <Tab>: <text>` with a text that is not blank. POSIX ERE and JS alike. */
 export const REASON_LINE_PATTERN = "^- [A-Za-z]([A-Za-z ]*[A-Za-z])?: .*[^[:space:]]";
-const REASON_LINE_RE = /^- ([A-Za-z](?:[A-Za-z ]*[A-Za-z])?): .*\S/;
+export const REASON_LINE_RE = /^- ([A-Za-z](?:[A-Za-z ]*[A-Za-z])?): .*\S/;
 
 /** A category the dialog knows: the fixed set or a project's own `x-…`. */
 export function isKnownReasonCategory(value: string): boolean {

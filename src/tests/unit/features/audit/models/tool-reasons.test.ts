@@ -1,0 +1,88 @@
+// R-17 step 3b: the prefilled reasons of tool changes — schema migration,
+// derived values only, regeneration after a catalogue stamp change.
+
+import { describe, expect, it } from "vitest";
+import { toolChangeFacts, toolReasonDrafts, type ToolReasonTexts } from "features/audit/models/tool-reasons";
+import type { TabChanges } from "features/audit/models/change-tabs";
+
+const texts: ToolReasonTexts = {
+  migration: (from, to) => `migration ${from}->${to}`,
+  derived: () => "derived",
+  regeneration: (v) => `regeneration ${v}`,
+};
+
+const tab = (id: TabChanges["tab"], phases: string[]): TabChanges => ({
+  tab: id,
+  label: id,
+  count: phases.length,
+  added: 0,
+  modified: phases.length,
+  deleted: 0,
+  phases: phases.map((phase) => ({ phase, phaseLabel: phase, changeCount: 1, changes: [] })),
+});
+
+const table = { id: "t" };
+
+describe("toolChangeFacts", () => {
+  it("schema of HEAD ≠ now → migration (a file before versioning counts as 0)", () => {
+    expect(toolChangeFacts({ schemaVersion: 14 }, { schemaVersion: 15 })).toEqual({ migration: { from: 14, to: 15 } });
+    expect(toolChangeFacts({}, { schemaVersion: 15 })).toEqual({ migration: { from: 0, to: 15 } });
+    expect(toolChangeFacts({ schemaVersion: 15 }, { schemaVersion: 15 })).toEqual({});
+  });
+
+  it("no file at HEAD (first commit) → no facts", () => {
+    expect(toolChangeFacts(null, { schemaVersion: 15 })).toEqual({});
+  });
+
+  it("a catalogue stamp changed on a file with generated threats → regeneration per method (unstamped = 1)", () => {
+    const before = { schemaVersion: 15, threats: { perElementTables: [table], perInteractionTables: [], catalogStamp: { "per-element": 2 } } };
+    const after = { schemaVersion: 15, threats: { catalogStamp: { "per-element": 3, "per-interaction": 2 } } };
+    expect(toolChangeFacts(before, after).regeneration).toEqual([
+      { method: "per-element", from: 2, to: 3 },
+      { method: "per-interaction", from: 1, to: 2 },
+    ]);
+  });
+
+  it("the first generation (no threats at HEAD) is not a regeneration", () => {
+    const before = { schemaVersion: 15, threats: { perElementTables: [], perInteractionTables: [] } };
+    const after = { schemaVersion: 15, threats: { catalogStamp: { "per-element": 3 } } };
+    expect(toolChangeFacts(before, after)).toEqual({});
+  });
+
+  it("an unchanged stamp is no regeneration", () => {
+    const threats = { perElementTables: [table], catalogStamp: { "per-element": 3 } };
+    expect(toolChangeFacts({ schemaVersion: 15, threats }, { schemaVersion: 15, threats })).toEqual({});
+  });
+});
+
+describe("toolReasonDrafts", () => {
+  it("derived values only → derived; a tab with own changes gets nothing", () => {
+    const drafts = toolReasonDrafts([tab("threats", ["threats"]), tab("risks", ["derived"])], {}, texts);
+    expect(drafts).toEqual({ risks: { text: "derived", categories: ["derived"] } });
+  });
+
+  it("a tab mixing derived and listed changes is the analyst's", () => {
+    expect(toolReasonDrafts([tab("risks", ["derived", "risks"])], {}, texts)).toEqual({});
+  });
+
+  it("migration → General and every derived-only tab say migration", () => {
+    const drafts = toolReasonDrafts(
+      [tab("project", ["unlisted"]), tab("threats", ["threats"]), tab("risks", ["derived"])],
+      { migration: { from: 14, to: 15 } },
+      texts,
+    );
+    expect(drafts).toEqual({
+      project: { text: "migration 14->15", categories: ["migration"] },
+      risks: { text: "migration 14->15", categories: ["migration"] },
+    });
+  });
+
+  it("regeneration → Threats, with the versions", () => {
+    const drafts = toolReasonDrafts(
+      [tab("threats", ["threats"])],
+      { regeneration: [{ method: "per-element", from: 2, to: 3 }, { method: "per-interaction", from: 1, to: 2 }] },
+      texts,
+    );
+    expect(drafts).toEqual({ threats: { text: "regeneration per-element 2 → 3, per-interaction 1 → 2", categories: ["regeneration"] } });
+  });
+});

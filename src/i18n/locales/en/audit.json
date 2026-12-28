@@ -49,6 +49,14 @@
         "categories": "Categories",
         "required": "A reason is required",
         "fillPlaceholders": "Fill in: {{names}}",
+        "hintOptional": "Reasons are optional in this project (audit settings) — the message says so. A reason you give is committed as usual.",
+        "optional": "Optional",
+        "recent": "Recently used",
+        "projectTemplates": "Templates of this project",
+        "prefill": {
+          "migration": "Migration from schema {{from}} to {{to}}",
+          "regeneration": "Threats regenerated with the threat catalogue ({{versions}})"
+        },
         "tab": {
           "project": "General",
           "hazards": "Hazard",
@@ -107,6 +115,18 @@
     },
     "config": {
       "verificationMaxAgeDays": "Verification counts as outdated after (days)",
+      "reasons": {
+        "title": "Commit reasons",
+        "required": "A reason per changed tab is required",
+        "requiredHelp": "Every commit says why each changed tab changed.",
+        "notRequiredHelp": "Reasons are optional. Every commit says so (Reasons: not-required), so an auditor tells it from a forgotten reason.",
+        "templates": "Reason templates of this project",
+        "templatesHelp": "Offered in the commit dialog's catalogue next to the defaults, as written (not translated). Placeholders: {{placeholders}}.",
+        "textPlaceholder": "e.g. Safety board meeting {date}",
+        "ownCategory": "Own category…",
+        "ownCategoryName": "Name of the category",
+        "committedAs": "committed as {{category}}"
+      },
       "title": "Audit Configuration",
       "enableSigning": "Sign commits",
       "tabs": {

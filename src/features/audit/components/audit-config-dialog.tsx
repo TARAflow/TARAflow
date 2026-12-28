@@ -12,6 +12,7 @@
 
 import React, { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
+import { ReasonSettingsSection } from "./reason-settings-section";
 import {
   Dialog,
   DialogTitle,
@@ -946,6 +947,12 @@ export const AuditConfigDialog: React.FC<AuditConfigDialogProps> = ({
               }}
               inputProps={{ min: 1, "data-testid": "audit-verification-max-age" }}
               sx={{ maxWidth: 360, mt: 1 }}
+            />
+
+            {/* R-17: reasons required, the project's reason templates */}
+            <ReasonSettingsSection
+              config={localConfig}
+              onChange={(patch) => setLocalConfig((prev) => ({ ...prev, ...patch }))}
             />
           </Box>
         )}

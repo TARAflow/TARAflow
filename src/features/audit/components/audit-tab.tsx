@@ -46,6 +46,9 @@ import { deriveAuditConfigFromGit, readGitDerivedInfo, signingFromGit } from "..
 import { commitSigningMessage } from "./commit-signing-message";
 import { diffService } from "../services/diff-service";
 import { withUnlistedChanges } from "../services/unlisted-changes";
+import { loadRecentReasons } from "../services/recent-reasons";
+import { toolChangeFacts, type ToolChangeFacts } from "../models/tool-reasons";
+import type { RecentReason } from "../models/reason-templates";
 import { createGitService } from "../services/git-service-renderer";
 import { credentialService } from "../services/credential-service-renderer";
 import type { Project } from "app/models/project-types";
@@ -116,6 +119,9 @@ const AuditTabView: React.FC<AuditTabProps> = ({
   const [changes, setChanges] = useState<PhaseChanges[]>([]);
   const [commitMessageData, setCommitMessageData] =
     useState<CommitMessageData | null>(null);
+  // R-17 step 3b: the prefilled reasons of tool changes, the recent reasons
+  const [toolChanges, setToolChanges] = useState<ToolChangeFacts>({});
+  const [recentReasons, setRecentReasons] = useState<RecentReason[]>([]);
 
   // Errors
   const [error, setError] = useState<string | null>(null);
@@ -430,6 +436,21 @@ const AuditTabView: React.FC<AuditTabProps> = ({
 
   // ==================== CHANGE DETECTION ====================
 
+  // R-17 step 3b: the reasons the last commits of this file gave — read when
+  // the commit dialog opens, never stored
+  useEffect(() => {
+    const repoRoot =
+      repo.outcome?.kind === "repo-ok" || repo.outcome?.kind === "repo-needs-attributes" ? repo.outcome.repoRoot : null;
+    if (!showCommitDialog || !repoRoot || !project.filePath) return;
+    let cancelled = false;
+    void loadRecentReasons((args) => gitService.raw(args), repoRoot, project.filePath).then((reasons) => {
+      if (!cancelled) setRecentReasons(reasons);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [showCommitDialog, repo.outcome, project.filePath, gitService]);
+
   const detectChanges = useCallback(async () => {
     try {
       // Previous state = the committed .tara.json at HEAD (null on the first
@@ -462,16 +483,20 @@ const AuditTabView: React.FC<AuditTabProps> = ({
       // changed place is one, else "changes the audit diff does not list"
       // (review 2026-11-20); committable either way, or the repository
       // stays dirty for good.
+      let onDisk: string | null | undefined;
       if (
         previousProject &&
         repoRoot &&
         filePath &&
         (await fileDiffersFromHead((args) => gitService.raw(args), repoRoot, filePath))
       ) {
-        const onDisk = await readWorkingFile(filePath);
+        onDisk = await readWorkingFile(filePath);
         detectedChanges = withUnlistedChanges(detectedChanges, JSON.stringify(previousProject), onDisk, true);
       }
 
+      // R-17 step 3b: the tool's changes (schema, catalogue stamp) — the file
+      // that is committed when it differs, else the project in memory
+      setToolChanges(toolChangeFacts(previousProject, parseJsonOr(onDisk, project)));
       setChanges(detectedChanges);
 
       // Generate commit message data
@@ -1111,6 +1136,8 @@ const AuditTabView: React.FC<AuditTabProps> = ({
           manifestAnchored={manifestAnchored}
           loadBranchSigningState={loadBranchSigningState}
           initialReviewer={commitReviewer}
+          toolChanges={toolChanges}
+          recentReasons={recentReasons}
         />
       )}
     </Box>
@@ -1118,3 +1145,13 @@ const AuditTabView: React.FC<AuditTabProps> = ({
 };
 
 export default AuditTab;
+
+/** The parsed JSON text, or the fallback when there is none or it does not parse. */
+function parseJsonOr(text: string | null | undefined, fallback: unknown): unknown {
+  if (!text) return fallback;
+  try {
+    return JSON.parse(text);
+  } catch {
+    return fallback;
+  }
+}

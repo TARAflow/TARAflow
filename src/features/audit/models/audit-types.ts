@@ -7,6 +7,7 @@ import type { CybersecurityConcept, VerificationEntry, VerificationScope } from 
 import type { ItemDefinition } from "shared/models/item-definition-types";
 import type { PhaseStatusMap } from "shared/models/common-types";
 import { reasonBodyLines, reasonTrailerLines, type ReasonTab, type TabReason } from "./commit-reasons";
+import type { ProjectReasonTemplate } from "./reason-templates";
 
 // ==================== GIT PROVIDER ====================
 
@@ -145,6 +146,20 @@ export interface AuditConfig {
    * plan Phase 4, decision 25). Absent = 90. Project policy, kept on disk.
    */
   verificationMaxAgeDays?: number;
+
+  /**
+   * R-17 (0.22): the project's own reason templates for the commit dialog,
+   * next to the defaults — the text as written (not translated), the
+   * category a default one or `x-<name>`. Optional, never written as a
+   * default. Project policy, kept on disk (and listed by the audit diff).
+   */
+  reasonTemplates?: ProjectReasonTemplate[];
+
+  /**
+   * R-17 (0.22): a reason per changed tab is required. Absent = true. Off:
+   * the reasons are optional and the message says `Reasons: not-required`.
+   */
+  reasonsRequired?: boolean;
 }
 
 export const DEFAULT_AUDIT_CONFIG: AuditConfig = {
@@ -777,18 +792,16 @@ export function validateGitConfig(config: AuditConfig): GitValidation {
  * hard schema migration (audit.config lives outside the schema versioning).
  */
 export function normalizeAuditConfig(config: AuditConfig): AuditConfig {
-  const c = config as AuditConfig & {
+  // Every other field stays — a list of the kept ones dropped each field added
+  // later on the dialog's save (verificationMaxAgeDays since it came, P4-3; found with
+  // the reason settings of R-17 step 3b).
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const { featureBranchTemplate, lastRoundNumber, ...rest } = config as AuditConfig & {
     featureBranchTemplate?: string;
     lastRoundNumber?: number;
   };
   return {
-    provider: c.provider,
-    remoteUrl: c.remoteUrl,
-    defaultBranch: c.defaultBranch,
-    author: c.author,
-    auth: c.auth,
-    gpg: c.gpg,
-    customRoundNames: (c.customRoundNames ?? []).map(normalizeRoundName),
-    signing: c.signing,
+    ...rest,
+    customRoundNames: (rest.customRoundNames ?? []).map(normalizeRoundName),
   };
 }

@@ -49,6 +49,14 @@
         "categories": "Kategorien",
         "required": "Eine Begründung ist Pflicht",
         "fillPlaceholders": "Ausfüllen: {{names}}",
+        "hintOptional": "Begründungen sind in diesem Projekt freiwillig (Audit-Einstellungen) – die Nachricht vermerkt das. Eine angegebene Begründung wird wie üblich committet.",
+        "optional": "Freiwillig",
+        "recent": "Zuletzt verwendet",
+        "projectTemplates": "Vorlagen dieses Projekts",
+        "prefill": {
+          "migration": "Migration von Schema {{from}} auf {{to}}",
+          "regeneration": "Bedrohungen mit dem Bedrohungskatalog neu generiert ({{versions}})"
+        },
         "tab": {
           "project": "Allgemein",
           "hazards": "Gefährdung",
@@ -107,6 +115,18 @@
     },
     "config": {
       "verificationMaxAgeDays": "Verifikation gilt als veraltet nach (Tagen)",
+      "reasons": {
+        "title": "Commit-Begründungen",
+        "required": "Begründung pro geändertem Tab ist Pflicht",
+        "requiredHelp": "Jeder Commit sagt, warum sich jeder geänderte Tab geändert hat.",
+        "notRequiredHelp": "Begründungen sind freiwillig. Jeder Commit vermerkt das (Reasons: not-required), damit ein Auditor es von einer vergessenen Begründung unterscheiden kann.",
+        "templates": "Begründungsvorlagen dieses Projekts",
+        "templatesHelp": "Werden im Katalog des Commit-Dialogs neben den Standardvorlagen angeboten, so wie geschrieben (nicht übersetzt). Platzhalter: {{placeholders}}.",
+        "textPlaceholder": "z. B. Sitzung Safety Board {date}",
+        "ownCategory": "Eigene Kategorie…",
+        "ownCategoryName": "Name der Kategorie",
+        "committedAs": "committet als {{category}}"
+      },
       "title": "Audit-Konfiguration",
       "enableSigning": "Commits signieren",
       "tabs": {

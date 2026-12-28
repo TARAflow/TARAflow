@@ -5,7 +5,9 @@
 // - Custom branch name input
 // - Round name selection
 // - A reason per changed tab (R-17, commit-reasons-editor) — the message is
-//   built from them and shown as a read-only preview
+//   built from them and shown as a read-only preview; tool changes come
+//   prefilled, the catalogue offers recent reasons and the project's
+//   templates, the audit configuration can make reasons optional
 // - Push option
 
 import React, { useState, useEffect, useMemo } from "react";
@@ -53,7 +55,13 @@ import { commitSigning } from "../services/audit-signing-identity";
 import { commitSigningMessage } from "./commit-signing-message";
 import { changesByTab } from "../models/change-tabs";
 import type { TabReason } from "../models/commit-reasons";
-import { reasonDraftProblems, type ReasonDraft } from "../models/reason-templates";
+import {
+  blockingDraftProblems,
+  usableProjectTemplates,
+  type ReasonDraft,
+  type RecentReason,
+} from "../models/reason-templates";
+import { toolReasonDrafts, type ToolChangeFacts } from "../models/tool-reasons";
 import { ALL_TABS, CommitReasonsEditor, type ReasonDraftKey } from "./commit-reasons-editor";
 
 // ==================== PROPS ====================
@@ -83,6 +91,10 @@ interface CommitDialogProps {
    * branch's).
    */
   loadBranchSigningState?: (ref: string) => Promise<{ manifest: string | null; anchored: boolean }>;
+  /** What the file at HEAD says about tool changes — the prefilled reasons (R-17 step 3b). */
+  toolChanges?: ToolChangeFacts;
+  /** The reasons recently given for this project file (git log). */
+  recentReasons?: readonly RecentReason[];
 }
 
 // ==================== COMPONENT ====================
@@ -100,6 +112,8 @@ export const CommitDialog: React.FC<CommitDialogProps> = ({
   committedManifest: currentManifest = null,
   manifestAnchored: currentAnchored = false,
   loadBranchSigningState,
+  toolChanges,
+  recentReasons,
 }) => {
   const { t } = useTranslation();
 
@@ -176,11 +190,29 @@ export const CommitDialog: React.FC<CommitDialogProps> = ({
   const tabs = useMemo(() => changesByTab(commitMessageData.changes), [commitMessageData.changes]);
   const oneForAll = sameForAll && tabs.length > 1;
   const draftOf = (tab: TabReason["tab"]): ReasonDraft => (oneForAll ? drafts[ALL_TABS] : drafts[tab]) ?? { text: "", categories: [] };
+  const reasonsRequired = config.reasonsRequired !== false;
+  const projectTemplates = useMemo(() => usableProjectTemplates(config.reasonTemplates), [config.reasonTemplates]);
   const reasons: TabReason[] = tabs.map((tab) => {
     const draft = draftOf(tab.tab);
     return { tab: tab.tab, count: tab.count, text: draft.text, categories: draft.categories };
   });
-  const reasonsComplete = tabs.every((tab) => reasonDraftProblems(draftOf(tab.tab)).length === 0);
+  const reasonsComplete = tabs.every((tab) => blockingDraftProblems(draftOf(tab.tab), reasonsRequired).length === 0);
+  // The reasons of tool changes (migration, derived values, regeneration) —
+  // the drafts the dialog opens with
+  const prefill = useMemo(
+    () =>
+      toolReasonDrafts(tabs, toolChanges ?? {}, {
+        migration: (from, to) =>
+          t("audit.commit.reasons.prefill.migration", { from, to, defaultValue: "Migration from schema {{from}} to {{to}}" }),
+        derived: () => t("audit.commit.reasons.template.derived", { defaultValue: "Derived values recalculated by TARAflow" }),
+        regeneration: (versions) =>
+          t("audit.commit.reasons.prefill.regeneration", {
+            versions,
+            defaultValue: "Threats regenerated with the threat catalogue ({{versions}})",
+          }),
+      }),
+    [tabs, toolChanges, t],
+  );
 
   // The message: built from round, reviewer and reasons — a preview, not edited
   // by hand (the reasons are where the analyst writes; R-17 design §5)
@@ -189,6 +221,7 @@ export const CommitDialog: React.FC<CommitDialogProps> = ({
     round: roundName,
     reviewer: reviewer || undefined,
     ...(tabs.length > 0 ? { reasons } : {}),
+    ...(tabs.length > 0 && !reasonsRequired ? { reasonsNotRequired: true } : {}),
   });
 
   // Reset state when dialog opens
@@ -201,7 +234,7 @@ export const CommitDialog: React.FC<CommitDialogProps> = ({
       setReviewer(initialReviewer ?? "");
       setPushAfterCommit(!!config.remoteUrl);
       setSignCommit(signingEnabled);
-      setDrafts({});
+      setDrafts(prefill);
       setSameForAll(false);
       setError(null);
     }
@@ -442,6 +475,9 @@ export const CommitDialog: React.FC<CommitDialogProps> = ({
               onDraftChange={(key, draft) => setDrafts((prev) => ({ ...prev, [key]: draft }))}
               sameForAll={sameForAll}
               onSameForAllChange={setSameForAll}
+              projectTemplates={projectTemplates}
+              recentReasons={recentReasons}
+              required={reasonsRequired}
             />
           )}
 
