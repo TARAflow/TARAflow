@@ -4,10 +4,11 @@
 // - Branch selection (existing or auto-increment)
 // - Custom branch name input
 // - Round name selection
-// - Commit message editor
+// - A reason per changed tab (R-17, commit-reasons-editor) — the message is
+//   built from them and shown as a read-only preview
 // - Push option
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import {
   Dialog,
@@ -50,6 +51,10 @@ import type { AuditProtection } from "../hooks/useAuditProtection";
 import { AuditProtectionPanel } from "./audit-protection-panel";
 import { commitSigning } from "../services/audit-signing-identity";
 import { commitSigningMessage } from "./commit-signing-message";
+import { changesByTab } from "../models/change-tabs";
+import type { TabReason } from "../models/commit-reasons";
+import { reasonDraftProblems, type ReasonDraft } from "../models/reason-templates";
+import { ALL_TABS, CommitReasonsEditor, type ReasonDraftKey } from "./commit-reasons-editor";
 
 // ==================== PROPS ====================
 
@@ -140,8 +145,10 @@ export const CommitDialog: React.FC<CommitDialogProps> = ({
 
   const [customBranchName, setCustomBranchName] = useState<string>("");
   const [roundName, setRoundName] = useState<string>(commitMessageData.round);
-  const [commitMessage, setCommitMessage] = useState<string>("");
   const [reviewer, setReviewer] = useState<string>("");
+  // R-17: a reason per changed tab (or one for all) — the message is built from them
+  const [drafts, setDrafts] = useState<Partial<Record<ReasonDraftKey, ReasonDraft>>>({});
+  const [sameForAll, setSameForAll] = useState<boolean>(false);
   const [pushAfterCommit, setPushAfterCommit] = useState<boolean>(true);
   const [isCommitting, setIsCommitting] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
@@ -165,16 +172,24 @@ export const CommitDialog: React.FC<CommitDialogProps> = ({
 
   // ==================== EFFECTS ====================
 
-  // Generate commit message when round name changes
-  useEffect(() => {
-    const updatedData = {
-      ...commitMessageData,
-      round: roundName,
-      reviewer: reviewer || undefined,
-    };
-    const message = generateCommitMessage(updatedData);
-    setCommitMessage(message);
-  }, [roundName, reviewer, commitMessageData]);
+  // The changed tabs and the reason given for each (R-17)
+  const tabs = useMemo(() => changesByTab(commitMessageData.changes), [commitMessageData.changes]);
+  const oneForAll = sameForAll && tabs.length > 1;
+  const draftOf = (tab: TabReason["tab"]): ReasonDraft => (oneForAll ? drafts[ALL_TABS] : drafts[tab]) ?? { text: "", categories: [] };
+  const reasons: TabReason[] = tabs.map((tab) => {
+    const draft = draftOf(tab.tab);
+    return { tab: tab.tab, count: tab.count, text: draft.text, categories: draft.categories };
+  });
+  const reasonsComplete = tabs.every((tab) => reasonDraftProblems(draftOf(tab.tab)).length === 0);
+
+  // The message: built from round, reviewer and reasons — a preview, not edited
+  // by hand (the reasons are where the analyst writes; R-17 design §5)
+  const commitMessage = generateCommitMessage({
+    ...commitMessageData,
+    round: roundName,
+    reviewer: reviewer || undefined,
+    ...(tabs.length > 0 ? { reasons } : {}),
+  });
 
   // Reset state when dialog opens
   useEffect(() => {
@@ -186,6 +201,8 @@ export const CommitDialog: React.FC<CommitDialogProps> = ({
       setReviewer(initialReviewer ?? "");
       setPushAfterCommit(!!config.remoteUrl);
       setSignCommit(signingEnabled);
+      setDrafts({});
+      setSameForAll(false);
       setError(null);
     }
   }, [open, currentBranch, commitMessageData.round, config, initialReviewer]);
@@ -417,17 +434,31 @@ export const CommitDialog: React.FC<CommitDialogProps> = ({
 
           <Divider />
 
-          {/* Commit Message */}
+          {/* Reasons per changed tab (R-17) */}
+          {tabs.length > 0 && (
+            <CommitReasonsEditor
+              tabs={tabs}
+              drafts={drafts}
+              onDraftChange={(key, draft) => setDrafts((prev) => ({ ...prev, [key]: draft }))}
+              sameForAll={sameForAll}
+              onSameForAllChange={setSameForAll}
+            />
+          )}
+
+          <Divider />
+
+          {/* Commit Message — read-only preview */}
           <FormControl fullWidth>
             <FormLabel>
-              {t("audit.commit.message", { defaultValue: "Commit Message" })}
+              {t("audit.commit.messagePreview", { defaultValue: "Commit message (preview)" })}
             </FormLabel>
             <TextField
               value={commitMessage}
-              onChange={(e) => setCommitMessage(e.target.value)}
               multiline
               rows={12}
               fullWidth
+              InputProps={{ readOnly: true }}
+              inputProps={{ "data-testid": "commit-message-preview" }}
               sx={{
                 fontFamily: "monospace",
                 fontSize: "0.875rem",
@@ -495,7 +526,11 @@ export const CommitDialog: React.FC<CommitDialogProps> = ({
         <Button
           onClick={handleCommit}
           disabled={
-            isCommitting || !commitMessage.trim() || !!signingDecision.problem || signingStatePending
+            isCommitting ||
+            !commitMessage.trim() ||
+            !reasonsComplete ||
+            !!signingDecision.problem ||
+            signingStatePending
           }
           variant="contained"
           color="primary"

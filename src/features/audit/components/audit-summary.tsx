@@ -1,6 +1,8 @@
 // ==================== AUDIT SUMMARY ====================
 // Summary view of all changes
-// Shows high-level overview with commit message preview
+// Shows high-level overview and the changed tabs the commit dialog asks a
+// reason for (R-17 — the message is built from those reasons, so there is no
+// message preview here any more)
 
 import React from "react";
 import { useTranslation } from "react-i18next";
@@ -18,7 +20,7 @@ import {
   Delete as DeleteIcon,
 } from "@mui/icons-material";
 import type { PhaseChanges, CommitMessageData } from "../models/audit-types";
-import { generateCommitMessage } from "../models/audit-types";
+import { changesByTab } from "../models/change-tabs";
 
 // ==================== PROPS ====================
 
@@ -157,30 +159,29 @@ export const AuditSummary: React.FC<AuditSummaryProps> = ({
         </Box>
       </Paper>
 
-      {/* Commit Message Preview */}
+      {/* The changed tabs — the commit dialog asks a reason for each (R-17) */}
       {commitMessageData && (
-        <Paper sx={{ p: 2 }}>
+        <Paper sx={{ p: 2 }} data-testid="audit-summary-changed-tabs">
           <Typography variant="h6" gutterBottom>
-            {t("audit.summary.commitMessagePreview", {
-              defaultValue: "Commit Message Preview",
+            {t("audit.summary.changedTabs", { defaultValue: "Changed tabs" })}
+          </Typography>
+          {changesByTab(commitMessageData.changes).map((tab) => (
+            <Typography key={tab.tab} variant="body2">
+              {t(`audit.commit.reasons.tab.${tab.tab}`, { defaultValue: tab.label })}:{" "}
+              {t("audit.commit.reasons.count", {
+                count: tab.count,
+                added: tab.added,
+                modified: tab.modified,
+                deleted: tab.deleted,
+                defaultValue: "{{count}} changed — {{added}} new, {{modified}} changed, {{deleted}} deleted",
+              })}
+            </Typography>
+          ))}
+          <Typography variant="caption" color="text.secondary">
+            {t("audit.summary.reasonsInDialog", {
+              defaultValue: "The commit dialog asks a reason for each changed tab; the commit message is built from them.",
             })}
           </Typography>
-          <Box
-            sx={{
-              p: 2,
-              backgroundColor: "action.hover",
-              borderRadius: 1,
-              fontFamily: "monospace",
-              fontSize: "0.875rem",
-              whiteSpace: "pre-wrap",
-              maxHeight: 300,
-              overflow: "auto",
-            }}
-          >
-            <Typography component="pre" sx={{ m: 0, fontFamily: "inherit" }}>
-              {generateCommitMessage(commitMessageData)}
-            </Typography>
-          </Box>
         </Paper>
       )}
 

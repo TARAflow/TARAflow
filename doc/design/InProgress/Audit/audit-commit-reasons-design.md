@@ -1,6 +1,7 @@
 # Audit commit — a reason per tab instead of the change list (R-17)
 
-**Status:** v0.3 · 2026-12-28 · review of the other instance: hook reads the trailer block like
+**Status:** v0.4 · 2026-12-28 · step 3a (dialog: reason per tab, catalogue with the default
+templates, read-only preview) implemented — 0.22 patch 06 · v0.3 · 2026-12-28 · review of the other instance: hook reads the trailer block like
 the engine, `Reasons: not-required`, reason lines mandatory, categories by form — 0.22 patch 04 ·
 v0.2 · 2026-12-28 · step 2 (tab of every change, counts) implemented — 0.22 patch 03 ·
 v0.1 · 2026-12-27 · design approved by the user (all recommendations, 2026-12-27); step 1
@@ -151,6 +152,18 @@ Every change of a commit belongs to exactly one tab, so none goes through withou
   ("Migration to schema N"); derived values only → `derived`; regeneration after a change
   of the catalogue stamp → `regeneration` with the version.
 - The message field becomes a read-only preview — the reasons are where the analyst writes.
+  The Audit tab's summary shows the changed tabs with their count line instead of a message
+  preview (the message needs the reasons).
+- **Built in step 3a** (patch 06): `models/reason-templates.ts` (default templates by i18n key
+  with English fallback, placeholders `participants`, `date`, `finding`, `ticket`, `customer`,
+  `version`; drafts: a template sets text and category, the placeholder fields fill the text,
+  editing the text by hand drops the fields and an open `{name}` still blocks; a draft needs a
+  text, no open placeholder and a category), `components/commit-reasons-editor.tsx` (per tab:
+  count line, "Show changes" with the phase diff viewer of the tab, text, catalogue menu by
+  category, placeholder fields, category chips; "Same reason for all tabs" with one editor);
+  the commit dialog builds the message from round, reviewer and reasons and enables Commit
+  only when every tab's draft is complete. Translated tab names follow the tab bar (the
+  committed labels stay English).
 - `reasonsRequired?: boolean` in the audit configuration (absent = true); off → §2 last
   bullet.
 
@@ -173,7 +186,7 @@ Every change of a commit belongs to exactly one tab, so none goes through withou
 | 1 | Message format, consistency rule, hook v4, `MSG_REASON` (AVE v4), this document | 02 | 1 | done |
 | 1b | Review: hook reads the trailer block like the engine, `Reasons: not-required`, reason lines mandatory, categories by form | 04 | (1) | done |
 | 2 | Tabs of a change, counts, guard test | 03 | 2 | done |
-| 3a | Dialog: reason per tab, same for all, catalogue with default templates, placeholders, read-only preview | 06 | — | |
+| 3a | Dialog: reason per tab, same for all, catalogue with default templates, placeholders, read-only preview | 06 | — | done |
 | 3b | Own templates and switch-off in the audit configuration, recent reasons from git log, prefilled tool reasons | 07 | 3 | |
 | 4a | History and "Changes of this commit" | 08 | — | |
 | 4b | Export Markdown / CSV / HTML, manual test guide | 09 | 4 | |
