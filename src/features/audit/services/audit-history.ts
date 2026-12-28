@@ -129,6 +129,8 @@ export function historyFromLog(log: string): HistoryEntry[] {
 export interface HistoryPage {
   entries: HistoryEntry[];
   read: number;
+  /** git failed — not "no commits" (review of the other instance, 2026-12-28). */
+  error?: string;
 }
 
 /**
@@ -151,10 +153,11 @@ export async function loadAuditHistory(
   const args = ["log", "--follow", "--name-only", "-z", `--max-count=${opts.max ?? HISTORY_PAGE}`, HISTORY_FORMAT, "--", rel];
   try {
     const res = await raw(args);
-    if (!res.success || !res.data) return { entries: [], read: 0 };
+    if (!res.success) return { entries: [], read: 0, error: res.error || "git log failed" };
+    if (!res.data) return { entries: [], read: 0 };
     return { entries: historyFromLog(res.data), read: res.data.split(RECORD).filter((r) => r.trim()).length };
-  } catch {
-    return { entries: [], read: 0 };
+  } catch (err) {
+    return { entries: [], read: 0, error: err instanceof Error ? err.message : String(err) };
   }
 }
 
@@ -258,7 +261,10 @@ export async function loadCommitChanges(
   let previous: PreviousVersion = { kind: "same" };
   let beforeText = await fileAt(raw, `${hash}^`, rel);
   if (beforeText === null) {
-    if ((await succeeds(raw, ["rev-parse", "--verify", "--quiet", `${hash}^`])) === null) previous = { kind: "root" };
+    // no parent: git fails — or, through simple-git (the app's runner), a
+    // silent non-zero exit counts as success with no output (review 2026-12-28)
+    const parent = await succeeds(raw, ["rev-parse", "--verify", "--quiet", `${hash}^`]);
+    if (!parent?.trim()) previous = { kind: "root" };
     else {
       const status = await statusOf(raw, hash, rel);
       if (status?.[0].startsWith("R") && status.length >= 3) {

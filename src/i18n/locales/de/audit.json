@@ -528,6 +528,7 @@
       "rootCommit": "Erster Commit des Repositorys – jeder Wert ist neu.",
       "renamed": "In diesem Commit umbenannt von {{from}} – verglichen mit der Datei unter ihrem alten Namen.",
       "previousUnreadable": "Die Version vor diesem Commit konnte nicht gelesen werden – die Änderungen lassen sich nicht rekonstruieren. Der git diff unten zeigt sie.",
+      "readFailed": "Der Verlauf konnte nicht aus git gelesen werden: {{error}}",
       "asPath": "als {{path}}",
       "noChanges": "Keine Änderung der Analyse gefunden.",
       "rebuiltNote": "Von TARAflow aus den beiden Versionen der Datei rekonstruiert; maßgeblich ist der git diff: {{command}}",

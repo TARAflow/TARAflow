@@ -1,6 +1,7 @@
 # Audit commit — a reason per tab instead of the change list (R-17)
 
-**Status:** v0.9 · 2026-12-28 · fourth review of the other instance (non-ASCII paths, paging)
+**Status:** v1.0 · 2026-12-28 · fifth review of the other instance (non-ASCII paths in hooks and
+engine, history errors, root commit) fixed — 0.22 patch 12 · v0.9 · 2026-12-28 · fourth review of the other instance (non-ASCII paths, paging)
 fixed — 0.22 patch 11 · v0.8 · 2026-12-28 · third review of the other instance (prefill, first commit, renames)
 fixed — 0.22 patch 10 · v0.7 · 2026-12-28 · second review of the other instance (editor commits, dialog)
 fixed — 0.22 patch 09 · v0.6 · 2026-12-28 · step 4a (history of the file, changes of a commit) implemented —
@@ -116,14 +117,22 @@ format, until the commit dialog asks for reasons).
   would see them. The app never writes such lines.
 - **Where:** in the shared predicate `validateAuditMessage` (problem `reason-mismatch`) →
   the engine finding **`MSG_REASON`** (warning, acknowledgeable; **AVE v4**) and the managed
-  `commit-msg` hook (**HOOKS_VERSION 4**, POSIX sh generated from the same patterns). A test
+  `commit-msg` hook (**HOOKS_VERSION 5** since patch 12, POSIX sh generated from the same patterns). A test
   runs the generated hook with `sh` against the predicate, message by message (39 cases,
   including the ones of the review), plus the editor commits with a real git (patch 09).
 - **Not checked: `Changed-Tabs` against the change.** The trailer is what the dialog
   computed; nobody compares it with the diff of the commit. The engine could do it once the
   CLI carries the DiffService and the migrations — `change-tabs.ts` is a pure module for that
   reason. Open, not planned for 0.22.
-- Every audit repository shows "Install git hooks" once after the update (version 3 → 4) —
+- **Non-ASCII file names** (fifth review, 2026-12-28; patch 12): both hooks read the staged
+  paths with `git diff --cached --name-only`, which quotes a non-ASCII path — it no longer
+  ended in `.tara.json`, so for `Tür.tara.json` the secret scan and the message schema did not
+  run at all (shipped since the hooks of 0.15 / 0.19). They now run `git -c
+  core.quotePath=false diff …` (a hook runs git itself, the argument policy does not apply).
+  The engine reads the changed paths with `diff-tree -z` (AVE-v1.md v4). **HOOKS_VERSION 5**;
+  version 4 is left to a possible 0.21.x hotfix with this fix alone, so a repository that took
+  it is offered the 0.22 hooks again.
+- Every audit repository shows "Install git hooks" once after the update (version 3 → 5) —
   release note.
 
 ## 4. Tabs of a change (step 2)
@@ -255,7 +264,10 @@ Every change of a commit belongs to exactly one tab, so none goes through withou
   git argument policy) and every commit of such a file was "unreadable"; and no `--skip`: with
   `--follow` git skips commits of the repository and loses the rename in the skipped part —
   commits went missing without a sign. "Load older commits" asks for the newest 100, 150 …
-  commits of the file and replaces the list. What the parent held is told apart
+  commits of the file and replaces the list. Step 3f (patch 12): a failed git read keeps the
+  list and shows the error (it said "No audit commit of this file yet"); a root commit is
+  recognised also through simple-git, the app's runner — `rev-parse --verify --quiet` exits
+  non-zero without a word there, which simple-git returns as success with no output. What the parent held is told apart
   (`PreviousVersion`): the same path; renamed in this commit (`git show --name-status -M`,
   compared with the old name, the git command names both paths); added in this commit;
   the first commit of the repository (`rev-parse <c>^` fails); unreadable (not JSON, or git
@@ -286,4 +298,5 @@ Every change of a commit belongs to exactly one tab, so none goes through withou
 | 3c | Second review: hook cleans the message like git (editor commits), dialog resets only on opening, a template replaces the previous pick's category, count line new / deleted for uncovered fields | 09 | (1, 3) | done |
 | 3d | Third review: tool reasons prefilled only for tool-only tabs (else offered), first commit lists the uncovered fields, history follows renames and tells new / renamed / root / unreadable apart | 10 | (3) | done |
 | 3e | Fourth review: non-ASCII paths (`-z`), paging without `--skip` across a rename | 11 | (4) | done |
-| 4b | Export Markdown / CSV / HTML, manual test guide | 12 | 4 | |
+| 3f | Fifth review: hooks and engine read non-ASCII paths (HOOKS_VERSION 5, `diff-tree -z`), history keeps its list on a git error, the root commit through simple-git | 12 | (1, 4) | done |
+| 4b | Export Markdown / CSV / HTML, manual test guide | 13 | 4 | |

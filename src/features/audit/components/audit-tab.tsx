@@ -1095,6 +1095,7 @@ const AuditTabView: React.FC<AuditTabProps> = ({
             entries={history.entries}
             loading={history.loading}
             hasMore={history.hasMore}
+            error={history.error}
             onLoadMore={history.loadMore}
             loadChanges={history.loadChanges}
             projectFile={project.filePath ? repoRelativePath(repoRootValue, project.filePath) : undefined}

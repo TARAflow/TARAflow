@@ -20,6 +20,8 @@ export interface AuditHistoryState {
   loading: boolean;
   /** A full page came back — there may be older commits. */
   hasMore: boolean;
+  /** The last read failed: the list shown is the one before (review 2026-12-28). */
+  error: string | null;
   loadMore: () => void;
   /** `path`: the file's path at that commit (HistoryEntry.path — renames). */
   loadChanges: (hash: string, path?: string) => Promise<CommitChanges | null>;
@@ -36,6 +38,7 @@ export function useAuditHistory(opts: {
   const [entries, setEntries] = useState<HistoryEntry[]>([]);
   const [loading, setLoading] = useState(false);
   const [hasMore, setHasMore] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   // how many commits of the file are asked for — grows by a page (no --skip:
   // with --follow it counts commits of the repository; review 2026-12-28)
   const [max, setMax] = useState(HISTORY_PAGE);
@@ -45,16 +48,20 @@ export function useAuditHistory(opts: {
       setEntries([]);
       setHasMore(false);
       setMax(HISTORY_PAGE);
+      setError(null);
       return;
     }
     let cancelled = false;
     setLoading(true);
     void loadAuditHistory(raw, repoRoot, filePath).then((page) => {
       if (cancelled) return;
+      setLoading(false);
+      // a failed read keeps the list — "no commit yet" would be a false statement
+      if (page.error) return setError(page.error);
+      setError(null);
       setEntries(page.entries);
       setMax(HISTORY_PAGE);
       setHasMore(page.read === HISTORY_PAGE);
-      setLoading(false);
     });
     return () => {
       cancelled = true;
@@ -66,11 +73,13 @@ export function useAuditHistory(opts: {
     setLoading(true);
     const next = max + HISTORY_PAGE;
     void loadAuditHistory(raw, repoRoot, filePath, { max: next }).then((page) => {
+      setLoading(false);
+      if (page.error) return setError(page.error);
+      setError(null);
       // the whole list again, newest first — never pieced together
       setEntries(page.entries);
       setMax(next);
       setHasMore(page.read === next);
-      setLoading(false);
     });
   }, [raw, repoRoot, filePath, max]);
 
@@ -80,5 +89,5 @@ export function useAuditHistory(opts: {
     [raw, repoRoot, filePath, migrate],
   );
 
-  return { entries, loading, hasMore, loadMore, loadChanges };
+  return { entries, loading, hasMore, error, loadMore, loadChanges };
 }

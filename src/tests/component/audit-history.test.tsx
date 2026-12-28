@@ -143,5 +143,13 @@ describe("audit history", () => {
     fireEvent.click(screen.getByTestId("audit-history-changes-12345678"));
     await vi.waitFor(() => expect(loadChanges).toHaveBeenCalledWith(H1, "old.tara.json"));
   });
-});
 
+  it("a read error is shown, the list stays, no 'no commit yet'", () => {
+    render(<AuditHistory entries={[]} loading={false} hasMore={false} error="fatal: x" onLoadMore={() => {}} loadChanges={vi.fn()} />);
+    expect(screen.getByTestId("audit-history-error").textContent).toContain("fatal: x");
+    expect(screen.queryByText("No audit commit of this file yet.")).toBeNull();
+    cleanup();
+    render(<AuditHistory entries={entries} loading={false} hasMore={false} error="fatal: x" onLoadMore={() => {}} loadChanges={vi.fn()} />);
+    expect(screen.getByTestId("audit-history-reason-12345678-threats")).toBeInTheDocument();
+  });
+});

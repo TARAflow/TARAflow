@@ -528,6 +528,7 @@
       "rootCommit": "First commit of the repository — every value is new.",
       "renamed": "Renamed in this commit from {{from}} — compared with the file under its old name.",
       "previousUnreadable": "The version before this commit could not be read — the changes cannot be rebuilt. The git diff below shows them.",
+      "readFailed": "The history could not be read from git: {{error}}",
       "asPath": "as {{path}}",
       "noChanges": "No change of the analysis found.",
       "rebuiltNote": "Rebuilt by TARAflow from the two versions of the file; the git diff is the truth: {{command}}",

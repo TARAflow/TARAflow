@@ -5,6 +5,7 @@
 
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { spawnSync } from "node:child_process";
+import { simpleGit } from "simple-git";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -91,8 +92,8 @@ describe("loadAuditHistory", () => {
     expect(page.read).toBe(2);
   });
 
-  it("empty on a git error", async () => {
-    expect(await loadAuditHistory(vi.fn().mockRejectedValue(new Error("x")), "/repo", "/repo/m.tara.json")).toEqual({ entries: [], read: 0 });
+  it("a git error is reported, not taken for an empty history", async () => {
+    expect(await loadAuditHistory(vi.fn().mockRejectedValue(new Error("x")), "/repo", "/repo/m.tara.json")).toEqual({ entries: [], read: 0, error: "x" });
   });
 });
 
@@ -346,3 +347,47 @@ describe.skipIf(!hasGit)("history against a real git: non-ASCII names, paging ac
   });
 });
 
+// Fifth review (2026-12-28): through simple-git — the app's runner
+// (GitServiceMain.raw) — `rev-parse --verify --quiet <c>^` on a root commit
+// exits non-zero without a word, and simple-git counts that as success with no
+// output: the first commit said "File added in this commit". And a failed git
+// log is not "no commits".
+describe.skipIf(!hasGit)("history through simple-git (the app's git runner)", () => {
+  let root = "";
+  let repo = "";
+  // GitServiceMain.raw: simple-git's raw, a rejection → success: false
+  const appRaw = async (args: string[]) => {
+    try {
+      return { success: true, data: await simpleGit(repo).raw(args) };
+    } catch (error) {
+      return { success: false, error: `Git command failed: ${error}` };
+    }
+  };
+
+  beforeAll(() => {
+    root = mkdtempSync(join(tmpdir(), "taraflow-history-sg-"));
+    repo = join(root, "repo");
+    const env = { ...process.env, GIT_CONFIG_NOSYSTEM: "1", HOME: root, GIT_AUTHOR_NAME: "A", GIT_AUTHOR_EMAIL: "a@example.com", GIT_COMMITTER_NAME: "A", GIT_COMMITTER_EMAIL: "a@example.com" };
+    spawnSync("git", ["init", "-q", repo], { env });
+    const project = JSON.parse(readFileSync(join(__dirname, "../../../../fixtures/component-0.21/SmokeDetectorCase.tara.json"), "utf8"));
+    writeFileSync(join(repo, "m.tara.json"), JSON.stringify(project, null, 2));
+    spawnSync("git", ["add", "m.tara.json"], { cwd: repo, env });
+    spawnSync("git", ["commit", "-q", "-F", "-"], { cwd: repo, env, input: generateCommitMessage({ ...base, round: "Initial Assessment" }) });
+  });
+  afterAll(() => {
+    if (root) rmSync(root, { recursive: true, force: true });
+  });
+
+  it("the repository's first commit is told as such", async () => {
+    const { entries } = await loadAuditHistory(appRaw, repo, join(repo, "m.tara.json"));
+    expect(entries).toHaveLength(1);
+    const res = await loadCommitChanges(appRaw, repo, join(repo, "m.tara.json"), entries[0].hash, migrateCommitPair, entries[0].path);
+    expect(res?.previous).toEqual({ kind: "root" });
+  });
+
+  it("a failed git log is an error, not an empty history", async () => {
+    const page = await loadAuditHistory(async () => ({ success: false, error: "fatal: not a git repository" }), repo, join(repo, "m.tara.json"));
+    expect(page).toEqual({ entries: [], read: 0, error: "fatal: not a git repository" });
+    expect(await loadAuditHistory(async () => ({ success: true, data: "" }), repo, join(repo, "m.tara.json"))).toEqual({ entries: [], read: 0 });
+  });
+});

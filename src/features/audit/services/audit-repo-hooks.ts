@@ -31,7 +31,15 @@ import { CHANGED_TAB_PATTERN, REASON_LINE_PATTERN, REASONS_NOT_REQUIRED, SLUG_PA
 // `Reason: <tab>=<category>[,…]` and — unless `Reasons: not-required` — a
 // reason line in the body; no reason names another tab; tab ids and
 // categories are checked by their form (the rule of reasonTrailerProblems).
-export const HOOKS_VERSION = 4;
+//
+// HOOKS_VERSION 5 (0.22): both hooks read the staged paths unquoted (`git -c
+// core.quotePath=false diff --cached --name-only`). git quotes a non-ASCII
+// path ("T\303\274r.tara.json" with the quotes), so it no longer ended in
+// .tara.json: for such a file the secret scan and the message schema did not
+// run at all (review of the other instance, 2026-12-28 — shipped since the
+// hooks of 0.15/0.19). Version 4 is left to a 0.21.x hotfix with this fix
+// alone, so a repository with it is offered the 0.22 hooks again.
+export const HOOKS_VERSION = 5;
 export const MANAGED_HOOKS = ["commit-msg", "pre-commit"] as const;
 
 /**
@@ -86,7 +94,8 @@ export function hookScript(name: HookName): string {
     "# Exempt commits that touch no audit-scoped path (a *.tara.json project",
     "# file or anything under .tara/). git diff --cached honours the temporary",
     "# index of a path-scoped commit and works on an unborn HEAD.",
-    "changed=$(git diff --cached --name-only 2>/dev/null)",
+    "# unquoted: git quotes a non-ASCII path, which then no longer ends in .tara.json",
+    "changed=$(git -c core.quotePath=false diff --cached --name-only 2>/dev/null)",
     "if ! printf '%s\\n' \"$changed\" | grep -qE '\\.tara\\.json$|(^|/)\\.tara/'; then",
     "  exit 0",
     "fi",
@@ -264,7 +273,8 @@ function preCommitScript(): string {
     "set -f",
     "IFS='",
     "'",
-    "for f in $(git diff --cached --name-only --diff-filter=ACM 2>/dev/null | grep -E '\\.tara\\.json$'); do",
+    "# unquoted: git quotes a non-ASCII path, which then no longer ends in .tara.json",
+    "for f in $(git -c core.quotePath=false diff --cached --name-only --diff-filter=ACM 2>/dev/null | grep -E '\\.tara\\.json$'); do",
     '  lines=$(git show ":$f" 2>/dev/null | grep -nE -- "$pattern" | cut -d: -f1 | tr "\\n" " " | sed "s/ $//")',
     '  if [ -n "$lines" ]; then',
     '    echo "taraflow: possible secret in $f (line $lines)" >&2',

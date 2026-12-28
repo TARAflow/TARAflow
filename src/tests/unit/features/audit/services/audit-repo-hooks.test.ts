@@ -63,7 +63,8 @@ describe("audit-repo-hooks (pure-sh)", () => {
     expect(s).not.toContain("taraflow-hook"); // no external helper
     // Scope gate: schema only enforced on commits touching audit paths, so
     // ordinary source commits in the same repo stay free-form.
-    expect(s).toContain("git diff --cached --name-only");
+    // unquoted paths: a non-ASCII *.tara.json must still match (HOOKS_VERSION 5)
+    expect(s).toContain("git -c core.quotePath=false diff --cached --name-only");
     expect(s).toContain("\\.tara\\.json$|(^|/)\\.tara/");
   });
   it("fresh repo → not ok, toWrite commit-msg", async () => {

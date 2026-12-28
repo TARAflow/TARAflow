@@ -12,7 +12,8 @@ import { execFile } from "node:child_process";
 import { mkdtemp, rm, mkdir, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { createGitReaderExec } from "features/audit/services/verify/git-reader-exec";
+import { createGitReaderExec, parseNameStatusZ } from "features/audit/services/verify/git-reader-exec";
+import { checkTcsRepro } from "features/audit/services/verify/checks/tcs-repro";
 
 function git(cwd: string, args: string[]): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -148,5 +149,62 @@ describe("createGitReaderExec (real git)", () => {
     await git(dir, ["checkout", "-q", "--detach", hash.C2]);
     expect(await reader.isHeadDetached()).toBe(true);
     await git(dir, ["checkout", "-q", "main"]);
+  });
+});
+
+// Review of the other instance (2026-12-28): without -z git quotes a non-ASCII
+// path ("T\303\274r.tara.json" with the quotes) — it no longer ended in
+// .tara.json, and the TCS and component-import checks skipped the file
+// without a word: an audit could pass a file it never checked.
+describe("createGitReaderExec — non-ASCII paths (real git)", () => {
+  let dir: string;
+  let reader: ReturnType<typeof createGitReaderExec>;
+  let added = "";
+  let changed = "";
+
+  beforeAll(async () => {
+    dir = await mkdtemp(join(tmpdir(), "taraflow-exec-z-"));
+    reader = createGitReaderExec(dir);
+    await git(dir, ["init", "-q", "-b", "main"]);
+    await git(dir, ["config", "user.name", "Tester"]);
+    await git(dir, ["config", "user.email", "tester@example.com"]);
+    await git(dir, ["config", "commit.gpgsign", "false"]);
+    await mkdir(join(dir, "Prüfstand"), { recursive: true });
+    await writeFile(join(dir, "Tür.tara.json"), '{"v":0}');
+    await writeFile(join(dir, "Prüfstand", "Motor ä.tara.json"), '{"v":0}');
+    await git(dir, ["add", "-A"]);
+    await git(dir, ["commit", "-q", "-m", "seed"]);
+    added = (await git(dir, ["rev-parse", "HEAD"])).trim();
+    await writeFile(join(dir, "Tür.tara.json"), '{"v":1}');
+    await git(dir, ["commit", "-q", "-am", "change"]);
+    changed = (await git(dir, ["rev-parse", "HEAD"])).trim();
+  });
+  afterAll(async () => {
+    await rm(dir, { recursive: true, force: true });
+  });
+
+  it("changedPaths gives the names unquoted", async () => {
+    expect(await reader.changedPaths(added)).toEqual([
+      { path: "Prüfstand/Motor ä.tara.json", status: "A" },
+      { path: "Tür.tara.json", status: "A" },
+    ]);
+    expect(await reader.changedPaths(changed)).toEqual([{ path: "Tür.tara.json", status: "M" }]);
+  });
+
+  it("the TCS check reports a non-canonical Tür.tara.json", async () => {
+    const canonicalize = (v: unknown) => `${JSON.stringify(v, null, 2)}\n`; // '{"v":1}' is not this
+    const findings = await checkTcsRepro({ reader, history: [{ hash: changed }], canonicalize } as unknown as Parameters<typeof checkTcsRepro>[0]);
+    expect(findings.map((f) => [f.id, f.context?.path])).toEqual([["TCS_NONREPRODUCIBLE", "Tür.tara.json"]]);
+  });
+});
+
+describe("parseNameStatusZ", () => {
+  it("pairs of status and path, NUL-separated, sorted (localeCompare, as before)", () => {
+    expect(parseNameStatusZ("M\0b.tara.json\0A\0Tür.tara.json\0T\0a.txt\0")).toEqual([
+      { path: "a.txt", status: "M" },
+      { path: "b.tara.json", status: "M" },
+      { path: "Tür.tara.json", status: "A" },
+    ]);
+    expect(parseNameStatusZ("")).toEqual([]);
   });
 });

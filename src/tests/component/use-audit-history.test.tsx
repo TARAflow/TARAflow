@@ -37,4 +37,29 @@ describe("useAuditHistory — paging", () => {
     expect(raw.mock.calls.some((c) => c[0].some((a: string) => a.startsWith("--skip")))).toBe(false);
     expect(result.current.entries[0].path).toBe("m.tara.json");
   });
+
+  it("a failed read keeps the list and says so (review 2026-12-28)", async () => {
+    let fail = false;
+    const raw = vi.fn(async () =>
+      fail ? { success: false, error: "fatal: unable to read" } : { success: true, data: Array.from({ length: HISTORY_PAGE }, (_, k) => record(HISTORY_PAGE - k)).join("") },
+    );
+    const { result } = renderHook(() =>
+      useAuditHistory({ raw, repoRoot: "/repo", filePath: "/repo/m.tara.json", migrate: (b, a) => ({ before: b as never, after: a as never }) }),
+    );
+    await waitFor(() => expect(result.current.entries).toHaveLength(HISTORY_PAGE));
+    fail = true;
+    act(() => result.current.loadMore());
+    await waitFor(() => expect(result.current.error).toBe("fatal: unable to read"));
+    expect(result.current.entries).toHaveLength(HISTORY_PAGE);
+    expect(result.current.hasMore).toBe(true);
+    // the next try asks for the same page again
+    fail = false;
+    act(() => result.current.loadMore());
+    await waitFor(() => expect(result.current.error).toBeNull());
+    expect(raw.mock.calls.map((c) => (c as unknown as string[][])[0].find((a) => a.startsWith("--max-count=")))).toEqual([
+      `--max-count=${HISTORY_PAGE}`,
+      `--max-count=${2 * HISTORY_PAGE}`,
+      `--max-count=${2 * HISTORY_PAGE}`,
+    ]);
+  });
 });

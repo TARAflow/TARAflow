@@ -16,13 +16,15 @@ interface AuditHistoryProps {
   entries: readonly HistoryEntry[];
   loading: boolean;
   hasMore: boolean;
+  /** The last read failed — shown; the list stays. */
+  error?: string | null;
   onLoadMore: () => void;
   loadChanges: (hash: string, path?: string) => Promise<CommitChanges | null>;
   /** The project file relative to the repository — for the git command in the note. */
   projectFile?: string;
 }
 
-export const AuditHistory: React.FC<AuditHistoryProps> = ({ entries, loading, hasMore, onLoadMore, loadChanges, projectFile }) => {
+export const AuditHistory: React.FC<AuditHistoryProps> = ({ entries, loading, hasMore, error, onLoadMore, loadChanges, projectFile }) => {
   const { t } = useTranslation();
   return (
     <Box sx={{ mt: 3 }} data-testid="audit-history">
@@ -31,7 +33,12 @@ export const AuditHistory: React.FC<AuditHistoryProps> = ({ entries, loading, ha
         <Typography variant="subtitle1">{t("audit.history.title", { defaultValue: "History of this file" })}</Typography>
         {loading && <CircularProgress size={16} />}
       </Box>
-      {!loading && entries.length === 0 && (
+      {error && (
+        <Alert severity="error" sx={{ mb: 1 }} data-testid="audit-history-error">
+          {t("audit.history.readFailed", { error, defaultValue: "The history could not be read from git: {{error}}" })}
+        </Alert>
+      )}
+      {!loading && !error && entries.length === 0 && (
         <Typography variant="body2" color="text.secondary">
           {t("audit.history.empty", { defaultValue: "No audit commit of this file yet." })}
         </Typography>
