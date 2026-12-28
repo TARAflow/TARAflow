@@ -16,13 +16,13 @@ the following items stay clean), items 6 – 8 together (same properties), the c
 9 – 12, then 13 – 17. The EN 18031 coverage documents (18) can run alongside. Item 38 before 39,
 so the split runs against the new guards.
 
-**Status:** 2026-12-27 · 1 of 40 done (2.5 %) · row 1: 1 of 4 · row 2: 0 of 13 · row 3: 0 of 5 ·
+**Status:** 2026-12-28 · 2 of 40 done (5 %) · row 1: 2 of 4 · row 2: 0 of 13 · row 3: 0 of 5 ·
 row 4: 0 of 12 · row 5: 0 of 6
 
 ## Row 1 — R-17 audit commit message (built first)
 
 - [x] 1. R-17 design and message format: one reason line per changed tab, `Reason:` category trailer, `Changed-Tabs:`; `message-schema.ts` and the git hook accept the old and the new format (old trails stay valid) — `audit-commit-reasons-design.md`, `MSG_REASON` (AVE v4), hook v4 (02)
-- [ ] 2. R-17 tab assignment: every change — including the fields the DiffService does not cover (`unlisted-changes.ts`) — goes to the tab of its path; a count line per tab
+- [x] 2. R-17 tab assignment: every change — including the fields the DiffService does not cover (`unlisted-changes.ts`) — goes to the tab of its path; a count line per tab — `change-tabs.ts`, counts shown by the dialog of item 3 (03)
 - [ ] 3. R-17 commit dialog: a mandatory reason per changed tab, "same reason for all tabs", a reason catalogue to click from (templates per category with placeholders that must be filled, the project's own templates, recently used reasons), the switch-off in the audit configuration, prefilled reasons for changes the tool made
 - [ ] 4. R-17 "Changes of this commit" (HEAD~1 against HEAD, incl. the unlisted fields) in the history / Verify panel, with an export for an auditor without TARAflow
 

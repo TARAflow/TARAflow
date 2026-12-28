@@ -7,7 +7,7 @@
 //
 // 0.20 item 16: those places are named in EVERY commit, also next to the
 // changes the diff lists — by record key (risks.risks[R-12].treatment), with
-// old → new, sorted, at most MAX_LISTED_PATHS, before the trailers.
+// old → new, sorted, every place with its tab (R-17), before the trailers.
 
 import { describe, expect, it } from "vitest";
 import {
@@ -19,7 +19,6 @@ import {
   unlistedChangesOf,
   withUnlistedChanges,
   withoutSecrets,
-  MAX_LISTED_PATHS,
 } from "features/audit/services/unlisted-changes";
 import { DiffService } from "features/audit/services/diff-service";
 import { generateCommitMessage, type PhaseChanges } from "features/audit/models/audit-types";
@@ -80,8 +79,8 @@ describe("unlistedChanges", () => {
   it("any other change: not derived — the places say where, with old → new", () => {
     const r = unlistedChanges(file(), file({ name: "Pump", ids: ["DF-6-T-1", "DF-10-T-1"] }));
     expect(r.derivedOnly).toBe(false);
-    expect(r.changes).toEqual([{ path: "info.name", before: "Panel", after: "Pump" }]);
-    expect(unlistedChanges(file(), file({ extra: { x: 1 } }))).toEqual({ derivedOnly: false, changes: [{ path: "extra", before: undefined, after: { x: 1 } }] });
+    expect(r.changes).toEqual([{ path: "info.name", before: "Panel", after: "Pump", tab: "project" }]);
+    expect(unlistedChanges(file(), file({ extra: { x: 1 } }))).toEqual({ derivedOnly: false, changes: [{ path: "extra", before: undefined, after: { x: 1 }, tab: "project" }] });
   });
 
   it("only timestamps: derived, the timestamps named", () => {
@@ -94,7 +93,7 @@ describe("unlistedChanges", () => {
     const risks = (note: string, treatment: string) => [{ id: "r0", threatDisplayId: "T-1", lastModified: "t1", note, treatment }];
     const r = unlistedChanges(file({ risks: risks("a", "reduce") as Risk[] }), file({ risks: risks("b", "accept") as Risk[] }), { listedByDiff: true });
     // the treatment is the DiffService's own line now (0.20 manual test D4)
-    expect(r.changes).toEqual([{ path: "risks.risks[R-T-1].note", before: "a", after: "b" }]);
+    expect(r.changes).toEqual([{ path: "risks.risks[R-T-1].note", before: "a", after: "b", tab: "risks" }]);
   });
 
   it("sorted by path, whatever the order of the records in the file", () => {
@@ -156,12 +155,12 @@ describe("unlistedChanges", () => {
       JSON.stringify({ integration: { connection: { tool: "jira", credentials: { baseUrl: url, ...(projectKey ? { projectKey } : {}) } } } });
     // the tracker project goes with the address — a tool setting, not named (user 2026-11-26)
     expect(unlistedChanges(withUrl("https://a.example.net", "K"), withUrl("https://b.example.net")).changes).toEqual([
-      { path: "integration.connection.credentials.baseUrl", before: "https://a.example.net", after: "https://b.example.net" },
+      { path: "integration.connection.credentials.baseUrl", before: "https://a.example.net", after: "https://b.example.net", tab: "integration" },
     ]);
     const old = JSON.stringify({ integration: { connection: { tool: "jira", credentials: { baseUrl: "https://a.example.net", apiToken: "FAKE-1" } } } });
     const r = unlistedChanges(old, JSON.stringify({}));
     expect(r.changes).toEqual([
-      { path: "integration", before: { connection: { tool: "jira", credentials: { baseUrl: "https://a.example.net", apiToken: "(set)" } } }, after: undefined },
+      { path: "integration", before: { connection: { tool: "jira", credentials: { baseUrl: "https://a.example.net", apiToken: "(set)" } } }, after: undefined, tab: "integration" },
     ]);
     expect(JSON.stringify(unlistedChangeList(r))).not.toContain("FAKE-");
     expect(withoutSecrets(["audit"], { config: { auth: { method: "ssh", password: "x" } } })).toEqual({ config: { auth: { method: "ssh", password: "(set)" } } });
@@ -170,7 +169,7 @@ describe("unlistedChanges", () => {
   it("a secret field: named, never its value", () => {
     const withToken = (token: string) => JSON.stringify({ integration: { connection: { credentials: { apiToken: token } } } });
     expect(unlistedChanges(withToken("a"), withToken("b")).changes).toEqual([
-      { path: "integration.connection.credentials.apiToken", before: "(set)", after: "(set)", secret: true },
+      { path: "integration.connection.credentials.apiToken", before: "(set)", after: "(set)", secret: true, tab: "integration" },
     ]);
     const [phase] = unlistedChangeList(unlistedChanges(withToken("a"), withToken("b")));
     expect(phase.changes[0].details?.[0]).toMatchObject({ oldValue: "(set)", newValue: "(changed)" });
@@ -183,13 +182,12 @@ describe("unlistedChanges", () => {
 });
 
 describe("unlistedChangeList", () => {
-  it("names the phase by what it is and lists the places, at most MAX_LISTED_PATHS", () => {
-    const changes = Array.from({ length: MAX_LISTED_PATHS + 3 }, (_, i) => ({ path: `x[${i}]`, before: i, after: i + 1 }));
+  it("names the phase by what it is and lists every place (R-17: exact counts per tab)", () => {
+    const changes = Array.from({ length: 23 }, (_, i) => ({ path: `x[${i}]`, before: i, after: i + 1 }));
     const [phase] = unlistedChangeList({ derivedOnly: false, changes });
     expect(phase.phaseLabel).toBe("Changes the audit diff does not list");
-    expect(phase.changeCount).toBe(MAX_LISTED_PATHS + 3);
-    expect(phase.changes).toHaveLength(MAX_LISTED_PATHS + 1);
-    expect(phase.changes.at(-1)!.name).toBe("3 more");
+    expect(phase.changeCount).toBe(23);
+    expect(phase.changes).toHaveLength(23);
     expect(phase.changes[0].details?.[0]).toMatchObject({ oldValue: 0, newValue: 1 });
     expect(unlistedChangeList({ derivedOnly: true, changes: [{ path: "risks.risks[r0].threatDisplayId", before: 1, after: 2 }] })[0].phaseLabel).toBe("Derived values");
     expect(unlistedChangeList({ derivedOnly: false, changes: [] })[0].changes[0].id).toBe("file");

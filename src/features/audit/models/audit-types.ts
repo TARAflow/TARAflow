@@ -6,7 +6,7 @@
 import type { CybersecurityConcept, VerificationEntry, VerificationScope } from "shared/models/cybersecurity-concept-types";
 import type { ItemDefinition } from "shared/models/item-definition-types";
 import type { PhaseStatusMap } from "shared/models/common-types";
-import { reasonBodyLines, reasonTrailerLines, type TabReason } from "./commit-reasons";
+import { reasonBodyLines, reasonTrailerLines, type ReasonTab, type TabReason } from "./commit-reasons";
 
 // ==================== GIT PROVIDER ====================
 
@@ -225,6 +225,12 @@ export interface ChangeItem {
   description: string;
   details?: ChangeDetail[];
   category?: ChangeCategory;
+  /**
+   * The tab the change belongs to, when the phase does not say it — the
+   * fields the DiffService does not cover, by their path (R-17,
+   * models/change-tabs.ts). Not written into the message.
+   */
+  tab?: ReasonTab;
 }
 
 export interface ChangeDetail {

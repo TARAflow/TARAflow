@@ -16,15 +16,18 @@
 // (models/audit-field-register.ts) does not leave out, with old → new.
 //
 // Paths go by record keys, not positions: risks.risks[R-12].treatment, an
-// insert does not shift every later record. Sorted, at most MAX_LISTED_PATHS
-// in the commit, the rest counted. English, like the rest of the trail.
+// insert does not shift every later record. Sorted, every place with the tab
+// it belongs to (R-17; until 0.21 at most 20 in the commit). English, like
+// the rest of the trail.
 //
 // When the diff lists nothing and every changed field is one the register
 // leaves out, the commit is "Derived values" (the places named).
 
 import { sameValue } from "shared/utils/same-value";
-import type { ChangeDetail, PhaseChanges } from "../models/audit-types";
+import type { ChangeDetail, ChangeItem, PhaseChanges } from "../models/audit-types";
 import { auditFieldEntry, isSecretPath, matchesPath, type AuditFieldClass } from "../models/audit-field-register";
+import { tabOfPath } from "../models/change-tabs";
+import type { ReasonTab } from "../models/commit-reasons";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Json = any;
@@ -206,6 +209,8 @@ export interface UnlistedChange {
   secret?: boolean;
   /** Derived only: why the register leaves it out (derived, presentation, …). */
   notAudited?: AuditFieldClass;
+  /** The tab the field belongs to (R-17, by its path). */
+  tab?: ReasonTab;
 }
 
 export interface UnlistedChanges {
@@ -265,6 +270,7 @@ export function unlistedChangesOf(before: unknown, after: unknown, opts: { liste
       after: withoutSecrets(c.path, c.after),
       ...(isSecretPath(c.path) ? { secret: true } : {}),
       ...(derivedOnly && c.entry ? { notAudited: c.entry.class } : {}),
+      tab: tabOfPath(c.path),
     }))
     .sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
   return { derivedOnly, changes };
@@ -282,8 +288,6 @@ export function withoutSecrets(path: readonly string[], value: unknown): unknown
   return value;
 }
 
-/** At most this many places in the commit; the rest counted. */
-export const MAX_LISTED_PATHS = 20;
 const MAX_VALUE = 120;
 
 /** A value on one line of the commit body: plain values as they are, the rest as JSON, cut. */
@@ -300,14 +304,15 @@ const valueTypeOf = (v: unknown): ChangeDetail["valueType"] =>
 
 /**
  * The change list for the commit: "Derived values" with the places, or
- * "Not listed by the audit diff" with the places and old → new.
+ * "Not listed by the audit diff" with the places and old → new. Every place,
+ * each with its tab (R-17: the count per tab must be exact; until 0.21 at
+ * most 20 places were listed — the old message groups long lists anyway).
  */
 export function unlistedChangeList(changes: UnlistedChanges): PhaseChanges[] {
-  const shown = changes.changes.slice(0, MAX_LISTED_PATHS);
-  const more = changes.changes.length - shown.length;
-  const items = shown.map((c) => ({
+  const items: ChangeItem[] = changes.changes.map((c) => ({
     type: "modified" as const,
     id: c.path,
+    ...(c.tab ? { tab: c.tab } : {}),
     name: changes.derivedOnly ? NOT_AUDITED_NAME[c.notAudited ?? "derived"] : "not listed by the audit diff",
     description: changes.derivedOnly ? "A value the trail does not list by name" : "A change the audit diff does not list",
     ...(changes.derivedOnly
@@ -324,7 +329,6 @@ export function unlistedChangeList(changes: UnlistedChanges): PhaseChanges[] {
           ],
         }),
   }));
-  if (more > 0) items.push({ type: "modified", id: "…", name: `${more} more`, description: `${more} more places` });
   if (items.length === 0) {
     items.push({ type: "modified", id: "file", name: "the file differs from HEAD", description: "The places could not be read" });
   }

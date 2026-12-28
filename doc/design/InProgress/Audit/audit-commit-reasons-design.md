@@ -1,7 +1,8 @@
 # Audit commit — a reason per tab instead of the change list (R-17)
 
-**Status:** v0.1 · 2026-12-27 · design approved by the user (all recommendations, 2026-12-27);
-step 1 (message format, schema, hook, engine) implemented — 0.22 patch 02.
+**Status:** v0.2 · 2026-12-28 · step 2 (tab of every change, counts) implemented — 0.22 patch 03 ·
+v0.1 · 2026-12-27 · design approved by the user (all recommendations, 2026-12-27); step 1
+(message format, schema, hook, engine) implemented — 0.22 patch 02.
 **Roadmap:** `roadmap-to-1.0.md` R-17 (decided 2026-12-27: (a) – (d)), §3.3; progress
 `release-0-22-progress.md` items 1 – 4.
 
@@ -87,15 +88,27 @@ format, until the commit dialog asks for reasons).
 
 Every change of a commit belongs to exactly one tab, so none goes through without a reason:
 
-- DiffService phases: `dfd`, `assets`, `threats`, `risks`, `attacktrees` → the tab of the
-  same name; `item-definition`, `components` → `project`; `goals-claims`, `verification` →
-  the tab that shows them (checked in step 2).
+- DiffService phases (`PHASE_TAB`): `dfd`, `assets`, `threats`, `risks`, `attacktrees` → the
+  tab of the same name; `item-definition`, `components` → `project`; `goals-claims` → `risks`
+  (edited from the risk dialog); `verification` → `audit` (verification panel).
 - Fields the DiffService does not cover (`unlisted-changes.ts`): the top-level key of the path
   — `risks.*` → risks, `hazards.*` → hazards, `compliance.*` → compliance, `documentation.*`,
   `integration.*`, `audit.*` likewise; `info`, `settings`, `methodSelected`, `strideMethod`,
   `status`, `itemDefinition`, `sourceBindings`, `components`, `schemaVersion` → project;
-  `phaseStatus.<phase>` → the tab of that phase; an unknown key → project.
-- A guard test: every top-level key of `Project` is assigned.
+  `phaseStatus.<phase>` → the tab of that phase (in practice derived — the register leaves it
+  out); `cybersecurityConcept.verifications` → audit, the rest of the concept → risks; an
+  unknown key and the runtime keys older files still carry (`lastOpened`, `isOpen`, …) →
+  project.
+- Every place the DiffService does not cover is listed now, each with its tab
+  (`ChangeItem.tab`); the cap of 20 places (0.20 item 16) is gone — the counts per tab must
+  be exact, and the old-format message groups long lists anyway.
+- Guards: `TOP_LEVEL_TAB` has exactly the keys of `ProjectOnDisk` (checked by `tsc` in
+  `change-tabs.test.ts`); every phase id the DiffService writes is in `PHASE_TAB`; the top-level
+  keys of the fixtures are assigned or known legacy keys; the counts of all tabs add up to the
+  changes of the commit.
+- Code: `features/audit/models/change-tabs.ts` — `tabOfPath`, `tabOfChange`, `changesByTab`
+  (tabs in tab-bar order with count, added / modified / deleted and the phases of the tab; a
+  phase spread over several tabs is split).
 - The dialog shows a count line per tab ("Threats: 12 changed — 3 new, 8 changed,
   1 deleted") with the detail list to expand (the phase diff viewer per tab).
 
@@ -133,7 +146,7 @@ Every change of a commit belongs to exactly one tab, so none goes through withou
 | Step | Content | Patch | Item | State |
 |---|---|---|---|---|
 | 1 | Message format, consistency rule, hook v4, `MSG_REASON` (AVE v4), this document | 02 | 1 | done |
-| 2 | Tabs of a change, counts, guard test | 03 | 2 | |
+| 2 | Tabs of a change, counts, guard test | 03 | 2 | done |
 | 3a | Dialog: reason per tab, same for all, catalogue with default templates, placeholders, read-only preview | 04 | — | |
 | 3b | Own templates and switch-off in the audit configuration, recent reasons from git log, prefilled tool reasons | 05 | 3 | |
 | 4a | History and "Changes of this commit" | 06 | — | |
