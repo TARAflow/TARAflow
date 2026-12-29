@@ -11,6 +11,7 @@ import {
 import type { ComponentImport } from "shared";
 import { checkComponentDrift, readNewerComponentState, type ComponentDriftOptions, type ComponentDriftStatus } from "./component-drift";
 import { resolveComponentPath } from "./component-paths";
+import { isRefusedPath } from "../refused-path";
 
 /** True when the main-process APIs the import needs are present. */
 export function componentImportAvailable(): boolean {
@@ -40,6 +41,30 @@ export async function pickComponentFile(title: string, machineFilePath?: string)
 }
 
 /**
+ * May the main process read this component TARA (0.22 item 35b)? False only
+ * for its path refusal — a missing file or another failure is left to the
+ * caller's own read.
+ */
+export async function componentFileConfirmed(filePath: string): Promise<boolean> {
+  try {
+    await createIpcFileIO().read(filePath);
+    return true;
+  } catch (err) {
+    return !isRefusedPath(err);
+  }
+}
+
+/**
+ * Asks the user to confirm a component TARA outside the projects opened
+ * (0.22 item 35b) — the component picker, starting at the remembered file;
+ * the pick grants it. Undefined when cancelled.
+ */
+export async function confirmComponentFile(title: string, rememberedPath: string): Promise<string | undefined> {
+  const res = await window.electron?.file?.pickComponent?.({ title, defaultPath: rememberedPath });
+  return res?.success && res.data ? res.data : undefined;
+}
+
+/**
  * readComponentSource with the Electron file reader and git runner;
  * machineFilePath tells whether the component lies in the machine's repository.
  */
@@ -60,6 +85,7 @@ export async function checkComponentDriftOnDisk(
   const git = createIpcGitRunner();
   const io = createIpcFileIO();
   const localPath = await resolveComponentPath(imported.componentId, imported.source, machineFilePath, git);
+  if (localPath && !(await componentFileConfirmed(localPath))) return { kind: "unreachable", reason: "not_confirmed" };
   return checkComponentDrift(imported, localPath, (p) => io.read(p), git, options);
 }
 

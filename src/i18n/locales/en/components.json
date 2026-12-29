@@ -87,6 +87,8 @@
       "quantity": "Quantity",
       "quantityHint": "Identical units in the same place — one analysis for all of them",
       "copyRatings": "Copy ratings from another instance…",
+      "confirmTitle": "Confirm the component TARA {{name}}",
+      "otherComponent": "That file is not the component TARA {{name}} — nothing was changed.",
       "pathUnknown": "Where the component TARA lies on this computer is not known — open it via File → Open."
     },
     "prefix": {
@@ -208,7 +210,8 @@
         "clone_behind": "Not checked — this clone is older than the imported state (imported elsewhere): fetch first",
         "imported_state_gone": "Not checked — the imported state no longer exists in the component's repository (history rewritten?): check with the component team",
         "fetch_failed": "Not checked — the remote is not reachable (offline?)",
-        "unreadable": "Not checked — that state cannot be read as a component TARA"
+        "unreadable": "Not checked — that state cannot be read as a component TARA",
+        "not_confirmed": "Not checked — this component TARA lies outside the projects opened in TARAflow: confirm it once with Open"
       }
     },
     "owner": {

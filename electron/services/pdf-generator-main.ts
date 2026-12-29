@@ -6,8 +6,8 @@
 // already ships a Chromium, so we render the report HTML in a hidden
 // BrowserWindow and print it to PDF from there.
 //
-// The exported API (generatePdfBuffer / generatePdfFile / the "generate-pdf"
-// IPC handler) is unchanged, so neither main.ts nor the renderer need edits.
+// The exported API is generatePdfBuffer (generatePdfFile went with
+// pdf:generateFile in 0.22 item 35b — it wrote to a path of the renderer).
 
 import { BrowserWindow } from "electron";
 import fs from "fs/promises";
@@ -101,13 +101,4 @@ export async function generatePdfBuffer(
     // Best-effort cleanup; a leftover temp file must never fail PDF generation.
     await fs.unlink(tmpFile).catch(() => {});
   }
-}
-
-export async function generatePdfFile(
-  html: string,
-  options: PdfOptions,
-  outputPath: string,
-): Promise<void> {
-  const buffer = await generatePdfBuffer(html, options);
-  await fs.writeFile(outputPath, buffer as unknown as Uint8Array);
 }

@@ -1,6 +1,6 @@
 # Main process — paths the renderer may name
 
-**Status:** v0.5 · 2026-12-29 · step 3 split into 3 (file channels, patch 20) and 3b; step 3 built · v0.4 · 2026-12-29 · step 2b built (patch 18): origin only through the main-process dialog · v0.3 · 2026-12-29 · second review (309a02d6): a project's `remoteUrl` sets origin
+**Status:** v0.6 · 2026-12-29 · step 3b built (patch 21): item 35b complete · v0.5 · 2026-12-29 · step 3 split into 3 (file channels, patch 20) and 3b; step 3 built · v0.4 · 2026-12-29 · step 2b built (patch 18): origin only through the main-process dialog · v0.3 · 2026-12-29 · second review (309a02d6): a project's `remoteUrl` sets origin
 without asking (confirmation in a main-process dialog, patch 18), `checkoutBranch` with a file
 name reset the file, symlinks get around the write allowlist, a new file is granted by its
 directory; step 2 built (patch 17) · v0.2 · 2026-12-29 · review of the other instance against 14a71b11: writes by an
@@ -204,8 +204,32 @@ forbidden".
   refused), `file:pickKeyPath` (the path, not granted) and `file:pickPublicKey`
   (`public-key-line.ts`: the first OpenSSH public key line of a file up to 16 KiB; a file with
   `PRIVATE KEY` or without a key line answers an error, shown at the field).
-- Still open (step 3b): the confirmation of components of another repository, the open dialog
-  on a refused path, `pdf:generateFile`, `openExternal` schemes, the guard test.
+
+### 2.8 Built in step 3b (patch 21)
+
+- **A project opened is granted:** `file:readProject` grants the file after a successful read.
+  Without it a component of the same repository opened with *Open component TARA* (readable by
+  §2.3) could not be saved. The scope does not grow — its repository is already that of a
+  granted file.
+- **Open dialog on a refused path:** opening a file the main process refuses (a moved project,
+  a recent entry it does not know) shows "choose it once in the dialog" and opens the file
+  dialog in the file's folder; the pick is what opens (`use-project-manager.ts`
+  `openFromFile`, the recent list through it). A cancel says nothing; another read failure is
+  shown as before. `app/services/refused-path.ts` `isRefusedPath`.
+- **Components of another repository:** the drift check of a remembered path the main process
+  refuses answers `not_confirmed` ("confirm it once with Open") without running git. *Open
+  component TARA* then shows the component picker at the remembered file; the pick must be the
+  same component (its project id), is remembered and granted, the drift is checked again, and
+  it opens.
+- `pdf:generateFile` and `generatePdfFile` are gone (no caller; the preload never exposed
+  `window.pdf`). `shell:openExternal`: `electron/services/external-url.ts` — https, http,
+  mailto.
+- `git:resolveRemoteRef` (found by the guard): `remoteRefRefusal` — the URL as for a
+  confirmed origin (https / http / ssh, an absolute local or UNC path; no option, no
+  `<transport>::`, no `file:`), the ref no option.
+- **Guard** `electron/tests/ipc-channel-guard.test.ts`: every registered channel is listed with
+  the text of its check or the reason it needs none; a new channel, a missing check or a
+  removed channel coming back (also in the preload) fails.
 
 ## 3. Tests
 
@@ -236,4 +260,4 @@ forbidden".
 | 2 | Grants, `git:bindProject`, no implicit binding, git channels and `audit:verify` in scope, getDiff removed, stateful arguments checked, `checkoutBranch` a branch only | 35a | done (patch 17) |
 | 2b | origin only after confirmation in a main-process dialog (then local / UNC paths too), *Push* off until confirmed, the result of `addRemote` shown | 35a | done (patch 18) |
 | 3 | File channels in scope (writeText allowlist, readProject in the repository, symlinks refused), `installHooks`, key pickers split, `makeExecutable` removed | 35b | done (patch 20) |
-| 3b | Component confirmation, the open dialog on a refused path, `pdf:generateFile` removed, `openExternal` schemes, guard test | 35b | |
+| 3b | Component confirmation, the open dialog on a refused path, `pdf:generateFile` removed, `openExternal` schemes, `resolveRemoteRef` checked, guard test | 35b | done (patch 21) |

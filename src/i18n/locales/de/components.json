@@ -87,6 +87,8 @@
       "quantity": "Anzahl",
       "quantityHint": "Gleiche Einheiten am gleichen Ort — eine Analyse für alle",
       "copyRatings": "Bewertung von anderer Instanz übernehmen…",
+      "confirmTitle": "Komponenten-TARA {{name}} bestätigen",
+      "otherComponent": "Diese Datei ist nicht die Komponenten-TARA {{name}} — nichts wurde geändert.",
       "pathUnknown": "Wo die Komponenten-TARA auf diesem Rechner liegt, ist nicht bekannt — über Datei → Öffnen öffnen."
     },
     "prefix": {
@@ -208,7 +210,8 @@
         "clone_behind": "Nicht geprüft — dieser Klon ist älter als der importierte Stand (anderswo importiert): zuerst fetchen",
         "imported_state_gone": "Nicht geprüft — der importierte Stand existiert im Repo der Komponente nicht mehr (Historie umgeschrieben?): mit dem Komponenten-Team klären",
         "fetch_failed": "Nicht geprüft — das Remote ist nicht erreichbar (offline?)",
-        "unreadable": "Nicht geprüft — dieser Stand lässt sich nicht als Komponenten-TARA lesen"
+        "unreadable": "Nicht geprüft — dieser Stand lässt sich nicht als Komponenten-TARA lesen",
+        "not_confirmed": "Nicht geprüft — diese Komponenten-TARA liegt ausserhalb der in TARAflow geöffneten Projekte: einmal mit Öffnen bestätigen"
       }
     },
     "owner": {

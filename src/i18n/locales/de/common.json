@@ -533,6 +533,7 @@
     "loadProjectsFailed": "Projekte konnten nicht geladen werden: {{error}}",
     "deleteFailed": "Löschen fehlgeschlagen: {{error}}",
     "readFileFailed": "Datei konnte nicht gelesen werden: {{error}}",
+    "chooseProjectFile": "Diese Datei liegt ausserhalb der in TARAflow geöffneten Projekte — wählen Sie sie einmal im Dialog.",
     "projectOpened": "Projekt \"{{name}}\" geöffnet",
     "strictModeWarning": "⚠️ Warnung: Vorherige Phase ist nicht abgeschlossen. Strikter Modus ist aktiviert.",
     "autoNumberComplete": "Labels wurden automatisch nummeriert",

@@ -155,26 +155,6 @@ export class PdfGeneratorAdaptive extends BaseDocumentGenerator {
   }
 
   /**
-   * Generate PDF and save to file
-   *
-   * @param outputPath - Path where to save (only for Puppeteer)
-   */
-  async generatePdfFile(outputPath?: string): Promise<void> {
-    const method = this.getAvailableMethod();
-
-    if (method === "puppeteer") {
-      if (!outputPath) {
-        throw new Error("Output path required for Puppeteer method");
-      }
-      await this.generatePuppeteerFile(outputPath);
-    } else {
-      throw new Error(
-        "File generation only supported in Electron (use generatePdfBuffer + save)",
-      );
-    }
-  }
-
-  /**
    * Open browser print dialog as fallback
    */
   openPrintDialog(): void {
@@ -211,21 +191,6 @@ export class PdfGeneratorAdaptive extends BaseDocumentGenerator {
     }
 
     return result.data!;
-  }
-
-  private async generatePuppeteerFile(outputPath: string): Promise<void> {
-    if (!window.pdf) {
-      throw new Error("Puppeteer PDF API not available");
-    }
-
-    const html = this.htmlGenerator.generate().content;
-    const options = this.getPuppeteerOptions();
-
-    const result = await window.pdf.generateFile(html, options, outputPath);
-
-    if (!result.success) {
-      throw new Error(result.error || "PDF generation failed");
-    }
   }
 
   private getPuppeteerOptions(): object {

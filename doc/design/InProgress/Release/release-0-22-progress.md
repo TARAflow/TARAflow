@@ -30,8 +30,8 @@ to 0.23 (roadmap §3.4); items 5, 16 and 17 were split into a / b (larger than L
 (Audit tab in sub-tabs, S) added after the manual test of patch 17 (user 2026-12-29); total
 76 → 77. Order: 41 right after 35a (the same file as patch 18), then 35b.
 
-**Status:** 2026-12-29 · **14 of 77 weight done (18.2 %)** · 6 of 40 items · row 1: 11 of 11 ·
-row 2: 0 of 34 · row 4: 1 of 17 · row 5: 2 of 15
+**Status:** 2026-12-29 · **16 of 77 weight done (20.8 %)** · 7 of 40 items · row 1: 11 of 11 ·
+row 2: 0 of 34 · row 4: 1 of 17 · row 5: 4 of 15
 
 ## Row 1 — R-17 audit commit message (built first) — weight 11
 
@@ -90,7 +90,7 @@ when 0.23 starts.
 ## Row 5 — maintenance, guards, release — weight 15
 
 - [x] 35a. **M** Paths in the main process, git: the main process grants the paths the user chose in its dialogs (`path-grants.ts`, the recent list taken over once — existing `.tara.json` only, no new import after a damaged store), derives the repository itself (`git:bindProject` replaces `git:setRepoPath`, no implicit `GitService(".")`), runs `git:rawInDir`, `git:fixedOp`, `git:restoreFile` and `audit:verify` only there, removes `git:getDiff` (`--output=` writes files) and checks the arguments of stage / commit / branch / remote / push — `main-process-path-scope.md` (design 15, review 16); grants, `git:bindProject`, git channels in scope, getDiff removed, arguments checked, `checkoutBranch` a branch only (17); origin only through a main-process dialog that shows the URL, push only to a real origin (18)
-- [ ] 35b. **M** Paths in the main process, files: `file:writeText` by an allowlist (`.gitignore`, `.gitattributes`, `.tara/allowed_signers`, the acknowledgements file — the hooks in `.tara/hooks` only through `installHooks`), `readProject` for granted files and any `.tara.json` in their repository, `writeProject` granted only; `pickFile` split into `pickComponent` (grants), `pickPublicKey` (content of a valid `.pub`) and `pickKeyPath`; components of another repository confirmed once in a dialog; `file:makeExecutable` and `pdf:generateFile` removed, `shell:openExternal` only https / http / mailto; a guard test over every handler that takes a path or a free argument — `main-process-path-scope.md`; file channels in scope, `installHooks`, pickers split, `makeExecutable` removed (20)
+- [x] 35b. **M** Paths in the main process, files: `file:writeText` by an allowlist (`.gitignore`, `.gitattributes`, `.tara/allowed_signers`, the acknowledgements file — the hooks in `.tara/hooks` only through `installHooks`), `readProject` for granted files and any `.tara.json` in their repository, `writeProject` granted only; `pickFile` split into `pickComponent` (grants), `pickPublicKey` (content of a valid `.pub`) and `pickKeyPath`; components of another repository confirmed once in a dialog; `file:makeExecutable` and `pdf:generateFile` removed, `shell:openExternal` only https / http / mailto; a guard test over every handler that takes a path or a free argument — `main-process-path-scope.md`; file channels in scope, `installHooks`, pickers split, `makeExecutable` removed (20); components of another repository confirmed with *Open*, the open dialog on a refused path, `pdf:generateFile` removed, `openExternal` https / http / mailto, `resolveRemoteRef` checked, guard over every channel (21)
 - [ ] 36. **M** Dependencies: i18next major update, `minimatch` (electron-builder)
 - [ ] 37. **S** i18n leftovers: `tabs.dfd.levels.*` keys, fallback strings of `useAuditRepo` / `useAuditProtection`
 - [ ] 38. **M** Architecture guards: depcruise rules feature → app and shared → features with a baseline; file-size guard (about 1500 lines, baseline of today's larger files)

@@ -23,6 +23,7 @@ import {
   type ConfirmMigration,
 } from "../services/project-migration-open";
 import { sameIdConflict, type ConfirmSameId } from "../services/same-project-id";
+import { folderOfPath, isRefusedPath } from "../services/refused-path";
 import { projectRegistry } from "../services/project-registry";
 import storageService from "../services/storage-service";
 import { useProjectPersistence } from "./use-project-persistence";
@@ -474,7 +475,19 @@ export function useProjectManager(): UseProjectManagerReturn {
       confirmMigration?: ConfirmMigration,
       confirmSameId?: ConfirmSameId,
     ): Promise<void> => {
-      const result = await projectRepository.loadFromPath(filePath);
+      let result = await projectRepository.loadFromPath(filePath);
+
+      // Outside the projects opened in this TARAflow (0.22 item 35b — moved,
+      // or a recent entry the main process does not know): choose the file
+      // once in the open dialog, which grants it.
+      if (!result.success && isRefusedPath(result.error)) {
+        toastRef.current.info(tRef.current("messages.chooseProjectFile"), 6000);
+        const folder = folderOfPath(filePath);
+        const picked = await window.electron?.file?.openDialog(folder);
+        if (!picked?.success || !picked.data) return;
+        filePath = picked.data;
+        result = await projectRepository.loadFromPath(filePath);
+      }
 
       if (!result.success || !result.data) {
         toastRef.current.error(tRef.current("messages.readFileFailed", { error: result.error }));

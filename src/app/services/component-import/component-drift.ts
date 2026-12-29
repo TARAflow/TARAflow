@@ -73,7 +73,13 @@ export type ComponentDriftReason =
    */
   | "imported_state_gone"
   /** `git fetch` failed — the remote is not reachable (offline is the normal case). */
-  | "fetch_failed";
+  | "fetch_failed"
+  /**
+   * The remembered path lies outside the projects opened in this TARAflow
+   * (0.22 item 35b: a component of another repository, remembered before
+   * 0.22) — confirmed once with "Open component TARA".
+   */
+  | "not_confirmed";
 
 export type ComponentDriftStatus =
   | {

@@ -35,7 +35,9 @@ import { buildAssetHazardLinks } from "../../utils/build-asset-hazard-links";
 import { recalculateRiskValues } from "features/risks";
 import { createDefaultAssetData } from "features/assets/services/asset-factory";
 import {
+  componentFileConfirmed,
   componentImportAvailable,
+  confirmComponentFile,
   pickComponentFile,
   readComponentSourceFromDisk,
   readNewerComponentStateOnDisk,
@@ -448,7 +450,29 @@ export function useComponentImport({
       const imported = components?.imports.find((i) => i.id === importId);
       if (!imported || !openProjectFile) return;
       void (async () => {
-        const path = await resolveComponentPath(imported.componentId, imported.source, machineFilePath, createIpcGitRunner());
+        let path = await resolveComponentPath(imported.componentId, imported.source, machineFilePath, createIpcGitRunner());
+        // Outside the projects opened (0.22 item 35b): confirm the file once —
+        // it must be this component; the pick is remembered and granted.
+        if (path && !(await componentFileConfirmed(path))) {
+          const picked = await confirmComponentFile(
+            t("components.details.confirmTitle", { defaultValue: "Confirm the component TARA {{name}}", name: imported.name }),
+            path,
+          );
+          if (!picked) return;
+          const read = await readComponentSourceFromDisk(picked, machineFilePath);
+          if (!read.ok || read.snapshot.component.projectId !== imported.componentId) {
+            toast.warning(
+              t("components.details.otherComponent", {
+                name: imported.name,
+                defaultValue: "That file is not the component TARA {{name}} — nothing was changed.",
+              }),
+            );
+            return;
+          }
+          rememberComponentPath(imported.componentId, picked);
+          drift?.recheck(false);
+          path = picked;
+        }
         if (path) await openProjectFile(path);
         else
           toast.warning(
@@ -458,7 +482,7 @@ export function useComponentImport({
           );
       })();
     },
-    [components, machineFilePath, openProjectFile, t, toast],
+    [components, machineFilePath, openProjectFile, t, toast, drift],
   );
   const componentInfoOf = useCallback(
     (tfId: string): ComponentMultiprocessInfo | undefined => {

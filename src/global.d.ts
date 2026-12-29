@@ -311,11 +311,6 @@ declare global {
         html: string,
         options: object,
       ) => Promise<{ success: boolean; data?: Buffer; error?: string }>;
-      generateFile: (
-        html: string,
-        options: object,
-        path: string,
-      ) => Promise<{ success: boolean; data?: string; error?: string }>;
     };
   }
 

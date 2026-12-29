@@ -174,26 +174,6 @@ export class PdfGenerator extends BaseDocumentGenerator {
     return !!window.pdf;
   }
 
-  /**
-   * Generate PDF and save to file via Electron IPC
-   *
-   * @param outputPath - Path where to save the PDF file
-   */
-  async generatePdfFile(outputPath: string): Promise<void> {
-    if (!window.pdf) {
-      throw new Error("PDF API not available. Are you running in Electron?");
-    }
-
-    const html = this.generateHtml();
-    const options = this.getPdfOptions();
-
-    const result = await window.pdf.generateFile(html, options, outputPath);
-
-    if (!result.success) {
-      throw new Error(result.error || "PDF generation failed");
-    }
-  }
-
   private getHeaderFooterTemplate(
     type: "header" | "footer",
     lang: DocLanguage,

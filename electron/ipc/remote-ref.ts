@@ -17,6 +17,7 @@
 import { simpleGit } from "simple-git";
 import { userGitEnvironment, withSshBatchMode } from "../services/git-environment";
 import { withoutUrlCredentials } from "../../src/shared/utils/url-credentials";
+import { confirmedRemoteUrlRefusal } from "./git-arg-checks";
 
 export type RemoteFailure = "not_found" | "no_access" | "offline" | "timeout" | "unknown";
 
@@ -63,7 +64,18 @@ function scrub(message: string): string {
   return message.replace(/[a-z][a-z0-9+.-]*:\/\/[^\s'"]+/gi, (url) => withoutUrlCredentials(url));
 }
 
+/** Why `git ls-remote <url> <ref>` may not run (0.22 item 35b): https / http / ssh or an absolute local / UNC path (read only — as for a confirmed origin), no option, no `<transport>::`; a ref that is no option. */
+export function remoteRefRefusal(repoUrl: unknown, refLabel: unknown): string | null {
+  const url = confirmedRemoteUrlRefusal(repoUrl);
+  if (url) return url;
+  if (typeof refLabel !== "string" || refLabel === "") return "no ref";
+  if (refLabel.startsWith("-") || /[\u0000-\u0020\u007f]/.test(refLabel)) return "the ref may not start with - or contain blanks";
+  return null;
+}
+
 export async function resolveRemoteRef(repoUrl: string, refLabel: string, timeoutMs = 20_000): Promise<RemoteRefResult> {
+  const refused = remoteRefRefusal(repoUrl, refLabel);
+  if (refused) return { success: false, data: { reachable: false, sha: null, failure: "unknown" }, error: `refused: ${refused}` };
   try {
     // The user's git environment — the fixed list of git-environment.ts
     // (decided 0.20; until then every variable was allowed) plus

@@ -46,6 +46,7 @@ import { projectService } from "../../services/project-service";
 import { projectRegistry } from "../../services/project-registry";
 import storageService from "../../services/storage-service";
 import { projectRepository } from "../../services/project-repository";
+import { isRefusedPath } from "../../services/refused-path";
 import {
   settleMigrationOnOpen,
   type MigrationPrompt,
@@ -187,6 +188,14 @@ export const ProjectShell: React.FC = () => {
       }
 
       const loadResult = await projectRepository.loadById(projectId);
+      // outside the projects opened (0.22 item 35b): the file open offers the dialog
+      if (!loadResult.success && isRefusedPath(loadResult.error)) {
+        const filePath = await projectRegistry.getFilePath(projectId);
+        if (filePath) {
+          await handleOpenFromFile(filePath, confirmMigration, confirmSameId);
+          return;
+        }
+      }
       if (!loadResult.success || !loadResult.data) {
         toast.error(
           t("messages.cannotOpenProject", {
@@ -296,6 +305,8 @@ export const ProjectShell: React.FC = () => {
       activateProject,
       closeProject,
       confirmMigration,
+      confirmSameId,
+      handleOpenFromFile,
       openProjects,
       projects,
       switchProject,

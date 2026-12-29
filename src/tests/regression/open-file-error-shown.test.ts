@@ -67,7 +67,7 @@ vi.mock("features/dfd", () => ({
   buildDfdGraph: vi.fn(),
 }));
 
-const toast = vi.hoisted(() => ({ error: vi.fn(), warning: vi.fn(), success: vi.fn() }));
+const toast = vi.hoisted(() => ({ error: vi.fn(), warning: vi.fn(), success: vi.fn(), info: vi.fn() }));
 vi.mock("shared", () => ({
   useToast: () => toast,
 }));
@@ -173,5 +173,62 @@ describe("opening a file that fails after it was read", () => {
     expect(toast.error).not.toHaveBeenCalled();
     expect(toast.success.mock.calls.at(-1)![0]).toContain("messages.projectOpened");
     expect(result.current.activeProjectId).toBe("p-3");
+  });
+});
+
+// 0.22 item 35b: a path outside the projects opened (a moved project, a recent
+// entry the main process does not know) offers the open dialog; its pick is
+// what opens.
+describe("opening a file the main process refuses", () => {
+  const REFUSED = { success: false, error: "refused: outside the projects you opened" };
+  let openDialog: ReturnType<typeof vi.fn>;
+  beforeEach(() => {
+    vi.clearAllMocks();
+    openDialog = vi.fn();
+    (window as unknown as { electron: unknown }).electron = { file: { openDialog } };
+  });
+
+  it("offers the open dialog in the file's folder and opens the pick", async () => {
+    (projectService.getAllProjects as any).mockResolvedValue({ success: true, data: [] });
+    const { result } = renderHook(() => useProjectManager());
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+    (projectRepository.loadFromPath as any)
+      .mockResolvedValueOnce(REFUSED)
+      .mockResolvedValueOnce({ success: true, data: project("p-4", "Moved", "/new/moved.tara.json") });
+    openDialog.mockResolvedValue({ success: true, data: "/new/moved.tara.json" });
+    await act(async () => {
+      await result.current.handleOpenFromFile("/old/place/moved.tara.json");
+    });
+    expect(toast.info.mock.calls[0]![0]).toContain("messages.chooseProjectFile");
+    expect(openDialog).toHaveBeenCalledWith("/old/place");
+    expect((projectRepository.loadFromPath as any).mock.calls.map((c: unknown[]) => c[0])).toEqual(["/old/place/moved.tara.json", "/new/moved.tara.json"]);
+    expect(toast.error).not.toHaveBeenCalled();
+    expect(result.current.activeProjectId).toBe("p-4");
+  });
+
+  it("a cancelled dialog opens nothing and shows no error", async () => {
+    (projectService.getAllProjects as any).mockResolvedValue({ success: true, data: [] });
+    const { result } = renderHook(() => useProjectManager());
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+    (projectRepository.loadFromPath as any).mockResolvedValueOnce(REFUSED);
+    openDialog.mockResolvedValue({ success: false, error: "Open canceled" });
+    await act(async () => {
+      await result.current.handleOpenFromFile("/old/moved.tara.json");
+    });
+    expect(projectRepository.loadFromPath).toHaveBeenCalledTimes(1);
+    expect(toast.error).not.toHaveBeenCalled();
+    expect(result.current.activeProjectId).toBeNull();
+  });
+
+  it("another read failure is shown as before, without a dialog", async () => {
+    (projectService.getAllProjects as any).mockResolvedValue({ success: true, data: [] });
+    const { result } = renderHook(() => useProjectManager());
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+    (projectRepository.loadFromPath as any).mockResolvedValueOnce({ success: false, error: "ENOENT: no such file" });
+    await act(async () => {
+      await result.current.handleOpenFromFile("/work/gone.tara.json");
+    });
+    expect(openDialog).not.toHaveBeenCalled();
+    expect(toast.error.mock.calls[0]![0]).toContain("messages.readFileFailed");
   });
 });

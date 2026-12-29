@@ -175,6 +175,10 @@ export function registerFileHandlers() {
       const refused = await pathGrants().projectReadRefusal(filePath);
       if (refused) return { success: false, error: `refused: ${refused}` };
       const data = await fs.readFile(filePath, "utf-8");
+      // Opened as a project — a component of the same repository ("Open
+      // component TARA") included: granted, so it can be saved. The scope does
+      // not grow: its repository is already that of a granted file.
+      await pathGrants().grant(filePath);
       return { success: true, data };
     } catch (error: any) {
       return { success: false, error: error.message };

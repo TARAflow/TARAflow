@@ -6,7 +6,7 @@ This guide tests the changes of 0.22 by hand before the release. It grows with t
 section A covers R-17, the audit commit message with a reason per changed tab, its history and
 the export for an auditor (checklist items 1–4,
 [`audit-commit-reasons-design.md`](../../design/InProgress/Audit/audit-commit-reasons-design.md));
-section B the file channels of the main process (item 35b). Later items add their sections.
+section B the paths of the main process (item 35b). Later items add their sections.
 
 Mark every step **OK** or **Deviation** (see [Reporting](#reporting)).
 
@@ -59,6 +59,10 @@ Use the audit repository of section A.
 | B.5 | Audit settings → signing key and push key → *Browse…* in `~/.ssh`. | The path is set as before; the key check below the field works as before. |
 | B.6 | Components tab → *Import component TARA…*; the dialog lists `.tara.json` files. Import one from the same repository and one from another repository. | Both import; the drift check runs for both. |
 | B.7 | Save, add a signer, record an acknowledgement, commit with the hooks installed. | Everything works as in 0.21 — no "refused" message in normal work. |
+| B.8 | Close a project, move its file to another folder on the command line, open it from the recent list. | "This file lies outside the projects opened in TARAflow — choose it once in the dialog"; the open dialog starts in the old folder (or the nearest one that exists). Choosing the moved file opens it; *Cancel* opens nothing and shows no error. |
+| B.9 | A machine with a component imported from **another** repository in 0.21 (path remembered then), opened in 0.22 for the first time: Components tab. | The drift chip says "Not checked — … confirm it once with Open". *Open* shows the component dialog at the remembered file; choosing it opens the component, and *Check* now shows the real drift status. Choosing another project file says "That file is not the component TARA …" and changes nothing. |
+| B.10 | *Open component TARA* for a component of the **same** repository, change something, save. | Opens without a dialog and saves. |
+| B.11 | Overview → source references → *Resolve* for an https URL and for a local repository path. | Both resolve as in 0.21. |
 
 ## Reporting
 

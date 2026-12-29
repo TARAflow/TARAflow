@@ -96,3 +96,25 @@ describe("resolveRemoteRef", () => {
     expect(r.data.failure).toBe("offline");
   });
 });
+
+// 0.22 item 35b: the URL and the ref of the renderer are checked before git runs.
+import { remoteRefRefusal } from "../ipc/remote-ref";
+describe("remoteRefRefusal", () => {
+  it("refuses options, remote helpers and file: URLs; a ref that is an option", () => {
+    expect(remoteRefRefusal("--upload-pack=touch /tmp/x", "main")).toMatch(/may not start with -/);
+    expect(remoteRefRefusal("ext::sh -c touch% /tmp/x", "main")).toMatch(/remote helpers/);
+    expect(remoteRefRefusal("file:///etc", "main")).not.toBeNull();
+    expect(remoteRefRefusal("https://example.com/r.git", "--exec=x")).toMatch(/may not start with -/);
+    expect(remoteRefRefusal("https://example.com/r.git", "")).toBe("no ref");
+  });
+  it("allows https / ssh URLs and an absolute local path", () => {
+    expect(remoteRefRefusal("https://example.com/r.git", "v1.0")).toBeNull();
+    expect(remoteRefRefusal("git@example.com:team/r.git", "refs/tags/v1")).toBeNull();
+    expect(remoteRefRefusal("/srv/git/r.git", "main")).toBeNull();
+  });
+  it("resolveRemoteRef answers a refusal without running git", async () => {
+    const r = await resolveRemoteRef("--upload-pack=x", "main");
+    expect(r.success).toBe(false);
+    expect(r.error).toMatch(/^refused: /);
+  });
+});
