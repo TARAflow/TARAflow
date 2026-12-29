@@ -16,18 +16,20 @@ patch also gives the item count. Before 2026-12-28 the items were of equal weigh
 rule 1) and named in the release note (rule 2). **(S?)** may change the file format (a schema
 bump raises the minor version; additive fields follow rule 5).
 
-**Order:** row 1 (R-17) first (user 2026-12-27). Then item 35 (security: the git binding in the
-main process), the decisions R-14, R-15 and R-16 (items 13, 15, 16a — they block their build,
+**Order:** row 1 (R-17) first (user 2026-12-27). Then items 35a and 35b (security: the paths the
+renderer may name in the main process), the decisions R-14, R-15 and R-16 (items 13, 15, 16a — they block their build,
 review 2026-12-28), item 5 (threat texts independent of the UI language — every later
 regeneration writes texts, so the result diffs of the following items stay clean), items 6 – 8
 together (same properties), the catalogue pass 9 – 12, then 13 – 17. Item 38 before 39, so the
 split runs against the new guards.
 
 **Split** (user 2026-12-28, review of the other instance): the standards (items 18 – 22) moved
-to 0.23 (roadmap §3.4); items 5, 16 and 17 were split into a / b (larger than L).
+to 0.23 (roadmap §3.4); items 5, 16 and 17 were split into a / b (larger than L). Item 35 split into 35a / 35b
+(user 2026-12-29): limiting git alone closes nothing while `file:writeText` and
+`file:makeExecutable` take any path — the file channels are 35b (M); total weight 74 → 76.
 
-**Status:** 2026-12-29 · **11 of 74 weight done (14.9 %)** · 4 of 38 items · row 1: 11 of 11 ·
-row 2: 0 of 34 · row 4: 0 of 16 · row 5: 0 of 13
+**Status:** 2026-12-29 · **11 of 76 weight done (14.5 %)** · 4 of 39 items · row 1: 11 of 11 ·
+row 2: 0 of 34 · row 4: 0 of 16 · row 5: 0 of 15
 
 ## Row 1 — R-17 audit commit message (built first) — weight 11
 
@@ -81,9 +83,10 @@ when 0.23 starts.
 - [ ] 33. **M** Risks tab slow on the large examples — measured, then fixed
 - [ ] 34. **S** EN 50742 example generator updated to the converted examples (or dropped); EN 50742 factors of the A example rated
 
-## Row 5 — maintenance, guards, release — weight 13
+## Row 5 — maintenance, guards, release — weight 15
 
-- [ ] 35. **M** Git calls limited to the bound repository: `git:restoreFile` and the other calls in arbitrary directories, and `git:setRepoPath` — the main process derives the binding itself (review 2026-12-28)
+- [ ] 35a. **M** Paths in the main process, git: the main process grants the paths the user chose in its dialogs (`path-grants.ts`, the recent list taken over once), derives the repository itself (`git:bindProject` replaces `git:setRepoPath`), and runs `git:rawInDir`, `git:fixedOp`, `git:restoreFile` and `audit:verify` only there — `main-process-path-scope.md` (design, 15)
+- [ ] 35b. **M** Paths in the main process, files: `file:readText` / `writeText` / `readProject` / `writeProject` only for granted files and inside their repository, never under `.git/`; the hooks installed by the main process (`installHooks`), `file:makeExecutable` and `pdf:generateFile` removed, `shell:openExternal` only https / http / mailto; a guard test over every handler that takes a path — `main-process-path-scope.md`
 - [ ] 36. **M** Dependencies: i18next major update, `minimatch` (electron-builder)
 - [ ] 37. **S** i18n leftovers: `tabs.dfd.levels.*` keys, fallback strings of `useAuditRepo` / `useAuditProtection`
 - [ ] 38. **M** Architecture guards: depcruise rules feature → app and shared → features with a baseline; file-size guard (about 1500 lines, baseline of today's larger files)

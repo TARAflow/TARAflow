@@ -946,7 +946,10 @@ of equal weight before the split). Split off on 2026-12-28: the standards → 0.
     the other git calls in arbitrary directories (review of the other instance after the
     merge): limit them to the bound repository. `git:setRepoPath` binds any path the
     renderer sends (review 2026-12-28), so the main process must derive the binding itself
-    (e.g. from the project file it opened) — otherwise "the bound repository" is no limit.
+    (e.g. from the project file it opened) — otherwise "the bound repository" is no limit. The
+    file channels take any path too (`file:writeText`, `file:makeExecutable` — a renderer could
+    write and arm a git hook), so 0.22 splits this into items 35a (git) and 35b (files) —
+    `doc/design/InProgress/Security/main-process-path-scope.md` (user 2026-12-29).
   - **Dependencies:** i18next major update (the one moderate advisory left in the shipped
     dependencies); `minimatch` via electron-builder (development only).
   - **i18n leftovers:** `dfd-formatters.ts` reads `tabs.dfd.levels.*`, which has no keys
