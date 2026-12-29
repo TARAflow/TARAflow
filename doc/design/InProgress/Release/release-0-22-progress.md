@@ -30,8 +30,8 @@ to 0.23 (roadmap §3.4); items 5, 16 and 17 were split into a / b (larger than L
 (Audit tab in sub-tabs, S) added after the manual test of patch 17 (user 2026-12-29); total
 76 → 77. Order: 41 right after 35a (the same file as patch 18), then 35b.
 
-**Status:** 2026-12-29 · **13 of 77 weight done (16.9 %)** · 5 of 40 items · row 1: 11 of 11 ·
-row 2: 0 of 34 · row 4: 0 of 17 · row 5: 2 of 15
+**Status:** 2026-12-29 · **14 of 77 weight done (18.2 %)** · 6 of 40 items · row 1: 11 of 11 ·
+row 2: 0 of 34 · row 4: 1 of 17 · row 5: 2 of 15
 
 ## Row 1 — R-17 audit commit message (built first) — weight 11
 
@@ -85,7 +85,7 @@ when 0.23 starts.
 - [ ] 33. **M** Risks tab slow on the large examples — measured, then fixed
 - [ ] 34. **S** EN 50742 example generator updated to the converted examples (or dropped); EN 50742 factors of the A example rated
 
-- [ ] 41. **S** Audit tab in sub-tabs — Changes, History, Verification (TARA), Trail check — one active at a time; the notices of the whole tab stay above; a sub-tab only when it applies (as today); counts in the titles; the last one kept for the session (user 2026-12-29)
+- [x] 41. **S** Audit tab in sub-tabs — Changes, History, Verification (TARA), Trail check — one active at a time; the notices of the whole tab stay above; a sub-tab only when it applies (as today); counts in the titles; the last one kept for the session (user 2026-12-29) (19)
 
 ## Row 5 — maintenance, guards, release — weight 15
 

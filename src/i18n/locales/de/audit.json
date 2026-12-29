@@ -518,6 +518,12 @@
       "added": "{{url}} als origin hinzugefügt.",
       "failed": "Das Remote wurde nicht hinzugefügt: {{error}}"
     },
+    "subtabs": {
+      "changes": "Änderungen",
+      "history": "Verlauf",
+      "verification": "Verifikation",
+      "trail": "Trail-Prüfung"
+    },
     "history": {
       "title": "Verlauf dieser Datei",
       "empty": "Noch kein Audit-Commit dieser Datei.",

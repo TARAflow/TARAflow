@@ -41,6 +41,7 @@ Work on copies only — never on a customer file.
 | A.10 | Run the git command of the export's note in the repository. | It shows the commit's change of the file (for the rename commit both paths). The values in the export match the diff. |
 | A.11 | Make git fail in a scratch copy of the repository (Linux / macOS): `t=$(git rev-parse HEAD^{tree}); chmod 000 .git/objects/${t:0:2}/${t:2}` — only when that object is a loose file (a fresh repository without `git gc`). Open the Audit tab of that copy, then `chmod 644` the file back. | *History of this file* shows "The history could not be read from git: …" (git: the object is corrupt) — not "No audit commit of this file yet". After restoring and *Load older commits* / reopening the tab the list is back. |
 | A.12 | Verify (Audit tab, Verify panel) on the repository. | No `MSG_REASON` finding for the commits made in this section; the reproducibility check covers `Prüfstand.tara.json` (the umlaut name is not skipped). |
+| A.13 | Audit tab of a repository that signs, with a TARA verification recorded: switch through the sub-tabs; run Verify on *Trail check*, switch to *History* and back; open the Audit tab again later in the session. | Sub-tabs *Changes (n)*, *History (n)*, *Verification (n)*, *Trail check* — one shown at a time; the notices (repository, hooks, origin offer, commit errors) stay above them. Without signing there is no *Trail check*. Open findings put a dot on *Trail check*; the Verify result is still there after switching. The last sub-tab is the one shown again. |
 
 ## Reporting
 

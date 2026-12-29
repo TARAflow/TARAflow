@@ -8,7 +8,7 @@
 
 import React, { useState, useCallback, useEffect, useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { Box, Alert, Button } from "@mui/material";
+import { Box, Alert, Badge, Button, Tab, Tabs } from "@mui/material";
 import type {
   AuditTabProps,
   AuditConfig,
@@ -931,6 +931,29 @@ const AuditTabView: React.FC<AuditTabProps> = ({
 
   // ==================== RENDER ====================
 
+
+  // ==================== SUB-TABS (0.22 item 41) ====================
+  // Changes · History · Verification · Trail check — one at a time; a
+  // sub-tab only when it applies (the conditions the sections had before).
+  const showHistory = !!repoRootValue && isGitInitialized;
+  const showVerification = !!onVerificationsChange && !!project.verification;
+  const showTrail = !!(auditData.config.signing?.enabled || signingRequired);
+  const changeTotal = changes.reduce((n, phase) => n + phase.changeCount, 0);
+  const [trailOpenFindings, setTrailOpenFindings] = useState<number | null>(null);
+  const [chosenSubTab, setChosenSubTab] = useState<AuditSubTab>(readSubTab);
+  const available: Record<AuditSubTab, boolean> = {
+    changes: true,
+    history: showHistory,
+    verification: showVerification,
+    trail: showTrail,
+  };
+  // the chosen one when it applies, else Changes
+  const activeSubTab: AuditSubTab = available[chosenSubTab] ? chosenSubTab : "changes";
+  const selectSubTab = (tab: AuditSubTab) => {
+    setChosenSubTab(tab);
+    writeSubTab(tab);
+  };
+
   return (
     <Box
       sx={{
@@ -1124,7 +1147,59 @@ const AuditTabView: React.FC<AuditTabProps> = ({
         </Box>
       )}
 
-      {/* Main Content */}
+      {/* Main Content — one sub-tab at a time (0.22 item 41, user 2026-12-29):
+          the notices above concern the whole tab and stay; a sub-tab shows
+          only when it applies. Every panel stays mounted (hidden), so a run
+          Verify or an open history survives switching. */}
+      <Tabs
+        value={activeSubTab}
+        onChange={(_e, v: AuditSubTab) => selectSubTab(v)}
+        sx={{ px: 2, borderBottom: 1, borderColor: "divider", minHeight: 40 }}
+        data-testid="audit-subtabs"
+      >
+        <Tab
+          value="changes"
+          sx={{ minHeight: 40 }}
+          data-testid="audit-subtab-changes"
+          label={`${t("audit.subtabs.changes", { defaultValue: "Changes" })}${changeTotal > 0 ? ` (${changeTotal})` : ""}`}
+        />
+        {showHistory && (
+          <Tab
+            value="history"
+            sx={{ minHeight: 40 }}
+            data-testid="audit-subtab-history"
+            label={`${t("audit.subtabs.history", { defaultValue: "History" })}${
+              history.entries.length > 0 ? ` (${history.entries.length}${history.hasMore ? "+" : ""})` : ""
+            }`}
+          />
+        )}
+        {showVerification && (
+          <Tab
+            value="verification"
+            sx={{ minHeight: 40 }}
+            data-testid="audit-subtab-verification"
+            label={`${t("audit.subtabs.verification", { defaultValue: "Verification" })}${
+              verificationEntries.length > 0 ? ` (${verificationEntries.length})` : ""
+            }`}
+          />
+        )}
+        {showTrail && (
+          <Tab
+            value="trail"
+            sx={{ minHeight: 40 }}
+            data-testid="audit-subtab-trail"
+            label={
+              trailOpenFindings ? (
+                <Badge color="warning" variant="dot" data-testid="audit-subtab-trail-mark" sx={{ "& .MuiBadge-badge": { right: -6 } }}>
+                  {t("audit.subtabs.trail", { defaultValue: "Trail check" })}
+                </Badge>
+              ) : (
+                t("audit.subtabs.trail", { defaultValue: "Trail check" })
+              )
+            }
+          />
+        )}
+      </Tabs>
       <Box
         sx={{
           flexGrow: 1,
@@ -1132,59 +1207,68 @@ const AuditTabView: React.FC<AuditTabProps> = ({
           p: 2,
         }}
       >
-        {showDetail ? (
-          <PhaseDiffViewer changes={changes} />
-        ) : (
-          <AuditSummary
-            changes={changes}
-            commitMessageData={commitMessageData}
-            lastCommitDate={lastCommitDate}
-          />
-        )}
+        <Box hidden={activeSubTab !== "changes"} data-testid="audit-subpanel-changes">
+          {showDetail ? (
+            <PhaseDiffViewer changes={changes} />
+          ) : (
+            <AuditSummary
+              changes={changes}
+              commitMessageData={commitMessageData}
+              lastCommitDate={lastCommitDate}
+            />
+          )}
+        </Box>
 
         {/* R-17 step 4a: the [TARA] commits of this file, their reasons and changes */}
-        {repoRootValue && isGitInitialized && (
-          <AuditHistory
-            entries={history.entries}
-            loading={history.loading}
-            hasMore={history.hasMore}
-            error={history.error}
-            onLoadMore={history.loadMore}
-            loadChanges={history.loadChanges}
-            projectFile={project.filePath ? repoRelativePath(repoRootValue, project.filePath) : undefined}
-          />
+        {showHistory && repoRootValue && (
+          <Box hidden={activeSubTab !== "history"} data-testid="audit-subpanel-history">
+            <AuditHistory
+              entries={history.entries}
+              loading={history.loading}
+              hasMore={history.hasMore}
+              error={history.error}
+              onLoadMore={history.loadMore}
+              loadChanges={history.loadChanges}
+              projectFile={project.filePath ? repoRelativePath(repoRootValue, project.filePath) : undefined}
+            />
+          </Box>
         )}
 
         {/* TARA verification (ISO/SAE 21434 RQ-09-07, decision 25) */}
-        {onVerificationsChange && project.verification && (
-          <VerificationPanel
-            entries={verificationEntries}
-            currentStateHash={project.verification.currentStateHash}
-            checklist={project.verification.checklist}
-            projectVersion={project.verification.projectVersion}
-            defaultReviewer={auditData.config.author.name}
-            commits={verificationCommits}
-            gitAvailable={isGitInitialized}
-            onChange={onVerificationsChange}
-            onCommit={handleCommitVerification}
-          />
+        {showVerification && project.verification && onVerificationsChange && (
+          <Box hidden={activeSubTab !== "verification"} data-testid="audit-subpanel-verification">
+            <VerificationPanel
+              entries={verificationEntries}
+              currentStateHash={project.verification.currentStateHash}
+              checklist={project.verification.checklist}
+              projectVersion={project.verification.projectVersion}
+              defaultReviewer={auditData.config.author.name}
+              commits={verificationCommits}
+              gitAvailable={isGitInitialized}
+              onChange={onVerificationsChange}
+              onCommit={handleCommitVerification}
+            />
+          </Box>
         )}
 
         {/* Audit trail verification — also when the repository signs (signer
             manifest committed or anchored) while the file's switch is off: the
             settings show signing as on then, so must the tab (manual test 0.21 F1) */}
-        {(auditData.config.signing?.enabled || signingRequired) && (
-          <AuditVerifyPanel
-            repoRoot={repoRootValue}
-            anchor={protection.anchor}
-            branch={currentBranch}
-            onAcknowledge={handleAcknowledge}
-            acknowledgeAs={
-              auditData.config.author.name && auditData.config.author.email
-                ? `${auditData.config.author.name} <${auditData.config.author.email}>`
-                : undefined
-            }
-          />
+        {showTrail && (
+          <Box hidden={activeSubTab !== "trail"} data-testid="audit-subpanel-trail">
+            <AuditVerifyPanel
+              repoRoot={repoRootValue}
+              anchor={protection.anchor}
+              branch={currentBranch}
+              onAcknowledge={handleAcknowledge}
+              acknowledgeAs={
+                auditData.config.author.name && auditData.config.author.email
+                  ? `${auditData.config.author.name} <${auditData.config.author.email}>`
+                  : undefined
+              }
+              onOpenFindings={setTrailOpenFindings}
+            />
+          </Box>
         )}
       </Box>
 
@@ -1249,3 +1333,27 @@ const asCommitted = (before: unknown | null, after: unknown) => ({
   before: (before ?? null) as Project | null,
   after: after as Project,
 });
+
+// ==================== SUB-TAB OF THE SESSION ====================
+
+type AuditSubTab = "changes" | "history" | "verification" | "trail";
+const SUB_TABS: readonly AuditSubTab[] = ["changes", "history", "verification", "trail"];
+const SUB_TAB_KEY = "taraflow.audit.subTab";
+
+/** The sub-tab chosen last in this session (sessionStorage); Changes by default. */
+function readSubTab(): AuditSubTab {
+  try {
+    const v = sessionStorage.getItem(SUB_TAB_KEY);
+    return SUB_TABS.includes(v as AuditSubTab) ? (v as AuditSubTab) : "changes";
+  } catch {
+    return "changes";
+  }
+}
+
+function writeSubTab(tab: AuditSubTab): void {
+  try {
+    sessionStorage.setItem(SUB_TAB_KEY, tab);
+  } catch {
+    // no session storage — the choice lasts while the tab is open
+  }
+}

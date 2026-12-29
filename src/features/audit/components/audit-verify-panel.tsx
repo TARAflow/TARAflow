@@ -71,6 +71,8 @@ interface AuditVerifyPanelProps {
   onAcknowledge?: (findings: Finding[], rationale: string) => Promise<string | null>;
   /** Who the entry names ("Name <email>"), shown in the dialog. */
   acknowledgeAs?: string;
+  /** The open findings of the last run (null: not run) — the warning mark of the Audit sub-tab (item 41). */
+  onOpenFindings?: (count: number | null) => void;
 }
 
 const SEVERITY_ORDER: Severity[] = ["error", "warning", "info"];
@@ -343,12 +345,17 @@ export const AuditVerifyPanel: React.FC<AuditVerifyPanelProps> = ({
   branch,
   onAcknowledge,
   acknowledgeAs,
+  onOpenFindings,
 }) => {
   const { t } = useTranslation();
   // The findings of the row being acknowledged (dialog open while set).
   const [acknowledging, setAcknowledging] = useState<Finding[] | null>(null);
   const { result, loading, error, strict, setStrict, canRun, run, reset } =
     useAuditVerify(repoRoot, anchor, branch);
+
+  useEffect(() => {
+    onOpenFindings?.(result ? result.findings.filter((f) => !f.acknowledged || result.strict).length : null);
+  }, [result, onOpenFindings]);
 
   // Drop a stale result when the repo or anchor changes underneath us.
   useEffect(() => {
