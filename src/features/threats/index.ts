@@ -86,6 +86,12 @@ export {
 } from "./models/threat-types";
 
 export {
+  canonicalCatalogueText,
+  detectThreatTextSources,
+  templateRefCandidates,
+  type ThreatTextSource,
+} from "./services/threat-text-source";
+export {
   resolveMitigationDrafts,
   resolveVerificationDrafts,
   getAllMitigations,

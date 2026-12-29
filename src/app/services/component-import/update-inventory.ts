@@ -27,6 +27,7 @@ import { hazardRelationAssetId, type ComponentInstance } from "shared";
 import { canonicalStringify } from "shared/utils/tcs-canonical";
 import { fnv1aHex12 } from "shared/utils/fnv1a";
 import { buildThreatId } from "features/attacktree";
+import { canonicalCatalogueText } from "features/threats";
 import { componentInstanceTfId, instanceAssetId } from "features/dfd";
 import type { Project } from "../../models/project-types";
 import type { ComponentSnapshot } from "../../models/component-snapshot-types";
@@ -86,17 +87,31 @@ const eeIds = (s: ComponentSnapshot) => new Set((s.dfd?.elements ?? []).filter((
  */
 // A catalogue text the analyst did not customise is the template's, in the
 // language of the component's project (0.22 item 5c, threat-text-language.md
-// §5.1): compared by its template, so a converted or translated state counts
-// as the same — also against a 0.21 snapshot. A customised or manual text is
-// the analyst's and counts as before.
+// §5.1): compared by its English catalogue text — from templateRef, or for a
+// 0.21 threat detected from the stored text (canonicalCatalogueText) — so a
+// converted or translated state counts as the same, but another domain of the
+// same template id (S-001 embedded ≠ cloud) does not. Not determinable, a
+// customised or a manual text: the stored text, as before (in doubt, review).
+// The flow's ends and the trust boundary are compared themselves — before
+// 0.22 they were only inside the text.
 const ownText = (t: NonNullable<ReturnType<typeof threatOf>>) => t.isTextCustomized === true || !t.templateId;
-const threatBasis = (t: NonNullable<ReturnType<typeof threatOf>>) => ({
-  stride: t.strideCategory,
-  ...(ownText(t) ? { text: t.threatDescription, attack: t.attackDescription } : {}),
-  template: t.templateId,
-  element: (t.linkedElement as { elementId?: string } | null)?.elementId,
-  flow: (t.dataFlow as { connectionId?: string } | null)?.connectionId,
-});
+const threatText = (t: NonNullable<ReturnType<typeof threatOf>>) =>
+  (!ownText(t) && canonicalCatalogueText(t)) || { threat: t.threatDescription, attack: t.attackDescription };
+const threatBasis = (t: NonNullable<ReturnType<typeof threatOf>>) => {
+  const text = threatText(t);
+  const flow = t.dataFlow as { connectionId?: string; sourceId?: string; targetId?: string } | null;
+  return {
+    stride: t.strideCategory,
+    text: text.threat,
+    attack: text.attack,
+    template: t.templateId,
+    element: (t.linkedElement as { elementId?: string } | null)?.elementId,
+    flow: flow?.connectionId,
+    source: flow?.sourceId,
+    target: flow?.targetId,
+    boundary: t.trustBoundaryId,
+  };
+};
 
 /**
  * What the machine's treatment rests on: the component's treatment and,

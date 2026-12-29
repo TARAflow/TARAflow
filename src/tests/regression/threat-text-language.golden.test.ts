@@ -190,6 +190,8 @@ const WRITERS = [
   "features/threats/services/per-interaction/interaction-generator.ts",
   "features/threats/services/threat-text-repair.ts",
 ];
+/** Callers that only compare with the catalogue — detection and the language-independent identity (5c) — never store a text. */
+const READERS = ["features/threats/services/threat-text-source.ts"];
 
 function sources(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
@@ -206,11 +208,11 @@ describe("threat text writers — inventory (0.22 item 5)", () => {
       .filter((f) => /getLocalized(Element|Interaction)(Threat|Attack|Cause)\(/.test(readFileSync(f, "utf8")))
       .map((f) => relative(SRC, f).split("\\").join("/"))
       .sort();
-    expect(callers).toEqual([...WRITERS].sort());
+    expect(callers).toEqual([...WRITERS, ...READERS].sort());
   });
 
   it("no writer reads the UI language — only the resolver's fallback for a project without one", () => {
-    for (const file of WRITERS) {
+    for (const file of [...WRITERS, ...READERS]) {
       const text = readFileSync(join(SRC, file), "utf8");
       expect(text, file).not.toMatch(/i18n\.language|from "i18next"/);
     }

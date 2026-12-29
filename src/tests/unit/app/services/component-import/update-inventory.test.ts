@@ -4,6 +4,9 @@
 // reviews kept per instance (only those, with the oldest basis).
 
 import { describe, expect, it } from "vitest";
+import "i18n/services/i18n";
+import type { ThreatTemplateRef } from "features/threats/models/threat-types";
+import { catalogueTexts } from "features/threats/services/threat-text-source";
 import type { ComponentInstance } from "shared";
 import type { Project } from "app/models/project-types";
 import type { ComponentSnapshot } from "app/models/component-snapshot-types";
@@ -90,35 +93,80 @@ describe("update inventory (phase 5b)", () => {
     }
   });
 
-  it("a catalogue text in another language is the same basis (0.22 item 5c): only a customised or manual text puts the rating to review", () => {
-    let p = decided();
-    p = { ...p, components: withRelevanceOverride(p.components!, "i1", component.reduceThreat, { relevance: "not_relevant", rationale: "cabinet", componentRelevance: "relevant" }, "d") } as Project;
+  describe("threat basis independent of the text language (0.22 item 5c)", () => {
+    // reduceThreat is T-001 of the "gap" element catalogue; the same id has other meanings in other domains.
+    const gap = { kind: "element", domain: "gap" } as const;
+    const general = { kind: "element", domain: "general" } as const;
+    const project = () => {
+      const p = decided();
+      return { ...p, components: withRelevanceOverride(p.components!, "i1", component.reduceThreat, { relevance: "not_relevant", rationale: "cabinet", componentRelevance: "relevant" }, "d") } as Project;
+    };
     const withThreat = (s: ComponentSnapshot, edit: (t: Record<string, unknown>) => void) =>
       change(s, (x) => {
         for (const t of x.threats!.perElementTables) for (const th of t.threats) if (th.id === component.reduceThreat) edit(th as unknown as Record<string, unknown>);
       });
-    // The 0.21 state: an English catalogue text, no templateRef.
-    const english = withThreat(snapshotOf(p), (t) => {
-      t.templateId = "T-001";
-      t.isTextCustomized = false;
+    /** The threat as the catalogue writes it: from `ref` in `lang`, with or without templateRef (0.21: without). */
+    const catalogue = (s: ComponentSnapshot, ref: ThreatTemplateRef, lang: "en" | "de", stored: boolean) =>
+      withThreat(s, (t) => {
+        const texts = catalogueTexts({ templateId: "T-001" } as never, "T-001", ref, lang);
+        Object.assign(t, { templateId: "T-001", isTextCustomized: false, threatDescription: texts.threat, attackDescription: texts.attack });
+        if (stored) t.templateRef = ref;
+        else delete t.templateRef;
+      });
+    const rating = (p: Project, from: ComponentSnapshot, to: ComponentSnapshot) => outcome(decisionDelta(p, instanceOf(p), from, to), "riskRating", threatKey);
+    const relevance = (p: Project, from: ComponentSnapshot, to: ComponentSnapshot) => outcome(decisionDelta(p, instanceOf(p), from, to), "relevanceOverride", component.reduceThreat);
+
+    it("an English 0.21 snapshot (no templateRef) against the converted German one: taken over — with or without templateRef", () => {
+      const p = project();
+      const english = catalogue(snapshotOf(p), gap, "en", false);
+      for (const stored of [true, false]) {
+        const german = catalogue(snapshotOf(p), gap, "de", stored);
+        expect(rating(p, english, german)).toBe("take_over");
+        expect(relevance(p, english, german)).toBe("take_over");
+      }
     });
-    // The converted state: the same template in German, with its templateRef.
-    const german = withThreat(english, (t) => {
-      t.threatDescription = "Undefinierter Fail-safe-Ausgangszustand";
-      t.attackDescription = "Ein Angreifer bringt den Prozess in einen undefinierten Zustand";
-      t.templateRef = { kind: "element", domain: "industrial" };
+
+    it("the same template id in another domain is another threat: review — by templateRef and, for 0.21, by the detected text", () => {
+      const p = project();
+      const english = catalogue(snapshotOf(p), gap, "en", false);
+      expect(rating(p, english, catalogue(snapshotOf(p), general, "de", true))).toBe("review");
+      expect(rating(p, english, catalogue(snapshotOf(p), general, "en", false))).toBe("review");
+      expect(relevance(p, english, catalogue(snapshotOf(p), general, "en", false))).toBe("review");
     });
-    const converted = decisionDelta(p, instanceOf(p), english, german);
-    expect(outcome(converted, "riskRating", threatKey)).toBe("take_over");
-    expect(outcome(converted, "relevanceOverride", component.reduceThreat)).toBe("take_over");
-    // The analyst's own text counts as before.
-    const customised = (s: ComponentSnapshot) => withThreat(s, (t) => (t.isTextCustomized = true));
-    const edited = decisionDelta(p, instanceOf(p), customised(english), customised(german));
-    expect(outcome(edited, "riskRating", threatKey)).toBe("review");
-    expect(outcome(edited, "relevanceOverride", component.reduceThreat)).toBe("review");
-    // Another template is another threat content.
-    const otherTemplate = withThreat(german, (t) => (t.templateId = "T-002"));
-    expect(outcome(decisionDelta(p, instanceOf(p), english, otherTemplate), "riskRating", threatKey)).toBe("review");
+
+    it("a text no catalogue source writes (an older wording) is compared as stored: in doubt, review", () => {
+      const p = project();
+      const older = withThreat(catalogue(snapshotOf(p), gap, "en", false), (t) => (t.threatDescription = "Undefined output state (catalogue 0.20 wording)"));
+      expect(rating(p, older, catalogue(snapshotOf(p), gap, "de", true))).toBe("review");
+    });
+
+    it("a customised text is the analyst's: another language is a change", () => {
+      const p = project();
+      const own = (s: ComponentSnapshot) => withThreat(s, (t) => (t.isTextCustomized = true));
+      expect(rating(p, own(catalogue(snapshotOf(p), gap, "en", false)), own(catalogue(snapshotOf(p), gap, "de", true)))).toBe("review");
+      expect(relevance(p, own(catalogue(snapshotOf(p), gap, "en", false)), own(catalogue(snapshotOf(p), gap, "de", true)))).toBe("review");
+    });
+
+    it("another template is another threat content", () => {
+      const p = project();
+      const other = withThreat(catalogue(snapshotOf(p), gap, "de", true), (t) => (t.templateId = "T-002"));
+      expect(rating(p, catalogue(snapshotOf(p), gap, "en", false), other)).toBe("review");
+    });
+
+    it("the flow's source, target and the trust boundary are part of the basis (before 0.22 only inside the text)", () => {
+      const p = project();
+      const flowing = withThreat(catalogue(snapshotOf(p), gap, "en", true), (t) => {
+        t.dataFlow = { connectionId: "c1", sourceId: "panel", targetId: "plc" };
+        t.trustBoundaryId = "tb-1";
+      });
+      expect(rating(p, flowing, structuredClone(flowing))).toBe("take_over");
+      const edits: ((t: Record<string, unknown>) => void)[] = [
+        (t) => (t.dataFlow = { connectionId: "c1", sourceId: "panel", targetId: "cloud" }),
+        (t) => (t.dataFlow = { connectionId: "c1", sourceId: "hmi", targetId: "plc" }),
+        (t) => (t.trustBoundaryId = "tb-2"),
+      ];
+      for (const edit of edits) expect(rating(p, flowing, withThreat(flowing, edit))).toBe("review");
+    });
   });
 
   it("the machine's treatment rests on the component's treatment and measure ids / status — not on its notes or ticket fields", () => {

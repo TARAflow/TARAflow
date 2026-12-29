@@ -1,6 +1,6 @@
 # Threat texts independent of the UI language
 
-**Status:** v0.2 · 2026-12-29 · step 3b built (patch 29) · step 3 built (patch 28) · step 2 built (patch 27) · review of the other instance against 894a889a: the risks' copies
+**Status:** v0.2 · 2026-12-29 · step 3c built (patch 30: review basis by the English catalogue text, flow ends and trust boundary; detection as a pure module — review of 8c3d1f23) · step 3b built (patch 29) · step 3 built (patch 28) · step 2 built (patch 27) · review of the other instance against 894a889a: the risks' copies
 of the texts, imported components (`templateRef` outside the hash, a language-independent review
 basis — own step, item 5c), no language without a match, a re-check for threats a 0.21
 regenerated, the conversion as a tool reason; the detection tried on the examples (2318 of 2336
@@ -98,6 +98,10 @@ shown, once:
    `templateId` (kind × domain) and the language whose resolved text equals the stored threat
    text exactly (placeholders as in §3). A unique match gives the threat its `templateRef` and
    one vote for the language.
+   Built ahead as a pure module in patch 30 (`detectThreatTextSources` in
+   `threat-text-source.ts`, also the basis of 5c): it returns every match; several sources
+   (domains writing the same text) are no unique match — step 4 decides whether they still vote
+   for the language.
 2. The project language is the majority of the votes; no vote → no language (the first
    generation sets it).
 3. Every matched threat gets its three texts in the project language. A threat that matched
@@ -128,15 +132,29 @@ translated like any other).
   without the threats' `templateRef` — the reference is how a text is found, not content.
   A snapshot without any `templateRef` (0.21) is hashed unchanged — the very same object;
   tested against the plain canonical hash.
-- **Review basis without the language:** `threatBasis` takes the text only for a customised
-  threat; a catalogue threat is compared by template (`templateId`), STRIDE, element and flow —
-  so a 0.21 snapshot without `templateRef` and a converted 0.22 snapshot in another language
-  count as equal. A changed catalogue wording of the same template no longer puts a rating to
-  review (no change of the analysis). Open review entries stored with the old basis
+- **Review basis without the language:** `threatBasis` compares a catalogue threat that is not
+  customised by its **English catalogue text** (`canonicalCatalogueText`, threat-text-source.ts):
+  from `templateRef` (kind, domain), or for a 0.21 threat from the source detected in its stored
+  text (§5: kind × domain × language, exact threat and attack text). So a 0.21 snapshot and a
+  converted 0.22 snapshot in another language count as equal — but the template id alone is not
+  enough (patch 29 compared only it; review of 8c3d1f23): it is ambiguous (33 of 74 element and
+  10 of 53 interaction ids write another text per domain — S-001 embedded is a forged OT sender,
+  cloud a forged cloud service), so another domain is another basis. Two domains that write the
+  same text are the same basis. Not determinable (no match, matches with different English
+  texts), customised or manual: the stored text, as before — in doubt, review.
+- **The flow's ends and the trust boundary** (`sourceId`, `targetId`, `trustBoundaryId`) are part
+  of the basis themselves — before 0.22 they were only inside the (interaction) text; another
+  target of the same flow puts the rating to review.
+- A changed catalogue wording of the same template and domain no longer puts a rating to review
+  (no change of the analysis). Open review entries stored with the old basis
   (`ComponentInstance.reviewBasis`) stay open until confirmed; they no longer settle by
-  themselves — release note.
-- Test: a component opened with 0.22, converted and committed → the machine reports no newer
-  state and no review.
+  themselves — release note (the safe direction).
+- **Hash and review are not the same promise:** the conversion changes the stored texts, so the
+  snapshot's content hash changes and the machine reports a **newer state** of the component —
+  but its decisions are taken over, none goes to review. Only `templateRef` alone (a component
+  regenerated with 0.22, texts unchanged) leaves the hash as it was.
+- Test: a component opened with 0.22, converted and committed → the machine reports a newer
+  state, takes every decision over, puts none to review (step 4, with the conversion).
 
 ## 6. Display and settings (item 5b)
 
@@ -160,6 +178,7 @@ translated like any other).
 | 2 | Characterization: golden texts of a model in en and de per writer, a German and a mixed fixture; inventory of the writers; the cause text kept for customised threats only | 5a | patch 27 — `threat-text-language.golden.test.ts` (82 threats, 29 templates), `fixtures/threat-text-model.ts` |
 | 3 | `templateRef`, the resolver with an explicit language, the writers on the project language (the UI language while `info.language` is absent — and set then), the guard | 5a | patch 28 — getters take `lang` (`lng`), `threatTextLanguageOf` / `uiThreatTextLanguage`, `ThreatTextLanguageProvider` for "Create threat", repair by `templateRef`, `infoWithFirstThreatLanguage` |
 | 3b | Components: `templateRef` out of the content hash, the review basis language-independent (§5.1) | 5c | patch 29 — `withoutTemplateRefs` in `snapshotContentHash` (a snapshot without any ref is hashed as the same object), `ownText` in `threatBasis`; the successor matching of `component-update.ts` (same text) unchanged — after the conversion it matches by template |
+| 3c | Components (review of 8c3d1f23): the review basis by the English catalogue text, the flow's ends and the trust boundary; the detection of §4 as a pure module first | 5c | patch 30 — `threat-text-source.ts` (`templateRefCandidates`, `detectThreatTextSources`, `canonicalCatalogueText`), `threatBasis` with `source`/`target`/`boundary` |
 | 4 | Conversion on open with the risks' copies, the re-check, notice, tool reason, snapshot hash test, examples converted, results dump | 5a | |
 | 5 | Translated display, report language, settings field, new-project default | 5b | |
 
