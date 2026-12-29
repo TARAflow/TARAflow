@@ -1,6 +1,6 @@
 # Audit commit — a reason per tab instead of the change list (R-17)
 
-**Status:** v1.1 · 2026-12-28 · a repository without a commit shows an empty history, not an error — 0.22 patch 13 · v1.0 · 2026-12-28 · fifth review of the other instance (non-ASCII paths in hooks and
+**Status:** v1.2 · 2026-12-29 · export of a commit (Markdown / CSV / HTML), manual test guide — 0.22 patch 14, step 4 done · v1.1 · 2026-12-28 · a repository without a commit shows an empty history, not an error — 0.22 patch 13 · v1.0 · 2026-12-28 · fifth review of the other instance (non-ASCII paths in hooks and
 engine, history errors, root commit) fixed — 0.22 patch 12 · v0.9 · 2026-12-28 · fourth review of the other instance (non-ASCII paths, paging)
 fixed — 0.22 patch 11 · v0.8 · 2026-12-28 · third review of the other instance (prefill, first commit, renames)
 fixed — 0.22 patch 10 · v0.7 · 2026-12-28 · second review of the other instance (editor commits, dialog)
@@ -284,6 +284,22 @@ Every change of a commit belongs to exactly one tab, so none goes through withou
   header (hash, subject, author, date, signature), reasons per tab, changes per tab with old
   → new incl. the uncovered fields, and the note "rebuilt by TARAflow <version>; the git diff
   is the truth: `git diff <c>^ <c> -- <file>`".
+- **Built in step 4b** (patch 14): `services/history-export.ts` — pure functions, one file per
+  commit (*Export* on each commit of the history, a menu with the three formats; the changes
+  are loaded once and shared with "Changes of this commit"). In English, like the commit
+  message and the DiffService labels: the export is a record, not UI. Values whole (a list as
+  JSON, not "[3 items]"); the record by the id the analyst knows, never an internal uuid.
+  Markdown: header list, reasons, changes per tab as a list with `old` → `new`; HTML: a
+  standalone page, every value escaped, no script; CSV: UTF-8 with BOM, one row per changed
+  field (a change without fields one row, a reason without a rebuilt change one row), columns
+  Commit, Date, Author, Signature, Tab, Reason, Categories, Phase, Change, Record, Description,
+  Field, Old value, New value, Rebuilt by, Git diff — a cell a spreadsheet would run as a
+  formula (`=`, `+`, `-`, `@`, tab, CR) is prefixed with `'` (the values come from a project
+  file). The git command quotes a path with a space or a shell character. The version is
+  package.json's, set by `vite.config.ts` (`define: __APP_VERSION__`,
+  `shared/utils/app-version.ts`; "development" in tests). File name
+  `<file>-<short hash>-changes.<md|csv|html>`. Manual test: `doc/Testing/manual/release-0.22.md`
+  section A.
 
 ## 7. Steps
 
@@ -300,4 +316,4 @@ Every change of a commit belongs to exactly one tab, so none goes through withou
 | 3e | Fourth review: non-ASCII paths (`-z`), paging without `--skip` across a rename | 11 | (4) | done |
 | 3f | Fifth review: hooks and engine read non-ASCII paths (HOOKS_VERSION 5, `diff-tree -z`), history keeps its list on a git error, the root commit through simple-git | 12 | (1, 4) | done |
 | 3g | A repository without a commit shows an empty history, not an error | 13 | 4 | done |
-| 4b | Export Markdown / CSV / HTML, manual test guide | 14 | 4 | |
+| 4b | Export Markdown / CSV / HTML, manual test guide | 14 | 4 | done |

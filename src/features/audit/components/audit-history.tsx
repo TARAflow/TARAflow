@@ -6,9 +6,16 @@
 
 import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Alert, Box, Button, Chip, CircularProgress, Collapse, Paper, Typography } from "@mui/material";
-import { ExpandMore as ExpandMoreIcon, ExpandLess as ExpandLessIcon, History as HistoryIcon } from "@mui/icons-material";
+import { Alert, Box, Button, Chip, CircularProgress, Collapse, Menu, MenuItem, Paper, Typography } from "@mui/material";
+import {
+  ExpandMore as ExpandMoreIcon,
+  ExpandLess as ExpandLessIcon,
+  History as HistoryIcon,
+  FileDownload as FileDownloadIcon,
+} from "@mui/icons-material";
+import { appVersion } from "shared/utils/app-version";
 import type { CommitChanges, HistoryEntry, PreviousVersion, SignatureCode } from "../services/audit-history";
+import { commitExportFile, gitDiffCommand, HISTORY_EXPORT_FORMATS, type HistoryExportFormat } from "../services/history-export";
 import { ownCategoryName } from "../models/reason-templates";
 import { PhaseDiffViewer } from "./phase-diff-viewer";
 
@@ -73,16 +80,31 @@ const HistoryItem: React.FC<{
   loadChanges: (hash: string, path?: string) => Promise<CommitChanges | null>;
   projectFile?: string;
 }> = ({ entry, loadChanges, projectFile }) => {
-  const file = entry.path ?? projectFile;
+  const pathAtCommit = entry.path ?? projectFile;
   const { t } = useTranslation();
   const [showMessage, setShowMessage] = useState(false);
   const [changes, setChanges] = useState<CommitChanges | null | undefined>(undefined);
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [exportAnchor, setExportAnchor] = useState<HTMLElement | null>(null);
+  const [exporting, setExporting] = useState(false);
   const short = entry.hash.slice(0, 8);
   const tabLabel = (id: string, label: string) => t(`audit.commit.reasons.tab.${id}`, { defaultValue: label });
   const categoryLabel = (c: string) =>
     c.startsWith("x-") ? ownCategoryName(c) : t(`audit.commit.reasons.category.${c}`, { defaultValue: c });
+
+  // the changes once — "Changes of this commit" and the export share them
+  const ensureChanges = async (): Promise<CommitChanges | null> => {
+    if (changes !== undefined) return changes;
+    let loaded: CommitChanges | null;
+    try {
+      loaded = await loadChanges(entry.hash, entry.path);
+    } catch {
+      loaded = null;
+    }
+    setChanges(loaded);
+    return loaded;
+  };
 
   const toggleChanges = async () => {
     if (open) {
@@ -93,11 +115,20 @@ const HistoryItem: React.FC<{
     if (changes !== undefined) return;
     setBusy(true);
     try {
-      setChanges(await loadChanges(entry.hash, entry.path));
-    } catch {
-      setChanges(null);
+      await ensureChanges();
     } finally {
       setBusy(false);
+    }
+  };
+
+  const exportAs = async (format: HistoryExportFormat) => {
+    setExportAnchor(null);
+    setExporting(true);
+    try {
+      const exported = commitExportFile({ entry, changes: await ensureChanges(), file: pathAtCommit ?? "<file>", toolVersion: appVersion() }, format);
+      downloadText(exported.name, exported.content, exported.mime);
+    } finally {
+      setExporting(false);
     }
   };
 
@@ -180,6 +211,23 @@ const HistoryItem: React.FC<{
           ? t("audit.history.hideChanges", { defaultValue: "Hide changes of this commit" })
           : t("audit.history.showChanges", { defaultValue: "Changes of this commit" })}
       </Button>
+      <Button
+        size="small"
+        onClick={(e) => setExportAnchor(e.currentTarget)}
+        disabled={exporting}
+        startIcon={exporting ? <CircularProgress size={14} /> : <FileDownloadIcon />}
+        sx={{ mt: 0.5, ml: 1 }}
+        data-testid={`audit-history-export-${short}`}
+      >
+        {t("audit.history.export", { defaultValue: "Export" })}
+      </Button>
+      <Menu anchorEl={exportAnchor} open={!!exportAnchor} onClose={() => setExportAnchor(null)}>
+        {HISTORY_EXPORT_FORMATS.map((f) => (
+          <MenuItem key={f} onClick={() => void exportAs(f)} data-testid={`audit-history-export-${short}-${f}`}>
+            {t(`audit.history.exportAs.${f}`, { defaultValue: EXPORT_LABEL[f] })}
+          </MenuItem>
+        ))}
+      </Menu>
       <Collapse in={open} unmountOnExit>
         <Box sx={{ mt: 1 }} data-testid={`audit-history-changes-body-${short}`}>
           {busy && <CircularProgress size={18} />}
@@ -215,9 +263,7 @@ const HistoryItem: React.FC<{
               ))}
               <Typography variant="caption" color="text.secondary" component="div" sx={{ mt: 1 }}>
                 {t("audit.history.rebuiltNote", {
-                  command: `git diff ${changes.previous.kind === "renamed" ? "-M " : ""}${short}^ ${short} -- ${
-                    changes.previous.kind === "renamed" ? `${changes.previous.from} ` : ""
-                  }${file ?? "<file>"}`,
+                  command: gitDiffCommand(short, changes.previous, pathAtCommit ?? "<file>"),
                   defaultValue: "Rebuilt by TARAflow from the two versions of the file; the git diff is the truth: {{command}}",
                 })}
               </Typography>
@@ -253,6 +299,20 @@ const PreviousNote: React.FC<{ previous: PreviousVersion }> = ({ previous }) => 
     </Typography>
   );
 };
+
+const EXPORT_LABEL: Record<HistoryExportFormat, string> = { md: "Markdown (.md)", csv: "CSV (.csv)", html: "HTML (.html)" };
+
+/** Save a text as a file (the browser download — Electron asks where). */
+function downloadText(name: string, content: string, mime: string): void {
+  const url = URL.createObjectURL(new Blob([content], { type: mime }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
 
 function signatureFallback(code: SignatureCode): string {
   switch (code) {

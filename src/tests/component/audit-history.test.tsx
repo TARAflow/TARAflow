@@ -144,6 +144,40 @@ describe("audit history", () => {
     await vi.waitFor(() => expect(loadChanges).toHaveBeenCalledWith(H1, "old.tara.json"));
   });
 
+  it("Export: each format downloads the commit's changes, loaded once and shared with 'Changes of this commit' (R-17 step 4b)", async () => {
+    const blobs: Blob[] = [];
+    const names: string[] = [];
+    const create = vi.fn((b: Blob) => (blobs.push(b), "blob:x"));
+    const revoke = vi.fn();
+    Object.assign(URL, { createObjectURL: create, revokeObjectURL: revoke });
+    const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (this: HTMLAnchorElement) {
+      names.push(this.download);
+    });
+    try {
+      const { loadChanges } = renderHistory();
+      for (const f of ["md", "csv", "html"]) {
+        fireEvent.click(screen.getByTestId("audit-history-export-12345678"));
+        fireEvent.click(await screen.findByTestId(`audit-history-export-12345678-${f}`));
+        await vi.waitFor(() => expect(names).toHaveLength(["md", "csv", "html"].indexOf(f) + 1));
+      }
+      expect(names).toEqual(["m-12345678-changes.md", "m-12345678-changes.csv", "m-12345678-changes.html"]);
+      expect(loadChanges).toHaveBeenCalledTimes(1);
+      const md = await blobs[0].text();
+      expect(md).toContain("- **Threats (2):** Workshop with QA");
+      expect(md).toContain("- **added** T-9 — new");
+      expect(md).toContain("Rebuilt by TARAflow development");
+      expect(md).toContain(`git diff ${H1}^ ${H1} -- sub/m.tara.json`);
+      expect(blobs[2].type).toBe("text/html;charset=utf-8");
+      expect(revoke).toHaveBeenCalledTimes(3);
+      // the changes are not loaded again when shown
+      fireEvent.click(screen.getByTestId("audit-history-changes-12345678"));
+      expect(await screen.findByTestId("audit-history-tab-12345678-threats")).toBeInTheDocument();
+      expect(loadChanges).toHaveBeenCalledTimes(1);
+    } finally {
+      click.mockRestore();
+    }
+  });
+
   it("a read error is shown, the list stays, no 'no commit yet'", () => {
     render(<AuditHistory entries={[]} loading={false} hasMore={false} error="fatal: x" onLoadMore={() => {}} loadChanges={vi.fn()} />);
     expect(screen.getByTestId("audit-history-error").textContent).toContain("fatal: x");

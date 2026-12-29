@@ -531,6 +531,12 @@
       "readFailed": "The history could not be read from git: {{error}}",
       "asPath": "as {{path}}",
       "noChanges": "No change of the analysis found.",
+      "export": "Export",
+      "exportAs": {
+        "md": "Markdown (.md)",
+        "csv": "CSV (.csv)",
+        "html": "HTML (.html)"
+      },
       "rebuiltNote": "Rebuilt by TARAflow from the two versions of the file; the git diff is the truth: {{command}}",
       "signature": {
         "G": "signed",

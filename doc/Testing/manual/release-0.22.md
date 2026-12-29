@@ -1,0 +1,48 @@
+# Manual test: release 0.22
+
+## Purpose
+
+This guide tests the changes of 0.22 by hand before the release. It grows with the release:
+section A covers R-17, the audit commit message with a reason per changed tab, its history and
+the export for an auditor (checklist items 1–4,
+[`audit-commit-reasons-design.md`](../../design/InProgress/Audit/audit-commit-reasons-design.md)).
+Later items add their sections.
+
+Mark every step **OK** or **Deviation** (see [Reporting](#reporting)).
+
+## Prerequisites
+
+- TARAflow desktop app (Electron), built from the release branch
+  (`npm run build:electron-dev`).
+- The `TARAflow_Examples` repository checked out next to the TARAflow repository.
+- git on the command line.
+- An audit repository for section A: a fresh folder with `git init`, a copy of
+  `Simple_Test_Project.tara.json` in it under a name with an umlaut (for example
+  `Prüfstand.tara.json`), opened in TARAflow and bound to the repository in the Audit tab. One
+  step needs a second copy in a folder without any commit.
+
+Work on copies only — never on a customer file.
+
+---
+
+## A. Reasons per tab (R-17)
+
+| # | Step | Expected |
+|---|---|---|
+| A.1 | Audit tab of the fresh repository, before any commit. | The section *History of this file* says "No audit commit of this file yet." — no read error. A repository bound before 0.22 shows the hooks as outdated; *Install git hooks* installs version 5 (`.git/hooks/commit-msg` and `pre-commit` contain `HOOKS_VERSION=5`). |
+| A.2 | Change a threat's relevance and an asset's name, save, open the commit dialog. | *Reasons per tab* lists Threats and Assets, each with its count line ("1 changed — 0 new, 1 changed, 0 deleted") and *Show changes*. Commit stays disabled until both have a reason; *Same reason for all tabs* fills both. |
+| A.3 | Threats: *Catalogue* → "Review finding {finding}", fill in the placeholder; Assets: type a reason, pick the categories Correction and Other. Then pick a second template on Threats. Commit; `git log -1`. | The template's category is replaced by the second template's, a category clicked by hand stays. The message has `- Threats: Review finding …` and `- Assets: …` in the body and the trailers `Changed-Tabs: Threats (1), Assets (1)` and one `Reason: threats=…` / `Reason: assets=correction,other`. |
+| A.4 | Make one change and commit it on the command line with an editor (`git commit` without `-m`), the message without a reason line for the changed tab; then with `git commit -v` and a valid message; then `git commit --amend` keeping the message. | Without the reason line the commit-msg hook refuses (`taraflow: [TARA] commit: …` naming the tab). The valid message passes, the diff of `-v` and the `#` comment lines do not count. |
+| A.5 | Make a secret visible to the hook: in the project file add `"password": "x-not-real"` somewhere, `git add`, commit. | The pre-commit hook refuses with "possible secret in Prüfstand.tara.json (line …)" — the umlaut name is checked. Remove the line again. |
+| A.6 | Audit settings → *Commit reasons*: add a project template with an own category, switch reasons off. Commit a change. | The template is offered in the catalogue under *Templates of this project*, its category committed as `x-…`. With reasons off the dialog says they are optional and the message carries `Reasons: not-required`. Switch reasons on again. |
+| A.7 | Regenerate the threats (or open an older example that is converted), then open the commit dialog. | A tab TARAflow alone changed has its reason prefilled; the threats regeneration and the migration are offered as a suggestion with *Use* — the commit waits until you decide. *Recently used* offers the reasons of the last commits. |
+| A.8 | *History of this file* after a few commits; rename the file in git (`git mv Prüfstand.tara.json Prüfstand-2.tara.json`, commit with a valid message), open the renamed file. | Every `[TARA]` commit with round, date, author, short hash, signature and the reasons per tab; the commits before the rename say "as Prüfstand.tara.json". *Changes of this commit* lists the changes per tab with the count line and the git command; the rename commit says "Renamed in this commit from …"; the first commit "First commit of the repository — every value is new." A commit made before 0.22 shows *Show message*. |
+| A.9 | On a commit: *Export* → Markdown, then CSV, then HTML. Open each file (the Markdown in a viewer, the CSV in a spreadsheet, the HTML in a browser). | File names `Prüfstand-<hash>-changes.md` / `.csv` / `.html`. Each has the full hash, file, author, date, signature, the reasons per tab with their categories, the changes per tab with old and new value (a list whole, not "[3 items]") and the note "Rebuilt by TARAflow <version> …; the git diff is the truth: git diff <hash>^ <hash> -- …". The CSV opens with umlauts intact, one row per changed field; a value starting with `=` shows as text (leading `'`). The HTML shows a name typed as `<b>x</b>` literally. |
+| A.10 | Run the git command of the export's note in the repository. | It shows the commit's change of the file (for the rename commit both paths). The values in the export match the diff. |
+| A.11 | Make git fail in a scratch copy of the repository (Linux / macOS): `t=$(git rev-parse HEAD^{tree}); chmod 000 .git/objects/${t:0:2}/${t:2}` — only when that object is a loose file (a fresh repository without `git gc`). Open the Audit tab of that copy, then `chmod 644` the file back. | *History of this file* shows "The history could not be read from git: …" (git: the object is corrupt) — not "No audit commit of this file yet". After restoring and *Load older commits* / reopening the tab the list is back. |
+| A.12 | Verify (Audit tab, Verify panel) on the repository. | No `MSG_REASON` finding for the commits made in this section; the reproducibility check covers `Prüfstand.tara.json` (the umlaut name is not skipped). |
+
+## Reporting
+
+Per deviation, note the step number, what happened, and a screenshot. Name the project
+file and the app version (About).

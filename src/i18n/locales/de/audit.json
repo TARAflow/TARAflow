@@ -531,6 +531,12 @@
       "readFailed": "Der Verlauf konnte nicht aus git gelesen werden: {{error}}",
       "asPath": "als {{path}}",
       "noChanges": "Keine Änderung der Analyse gefunden.",
+      "export": "Exportieren",
+      "exportAs": {
+        "md": "Markdown (.md)",
+        "csv": "CSV (.csv)",
+        "html": "HTML (.html)"
+      },
       "rebuiltNote": "Von TARAflow aus den beiden Versionen der Datei rekonstruiert; maßgeblich ist der git diff: {{command}}",
       "signature": {
         "G": "signiert",

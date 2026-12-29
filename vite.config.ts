@@ -8,6 +8,10 @@ import {
   readBuildInfo,
 } from "./scripts/electron-build-hash.mjs";
 import { contentSecurityPolicy } from "./scripts/content-security-policy.mjs";
+import { readFileSync } from "node:fs";
+
+/** The app version for the renderer (src/shared/utils/app-version.ts). */
+const APP_VERSION: string = JSON.parse(readFileSync(new URL("./package.json", import.meta.url), "utf8")).version;
 
 /**
  * Dev check (src/app/dev/electron-build-notice.tsx): the hash of the sources
@@ -72,6 +76,7 @@ export function contentSecurityPolicyMeta(): Plugin {
 export default defineConfig({
   plugins: [react(), electronSourceHash(), contentSecurityPolicyMeta()],
   base: "./", // for Electron - relative path
+  define: { __APP_VERSION__: JSON.stringify(APP_VERSION) },
   resolve: {
     alias: {
       app: "/src/app",
