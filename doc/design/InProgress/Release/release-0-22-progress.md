@@ -28,10 +28,12 @@ to 0.23 (roadmap §3.4); items 5, 16 and 17 were split into a / b (larger than L
 (user 2026-12-29): limiting git alone closes nothing while `file:writeText` and
 `file:makeExecutable` take any path — the file channels are 35b (M); total weight 74 → 76. Item 41
 (Audit tab in sub-tabs, S) added after the manual test of patch 17 (user 2026-12-29); total
-76 → 77. Order: 41 right after 35a (the same file as patch 18), then 35b.
+76 → 77. Order: 41 right after 35a (the same file as patch 18), then 35b. Item 5c (the component part of
+item 5, M) split off 5a after the review of the design (2026-12-29: risks' copies and components
+made 5a larger than L); total 77 → 79.
 
-**Status:** 2026-12-29 · **16 of 77 weight done (20.8 %)** · 7 of 40 items · row 1: 11 of 11 ·
-row 2: 0 of 34 · row 4: 1 of 17 · row 5: 4 of 15
+**Status:** 2026-12-29 · **16 of 79 weight done (20.3 %)** · 7 of 41 items · row 1: 11 of 11 ·
+row 2: 0 of 36 · row 4: 1 of 17 · row 5: 4 of 15
 
 ## Row 1 — R-17 audit commit message (built first) — weight 11
 
@@ -40,9 +42,10 @@ row 2: 0 of 34 · row 4: 1 of 17 · row 5: 4 of 15
 - [x] 3. **L** R-17 commit dialog: a mandatory reason per changed tab, "same reason for all tabs", a reason catalogue to click from (templates per category with placeholders that must be filled, the project's own templates, recently used reasons), the switch-off in the audit configuration, prefilled reasons for changes the tool made — dialog, catalogue with default templates and placeholders, read-only preview (06); the project's own templates and the switch-off in the audit settings (`reasonTemplates`, `reasonsRequired`), recent reasons from git log, prefilled migration / derived / regeneration (07); fix on the way: the settings dialog's save dropped `verificationMaxAgeDays` (07); second review: drafts reset only on opening, a template replaces the previous pick's category, count line new / deleted for uncovered fields (09); third review: tool reasons prefilled only for tabs with tool changes only (else offered), the first commit lists the uncovered fields (10)
 - [x] 4. **L** R-17 "Changes of this commit" (the commit's parent against the commit, incl. the unlisted fields) in a history of the Audit tab, with an export (Markdown, CSV, HTML) for an auditor without TARAflow — history section and "Changes of this commit" (08); history follows renames, new / renamed / root / unreadable predecessor told apart (10); non-ASCII paths and paging across a rename (11); history keeps its list on a git error, root commit through simple-git (12); a repository without a commit is an empty history (13); export Markdown / CSV / HTML per commit and manual test guide `doc/Testing/manual/release-0.22.md` section A (14)
 
-## Row 2 — result-changing (before the RC, rule 1) — weight 34
+## Row 2 — result-changing (before the RC, rule 1) — weight 36
 
 - [ ] 5a. **L** (R)(S?) Threat texts independent of the UI language — storage: the catalogue texts in the project language or as template reference + parameters, migration of stored texts — `threat-text-language.md` (decided 2026-12-29: project language + translated display, detect and rewrite once on open, outside `parseAndRepair`; design 24)
+- [ ] 5c. **M** (R) Threat texts independent of the UI language — imported components: `templateRef` outside the snapshot content hash, the review basis of a catalogue threat without its text (no "newer state" and no review after a component team converted) — `threat-text-language.md` §5.1 (review 2026-12-29, step 3b)
 - [ ] 5b. **M** (R) Threat texts independent of the UI language — translated on display, regeneration writes the project language
 - [ ] 6. **M** (R) Model coverage stage 2 — the matrix and the threats react to `updateEncryption` and `keyRenewal`
 - [ ] 7. **M** (R) F-7 certificate management (CR 1.8)

@@ -1,8 +1,13 @@
 # Threat texts independent of the UI language
 
-**Status:** v0.1 · 2026-12-29 · design for 0.22 items 5a (L) and 5b (M); decisions of the user
-2026-12-29: project language + translated display, detect and rewrite once (roadmap §3.3
-"carried over from the 0.21 release")
+**Status:** v0.2 · 2026-12-29 · review of the other instance against 894a889a: the risks' copies
+of the texts, imported components (`templateRef` outside the hash, a language-independent review
+basis — own step, item 5c), no language without a match, a re-check for threats a 0.21
+regenerated, the conversion as a tool reason; the detection tried on the examples (2318 of 2336
+not-customised threats matched, all English, all unique; 18 Headlamp interface threats unmatched —
+names missing in their stored flow) · v0.1 · 2026-12-29 · design for 0.22 items 5a (L) and 5b (M);
+decisions of the user 2026-12-29: project language + translated display, detect and rewrite once
+(roadmap §3.3 "carried over from the 0.21 release")
 
 ## 1. Problem
 
@@ -31,8 +36,21 @@ Two facts shape the solution:
   stored threats while a component file is read for import changes its content hash, and every
   machine importing it would be told to refresh its stored state (roadmap rule 5).
 
+Two more copies of the texts:
+
+- **Risks** copy threat, attack and cause text at the risk sync (`risk-assessment-types.ts`,
+  `risk-sync-service.ts`); a risk whose copy differs from its threat counts as outdated. A
+  rewrite of the threats alone would mark every affected risk outdated and leave the risk dialog
+  and the report in the old language.
+- **Imported components:** the update inventory compares a threat's text to decide whether the
+  machine's rating of it goes to review (`threatBasis` in `update-inventory.ts`), and the
+  snapshot hash covers every threat field. Once a component team opens and commits with 0.22,
+  `templateRef` alone changes the hash ("newer state available" without a change), and a
+  language switch would put the ratings to review.
+
 Found on the way: `mergeGeneratedThreat` (`threat-identity.ts`) keeps a customised threat and
-attack text but overwrites the **cause** text with the fresh one.
+attack text but overwrites the **cause** text with the fresh one. The old cause text is kept for
+a **customised** threat only — for the others the fresh one is right.
 
 ## 2. Decisions (user 2026-12-29)
 
@@ -43,13 +61,16 @@ attack text but overwrites the **cause** text with the fresh one.
   its template reference); a customised text is always shown as written.
 - **Detect and rewrite once.** A new project takes the UI language at creation, changeable in
   the project settings. An existing project (no language yet) gets it detected from its stored
-  catalogue texts when it is opened (majority; none found → `en`); the catalogue texts not
-  customised are rewritten once into that language. Customised texts are never touched.
+  catalogue texts when it is opened (majority); the catalogue texts not customised are rewritten
+  once into that language. Customised texts are never touched. **No match** (e.g. a project with
+  a DFD but no threats yet) sets no language — the first generation takes the UI language then
+  (review: "none → en" gave a German user English threats).
 
 ## 3. Data model (additive, rule 5 — no schema bump)
 
-- `ProjectInfoData.language?: "en" | "de"` — absent = not converted yet (an older file).
-  Written by the conversion (§5) and the settings; never as a default by a migration.
+- `ProjectInfoData.language?: "en" | "de"` — absent = not decided yet (an older file, or no
+  threat matched). Written by the conversion (§5), the first generation (UI language) and the
+  settings; never as a default by a migration.
 - `Threat.templateRef?: { kind: "element" | "interaction"; domain: string }` — next to
   `templateId`, written by the generators and "Create threat". With it a text is resolvable in
   any language; without it (an old threat whose text matched no template, §5) the text stays as
@@ -77,24 +98,48 @@ shown, once:
    `templateId` (kind × domain) and the language whose resolved text equals the stored threat
    text exactly (placeholders as in §3). A unique match gives the threat its `templateRef` and
    one vote for the language.
-2. The project language is the majority of the votes; no vote → `en`.
+2. The project language is the majority of the votes; no vote → no language (the first
+   generation sets it).
 3. Every matched threat gets its three texts in the project language. A threat that matched
    nothing (a text of an older catalogue, hand-edited without the flag) keeps its texts and no
    `templateRef`.
-4. `info.language` is set; the project is saved like after a migration. A notice names the
-   language and the number of rewritten threats; the audit diff shows the text changes, the
-   commit reason "Threats" covers them.
+4. **The risks follow in the same step:** a risk's copies of the threat, attack and cause text
+   take the rewritten texts — no recalculation, no new `lastModified`, so no risk turns
+   outdated.
+5. `info.language` is set; the project is saved like after a migration. A notice names the
+   language and the number of rewritten threats. The audit diff shows the text changes; the
+   commit dialog proposes the reason as a **tool change** for Threats and Risks, like a
+   regeneration (R-17 catalogue).
+
+**Re-check:** a project with `info.language` whose threats lost their `templateRef` (a colleague
+regenerated with 0.21, which drops the unknown field — texts possibly in the wrong language
+again) gets steps 1, 3 and 4 again on open, for the threats without `templateRef` only.
 
 The imported component snapshots inside a machine are frozen and not converted; their threats
 show their stored text (with `templateRef`, once the component team regenerated with 0.22,
 translated like any other).
 
+### 5.1 Components (item 5c, before the conversion)
+
+- **`templateRef` stays out of the content hash:** `snapshotContentHash` hashes the snapshot
+  without the threats' `templateRef` — the reference is how a text is found, not content.
+- **Review basis without the language:** `threatBasis` takes the text only for a customised
+  threat; a catalogue threat is compared by template (`templateId`), STRIDE, element and flow —
+  so a 0.21 snapshot without `templateRef` and a converted 0.22 snapshot in another language
+  count as equal. A changed catalogue wording of the same template no longer puts a rating to
+  review (no change of the analysis). Open review entries stored with the old basis
+  (`ComponentInstance.reviewBasis`) stay open until confirmed; they no longer settle by
+  themselves — release note.
+- Test: a component opened with 0.22, converted and committed → the machine reports no newer
+  state and no review.
+
 ## 6. Display and settings (item 5b)
 
 - Threat table, threat dialog, risk dialog, report and export show a catalogue text that is
   not customised and has a `templateRef` in the **UI language** (report: the report language);
-  everything else as stored. The tracker tickets and the audit trail take the stored text (the
-  project language).
+  everything else as stored. A risk finds the reference through its `threatId`. The tracker
+  tickets and the audit trail take the stored text (the project language).
+- **Search and filter** match the text shown, not the stored one.
 - Regeneration, "Create threat" and the repair write the project language.
 - Project settings: *Language of threat texts*. Changing it rewrites the catalogue texts that
   are not customised (like the conversion step 3) — an ordinary project change, in the audit
@@ -106,9 +151,11 @@ translated like any other).
 | Step | Content | Item | State |
 |---|---|---|---|
 | 1 | This design | 5a | patch 24 |
-| 2 | Characterization: golden texts of a model in en and de per writer; inventory of the writers; the cause text fix of `mergeGeneratedThreat` | 5a | |
-| 3 | `templateRef`, the resolver with an explicit language, the writers on the project language (still the UI language while `info.language` is absent), the guard | 5a | |
-| 4 | Conversion on open (§5), notice, snapshot hash test, examples converted, results dump | 5a | |
+| 1b | Review of the other instance: risks, components, no-match, re-check, tool reason (v0.2) | 5a | patch 25 |
+| 2 | Characterization: golden texts of a model in en and de per writer, a German and a mixed fixture; inventory of the writers; the cause text kept for customised threats only | 5a | |
+| 3 | `templateRef`, the resolver with an explicit language, the writers on the project language (the UI language while `info.language` is absent — and set then), the guard | 5a | |
+| 3b | Components: `templateRef` out of the content hash, the review basis language-independent (§5.1) | 5c | |
+| 4 | Conversion on open with the risks' copies, the re-check, notice, tool reason, snapshot hash test, examples converted, results dump | 5a | |
 | 5 | Translated display, report language, settings field, new-project default | 5b | |
 
 ## 8. Tests
@@ -116,8 +163,13 @@ translated like any other).
 - A model regenerated with UI `de` in an `en` project stores English texts; the dialog shows
   German; a customised text is shown and stored as written.
 - Conversion: a mixed project (German texts in an English majority) is detected `en` and
-  rewritten; a customised and an unmatched threat keep their texts; a second open changes
-  nothing.
+  rewritten, its risks' copies too, without a risk turning outdated; a customised and an
+  unmatched threat keep their texts; a second open changes nothing; a project without a match
+  gets no language, and its first generation sets the UI language.
+- Re-check: threats without `templateRef` in a project with a language are rewritten on open.
+- Components: opened with 0.22, converted and committed → no newer state, no review at the
+  machine; an old snapshot without `templateRef` and a new one in another language give the same
+  review basis.
 - A component saved with 0.21, read for import with 0.22, gives the same content hash
   (rule 5).
 - The cause text of a customised threat survives regeneration.
