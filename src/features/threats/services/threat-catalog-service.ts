@@ -5,6 +5,7 @@
 //   - Mitigation / verification ref resolution (MitigationDraft[] / VerificationDraft[])
 
 import i18n from "i18next";
+import type { ThreatTextLanguage } from "../models/threat-types";
 import type { AttackVector, DismissedMarker, ProjectTags, StrideCategory } from "shared";
 import type {
   ElementTemplate,
@@ -761,6 +762,20 @@ export function findInteractionTemplate(
 // (threat-text-repair.ts). The completeness test of the catalog keeps the
 // built-in templates from getting here.
 
+/**
+ * The language a stored threat text is written in (0.22 item 5a,
+ * threat-text-language.md §4): the project's, else the UI's — and every
+ * getter below takes it explicitly, never the global UI language.
+ */
+export function uiThreatTextLanguage(): ThreatTextLanguage {
+  return (i18n.language ?? "").toLowerCase().startsWith("de") ? "de" : "en";
+}
+
+/** The project language of the threat texts; the UI language while the project has none. */
+export function threatTextLanguageOf(project: { info?: { language?: ThreatTextLanguage } } | null | undefined): ThreatTextLanguage {
+  return project?.info?.language ?? uiThreatTextLanguage();
+}
+
 /** The text a resolver gives when a template's text is missing — detectable, never a key. */
 export function pendingTranslationText(templateId: string, kind: "threat" | "attack" | "cause"): string {
   return `[${templateId}] (${kind} text pending translation)`;
@@ -770,11 +785,13 @@ const MISSING = "__MISSING__";
 
 export function getLocalizedElementThreat(
   templateId: string,
-  domain: string = "general",
+  domain: string,
+  lang: ThreatTextLanguage,
 ): string {
   const key = `${domain}.${templateId}.threat`;
   const result = i18n.t(key, {
     ns: "element-threats-attacks",
+    lng: lang,
     defaultValue: "__MISSING__",
   });
   if (result === "__MISSING__") {
@@ -784,6 +801,7 @@ export function getLocalizedElementThreat(
       );
       const general = i18n.t(`general.${templateId}.threat`, {
         ns: "element-threats-attacks",
+        lng: lang,
         defaultValue: MISSING,
       });
       return general === MISSING ? pendingTranslationText(templateId, "threat") : general;
@@ -798,11 +816,13 @@ export function getLocalizedElementThreat(
 
 export function getLocalizedElementAttack(
   templateId: string,
-  domain: string = "general",
+  domain: string,
+  lang: ThreatTextLanguage,
 ): string {
   const key = `${domain}.${templateId}.attack`;
   const result = i18n.t(key, {
     ns: "element-threats-attacks",
+    lng: lang,
     defaultValue: "__MISSING__",
   });
   if (result === "__MISSING__") {
@@ -812,6 +832,7 @@ export function getLocalizedElementAttack(
       );
       const general = i18n.t(`general.${templateId}.attack`, {
         ns: "element-threats-attacks",
+        lng: lang,
         defaultValue: MISSING,
       });
       return general === MISSING ? pendingTranslationText(templateId, "attack") : general;
@@ -826,17 +847,20 @@ export function getLocalizedElementAttack(
 
 export function getLocalizedElementCause(
   templateId: string,
-  domain: string = "general",
+  domain: string,
+  lang: ThreatTextLanguage,
 ): string {
   const key = `${domain}.${templateId}.cause`;
   const result = i18n.t(key, {
     ns: "element-threats-attacks",
+    lng: lang,
     defaultValue: "__MISSING__",
   });
   if (result === "__MISSING__") {
     if (domain !== "general") {
       return i18n.t(`general.${templateId}.cause`, {
         ns: "element-threats-attacks",
+        lng: lang,
         defaultValue: "",
       });
     }
@@ -857,11 +881,13 @@ type InteractionPlaceholders = {
 export function getLocalizedInteractionThreat(
   templateId: string,
   placeholders: InteractionPlaceholders,
-  domain: string = "general",
+  domain: string,
+  lang: ThreatTextLanguage,
 ): string {
   const key = `${domain}.${templateId}.threat`;
   const result = i18n.t(key, {
     ns: "interaction-threats-attacks",
+    lng: lang,
     interpolation: { escapeValue: false },
     defaultValue: "__MISSING__",
     ...placeholders,
@@ -873,6 +899,7 @@ export function getLocalizedInteractionThreat(
       );
       const general = i18n.t(`general.${templateId}.threat`, {
         ns: "interaction-threats-attacks",
+        lng: lang,
         interpolation: { escapeValue: false },
         defaultValue: MISSING,
         ...placeholders,
@@ -890,11 +917,13 @@ export function getLocalizedInteractionThreat(
 export function getLocalizedInteractionAttack(
   templateId: string,
   placeholders: InteractionPlaceholders,
-  domain: string = "general",
+  domain: string,
+  lang: ThreatTextLanguage,
 ): string {
   const key = `${domain}.${templateId}.attack`;
   const result = i18n.t(key, {
     ns: "interaction-threats-attacks",
+    lng: lang,
     interpolation: { escapeValue: false },
     defaultValue: "__MISSING__",
     ...placeholders,
@@ -906,6 +935,7 @@ export function getLocalizedInteractionAttack(
       );
       const general = i18n.t(`general.${templateId}.attack`, {
         ns: "interaction-threats-attacks",
+        lng: lang,
         interpolation: { escapeValue: false },
         defaultValue: MISSING,
         ...placeholders,
@@ -923,11 +953,13 @@ export function getLocalizedInteractionAttack(
 export function getLocalizedInteractionCause(
   templateId: string,
   placeholders: InteractionPlaceholders,
-  domain: string = "general",
+  domain: string,
+  lang: ThreatTextLanguage,
 ): string {
   const key = `${domain}.${templateId}.cause`;
   const result = i18n.t(key, {
     ns: "interaction-threats-attacks",
+    lng: lang,
     interpolation: { escapeValue: false },
     defaultValue: "__MISSING__",
     ...placeholders,
@@ -936,6 +968,7 @@ export function getLocalizedInteractionCause(
     if (domain !== "general") {
       return i18n.t(`general.${templateId}.cause`, {
         ns: "interaction-threats-attacks",
+        lng: lang,
         interpolation: { escapeValue: false },
         defaultValue: "",
         ...placeholders,

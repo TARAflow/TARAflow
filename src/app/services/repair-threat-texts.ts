@@ -9,15 +9,17 @@
 // on clean files, so they and their component snapshot hash stay as they are.
 
 import { isUnresolvedThreatText, repairThreatDataTexts } from "features/threats/services/threat-text-repair";
+import { threatTextLanguageOf } from "features/threats/services/threat-catalog-service";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 
 const TEXT_FIELDS = ["threatDescription", "attackDescription", "causeDescription"] as const;
 
-export function repairStoredThreatTexts<T extends { threats?: Any; risks?: Any }>(data: T): T {
+export function repairStoredThreatTexts<T extends { threats?: Any; risks?: Any; info?: Any }>(data: T): T {
   if (!data.threats) return data;
-  const threats = repairThreatDataTexts(data.threats);
+  // in the project language; the UI language while it has none (0.22 item 5a)
+  const threats = repairThreatDataTexts(data.threats, threatTextLanguageOf(data));
 
   const risks = data.risks?.risks;
   let nextRisks = risks;

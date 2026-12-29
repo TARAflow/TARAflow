@@ -19,7 +19,6 @@ import {
   generateThreatIdForInterface,
 } from "../../models/per-element-types";
 import { createEmptyThreat, STRIDE_DEFINITIONS } from "../../models/threat-types";
-import i18n from "i18next";
 
 /**
  * Cap on how many catalog STRIDE-category controls a generic (template-less)
@@ -45,6 +44,7 @@ import {
   getLocalizedElementThreat,
   getLocalizedElementAttack,
   getLocalizedElementCause,
+  threatTextLanguageOf,
   selectCategoryControls,
   selectCategoryVerifications,
 } from "../threat-catalog-service";
@@ -950,20 +950,15 @@ export class ElementThreatGenerator {
     // Descriptions stored empty → rendered from i18n at display time.
     // Set them here so the dialog/table has immediate content without
     // requiring a separate i18n lookup call at each render.
+    // The texts in the project language, never the UI's (0.22 item 5a).
+    const lang = threatTextLanguageOf(project);
     if (template) {
       threat.templateId = template.id; // ← traceability: which catalog entry produced this
-      threat.threatDescription = getLocalizedElementThreat(
-        template.id,
-        template.domain ?? "general",
-      );
-      threat.attackDescription = getLocalizedElementAttack(
-        template.id,
-        template.domain ?? "general",
-      );
-      threat.causeDescription = getLocalizedElementCause(
-        template.id,
-        template.domain ?? "general",
-      );
+      const domain = template.domain ?? "general";
+      threat.templateRef = { kind: "element", domain };
+      threat.threatDescription = getLocalizedElementThreat(template.id, domain, lang);
+      threat.attackDescription = getLocalizedElementAttack(template.id, domain, lang);
+      threat.causeDescription = getLocalizedElementCause(template.id, domain, lang);
       const templateMitigations = template.mitigations.map((id) => ({
         id,
       }));
@@ -990,7 +985,7 @@ export class ElementThreatGenerator {
       // branch is skipped.
       threat.templateId = `__generic-${strideCategory}`;
       const def = STRIDE_DEFINITIONS.find((d) => d.type === strideCategory);
-      const isDE = (i18n.language ?? "").toLowerCase().startsWith("de");
+      const isDE = lang === "de";
       const strideName =
         (isDE ? def?.nameDE : def?.name) ?? strideCategory;
       const strideDesc = (isDE ? def?.descriptionDE : def?.description) ?? "";

@@ -60,6 +60,7 @@ import {
   ProjectMitigationsProvider,
   type ProjectMitigationsApi,
 } from "./shared/project-mitigations-context";
+import { ThreatTextLanguageProvider } from "./shared/threat-text-language-context";
 import { ElementInfoProvider } from "shared/components/element-info-context";
 import {
   addProjectMitigation,
@@ -790,6 +791,7 @@ export const ThreatsTab: React.FC<ThreatTabProps> = ({
 
   return (
     <ProjectMitigationsProvider value={projectMitigationsApi}>
+    <ThreatTextLanguageProvider value={project.info?.language}>
     <ElementInfoProvider graph={project.dfdGraph}>
     <Box sx={{ height: "100%", display: "flex", flexDirection: "column" }}>
       {/* Hidden file input */}
@@ -1278,6 +1280,7 @@ export const ThreatsTab: React.FC<ThreatTabProps> = ({
       )}
     </Box>
     </ElementInfoProvider>
+    </ThreatTextLanguageProvider>
     </ProjectMitigationsProvider>
   );
 };;;

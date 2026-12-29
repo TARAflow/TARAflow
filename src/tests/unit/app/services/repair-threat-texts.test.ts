@@ -45,7 +45,7 @@ describe("repair of stored threat / risk text on load", () => {
       threats: { perElementTables: { threats: { threatDescription: string; attackDescription: string }[] }[] };
       risks: { risks: { threatDescription: string; attackDescription: string }[] };
     };
-    const expected = getLocalizedElementThreat("D-009", "interface");
+    const expected = getLocalizedElementThreat("D-009", "interface", "en");
     expect(loaded.threats.perElementTables[0].threats[0].threatDescription).toBe(expected);
     expect(loaded.risks.risks[0].threatDescription).toBe(expected);
     expect(loaded.risks.risks[0].attackDescription).toBe("Own attack");

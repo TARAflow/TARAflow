@@ -673,6 +673,8 @@ export const WorkspaceLayout: React.FC = () => {
               importedThreatGroups: dfdData.componentThreatGroups,
               info: {
                 tags: activeProject.info?.tags ?? EMPTY_PROJECT_TAGS,
+                // the language of the threat texts (0.22 item 5a)
+                ...(activeProject.info?.language ? { language: activeProject.info.language } : {}),
               },
             }}
             dfdContext={dfdData.dfdContext}

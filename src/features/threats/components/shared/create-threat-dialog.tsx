@@ -62,6 +62,7 @@ import {
 import { useMitigationCatalogVersion } from "shared/hooks/use-mitigation-catalog-version";
 import { ProjectMitigationForm } from "./project-mitigation-form";
 import { useProjectMitigations } from "./project-mitigations-context";
+import { useThreatTextLanguage } from "./threat-text-language-context";
 import { labelStem, nextSequenceNumber } from "../../services/threat-sequence";
 
 // ==================== PROPS ====================
@@ -499,6 +500,7 @@ export const CreateThreatDialog: React.FC<CreateThreatDialogProps> = ({
       : ["S", "T", "R", "I", "D", "E"];
 
   // Catalog suggestions — interaction uses interaction templates
+  const textLanguage = useThreatTextLanguage();
   const catalogSuggestions = useMemo(() => {
     if (!strideCategory) return [];
     if (isInteractionMode) {
@@ -508,12 +510,13 @@ export const CreateThreatDialog: React.FC<CreateThreatDialogProps> = ({
         dataFlowName: dataFlowRef?.dataFlowName ?? "",
         trustBoundaryName: table.trustBoundaryName ?? "",
       };
+      // the texts as they will be stored: in the project language (0.22 item 5a)
       return getApplicableInteractionTemplates(strideCategory, perspective).map(
         (tpl) => ({
           id: tpl.id,
-          threat: getLocalizedInteractionThreat(tpl.id, placeholders),
-          attack: getLocalizedInteractionAttack(tpl.id, placeholders),
-          cause: getLocalizedInteractionCause(tpl.id, placeholders),
+          threat: getLocalizedInteractionThreat(tpl.id, placeholders, tpl.domain ?? "general", textLanguage),
+          attack: getLocalizedInteractionAttack(tpl.id, placeholders, tpl.domain ?? "general", textLanguage),
+          cause: getLocalizedInteractionCause(tpl.id, placeholders, tpl.domain ?? "general", textLanguage),
         }),
       );
     }
@@ -521,9 +524,9 @@ export const CreateThreatDialog: React.FC<CreateThreatDialogProps> = ({
     return getApplicableElementTemplates(strideCategory, elementType).map(
       (tpl) => ({
         id: tpl.id,
-        threat: getLocalizedElementThreat(tpl.id, tpl.domain),
-        attack: getLocalizedElementAttack(tpl.id, tpl.domain),
-        cause: getLocalizedElementCause(tpl.id, tpl.domain),
+        threat: getLocalizedElementThreat(tpl.id, tpl.domain ?? "general", textLanguage),
+        attack: getLocalizedElementAttack(tpl.id, tpl.domain ?? "general", textLanguage),
+        cause: getLocalizedElementCause(tpl.id, tpl.domain ?? "general", textLanguage),
       }),
     );
   }, [
@@ -533,6 +536,7 @@ export const CreateThreatDialog: React.FC<CreateThreatDialogProps> = ({
     dataFlowRef,
     perspective,
     table.trustBoundaryName,
+    textLanguage,
   ]);
 
   const catalogVersion = useMitigationCatalogVersion();

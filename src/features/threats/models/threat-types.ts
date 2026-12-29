@@ -468,6 +468,14 @@ export interface Threat {
    * undefined for manually added threats and for elements with no template match.
    */
   templateId?: string;
+  /**
+   * Which catalogue the template's texts come from (0.22 item 5a,
+   * threat-text-language.md §3): a template id alone is ambiguous across
+   * domains and between element and interaction templates. With it the texts
+   * resolve in any language; absent on threats of older versions and on
+   * threats whose stored text matched no template.
+   */
+  templateRef?: ThreatTemplateRef;
 }
 
 // ==================== THREAT TABLE ====================
@@ -1027,6 +1035,15 @@ export interface ParentLevelFlowInfo {
 
 // ==================== PROJECT INTERFACE ====================
 
+/** The language stored threat texts are written in (0.22 item 5a). */
+export type ThreatTextLanguage = "en" | "de";
+
+/** Where a threat's catalogue texts come from (threat-text-language.md §3). */
+export interface ThreatTemplateRef {
+  kind: "element" | "interaction";
+  domain: string;
+}
+
 export interface ThreatProjectData {
   id: string;
   name: string;
@@ -1058,6 +1075,8 @@ export interface ThreatProjectData {
   assetDataRef?: AssetDataReference;
   info?: {
     tags: ProjectTags;
+    /** The project language of the threat texts; absent = the UI language (0.22 item 5a). */
+    language?: ThreatTextLanguage;
   };
   /** DFD state — used for mitigation coverage badges in Threat Dialog */
   dfd?: DFDReference | null;

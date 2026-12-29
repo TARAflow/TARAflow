@@ -17,7 +17,7 @@
 //     load. A text the analyst wrote is never touched.
 
 import type { DataFlowReference } from "shared";
-import type { Threat, ThreatData, ThreatTable } from "../models/threat-types";
+import type { Threat, ThreatData, ThreatTable, ThreatTextLanguage } from "../models/threat-types";
 import { ALL_ELEMENT_TEMPLATES, ALL_INTERACTION_TEMPLATES } from "./catalog/threats/index";
 import {
   getLocalizedElementAttack,
@@ -57,13 +57,21 @@ const FIELDS: { field: "threatDescription" | "attackDescription" | "causeDescrip
  * The threat with its unresolved texts resolved again (same object when none
  * is unresolved). `table` gives an interaction threat its trust boundary name.
  */
-export function repairThreatTexts(threat: Threat, method: "per-element" | "per-interaction", table?: ThreatTable): Threat {
+export function repairThreatTexts(
+  threat: Threat,
+  method: "per-element" | "per-interaction",
+  table: ThreatTable | undefined,
+  lang: ThreatTextLanguage,
+): Threat {
   const broken = FIELDS.filter(({ field }) => isUnresolvedThreatText(threat[field] as string | undefined));
   if (broken.length === 0) return threat;
   const templateId = threat.templateId ?? broken.map(({ field }) => templateIdIn(threat[field] as string)).find(Boolean);
   if (!templateId) return threat;
-  const templates = (method === "per-element" ? ALL_ELEMENT_TEMPLATES : ALL_INTERACTION_TEMPLATES) as { id: string; domain?: string }[];
-  const domain = templates.find((t) => t.id === templateId)?.domain ?? "general";
+  // templateRef (0.22) names the catalogue; without it the table's method and
+  // the template's first domain, as before
+  const kind = threat.templateRef?.kind ?? (method === "per-element" ? "element" : "interaction");
+  const templates = (kind === "element" ? ALL_ELEMENT_TEMPLATES : ALL_INTERACTION_TEMPLATES) as { id: string; domain?: string }[];
+  const domain = threat.templateRef?.domain ?? templates.find((t) => t.id === templateId)?.domain ?? "general";
 
   const flow: Partial<DataFlowReference> = threat.dataFlow ?? {};
   const placeholders = {
@@ -74,18 +82,19 @@ export function repairThreatTexts(threat: Threat, method: "per-element" | "per-i
     dataFlowName: flow.dataFlowId ?? flow.dataFlowName ?? "",
     trustBoundaryName: table?.trustBoundaryName ?? "",
   };
-  const resolve = (kind: Kind): string =>
-    method === "per-element"
-      ? kind === "threat"
-        ? getLocalizedElementThreat(templateId, domain)
-        : kind === "attack"
-          ? getLocalizedElementAttack(templateId, domain)
-          : getLocalizedElementCause(templateId, domain)
-      : kind === "threat"
-        ? getLocalizedInteractionThreat(templateId, placeholders, domain)
-        : kind === "attack"
-          ? getLocalizedInteractionAttack(templateId, placeholders, domain)
-          : getLocalizedInteractionCause(templateId, placeholders, domain);
+  // in the project language (0.22 item 5a)
+  const resolve = (field: Kind): string =>
+    kind === "element"
+      ? field === "threat"
+        ? getLocalizedElementThreat(templateId, domain, lang)
+        : field === "attack"
+          ? getLocalizedElementAttack(templateId, domain, lang)
+          : getLocalizedElementCause(templateId, domain, lang)
+      : field === "threat"
+        ? getLocalizedInteractionThreat(templateId, placeholders, domain, lang)
+        : field === "attack"
+          ? getLocalizedInteractionAttack(templateId, placeholders, domain, lang)
+          : getLocalizedInteractionCause(templateId, placeholders, domain, lang);
 
   const next: Threat = { ...threat };
   let changed = false;
@@ -100,12 +109,12 @@ export function repairThreatTexts(threat: Threat, method: "per-element" | "per-i
 }
 
 /** Every stored threat repaired (same object when nothing changed). */
-export function repairThreatDataTexts(data: ThreatData): ThreatData {
+export function repairThreatDataTexts(data: ThreatData, lang: ThreatTextLanguage): ThreatData {
   const repairTables = (tables: ThreatTable[] | undefined, method: "per-element" | "per-interaction") => {
     if (!Array.isArray(tables)) return tables;
     let changed = false;
     const next = tables.map((table) => {
-      const threats = (table.threats ?? []).map((t) => repairThreatTexts(t, method, table));
+      const threats = (table.threats ?? []).map((t) => repairThreatTexts(t, method, table, lang));
       if (threats.some((t, i) => t !== table.threats[i])) {
         changed = true;
         return { ...table, threats };

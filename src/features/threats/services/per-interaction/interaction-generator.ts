@@ -40,6 +40,7 @@ import {
   getLocalizedInteractionThreat,
   getLocalizedInteractionAttack,
   getLocalizedInteractionCause,
+  threatTextLanguageOf,
 } from "../threat-catalog-service";
 import { createStrategy } from "../strategies/strategy-factory";
 import type { IGeneratorStrategy } from "../../models/strategy-types";
@@ -687,21 +688,13 @@ export class InteractionThreatGenerator {
         dataFlowName: dfDisplayId,
         trustBoundaryName,
       };
-      threat.threatDescription = getLocalizedInteractionThreat(
-        template.id,
-        placeholders,
-        template.domain ?? "general",
-      );
-      threat.attackDescription = getLocalizedInteractionAttack(
-        template.id,
-        placeholders,
-        template.domain ?? "general",
-      );
-      threat.causeDescription = getLocalizedInteractionCause(
-        template.id,
-        placeholders,
-        template.domain ?? "general",
-      );
+      // The texts in the project language, never the UI's (0.22 item 5a).
+      const lang = threatTextLanguageOf(project);
+      const domain = template.domain ?? "general";
+      threat.templateRef = { kind: "interaction", domain };
+      threat.threatDescription = getLocalizedInteractionThreat(template.id, placeholders, domain, lang);
+      threat.attackDescription = getLocalizedInteractionAttack(template.id, placeholders, domain, lang);
+      threat.causeDescription = getLocalizedInteractionCause(template.id, placeholders, domain, lang);
       const templateMitigations = template.mitigations.map((id) => ({ id }));
       const hints = getImplementedMitigationHints(
         perspective === "sender" ? source.type : target.type,

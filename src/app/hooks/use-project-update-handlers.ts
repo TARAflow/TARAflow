@@ -25,6 +25,7 @@ import type { DocUpdateResult } from "features/documentation";
 import type { IntegrationTabData } from "features/integration";
 import type { Project } from "../models/project-types";
 import { buildDfdUpdate } from "../services/dfd-update-patch";
+import { infoWithFirstThreatLanguage } from "../services/threat-text-language";
 import { rememberLocalSettings } from "../services/local-user-settings";
 import {
   mergeProjectMitigationConflicts,
@@ -67,7 +68,9 @@ export function makeProjectUpdateHandlers({
     handleThreatsUpdate: async (updates: ThreatUpdateResult) => {
       const current = project();
       if (!current) return;
-      await updateProject({ id: current.id, threats: updates.threats, phaseStatus: updates.phaseStatus });
+      // the first generation decides the language of the threat texts (0.22 item 5a)
+      const info = infoWithFirstThreatLanguage(current, updates.threats);
+      await updateProject({ id: current.id, threats: updates.threats, phaseStatus: updates.phaseStatus, ...(info ? { info } : {}) });
     },
 
     // Trust boundary form → a new Item Definition assumption (A-3). Synchronous:

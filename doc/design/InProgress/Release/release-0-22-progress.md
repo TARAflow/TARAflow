@@ -44,7 +44,7 @@ row 2: 0 of 36 · row 4: 1 of 17 · row 5: 4 of 15
 
 ## Row 2 — result-changing (before the RC, rule 1) — weight 36
 
-- [ ] 5a. **L** (R)(S?) Threat texts independent of the UI language — storage: the catalogue texts in the project language or as template reference + parameters, migration of stored texts — `threat-text-language.md` (decided 2026-12-29: project language + translated display, detect and rewrite once on open, outside `parseAndRepair`; design 24); characterization, mixed fixture, cause text of customised threats kept (27)
+- [ ] 5a. **L** (R)(S?) Threat texts independent of the UI language — storage: the catalogue texts in the project language or as template reference + parameters, migration of stored texts — `threat-text-language.md` (decided 2026-12-29: project language + translated display, detect and rewrite once on open, outside `parseAndRepair`; design 24); characterization, mixed fixture, cause text of customised threats kept (27); `templateRef`, resolver with explicit language, writers on the project language, first generation sets it (28)
 - [ ] 5c. **M** (R) Threat texts independent of the UI language — imported components: `templateRef` outside the snapshot content hash, the review basis of a catalogue threat without its text (no "newer state" and no review after a component team converted) — `threat-text-language.md` §5.1 (review 2026-12-29, step 3b)
 - [ ] 5b. **M** (R) Threat texts independent of the UI language — translated on display, regeneration writes the project language
 - [ ] 6. **M** (R) Model coverage stage 2 — the matrix and the threats react to `updateEncryption` and `keyRenewal`

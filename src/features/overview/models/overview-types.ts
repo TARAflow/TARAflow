@@ -44,6 +44,12 @@ export interface ProjectInfoData {
    * it is NOT a per-risk factor. Undefined until the analyst sets it.
    */
   windowOfOpportunity?: WindowOfOpportunity;
+  /**
+   * The language the threat texts are stored in (0.22 item 5a,
+   * threat-text-language.md §3). Absent = not decided yet: the UI language
+   * is used, and the first generation sets it. Never written as a default.
+   */
+  language?: "en" | "de";
 }
 export interface PhaseValidationInfo {
   errors: number;

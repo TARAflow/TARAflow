@@ -105,8 +105,11 @@ export function stringifyDump(dump: unknown): string {
  * result.
  */
 function stripVolatile(threat: Threat): Record<string, unknown> {
+  // templateRef (0.22 item 5a) is how the texts are found, not a result — like
+  // the snapshot content hash (threat-text-language.md §5.1); the golden test
+  // threat-text-language.golden.test.ts checks it resolves to the stored text
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const { id, created, lastModified, ...rest } = threat;
+  const { id, created, lastModified, templateRef, ...rest } = threat;
   const out: Record<string, unknown> = { ...rest };
   if (rest.retainedAfterRuleChange) out.retainedAfterRuleChange = { ...rest.retainedAfterRuleChange, at: undefined };
   if (rest.review) out.review = { ...rest.review, since: undefined };

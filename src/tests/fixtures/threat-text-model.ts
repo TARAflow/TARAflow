@@ -65,15 +65,22 @@ export interface TextModelTables {
   perInteraction: ThreatTable[];
 }
 
-/** Both methods generated with the UI in `lang` (the UI language is restored after). */
-export async function generateTextModel(lang: "en" | "de"): Promise<TextModelTables> {
+/**
+ * Both methods generated with the UI in `lang` (the UI language is restored
+ * after); `projectLanguage` sets info.language — absent: the UI language
+ * decides, as for a project without a language (0.22 item 5a).
+ */
+export async function generateTextModel(lang: "en" | "de", projectLanguage?: "en" | "de"): Promise<TextModelTables> {
   const before = i18n.language;
   await i18n.changeLanguage(lang);
+  const project = projectLanguage
+    ? ({ ...textModelProject, info: { ...textModelProject.info!, language: projectLanguage } } as ThreatProjectData)
+    : textModelProject;
   try {
     return {
-      perElement: elementThreatGenerator.generateThreatsForProject(textModelProject, config),
+      perElement: elementThreatGenerator.generateThreatsForProject(project, config),
       perInteraction: interactionThreatGenerator.generateThreatsForProject(
-        textModelProject,
+        project,
         new DFDGraphAnalysisContext(graph),
         { ...config, activeMethod: "per-interaction" } as ThreatConfiguration,
       ),

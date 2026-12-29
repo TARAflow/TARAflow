@@ -110,3 +110,34 @@ describe("useProjectUpdateHandlers — pinned to their project (FX-8)", () => {
     expect(result.current).toBe(first);
   });
 });
+
+// 0.22 item 5a: the first generation decides the language of the threat texts.
+describe("handleThreatsUpdate — the threat text language", () => {
+  const generated = { perElementTables: [{ threats: [{ id: "t", templateRef: { kind: "element", domain: "general" } }] }], perInteractionTables: [] };
+  const withLanguage = (lang?: "en" | "de") => {
+    const p = project("A", "Alpha");
+    if (lang) (p.info as Any).language = lang;
+    return p;
+  };
+
+  it("a project without a language takes the UI language with its first generated threats", async () => {
+    const projectsRef = { current: [withLanguage()] };
+    const updateProject = vi.fn(async (_patch: Any) => {});
+    const { result } = renderHook(() => useProjectUpdateHandlers({ projectId: "A", projectsRef, updateProject }));
+    await result.current.handleThreatsUpdate({ threats: generated, phaseStatus: {} } as Any);
+    expect(updateProject.mock.calls[0]![0].info).toEqual({ name: "Alpha", language: "en" });
+  });
+
+  it("a project with a language keeps it; threats without a template reference set none", async () => {
+    for (const [p, threats] of [
+      [withLanguage("de"), generated],
+      [withLanguage(), { perElementTables: [{ threats: [{ id: "t" }] }], perInteractionTables: [] }],
+    ] as const) {
+      const projectsRef = { current: [p] };
+      const updateProject = vi.fn(async (_patch: Any) => {});
+      const { result } = renderHook(() => useProjectUpdateHandlers({ projectId: "A", projectsRef, updateProject }));
+      await result.current.handleThreatsUpdate({ threats, phaseStatus: {} } as Any);
+      expect(updateProject.mock.calls[0]![0].info).toBeUndefined();
+    }
+  });
+});

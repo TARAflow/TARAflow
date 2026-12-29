@@ -1,13 +1,12 @@
-// Characterization of the threat texts and their language (0.22 items 5a / 5b,
-// threat-text-language.md §7 step 2) — before the writers move to the project
-// language. Model: src/tests/fixtures/threat-text-model.ts.
+// The threat texts and their language (0.22 items 5a / 5b,
+// threat-text-language.md §7). Model: src/tests/fixtures/threat-text-model.ts.
 //
-// TODAY (the behaviour step 3 changes on purpose): every writer stores the
-// catalogue text in the language the UI has at that moment. The golden lines
-// pin the texts per threat in both languages, "<anchor>|<STRIDE>|<end>|
-// <template>|<en hash>|<de hash>" (fnv1a-12 of threat \n attack \n cause), so
-// the resolver of step 3 must give the same strings for the same template in
-// each language.
+// Step 2 (patch 27) pinned the texts per threat in both languages,
+// "<anchor>|<STRIDE>|<end>|<template>|<en hash>|<de hash>" (fnv1a-12 of
+// threat \n attack \n cause) — then every writer stored the language the UI
+// had. Step 3: the writers take the project language (info.language; the UI
+// language while it is absent) and the same strings come out per template and
+// language — the golden lines did not change.
 
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
@@ -118,7 +117,7 @@ describe("threat texts — characterization before the project language (0.22 it
     expect(lines).toEqual(GOLDEN);
   });
 
-  it("today every writer follows the UI language: each catalogue text differs between en and de", async () => {
+  it("without a project language the UI language decides: each catalogue text differs between en and de", async () => {
     const en = all(await generateTextModel("en"));
     const de = all(await generateTextModel("de"));
     const catalogue = en.map((t, i) => [t, de[i]!] as const).filter(([t]) => t.templateId && !t.templateId.startsWith("__generic"));
@@ -129,15 +128,39 @@ describe("threat texts — characterization before the project language (0.22 it
     }
   });
 
-  it("today the repair of an unresolved text writes the UI language", async () => {
+  it("the project language wins over the UI: a German UI writes an English project's texts in English, and back", async () => {
+    const en = all(await generateTextModel("en"));
+    const de = all(await generateTextModel("de"));
+    const deUiEnProject = all(await generateTextModel("de", "en"));
+    const enUiDeProject = all(await generateTextModel("en", "de"));
+    expect(deUiEnProject.map(textHash)).toEqual(en.map(textHash));
+    expect(enUiDeProject.map(textHash)).toEqual(de.map(textHash));
+  });
+
+  it("every catalogue threat carries its templateRef, and the ref resolves to its stored text", async () => {
+    const tables = await generateTextModel("de", "en");
+    const threats = all(tables);
+    const catalogue = threats.filter((t) => t.templateId && !t.templateId.startsWith("__generic"));
+    expect(catalogue.every((t) => t.templateRef && t.templateRef.domain)).toBe(true);
+    // interaction texts come from interaction templates, element texts from element templates
+    expect(tables.perElement.flatMap((t) => t.threats).every((t) => !t.templateRef || t.templateRef.kind === "element")).toBe(true);
+    expect(tables.perInteraction.flatMap((t) => t.threats).some((t) => t.templateRef?.kind === "interaction")).toBe(true);
+    for (const t of catalogue) {
+      const broken = { ...t, threatDescription: `general.${t.templateId}.threat` };
+      const method = tables.perElement.some((x) => x.threats.includes(t)) ? "per-element" : "per-interaction";
+      const table = [...tables.perElement, ...tables.perInteraction].find((x) => x.threats.includes(t));
+      expect(repairThreatTexts(broken, method, table, "en").threatDescription, key(t)).toBe(t.threatDescription);
+    }
+  });
+
+  it("the repair of an unresolved text writes the language it is given, whatever the UI", async () => {
     const [threat] = all(await generateTextModel("en")).filter((t) => t.linkedElement?.displayId === "P-1" && t.strideCategory === "S");
     const broken = { ...threat!, threatDescription: `general.${threat!.templateId}.threat` };
+    const de = all(await generateTextModel("de")).find((t) => key(t) === key(threat!))!;
     const before = i18n.language;
-    await i18n.changeLanguage("de");
+    await i18n.changeLanguage("en");
     try {
-      const repaired = repairThreatTexts(broken, "per-element");
-      const de = all(await generateTextModel("de")).find((t) => key(t) === key(threat!))!;
-      expect(repaired.threatDescription).toBe(de.threatDescription);
+      expect(repairThreatTexts(broken, "per-element", undefined, "de").threatDescription).toBe(de.threatDescription);
     } finally {
       await i18n.changeLanguage(before);
     }
@@ -186,9 +209,12 @@ describe("threat text writers — inventory (0.22 item 5)", () => {
     expect(callers).toEqual([...WRITERS].sort());
   });
 
-  it("the generic fallback picks its language from the UI (element-generator)", () => {
-    const text = readFileSync(join(SRC, "features/threats/services/per-element/element-generator.ts"), "utf8");
-    expect(text).toMatch(/i18n\.language/);
-    expect(text).toMatch(/nameDE/);
+  it("no writer reads the UI language — only the resolver's fallback for a project without one", () => {
+    for (const file of WRITERS) {
+      const text = readFileSync(join(SRC, file), "utf8");
+      expect(text, file).not.toMatch(/i18n\.language|from "i18next"/);
+    }
+    const resolver = readFileSync(join(SRC, "features/threats/services/threat-catalog-service.ts"), "utf8");
+    expect(resolver.match(/i18n\.language/g)).toHaveLength(1); // uiThreatTextLanguage
   });
 });
