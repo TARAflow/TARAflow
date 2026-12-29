@@ -18,7 +18,7 @@ bump raises the minor version; additive fields follow rule 5).
 
 **Order:** row 1 (R-17) first (user 2026-12-27). Then items 35a and 35b (security: the paths the
 renderer may name in the main process), the decisions R-14, R-15 and R-16 (items 13, 15, 16a — they block their build,
-review 2026-12-28), item 5 (threat texts independent of the UI language — every later
+review 2026-12-28; all three decided 2026-12-29 as recommended), item 5 (threat texts independent of the UI language — every later
 regeneration writes texts, so the result diffs of the following items stay clean), items 6 – 8
 together (same properties), the catalogue pass 9 – 12, then 13 – 17. Item 38 before 39, so the
 split runs against the new guards.
@@ -51,10 +51,10 @@ row 2: 0 of 34 · row 4: 1 of 17 · row 5: 4 of 15
 - [ ] 10. **S** (R) Touchscreen out of D-009 or the ESD part split from M-IF-D-001; M-D-015 split (monitoring vs. safe state)
 - [ ] 11. **M** (R) R-4 follow-ups (a) validator finding for a crossing flow with an inner location, (b) chip-boundary flags decided or dropped
 - [ ] 12. **M** (R) R-4 follow-ups (c) flow-level radio template (`wireless_local`, displacement check against D-009), (d) nested physical boundaries
-- [ ] 13. **M** (R) R-14 per-interaction scope of processes / data stores outside every boundary — decided, then built
+- [ ] 13. **M** (R) R-14 per-interaction scope of processes / data stores outside every boundary — decided 2026-12-29: widen the rule (both perspectives in "Unbounded Elements", like the transducers), then built
 - [ ] 14. **S** Quick action "Convert to `mitigates`" on the S6 fallback warning (proposes, never creates; prerequisite for 15)
-- [ ] 15. **S** (R) R-15 S6 fallback of the EN 50742 scope removed
-- [ ] 16a. **M** (R)(S?) R-16 measures the DFD implements in the treatment — decision and data model (status implemented, DFD setting as evidence; Risk After stays the analyst's — no double lowering)
+- [ ] 15. **S** (R) R-15 S6 fallback of the EN 50742 scope removed — decided 2026-12-29: in 0.22, after item 14
+- [ ] 16a. **M** (R)(S?) R-16 measures the DFD implements in the treatment — decided 2026-12-29: yes, as *implemented*; data model (status implemented, DFD setting as evidence; Risk After stays the analyst's — no double lowering)
 - [ ] 16b. **L** (R) R-16 — risk sync adds and removes the entries when the DFD changes, report, progress and tickets
 - [ ] 17a. **S** Customer feedback "too many physical-disassembly threats" — the scope lever decided (e.g. physical access per boundary / product class)
 - [ ] 17b. **M** (R) Customer feedback — the scope lever built (weight re-estimated after 17a, with a note)
