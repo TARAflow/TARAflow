@@ -1,0 +1,124 @@
+# Threat texts independent of the UI language
+
+**Status:** v0.1 · 2026-12-29 · design for 0.22 items 5a (L) and 5b (M); decisions of the user
+2026-12-29: project language + translated display, detect and rewrite once (roadmap §3.3
+"carried over from the 0.21 release")
+
+## 1. Problem
+
+A catalogue threat's texts (threat, attack, cause) are resolved once and stored as plain text
+in the **language the UI has at that moment**:
+
+| Writer | Where |
+|---|---|
+| Generation per element | `per-element/element-generator.ts` (`getLocalizedElement*`) |
+| Generation per interaction | `per-interaction/interaction-generator.ts` (`getLocalizedInteraction*`, placeholders source / target / flow / boundary) |
+| Generic fallback (no template) | `element-generator.ts`: `__generic-<STRIDE>` from `STRIDE_DEFINITIONS` by `i18n.language` |
+| "Create threat" from a template | `components/shared/create-threat-dialog.tsx` |
+| Repair of unresolved texts on load | `threat-text-repair.ts` |
+
+So a German UI writes German texts into an English project, and the next regeneration by a
+colleague with an English UI turns them back — a text diff in git that is no change of the
+analysis. The examples were relocalised for 0.21 with a throw-away script.
+
+Two facts shape the solution:
+
+- **A template id is ambiguous.** 52 of the 78 template ids exist in several domains and / or
+  both as element and as interaction template (`S-001`: seven times). Interface threats sit in
+  the per-interaction tables but use element templates. A stored threat knows only
+  `templateId`; its texts cannot be re-resolved from it alone.
+- **Threat tables are part of the component snapshot** (`snapshot-builder.ts`). A change of
+  stored threats while a component file is read for import changes its content hash, and every
+  machine importing it would be told to refresh its stored state (roadmap rule 5).
+
+Found on the way: `mergeGeneratedThreat` (`threat-identity.ts`) keeps a customised threat and
+attack text but overwrites the **cause** text with the fresh one.
+
+## 2. Decisions (user 2026-12-29)
+
+- **Project language + translated display.** A project has a language (`en` / `de`). Stored
+  catalogue texts are always in the project language — the file reads the same whoever
+  regenerates, and git diffs show analysis changes only. Where the UI language differs, a
+  catalogue text the analyst did not customise is **shown** in the UI language (resolved from
+  its template reference); a customised text is always shown as written.
+- **Detect and rewrite once.** A new project takes the UI language at creation, changeable in
+  the project settings. An existing project (no language yet) gets it detected from its stored
+  catalogue texts when it is opened (majority; none found → `en`); the catalogue texts not
+  customised are rewritten once into that language. Customised texts are never touched.
+
+## 3. Data model (additive, rule 5 — no schema bump)
+
+- `ProjectInfoData.language?: "en" | "de"` — absent = not converted yet (an older file).
+  Written by the conversion (§5) and the settings; never as a default by a migration.
+- `Threat.templateRef?: { kind: "element" | "interaction"; domain: string }` — next to
+  `templateId`, written by the generators and "Create threat". With it a text is resolvable in
+  any language; without it (an old threat whose text matched no template, §5) the text stays as
+  stored, also on display.
+- The interaction placeholders are those of the stored threat (`dataFlow` names, the table's
+  trust boundary name), as `threat-text-repair.ts` uses them today.
+- Generic fallback threats (`__generic-<STRIDE>`) resolve from `STRIDE_DEFINITIONS` by
+  language; they need no `templateRef`.
+
+## 4. One resolver with an explicit language
+
+`threatTextOf(ref, kind, lang, placeholders)` in `threat-catalog-service.ts`, through
+`i18n.getFixedT(lang)` — never the global `i18n.language`. The five writers take the
+**project language**; the getters without a language go. A guard test fails when a stored
+threat text is written from `i18n.t` / `i18n.language` outside the resolver.
+
+## 5. Conversion on open (item 5a)
+
+Runs when a project without `info.language` is opened — **not** in `parseAndRepair`, so reading
+a component file for import (`component-source.ts`) builds the same snapshot as before (rule 5;
+the snapshot hash test proves it). Like the migration on open it happens before the project is
+shown, once:
+
+1. For every catalogue threat that is not customised, find the candidates for its
+   `templateId` (kind × domain) and the language whose resolved text equals the stored threat
+   text exactly (placeholders as in §3). A unique match gives the threat its `templateRef` and
+   one vote for the language.
+2. The project language is the majority of the votes; no vote → `en`.
+3. Every matched threat gets its three texts in the project language. A threat that matched
+   nothing (a text of an older catalogue, hand-edited without the flag) keeps its texts and no
+   `templateRef`.
+4. `info.language` is set; the project is saved like after a migration. A notice names the
+   language and the number of rewritten threats; the audit diff shows the text changes, the
+   commit reason "Threats" covers them.
+
+The imported component snapshots inside a machine are frozen and not converted; their threats
+show their stored text (with `templateRef`, once the component team regenerated with 0.22,
+translated like any other).
+
+## 6. Display and settings (item 5b)
+
+- Threat table, threat dialog, risk dialog, report and export show a catalogue text that is
+  not customised and has a `templateRef` in the **UI language** (report: the report language);
+  everything else as stored. The tracker tickets and the audit trail take the stored text (the
+  project language).
+- Regeneration, "Create threat" and the repair write the project language.
+- Project settings: *Language of threat texts*. Changing it rewrites the catalogue texts that
+  are not customised (like the conversion step 3) — an ordinary project change, in the audit
+  diff.
+- New project: the UI language.
+
+## 7. Steps
+
+| Step | Content | Item | State |
+|---|---|---|---|
+| 1 | This design | 5a | patch 24 |
+| 2 | Characterization: golden texts of a model in en and de per writer; inventory of the writers; the cause text fix of `mergeGeneratedThreat` | 5a | |
+| 3 | `templateRef`, the resolver with an explicit language, the writers on the project language (still the UI language while `info.language` is absent), the guard | 5a | |
+| 4 | Conversion on open (§5), notice, snapshot hash test, examples converted, results dump | 5a | |
+| 5 | Translated display, report language, settings field, new-project default | 5b | |
+
+## 8. Tests
+
+- A model regenerated with UI `de` in an `en` project stores English texts; the dialog shows
+  German; a customised text is shown and stored as written.
+- Conversion: a mixed project (German texts in an English majority) is detected `en` and
+  rewritten; a customised and an unmatched threat keep their texts; a second open changes
+  nothing.
+- A component saved with 0.21, read for import with 0.22, gives the same content hash
+  (rule 5).
+- The cause text of a customised threat survives regeneration.
+- Guard: no stored threat text from the global UI language.
