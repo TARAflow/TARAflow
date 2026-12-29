@@ -9,7 +9,7 @@ TARAflow is a desktop-based Threat Analysis and Risk Assessment (TARA) tool for 
 
 It combines **Data Flow Diagrams (DFDs)**, asset analysis, threat generation, risk assessment, attack trees, safety analysis, documentation, and an auditable Git-based workflow in a single application.
 
-> **Current version:** `v0.21.0-beta`
+> **Current version:** `v0.21.1-beta`
 
 TARAflow is currently under active development. The `0.x` version series is a beta: the features are complete enough for real projects, but interfaces and the project format may still change between releases; older project files are migrated when they are opened.
 
@@ -747,11 +747,12 @@ Recent development versions include:
 * `v0.20.3-beta` — security updates of the build tools (`cross-spawn` and `tar` fixed, `rimraf` and its `glob` removed); Linux window association (`desktopName`); guide for building a TARAflow project with an AI assistant (`doc/ai/`)
 * `v0.20.4-beta` — a threat decision (*Dismiss*, *Uncertain*, *Confirm*) is kept after editing the note; import and export icons the same way round in every tab
 * `v0.21.0-beta` — threats for sensors and actuators, flows leaving an enclosure, EMB3D hardware and chip side channels; a specific template keeps the general measures; safety functions as barriers (`mitigates`, `implemented_by`) in the asset graph, threat generation, EN 50742 scope and report; *Not applicable* for proposed measures; Asset tab grouped by system (`held_by`); acknowledged audit findings, *Discard changes*, a Verify panel whenever the repository requires signing; the risk register follows a threat or DFD change in the same save; unused model fields retired into notes (schema 15)
+* `v0.21.1-beta` — the managed git hooks and *Verify* check project files with a non-ASCII name (secret scan, message check, reproducibility); hooks version 4 — install them again per repository
 
 The current development state is represented by:
 
 ```text
-v0.21.0-beta
+v0.21.1-beta
 ```
 
 Versions in the beta: releases without a new project schema count the patch number (`0.15.1-beta`, `0.15.2-beta`, …), a release with a new project schema raises the minor version — no extra pre-release counter.
@@ -812,7 +813,7 @@ https://github.com/TARAflow/TARAflow
 
 ## Status
 
-**TARAflow 0.21.0-beta**
+**TARAflow 0.21.1-beta**
 
 TARAflow is an actively developed threat analysis and risk assessment platform combining:
 
