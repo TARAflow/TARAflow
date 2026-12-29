@@ -32,8 +32,8 @@ to 0.23 (roadmap §3.4); items 5, 16 and 17 were split into a / b (larger than L
 item 5, M) split off 5a after the review of the design (2026-12-29: risks' copies and components
 made 5a larger than L); total 77 → 79.
 
-**Status:** 2026-12-29 · **16 of 79 weight done (20.3 %)** · 7 of 41 items · row 1: 11 of 11 ·
-row 2: 0 of 36 · row 4: 1 of 17 · row 5: 4 of 15
+**Status:** 2026-12-29 · **18 of 79 weight done (22.8 %)** · 8 of 41 items · row 1: 11 of 11 ·
+row 2: 2 of 36 · row 4: 1 of 17 · row 5: 4 of 15
 
 ## Row 1 — R-17 audit commit message (built first) — weight 11
 
@@ -45,7 +45,7 @@ row 2: 0 of 36 · row 4: 1 of 17 · row 5: 4 of 15
 ## Row 2 — result-changing (before the RC, rule 1) — weight 36
 
 - [ ] 5a. **L** (R)(S?) Threat texts independent of the UI language — storage: the catalogue texts in the project language or as template reference + parameters, migration of stored texts — `threat-text-language.md` (decided 2026-12-29: project language + translated display, detect and rewrite once on open, outside `parseAndRepair`; design 24); characterization, mixed fixture, cause text of customised threats kept (27); `templateRef`, resolver with explicit language, writers on the project language, first generation sets it (28)
-- [ ] 5c. **M** (R) Threat texts independent of the UI language — imported components: `templateRef` outside the snapshot content hash, the review basis of a catalogue threat without its text (no "newer state" and no review after a component team converted) — `threat-text-language.md` §5.1 (review 2026-12-29, step 3b)
+- [x] 5c. **M** (R) Threat texts independent of the UI language — imported components: `templateRef` outside the snapshot content hash, the review basis of a catalogue threat without its text (no "newer state" and no review after a component team converted) — `threat-text-language.md` §5.1 (review 2026-12-29, step 3b); built in patch 29 (hash without `templateRef`, catalogue threats compared by template; open `reviewBasis` entries stored with the text stay open until confirmed — release note)
 - [ ] 5b. **M** (R) Threat texts independent of the UI language — translated on display, regeneration writes the project language
 - [ ] 6. **M** (R) Model coverage stage 2 — the matrix and the threats react to `updateEncryption` and `keyRenewal`
 - [ ] 7. **M** (R) F-7 certificate management (CR 1.8)

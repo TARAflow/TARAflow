@@ -202,7 +202,35 @@ export function buildComponentSnapshot(project: Project): ComponentSnapshot {
   return clean(snapshot);
 }
 
-/** 12-hex FNV-1a over the canonical form of a snapshot (design §8.2). */
+/**
+ * The snapshot without its threats' templateRef (0.22 item 5c,
+ * threat-text-language.md §5.1): the reference is how a text is found, not
+ * content — a component regenerated with 0.22 is no newer state for that
+ * alone, and a 0.21 snapshot (none) hashes as before.
+ */
+function withoutTemplateRefs(snapshot: ComponentSnapshot): ComponentSnapshot {
+  const threats = snapshot.threats;
+  if (!threats) return snapshot;
+  type Tables = typeof threats.perElementTables;
+  const hasRef = (tables: Tables | undefined) => (tables ?? []).some((table) => (table.threats ?? []).some((t) => t.templateRef !== undefined));
+  // Nothing to strip (a 0.21 snapshot): the very same object, so its hash cannot move.
+  if (!hasRef(threats.perElementTables) && !hasRef(threats.perInteractionTables)) return snapshot;
+  const strip = <T extends Tables | undefined>(tables: T): T =>
+    (tables === undefined
+      ? tables
+      : tables.map((table) => ({
+          ...table,
+          threats: (table.threats ?? []).map((t) => {
+            if (t.templateRef === undefined) return t;
+            // eslint-disable-next-line @typescript-eslint/no-unused-vars
+            const { templateRef, ...rest } = t;
+            return rest;
+          }),
+        }))) as T;
+  return { ...snapshot, threats: { ...threats, perElementTables: strip(threats.perElementTables), perInteractionTables: strip(threats.perInteractionTables) } };
+}
+
+/** 12-hex FNV-1a over the canonical form of a snapshot (design §8.2), templateRef left out. */
 export function snapshotContentHash(snapshot: ComponentSnapshot): string {
-  return fnv1aHex12(canonicalStringify(snapshot));
+  return fnv1aHex12(canonicalStringify(withoutTemplateRefs(snapshot)));
 }

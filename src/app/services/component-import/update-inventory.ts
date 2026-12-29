@@ -84,10 +84,15 @@ const eeIds = (s: ComponentSnapshot) => new Set((s.dfd?.elements ?? []).filter((
  * changed threat text never put its rating to review). An empty text means
  * "use the i18n template", so the template id belongs to it.
  */
+// A catalogue text the analyst did not customise is the template's, in the
+// language of the component's project (0.22 item 5c, threat-text-language.md
+// §5.1): compared by its template, so a converted or translated state counts
+// as the same — also against a 0.21 snapshot. A customised or manual text is
+// the analyst's and counts as before.
+const ownText = (t: NonNullable<ReturnType<typeof threatOf>>) => t.isTextCustomized === true || !t.templateId;
 const threatBasis = (t: NonNullable<ReturnType<typeof threatOf>>) => ({
   stride: t.strideCategory,
-  text: t.threatDescription,
-  attack: t.attackDescription,
+  ...(ownText(t) ? { text: t.threatDescription, attack: t.attackDescription } : {}),
   template: t.templateId,
   element: (t.linkedElement as { elementId?: string } | null)?.elementId,
   flow: (t.dataFlow as { connectionId?: string } | null)?.connectionId,

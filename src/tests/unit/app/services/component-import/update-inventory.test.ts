@@ -90,6 +90,37 @@ describe("update inventory (phase 5b)", () => {
     }
   });
 
+  it("a catalogue text in another language is the same basis (0.22 item 5c): only a customised or manual text puts the rating to review", () => {
+    let p = decided();
+    p = { ...p, components: withRelevanceOverride(p.components!, "i1", component.reduceThreat, { relevance: "not_relevant", rationale: "cabinet", componentRelevance: "relevant" }, "d") } as Project;
+    const withThreat = (s: ComponentSnapshot, edit: (t: Record<string, unknown>) => void) =>
+      change(s, (x) => {
+        for (const t of x.threats!.perElementTables) for (const th of t.threats) if (th.id === component.reduceThreat) edit(th as unknown as Record<string, unknown>);
+      });
+    // The 0.21 state: an English catalogue text, no templateRef.
+    const english = withThreat(snapshotOf(p), (t) => {
+      t.templateId = "T-001";
+      t.isTextCustomized = false;
+    });
+    // The converted state: the same template in German, with its templateRef.
+    const german = withThreat(english, (t) => {
+      t.threatDescription = "Undefinierter Fail-safe-Ausgangszustand";
+      t.attackDescription = "Ein Angreifer bringt den Prozess in einen undefinierten Zustand";
+      t.templateRef = { kind: "element", domain: "industrial" };
+    });
+    const converted = decisionDelta(p, instanceOf(p), english, german);
+    expect(outcome(converted, "riskRating", threatKey)).toBe("take_over");
+    expect(outcome(converted, "relevanceOverride", component.reduceThreat)).toBe("take_over");
+    // The analyst's own text counts as before.
+    const customised = (s: ComponentSnapshot) => withThreat(s, (t) => (t.isTextCustomized = true));
+    const edited = decisionDelta(p, instanceOf(p), customised(english), customised(german));
+    expect(outcome(edited, "riskRating", threatKey)).toBe("review");
+    expect(outcome(edited, "relevanceOverride", component.reduceThreat)).toBe("review");
+    // Another template is another threat content.
+    const otherTemplate = withThreat(german, (t) => (t.templateId = "T-002"));
+    expect(outcome(decisionDelta(p, instanceOf(p), english, otherTemplate), "riskRating", threatKey)).toBe("review");
+  });
+
   it("the machine's treatment rests on the component's treatment and measure ids / status — not on its notes or ticket fields", () => {
     const p = decided();
     const tickets = change(snapshotOf(p), (s) => {

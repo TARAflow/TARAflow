@@ -14,6 +14,7 @@ import {
   snapshotContentHash,
 } from "app/services/component-import/snapshot-builder";
 import { canonicalStringify } from "shared/utils/tcs-canonical";
+import { fnv1aHex12 } from "shared/utils/fnv1a";
 import { ALL_PREDEFINED_FACTORS } from "features/risks/models/risk-factor-types";
 
 // Migrated once per file and cloned per test: the old fixtures (schema 2)
@@ -239,6 +240,27 @@ describe("snapshotContentHash", () => {
     const before = snapshotContentHash(buildComponentSnapshot(p));
     p.threats = { ...p.threats!, catalogStamp: { "per-element": 7, "per-interaction": 7 } };
     expect(snapshotContentHash(buildComponentSnapshot(p))).toBe(before);
+  });
+
+  it("templateRef does not change the hash (0.22 item 5c — how a text is found is no snapshot content; a 0.21 snapshot hashes as before)", () => {
+    const p = cnc();
+    const before = buildComponentSnapshot(p);
+    const hash = snapshotContentHash(before);
+    // Pinned against the unchanged builder: the hash of a snapshot without templateRef is the plain canonical hash.
+    expect(hash).toBe(fnv1aHex12(canonicalStringify(before)));
+    const withRefs = structuredClone(before);
+    let refs = 0;
+    for (const table of [...(withRefs.threats?.perElementTables ?? []), ...(withRefs.threats?.perInteractionTables ?? [])])
+      for (const t of table.threats) {
+        t.templateRef = { kind: "element", domain: "industrial" };
+        refs++;
+      }
+    expect(refs).toBeGreaterThan(0);
+    expect(snapshotContentHash(withRefs)).toBe(hash);
+    // The text itself still is content.
+    const first = withRefs.threats!.perElementTables.find((t) => t.threats.length > 0)!.threats[0];
+    first.threatDescription = `${first.threatDescription} (changed)`;
+    expect(snapshotContentHash(withRefs)).not.toBe(hash);
   });
 
   it("a save (timestamps, thumbnail) or an impact change does not change the hash", () => {
