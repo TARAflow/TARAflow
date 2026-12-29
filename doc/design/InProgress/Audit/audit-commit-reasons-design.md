@@ -1,6 +1,6 @@
 # Audit commit — a reason per tab instead of the change list (R-17)
 
-**Status:** v1.0 · 2026-12-28 · fifth review of the other instance (non-ASCII paths in hooks and
+**Status:** v1.1 · 2026-12-28 · a repository without a commit shows an empty history, not an error — 0.22 patch 13 · v1.0 · 2026-12-28 · fifth review of the other instance (non-ASCII paths in hooks and
 engine, history errors, root commit) fixed — 0.22 patch 12 · v0.9 · 2026-12-28 · fourth review of the other instance (non-ASCII paths, paging)
 fixed — 0.22 patch 11 · v0.8 · 2026-12-28 · third review of the other instance (prefill, first commit, renames)
 fixed — 0.22 patch 10 · v0.7 · 2026-12-28 · second review of the other instance (editor commits, dialog)
@@ -267,7 +267,7 @@ Every change of a commit belongs to exactly one tab, so none goes through withou
   commits of the file and replaces the list. Step 3f (patch 12): a failed git read keeps the
   list and shows the error (it said "No audit commit of this file yet"); a root commit is
   recognised also through simple-git, the app's runner — `rev-parse --verify --quiet` exits
-  non-zero without a word there, which simple-git returns as success with no output. What the parent held is told apart
+  non-zero without a word there, which simple-git returns as success with no output. Step 3g (patch 13): in a repository without a commit `git log` fails ("does not have any commits yet"); when the log fails, `rev-parse --verify --quiet HEAD` decides — no output means no commit and an empty history, a hash means a real error. The message text is never compared (git translates it). What the parent held is told apart
   (`PreviousVersion`): the same path; renamed in this commit (`git show --name-status -M`,
   compared with the old name, the git command names both paths); added in this commit;
   the first commit of the repository (`rev-parse <c>^` fails); unreadable (not JSON, or git
@@ -299,4 +299,5 @@ Every change of a commit belongs to exactly one tab, so none goes through withou
 | 3d | Third review: tool reasons prefilled only for tool-only tabs (else offered), first commit lists the uncovered fields, history follows renames and tells new / renamed / root / unreadable apart | 10 | (3) | done |
 | 3e | Fourth review: non-ASCII paths (`-z`), paging without `--skip` across a rename | 11 | (4) | done |
 | 3f | Fifth review: hooks and engine read non-ASCII paths (HOOKS_VERSION 5, `diff-tree -z`), history keeps its list on a git error, the root commit through simple-git | 12 | (1, 4) | done |
-| 4b | Export Markdown / CSV / HTML, manual test guide | 13 | 4 | |
+| 3g | A repository without a commit shows an empty history, not an error | 13 | 4 | done |
+| 4b | Export Markdown / CSV / HTML, manual test guide | 14 | 4 | |

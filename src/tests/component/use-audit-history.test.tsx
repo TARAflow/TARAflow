@@ -40,8 +40,13 @@ describe("useAuditHistory — paging", () => {
 
   it("a failed read keeps the list and says so (review 2026-12-28)", async () => {
     let fail = false;
-    const raw = vi.fn(async () =>
-      fail ? { success: false, error: "fatal: unable to read" } : { success: true, data: Array.from({ length: HISTORY_PAGE }, (_, k) => record(HISTORY_PAGE - k)).join("") },
+    const raw = vi.fn(async (args: string[]) =>
+      // the repository has commits: rev-parse HEAD answers, so a failed log is an error
+      args[0] === "rev-parse"
+        ? { success: true, data: "abc\n" }
+        : fail
+          ? { success: false, error: "fatal: unable to read" }
+          : { success: true, data: Array.from({ length: HISTORY_PAGE }, (_, k) => record(HISTORY_PAGE - k)).join("") },
     );
     const { result } = renderHook(() =>
       useAuditHistory({ raw, repoRoot: "/repo", filePath: "/repo/m.tara.json", migrate: (b, a) => ({ before: b as never, after: a as never }) }),
@@ -56,7 +61,8 @@ describe("useAuditHistory — paging", () => {
     fail = false;
     act(() => result.current.loadMore());
     await waitFor(() => expect(result.current.error).toBeNull());
-    expect(raw.mock.calls.map((c) => (c as unknown as string[][])[0].find((a) => a.startsWith("--max-count=")))).toEqual([
+    const logCalls = raw.mock.calls.map((c) => c[0]).filter((args) => args[0] === "log");
+    expect(logCalls.map((args) => args.find((a) => a.startsWith("--max-count=")))).toEqual([
       `--max-count=${HISTORY_PAGE}`,
       `--max-count=${2 * HISTORY_PAGE}`,
       `--max-count=${2 * HISTORY_PAGE}`,

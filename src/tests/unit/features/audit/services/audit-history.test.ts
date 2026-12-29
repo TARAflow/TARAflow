@@ -93,7 +93,12 @@ describe("loadAuditHistory", () => {
   });
 
   it("a git error is reported, not taken for an empty history", async () => {
-    expect(await loadAuditHistory(vi.fn().mockRejectedValue(new Error("x")), "/repo", "/repo/m.tara.json")).toEqual({ entries: [], read: 0, error: "x" });
+    // a repository with commits (rev-parse HEAD answers), git log throws
+    const raw = vi.fn(async (args: string[]) => {
+      if (args[0] === "rev-parse") return { success: true, data: "abc\n" };
+      throw new Error("x");
+    });
+    expect(await loadAuditHistory(raw, "/repo", "/repo/m.tara.json")).toEqual({ entries: [], read: 0, error: "x" });
   });
 });
 
@@ -386,8 +391,44 @@ describe.skipIf(!hasGit)("history through simple-git (the app's git runner)", ()
   });
 
   it("a failed git log is an error, not an empty history", async () => {
-    const page = await loadAuditHistory(async () => ({ success: false, error: "fatal: not a git repository" }), repo, join(repo, "m.tara.json"));
+    const failingLog = async (args: string[]) =>
+      args[0] === "rev-parse" ? appRaw(args) : { success: false, error: "fatal: not a git repository" };
+    const page = await loadAuditHistory(failingLog, repo, join(repo, "m.tara.json"));
     expect(page).toEqual({ entries: [], read: 0, error: "fatal: not a git repository" });
     expect(await loadAuditHistory(async () => ({ success: true, data: "" }), repo, join(repo, "m.tara.json"))).toEqual({ entries: [], read: 0 });
   });
 });
+
+// Sixth review (2026-12-28): in a fresh repository git log fails ("your current
+// branch does not have any commits yet") — the history showed that as an error
+// instead of "No audit commit of this file yet".
+describe.skipIf(!hasGit)("history of a fresh repository (simple-git)", () => {
+  let root = "";
+  beforeAll(() => {
+    root = mkdtempSync(join(tmpdir(), "taraflow-history-fresh-"));
+    spawnSync("git", ["init", "-q", join(root, "repo")], { env: { ...process.env, GIT_CONFIG_NOSYSTEM: "1", HOME: root } });
+    writeFileSync(join(root, "repo", "m.tara.json"), "{}");
+  });
+  afterAll(() => {
+    if (root) rmSync(root, { recursive: true, force: true });
+  });
+
+  it("no commit yet: an empty history, no error", async () => {
+    const repo = join(root, "repo");
+    const appRaw = async (args: string[]) => {
+      try {
+        return { success: true, data: await simpleGit(repo).raw(args) };
+      } catch (error) {
+        return { success: false, error: `Git command failed: ${error}` };
+      }
+    };
+    expect(await loadAuditHistory(appRaw, repo, join(repo, "m.tara.json"))).toEqual({ entries: [], read: 0 });
+  });
+
+  it("a failing git log in a repository with commits stays an error", async () => {
+    const raw = async (args: string[]) =>
+      args[0] === "rev-parse" ? { success: true, data: "abc123\n" } : { success: false, error: "fatal: bad object" };
+    expect((await loadAuditHistory(raw, "/repo", "/repo/m.tara.json")).error).toBe("fatal: bad object");
+  });
+});
+

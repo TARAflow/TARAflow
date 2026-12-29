@@ -151,13 +151,31 @@ export async function loadAuditHistory(
   if (!rel) return { entries: [], read: 0 };
   // --follow: the commits before a rename too; -z: paths unquoted
   const args = ["log", "--follow", "--name-only", "-z", `--max-count=${opts.max ?? HISTORY_PAGE}`, HISTORY_FORMAT, "--", rel];
+  let error: string;
   try {
     const res = await raw(args);
-    if (!res.success) return { entries: [], read: 0, error: res.error || "git log failed" };
-    if (!res.data) return { entries: [], read: 0 };
-    return { entries: historyFromLog(res.data), read: res.data.split(RECORD).filter((r) => r.trim()).length };
+    if (res.success) {
+      if (!res.data) return { entries: [], read: 0 };
+      return { entries: historyFromLog(res.data), read: res.data.split(RECORD).filter((r) => r.trim()).length };
+    }
+    error = res.error || "git log failed";
   } catch (err) {
-    return { entries: [], read: 0, error: err instanceof Error ? err.message : String(err) };
+    error = err instanceof Error ? err.message : String(err);
+  }
+  // a repository without any commit: git log fails ("does not have any commits
+  // yet") — that is an empty history, not an error. Asked of git, not read from
+  // the message: git translates it (review of the other instance, 2026-12-28).
+  if (!(await hasCommit(raw))) return { entries: [], read: 0 };
+  return { entries: [], read: 0, error };
+}
+
+/** Whether HEAD names a commit; false on an unborn branch (also: empty output through simple-git). */
+async function hasCommit(raw: RawGit): Promise<boolean> {
+  try {
+    const res = await raw(["rev-parse", "--verify", "--quiet", "HEAD"]);
+    return res.success && !!res.data?.trim();
+  } catch {
+    return false;
   }
 }
 
