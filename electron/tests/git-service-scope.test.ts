@@ -94,17 +94,20 @@ describe("GitService with arguments from the renderer (real git)", () => {
     await rm(repo, { recursive: true, force: true });
   });
 
+  // "[a].tara.json": a glob that would match a.tara.json, and a valid file
+  // name on Windows too ("*" is not — CI 19fd6027).
   it("stage and commit take the path literally; a glob is a name, not a pattern", async () => {
     await writeFile(join(repo, "a.tara.json"), '{"v":2}\n');
-    await writeFile(join(repo, "*.tara.json"), "{}\n");
+    await writeFile(join(repo, "[a].tara.json"), "{}\n");
     const s = new GitService(repo);
     expect((await s.stage(["a.tara.json"])).success).toBe(true);
     const c = await s.commit("[TARA] R\n", config, false, ["a.tara.json"]);
     expect(c.error).toBeUndefined();
     expect((await git.raw(["show", "--name-only", "--format=", "HEAD"])).trim()).toBe("a.tara.json");
-    // "*.tara.json" names exactly that file
-    expect((await s.stage(["*.tara.json"])).success).toBe(true);
-    expect((await git.raw(["diff", "--cached", "--name-only"])).trim()).toBe("*.tara.json");
+    // "[a].tara.json" names exactly that file — not a.tara.json, changed again
+    await writeFile(join(repo, "a.tara.json"), '{"v":3}\n');
+    expect((await s.stage(["[a].tara.json"])).success).toBe(true);
+    expect((await git.raw(["diff", "--cached", "--name-only"])).trim()).toBe("[a].tara.json");
   });
 
   it("stage and commit refuse an option and a path outside the repository", async () => {

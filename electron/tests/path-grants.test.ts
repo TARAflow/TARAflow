@@ -41,7 +41,9 @@ function grants(overrides: Partial<PathGrantsDeps> = {}): PathGrants {
         return null;
       }
     },
-    platform: "linux",
+    // the real platform: real paths (C:\… on Windows) need its path rules —
+    // a fixed "linux" made every Windows path relative and refused (CI 19fd6027)
+    platform: process.platform,
     ...overrides,
   });
 }
