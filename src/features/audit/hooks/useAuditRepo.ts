@@ -42,27 +42,14 @@ function cacheRepoRoot(projectId: string, root: string | null): Promise<void> {
   return Promise.resolve();
 }
 
-/** chmod +x a written hook via the main process (git won't run a non-exec hook;
- *  harmless no-op on Windows). Injected into applyAuditRepoHooks.
- *
- *  Self-typed so this compiles whether or not window.electron.file's global
- *  type declares makeExecutable yet. (Adding it to that type is nice-to-have —
- *  see the note in the PR — but not required for this to build.) */
-type FileMakeExecutable = {
-  makeExecutable?: (
-    filePath: string,
-  ) => Promise<{ success: boolean; error?: string }>;
-};
-
-async function makeHookExecutable(path: string): Promise<void> {
-  const api = window.electron?.file as FileMakeExecutable | undefined;
-  if (!api?.makeExecutable) {
-    throw new Error("File API (makeExecutable) not available");
-  }
-  const res = await api.makeExecutable(path);
-  if (!res.success) {
-    throw new Error(res.error ?? "Failed to make hook executable");
-  }
+/** Both managed hooks plus core.hooksPath, written by the main process into
+ *  the repository it derived (git:installHooks, 0.22 item 35b). */
+async function installHooksInMain(repoRoot: string) {
+  const api = window.git;
+  if (!api?.installHooks) throw new Error("Git API (installHooks) not available");
+  const res = await api.installHooks(repoRoot);
+  if (!res.success || !res.data) throw new Error(res.error ?? "Failed to install the hooks");
+  return res.data;
 }
 
 export function useAuditRepo(project: OpenFlowProject) {
@@ -161,11 +148,11 @@ export function useAuditRepo(project: OpenFlowProject) {
       setLoading(true);
       setError(null);
       try {
-        // 1) Install the managed hook + point core.hooksPath at .tara/hooks.
+        // 1) Install the managed hooks + point core.hooksPath at .tara/hooks (main process).
         await applyAuditRepoHooks(
           gitRunner,
           fileIO,
-          makeHookExecutable,
+          installHooksInMain,
           repoRoot,
         );
 

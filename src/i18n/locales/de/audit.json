@@ -204,6 +204,7 @@
         "add": "Signierer hinzufügen",
         "principal": "Signierer-E-Mail (Commit-Autor)",
         "pubkey": "Öffentlicher Schlüssel (.pub-Inhalt)",
+        "pubkeyNotFound": "Diese Datei enthält keine OpenSSH-Zeile eines öffentlichen Schlüssels – wählen Sie die .pub-Datei.",
         "addButton": "Signierer hinzufügen",
         "principalHelp": "Die Commit-Autor-E-Mail des Signierers — muss zu seinen Commits passen.",
         "useMine": "Meine verwenden",

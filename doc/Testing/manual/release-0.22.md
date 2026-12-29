@@ -5,8 +5,8 @@
 This guide tests the changes of 0.22 by hand before the release. It grows with the release:
 section A covers R-17, the audit commit message with a reason per changed tab, its history and
 the export for an auditor (checklist items 1–4,
-[`audit-commit-reasons-design.md`](../../design/InProgress/Audit/audit-commit-reasons-design.md)).
-Later items add their sections.
+[`audit-commit-reasons-design.md`](../../design/InProgress/Audit/audit-commit-reasons-design.md));
+section B the file channels of the main process (item 35b). Later items add their sections.
 
 Mark every step **OK** or **Deviation** (see [Reporting](#reporting)).
 
@@ -42,6 +42,23 @@ Work on copies only — never on a customer file.
 | A.11 | Make git fail in a scratch copy of the repository (Linux / macOS): `t=$(git rev-parse HEAD^{tree}); chmod 000 .git/objects/${t:0:2}/${t:2}` — only when that object is a loose file (a fresh repository without `git gc`). Open the Audit tab of that copy, then `chmod 644` the file back. | *History of this file* shows "The history could not be read from git: …" (git: the object is corrupt) — not "No audit commit of this file yet". After restoring and *Load older commits* / reopening the tab the list is back. |
 | A.12 | Verify (Audit tab, Verify panel) on the repository. | No `MSG_REASON` finding for the commits made in this section; the reproducibility check covers `Prüfstand.tara.json` (the umlaut name is not skipped). |
 | A.13 | Audit tab of a repository that signs, with a TARA verification recorded: switch through the sub-tabs; run Verify on *Trail check*, switch to *History* and back; open the Audit tab again later in the session. | Sub-tabs *Changes (n)*, *History (n)*, *Verification (n)*, *Trail check* — one shown at a time; the notices (repository, hooks, origin offer, commit errors) stay above them. Without signing there is no *Trail check*. Open findings put a dot on *Trail check*; the Verify result is still there after switching. The last sub-tab is the one shown again. |
+
+## B. Files only where TARAflow works (item 35b)
+
+Since 0.22 the main process decides which files the app may read and write: the project files
+you opened and a few files of TARAflow's own in their repository
+([`main-process-path-scope.md`](../../design/InProgress/Security/main-process-path-scope.md)).
+Use the audit repository of section A.
+
+| Step | Action | Expected |
+|---|---|---|
+| B.1 | In a repository whose hooks are missing or outdated: Audit tab → *Install hooks*. Then on the command line `ls -l .tara/hooks` and `git config core.hooksPath`. | Both hooks (`commit-msg`, `pre-commit`) written, executable (`-rwxr-xr-x`), `core.hooksPath` is `.tara/hooks`; the hook warning is gone. |
+| B.2 | Linux / macOS: a second repository where `.tara` is a symlink to another folder (`ln -s /tmp/elsewhere .tara`), project opened, *Install hooks*. | Refused with a message naming the symbolic link; nothing written into the target folder. |
+| B.3 | Audit settings → Signers → *Browse…* next to the public key; choose a `.pub` file. | The field shows the key line (`ssh-ed25519 AAAA… comment`). |
+| B.4 | The same with a private key (without `.pub`) or any text file. | The field stays as it was and shows "This file holds no OpenSSH public key line"; typing in the field clears the message. |
+| B.5 | Audit settings → signing key and push key → *Browse…* in `~/.ssh`. | The path is set as before; the key check below the field works as before. |
+| B.6 | Components tab → *Import component TARA…*; the dialog lists `.tara.json` files. Import one from the same repository and one from another repository. | Both import; the drift check runs for both. |
+| B.7 | Save, add a signer, record an acknowledgement, commit with the hooks installed. | Everything works as in 0.21 — no "refused" message in normal work. |
 
 ## Reporting
 

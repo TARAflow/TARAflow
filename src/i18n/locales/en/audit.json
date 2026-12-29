@@ -204,6 +204,7 @@
         "add": "Add signer",
         "principal": "Signer email (commit author)",
         "pubkey": "Public key (.pub contents)",
+        "pubkeyNotFound": "This file holds no OpenSSH public key line — choose the .pub file.",
         "addButton": "Add signer",
         "principalHelp": "The commit-author email of the signer — must match how they commit.",
         "useMine": "Use mine",

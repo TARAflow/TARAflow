@@ -3,7 +3,7 @@
 // granted file's directory or inside the repository of one; the repository is
 // derived here, never taken from the renderer. Real file system and real git;
 // the store in memory.
-import { mkdir, mkdtemp, realpath, rm, stat, symlink, writeFile } from "node:fs/promises";
+import { lstat, mkdir, mkdtemp, realpath, rm, stat, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
@@ -32,6 +32,14 @@ function grants(overrides: Partial<PathGrantsDeps> = {}): PathGrants {
     toplevel: async (dir) => {
       const r = spawnSync("git", ["rev-parse", "--show-toplevel"], { cwd: dir, encoding: "utf8" });
       return r.status === 0 ? r.stdout.trim() : null;
+    },
+    lstatKind: async (p) => {
+      try {
+        const st = await lstat(p);
+        return st.isSymbolicLink() ? "symlink" : st.isFile() ? "file" : st.isDirectory() ? "dir" : "other";
+      } catch {
+        return null;
+      }
     },
     platform: "linux",
     ...overrides,
@@ -109,6 +117,81 @@ describe.skipIf(!hasGit)("path grants", () => {
     await again.forget(join(root, "repo/sub/p.tara.json"));
     expect(await again.dirRefusal(join(root, "repo"))).toBe(OUTSIDE_GRANTS);
     expect(JSON.parse(store as string).files).toEqual([]);
+  });
+});
+
+// 0.22 item 35b (§2.3): what the file channels may read and write.
+describe.skipIf(!hasGit)("path grants — file channels", () => {
+  const P = (rel: string) => join(root, rel);
+  const NOT_OURS = "not a file TARAflow writes";
+
+  it("a project: the granted file and its migration backup are writable; nothing else", async () => {
+    const g = grants();
+    await g.grant(P("repo/sub/p.tara.json"));
+    expect(await g.projectWriteRefusal(P("repo/sub/p.tara.json"))).toBeNull();
+    expect(await g.projectWriteRefusal(P("repo/sub/p.tara.v7.backup.json"))).toBeNull();
+    expect(await g.projectWriteRefusal(P("repo/sub/q.tara.json"))).toBe(OUTSIDE_GRANTS);
+    expect(await g.projectWriteRefusal(P("repo/sub/p.tara.vx.backup.json"))).toBe(OUTSIDE_GRANTS);
+    expect(await g.projectWriteRefusal(P("repo/.gitignore"))).toBe(OUTSIDE_GRANTS);
+    expect(await g.projectWriteRefusal("repo/sub/p.tara.json")).toBe(OUTSIDE_GRANTS); // relative
+  });
+
+  it("a project is readable anywhere in the repository of a granted file (components), not in another repository", async () => {
+    const g = grants();
+    await g.grant(P("repo/sub/p.tara.json"));
+    await mkdir(P("repo/parts"), { recursive: true });
+    await writeFile(P("repo/parts/c.tara.json"), "{}");
+    expect(await g.projectReadRefusal(P("repo/parts/c.tara.json"))).toBeNull();
+    expect(await g.projectWriteRefusal(P("repo/parts/c.tara.json"))).toBe(OUTSIDE_GRANTS);
+    expect(await g.projectReadRefusal(P("other/x.tara.json"))).toBe(OUTSIDE_GRANTS);
+    expect(await g.projectReadRefusal(P("repo/.git/config"))).toBe(OUTSIDE_GRANTS);
+  });
+
+  it("text: exactly the allowlist in the repository — not the hooks, not .git, not another repository", async () => {
+    const g = grants();
+    await g.grant(P("repo/sub/p.tara.json"));
+    for (const rel of [".gitignore", ".gitattributes", ".tara/allowed_signers", ".tara/audit-acknowledged.json"]) {
+      expect(await g.textWriteRefusal(P(`repo/${rel}`)), rel).toBeNull(); // .tara/ does not exist yet
+    }
+    for (const rel of [".tara/hooks/pre-commit", ".git/hooks/pre-commit", ".git/config", ".husky/pre-commit", "sub/.gitignore", "package.json"]) {
+      expect(await g.textWriteRefusal(P(`repo/${rel}`)), rel).toBe(NOT_OURS);
+    }
+    expect(await g.textWriteRefusal(P("other/.gitignore"))).toBe(NOT_OURS);
+    expect(await g.textReadRefusal(P("repo/.tara/hooks/pre-commit"))).toBeNull(); // the version check
+    expect(await g.textReadRefusal(P("repo/sub/p.tara.json"))).toBeNull();
+    expect(await g.textReadRefusal(P("repo/.git/config"))).toBe(OUTSIDE_GRANTS);
+  });
+
+  it("a symlinked .gitignore or .tara is refused — also one pointing inside the repository (review 2026-12-29)", async () => {
+    const g = grants();
+    await g.grant(P("repo/sub/p.tara.json"));
+    await writeFile(P("outside.txt"), "x");
+    await symlink(P("outside.txt"), P("repo/.gitignore"));
+    expect(await g.textWriteRefusal(P("repo/.gitignore"))).toBe(OUTSIDE_GRANTS);
+    expect(await g.textReadRefusal(P("repo/.gitignore"))).toBe(OUTSIDE_GRANTS);
+    await mkdir(P("elsewhere"), { recursive: true });
+    await symlink(P("elsewhere"), P("repo/.tara"));
+    expect(await g.textWriteRefusal(P("repo/.tara/allowed_signers"))).toBe(NOT_OURS);
+    await rm(P("repo/.tara"));
+    await symlink(P("repo/.git"), P("repo/.tara")); // inside, but lands in .git
+    expect(await g.textWriteRefusal(P("repo/.tara/allowed_signers"))).toBe(NOT_OURS);
+  });
+
+  it("a symlinked project file is refused", async () => {
+    const g = grants();
+    await g.grant(P("repo/sub/p.tara.json"));
+    await symlink(P("repo/sub/p.tara.json"), P("repo/sub/alias.tara.json"));
+    expect(await g.projectWriteRefusal(P("repo/sub/alias.tara.json"))).toBe(OUTSIDE_GRANTS);
+    expect(await g.projectReadRefusal(P("repo/sub/alias.tara.json"))).toBe(OUTSIDE_GRANTS);
+  });
+
+  it("rootInScope: the derived repository root of a directory in scope, else null", async () => {
+    const g = grants();
+    expect(await g.rootInScope(P("repo"))).toBeNull();
+    await g.grant(P("repo/sub/p.tara.json"));
+    expect(await g.rootInScope(P("repo/sub"))).toBe(P("repo"));
+    expect(await g.rootInScope(P("other"))).toBeNull();
+    expect(await g.rootInScope(P("repo/missing"))).toBeNull();
   });
 });
 

@@ -42,13 +42,17 @@ function fakeIO(seed: Record<string, string> = {}) {
       files.set(p, c);
     },
   };
-  return {
-    io,
-    files,
-    chmodded,
-    makeExecutable: async (p: string) => {
-      chmodded.push(p);
-    },
+  return { io, files, chmodded };
+}
+/** Stands in for git:installHooks: writes both hooks, "chmods" them and sets
+ *  core.hooksPath — what the main process does (git-fixed-ops runInstallHooks). */
+function fakeInstall(g: ReturnType<typeof fakeGit>, f: ReturnType<typeof fakeIO>) {
+  return async (repo: string) => {
+    for (const n of MANAGED_HOOKS) {
+      f.files.set(hookPathOf(repo, n), hookScript(n));
+      f.chmodded.push(hookPathOf(repo, n));
+    }
+    return g.run(["config", "core.hooksPath", HOOKS_PATH_REL], repo);
   };
 }
 const REPO = "/repo";
@@ -105,10 +109,10 @@ describe("audit-repo-hooks (pure-sh)", () => {
     const st = await inspectAuditRepoHooks(g.run, f.io, REPO);
     expect(st.toWrite).toEqual(["commit-msg", "pre-commit"]);
   });
-  it("apply sets hooksPath, writes + chmods, then ok", async () => {
+  it("apply installs through the main process, then ok", async () => {
     const g = fakeGit(null),
       f = fakeIO();
-    const st = await applyAuditRepoHooks(g.run, f.io, f.makeExecutable, REPO);
+    const st = await applyAuditRepoHooks(g.run, f.io, fakeInstall(g, f), REPO);
     expect(g.hooksPath).toBe(HOOKS_PATH_REL);
     expect(f.chmodded).toContain(hookPathOf(REPO, "commit-msg"));
     expect(st.ok).toBe(true);
@@ -138,16 +142,13 @@ describe("readHooksPath robustness (code-agnostic)", () => {
   });
 });
 
-describe("applyAuditRepoHooks fails loudly on config error", () => {
-  it("throws when git config core.hooksPath fails", async () => {
-    const run = async (args: string[]) => {
-      if (args[0] === "config" && args[1] === "core.hooksPath")
-        return { stdout: "", stderr: "not permitted without allowUnsafeHooksPath", code: 128 };
-      return { stdout: "", stderr: "", code: 0 };
-    };
+describe("applyAuditRepoHooks fails loudly on install error", () => {
+  it("throws when the main process refuses or git config fails", async () => {
+    const run = async () => ({ stdout: "", stderr: "", code: 0 });
     const io = { read: async () => null, write: async () => {} };
+    const install = async () => ({ stdout: "", stderr: "not permitted without allowUnsafeHooksPath", code: 128 });
     await expect(
-      applyAuditRepoHooks(run as any, io as any, async () => {}, "/repo"),
+      applyAuditRepoHooks(run as any, io as any, install, "/repo"),
     ).rejects.toThrow(/allowUnsafeHooksPath/);
   });
 });

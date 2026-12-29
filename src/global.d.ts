@@ -30,7 +30,20 @@ declare global {
           data?: string;
           error?: string;
         }>;
-        pickFile: (options?: {
+        /** A component TARA (.tara.json); the main process grants it (0.22 item 35b). */
+        pickComponent?: (options?: {
+          title?: string;
+          defaultPath?: string;
+        }) => Promise<{ success: boolean; data?: string; error?: string }>;
+        /** An SSH key path — the path only, never granted, never read. */
+        pickKeyPath?: (options?: {
+          title?: string;
+          defaultPath?: string;
+          buttonLabel?: string;
+          filters?: { name: string; extensions: string[] }[];
+        }) => Promise<{ success: boolean; data?: string; error?: string }>;
+        /** One OpenSSH public key line of the picked file — no other content. */
+        pickPublicKey?: (options?: {
           title?: string;
           defaultPath?: string;
           buttonLabel?: string;
@@ -62,9 +75,6 @@ declare global {
           filePath: string,
           content: string,
         ) => Promise<{ success: boolean; data?: string; error?: string }>;
-        makeExecutable: (
-          filePath: string,
-        ) => Promise<{ success: boolean; error?: string }>;
         /** Drop the main process's grant of a project file (0.22 item 35a). */
         forget?: (filePath: string) => Promise<{ success: boolean }>;
       };
@@ -214,6 +224,13 @@ declare global {
         GitOperationResult<{ stdout: string; stderr: string; code: number }>
       >;
       /** Audit "Discard changes": one project file (repo-relative) back to HEAD (git-fixed-ops.ts). */
+      /** Both managed hooks (mode 755) + core.hooksPath, written by the main
+       *  process into the repository it derived (0.22 item 35b). */
+      installHooks?: (
+        dir: string,
+      ) => Promise<
+        GitOperationResult<{ stdout: string; stderr: string; code: number }>
+      >;
       restoreFile: (
         dir: string,
         relPath: string,

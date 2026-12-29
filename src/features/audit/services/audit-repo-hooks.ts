@@ -64,7 +64,9 @@ export const SECRET_VALUE_PATTERNS: readonly string[] = [
 export type HookName = (typeof MANAGED_HOOKS)[number];
 export const HOOKS_PATH_REL = ".tara/hooks";
 export const MANAGED_MARKER = "taraflow-managed hook";
-export type MakeExecutable = (path: string) => Promise<void>;
+/** Writes both managed hooks (mode 755) and sets core.hooksPath — in the main
+ *  process (git:installHooks, 0.22 item 35b); the renderer writes no hook. */
+export type InstallHooks = (repoPath: string) => Promise<{ stdout: string; stderr: string; code: number }>;
 
 function joinRepo(repoRoot: string, ...parts: string[]): string {
   const sep = repoRoot.includes("\\") ? "\\" : "/";
@@ -335,22 +337,13 @@ export async function inspectAuditRepoHooks(run: GitRunner, io: FileIO, repoPath
   return { ok: hooksPathConfigured && toWrite.length === 0, hooksPathConfigured, hooksPathValue, hooks, toWrite };
 }
 
-export async function applyAuditRepoHooks(run: GitRunner, io: FileIO, makeExecutable: MakeExecutable, repoPath: string): Promise<HooksStatus> {
-  // Set core.hooksPath and FAIL LOUDLY if it doesn't take. (simple-git blocks
-  // this by default — the main-process git:rawInDir must opt in via
-  // `{ unsafe: { allowUnsafeHooksPath: true } }` — and a silent failure here
-  // used to leave the hook written but unconfigured, so the warning stuck.)
-  const cfg = await run(["config", "core.hooksPath", HOOKS_PATH_REL], repoPath);
-  if (cfg.code !== 0) {
-    throw new Error(
-      cfg.stderr?.trim() ||
-        `git config core.hooksPath failed (exit ${cfg.code})`,
-    );
-  }
-  for (const name of MANAGED_HOOKS) {
-    const path = hookPathOf(repoPath, name);
-    await io.write(path, hookScript(name));
-    await makeExecutable(path);
+export async function applyAuditRepoHooks(run: GitRunner, io: FileIO, install: InstallHooks, repoPath: string): Promise<HooksStatus> {
+  // The main process writes the hooks and sets core.hooksPath (simple-git
+  // blocks that by default; the fixed op opts in). FAIL LOUDLY if it doesn't
+  // take — a silent failure used to leave the hook written but unconfigured.
+  const res = await install(repoPath);
+  if (res.code !== 0) {
+    throw new Error(res.stderr?.trim() || `installing the hooks failed (exit ${res.code})`);
   }
   return inspectAuditRepoHooks(run, io, repoPath);
 }

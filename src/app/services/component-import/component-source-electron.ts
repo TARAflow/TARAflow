@@ -14,7 +14,7 @@ import { resolveComponentPath } from "./component-paths";
 
 /** True when the main-process APIs the import needs are present. */
 export function componentImportAvailable(): boolean {
-  return !!window.electron?.file?.pickFile && !!window.git?.rawInDir;
+  return !!window.electron?.file?.pickComponent && !!window.git?.rawInDir;
 }
 
 /** The folder of a file path (either separator); undefined without one. */
@@ -31,9 +31,9 @@ export function folderOf(filePath: string | undefined): string | undefined {
  */
 export async function pickComponentFile(title: string, machineFilePath?: string): Promise<string | undefined> {
   const folder = folderOf(machineFilePath);
-  const res = await window.electron?.file?.pickFile({
+  // the main process filters for .tara.json and grants the pick (0.22 item 35b)
+  const res = await window.electron?.file?.pickComponent?.({
     title,
-    filters: [{ name: "TARAflow project", extensions: ["json"] }],
     ...(folder ? { defaultPath: folder } : {}),
   });
   return res?.success && res.data ? res.data : undefined;

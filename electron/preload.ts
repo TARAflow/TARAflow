@@ -2,6 +2,13 @@ import { contextBridge, ipcRenderer, webFrame } from "electron";
 import { type AuditConfig } from "audit/models/audit-types";
 import { type UpdateCheckOptions } from "shared/models/update-types";
 
+type PickOptions = {
+  title?: string;
+  defaultPath?: string;
+  buttonLabel?: string;
+  filters?: { name: string; extensions: string[] }[];
+};
+
 // Security: this preload runs once per frame, including the embedded draw.io
 // iframe. Bail out for anything that isn't the main (top-level) frame so
 // third-party content never gets window.electron/git/credentials/etc.
@@ -46,14 +53,12 @@ contextBridge.exposeInMainWorld("electron", {
     saveDialog: (defaultName: string) =>
       ipcRenderer.invoke("file:saveDialog", defaultName),
     openDialog: (defaultDir?: string) => ipcRenderer.invoke("file:openDialog", defaultDir),
-    // Generic file picker (SSH keys, allowed_signers pubkeys) — NOT the project
-    // dialog: no tara.json filter, showHiddenFiles for ~/.ssh.
-    pickFile: (options?: {
-      title?: string;
-      defaultPath?: string;
-      buttonLabel?: string;
-      filters?: { name: string; extensions: string[] }[];
-    }) => ipcRenderer.invoke("file:pickFile", options),
+    // The pickers, split by use (0.22 item 35b) — showHiddenFiles for ~/.ssh:
+    // a component (granted), a key path (not granted), a public key (one line).
+    pickComponent: (options?: { title?: string; defaultPath?: string }) =>
+      ipcRenderer.invoke("file:pickComponent", options),
+    pickKeyPath: (options?: PickOptions) => ipcRenderer.invoke("file:pickKeyPath", options),
+    pickPublicKey: (options?: PickOptions) => ipcRenderer.invoke("file:pickPublicKey", options),
     // What an SSH key path names — a classification, never key content (0.20.1)
     inspectSshKey: (keyPath: string) => ipcRenderer.invoke("file:inspectSshKey", keyPath),
     writeProject: (filePath: string, projectData: string) =>
@@ -65,8 +70,6 @@ contextBridge.exposeInMainWorld("electron", {
       ipcRenderer.invoke("file:readText", filePath),
     writeText: (filePath: string, content: string) =>
       ipcRenderer.invoke("file:writeText", filePath, content),
-    makeExecutable: (filePath: string) =>
-      ipcRenderer.invoke("file:makeExecutable", filePath),
     /** Drop the main process's grant of a project file (remove from recent, 0.22 item 35a). */
     forget: (filePath: string) => ipcRenderer.invoke("file:forget", filePath),
   },
@@ -129,6 +132,8 @@ contextBridge.exposeInMainWorld("git", {
     ipcRenderer.invoke("git:rawInDir", dir, args),
   fixedOp: (op: string, dir: string) => ipcRenderer.invoke("git:fixedOp", op, dir),
   restoreFile: (dir: string, relPath: string) => ipcRenderer.invoke("git:restoreFile", dir, relPath),
+  // both managed hooks + core.hooksPath, written by the main process (0.22 item 35b)
+  installHooks: (dir: string) => ipcRenderer.invoke("git:installHooks", dir),
 
   // the repository of a granted project file, derived in the main process (0.22 item 35a)
   bindProject: (filePath: string) => ipcRenderer.invoke("git:bindProject", filePath),

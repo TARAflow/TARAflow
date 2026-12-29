@@ -6,10 +6,11 @@ import { simpleGit } from "simple-git";
 import { GitService } from "../services/git-service-main";
 import { rawGitInDir } from "./git-raw-in-dir";
 import { refuseGitArgs } from "./git-arg-policy";
-import { isFixedGitOp, runFixedGitOp, runRestoreFile } from "./git-fixed-ops";
+import { isFixedGitOp, runFixedGitOp, runInstallHooks, runRestoreFile } from "./git-fixed-ops";
 import { resolveRemoteRef } from "./remote-ref";
 import { confirmedRemoteUrlRefusal } from "./git-arg-checks";
 import { pathGrants } from "../services/path-grants-main";
+import { OUTSIDE_GRANTS as OUTSIDE } from "../services/path-grants";
 
 // The repository the stateful calls work on — bound only by git:bindProject,
 // to the repository the main process derived from a granted project file
@@ -140,6 +141,15 @@ export function registerGitHandlers() {
     const result = await runFixedGitOp(op, dir);
     if (op === "initRepo") grants.forgetRoots();
     return { success: true, data: result };
+  });
+
+  // The managed hooks, written by the main process into the repository it
+  // derived for `dir` (0.22 item 35b) — the renderer writes no hook file and
+  // makes nothing executable.
+  ipcMain.handle("git:installHooks", async (_, dir: unknown) => {
+    const root = await pathGrants().rootInScope(dir);
+    if (!root) return { success: true, data: refusedRaw(OUTSIDE) };
+    return { success: true, data: await runInstallHooks(root) };
   });
 
   // Audit "Discard changes" (0.21 item 43): one project file back to HEAD.

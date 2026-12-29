@@ -24,10 +24,27 @@ export interface PathGrantsDeps {
   isFile(p: string): Promise<boolean>;
   /** `git rev-parse --show-toplevel` in `dir`; null when it is no repository. */
   toplevel(dir: string): Promise<string | null>;
+  /** What `p` itself is, without following a symlink (lstat); null when it does not exist. */
+  lstatKind(p: string): Promise<"file" | "dir" | "symlink" | "other" | null>;
   platform: NodeJS.Platform;
 }
 
 export const OUTSIDE_GRANTS = "outside the projects you opened";
+
+/**
+ * The files the renderer may write inside the repository of a granted file,
+ * relative to its root (0.22 item 35b): exactly these, compared exactly. Not
+ * the hooks — those only through installHooks — and nothing else (`.git`,
+ * `.husky/`, build scripts, a repository in the home directory).
+ */
+export const TEXT_WRITE_ALLOWLIST: readonly string[] = [
+  ".gitignore",
+  ".gitattributes",
+  ".tara/allowed_signers",
+  ".tara/audit-acknowledged.json",
+];
+/** Read as well: the managed hooks (their version check). */
+export const TEXT_READ_ALLOWLIST: readonly string[] = [...TEXT_WRITE_ALLOWLIST, ".tara/hooks/commit-msg", ".tara/hooks/pre-commit"];
 
 const STORE_VERSION = 1;
 const PROJECT_FILE = /\.tara\.json$/i;
@@ -186,6 +203,98 @@ export class PathGrants {
       if (root && this.inside(real, root)) return null;
     }
     return OUTSIDE_GRANTS;
+  }
+
+  /**
+   * Where a read or write of `p` lands: the real path of its nearest existing
+   * folder with the rest appended (a file or folder not created yet). Null
+   * when `p` is not absolute, or `p` itself is a symlink (review 2026-12-29:
+   * a cloned repository can bring `.gitignore` or `.tara` as a symlink —
+   * the realpath of a symlinked folder lies elsewhere and fails the checks).
+   */
+  private async landing(p: unknown): Promise<string | null> {
+    if (typeof p !== "string" || p === "" || /[\0]/.test(p) || !this.p.isAbsolute(p)) return null;
+    if ((await this.deps.lstatKind(p).catch(() => null)) === "symlink") return null;
+    let cur = this.p.normalize(p);
+    const rest: string[] = [];
+    for (;;) {
+      try {
+        return this.p.join(await this.deps.realpath(cur), ...rest);
+      } catch {
+        const parent = this.p.dirname(cur);
+        if (parent === cur) return null;
+        rest.unshift(this.p.basename(cur));
+        cur = parent;
+      }
+    }
+  }
+
+  /** `<name>.tara.v<n>.backup.json` next to the granted `<name>.tara.json` (the migration backup). */
+  private backupOfGranted(target: string): boolean {
+    const k = this.key(target);
+    for (const file of this.files.values()) {
+      const f = this.key(file);
+      if (this.p.dirname(f) !== this.p.dirname(k)) continue;
+      const base = this.p.basename(f).replace(/\.tara\.json$/, "");
+      const name = this.p.basename(k);
+      if (name.startsWith(`${base}.tara.v`) && /^\.tara\.v\d+\.backup\.json$/.test(name.slice(base.length))) return true;
+    }
+    return false;
+  }
+
+  /** The path of `target` relative to the repository of a granted file it lies in ("/"-separated), or null. */
+  private async repoRelative(target: string): Promise<string | null> {
+    for (const file of this.files.values()) {
+      const root = await this.rootOf(this.p.dirname(file));
+      if (!root || !this.inside(target, root)) continue;
+      return this.p.relative(this.key(root), this.key(target)).split(this.p.sep).join("/");
+    }
+    return null;
+  }
+
+  /** Why the project file `p` may not be written: a granted file or its migration backup only. */
+  async projectWriteRefusal(p: unknown): Promise<string | null> {
+    await this.ready();
+    const target = await this.landing(p);
+    if (!target) return OUTSIDE_GRANTS;
+    return this.files.has(this.key(target)) || this.backupOfGranted(target) ? null : OUTSIDE_GRANTS;
+  }
+
+  /** Why `p` may not be read as a project: a granted file, its backup, or any .tara.json in the repository of a granted file. */
+  async projectReadRefusal(p: unknown): Promise<string | null> {
+    if ((await this.projectWriteRefusal(p)) === null) return null;
+    const target = await this.landing(p);
+    if (!target || !/\.tara\.json$/i.test(target)) return OUTSIDE_GRANTS;
+    return (await this.repoRelative(target)) !== null ? null : OUTSIDE_GRANTS;
+  }
+
+  /** Why `p` may not be written as text: one of TEXT_WRITE_ALLOWLIST in the repository of a granted file. */
+  async textWriteRefusal(p: unknown): Promise<string | null> {
+    await this.ready();
+    const target = await this.landing(p);
+    if (!target) return OUTSIDE_GRANTS;
+    const rel = await this.repoRelative(target);
+    return rel !== null && TEXT_WRITE_ALLOWLIST.includes(rel) ? null : "not a file TARAflow writes";
+  }
+
+  /** Why `p` may not be read as text: TEXT_READ_ALLOWLIST in the repository, or what may be read as a project. */
+  async textReadRefusal(p: unknown): Promise<string | null> {
+    await this.ready();
+    const target = await this.landing(p);
+    if (!target) return OUTSIDE_GRANTS;
+    const rel = await this.repoRelative(target);
+    if (rel !== null && TEXT_READ_ALLOWLIST.includes(rel)) return null;
+    return this.projectReadRefusal(p);
+  }
+
+  /** The repository root (real path) of `dir` when `dir` is in scope — for the main process's own writes (installHooks). */
+  async rootInScope(dir: unknown): Promise<string | null> {
+    if ((await this.dirRefusal(dir)) !== null) return null;
+    try {
+      return await this.rootOf(await this.deps.realpath(dir as string));
+    } catch {
+      return null;
+    }
   }
 
   /** Why `git init` may not run in `dir`: only in the directory of a granted file. */

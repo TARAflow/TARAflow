@@ -20,7 +20,7 @@ vi.mock("react-i18next", () => ({
 const inspectSshKey = vi.fn();
 beforeEach(() => {
   inspectSshKey.mockReset();
-  (window as unknown as { electron: unknown }).electron = { file: { inspectSshKey, pickFile: vi.fn() } };
+  (window as unknown as { electron: unknown }).electron = { file: { inspectSshKey, pickKeyPath: vi.fn() } };
 });
 afterEach(() => {
   cleanup();

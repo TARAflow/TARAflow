@@ -141,6 +141,8 @@ export const AuditConfigDialog: React.FC<AuditConfigDialogProps> = ({
   // Signer form
   const [newPrincipal, setNewPrincipal] = useState("");
   const [newPubkey, setNewPubkey] = useState("");
+  // the picked file held no public key line (file:pickPublicKey, 0.22 item 35b)
+  const [pubkeyPickError, setPubkeyPickError] = useState(false);
   const [newMaintainer, setNewMaintainer] = useState(false);
   /** What the repository's git config says about signing (0.21 item 38). */
   const [gitSigning, setGitSigning] = useState<GitDerivedInfo["signing"]>(undefined);
@@ -298,9 +300,9 @@ export const AuditConfigDialog: React.FC<AuditConfigDialogProps> = ({
   const handleBrowseSigningKey = async () => {
     const api = window.electron?.file;
 
-    if (!api?.pickFile) return;
+    if (!api?.pickKeyPath) return;
 
-    const res = await api.pickFile({
+    const res = await api.pickKeyPath({
       title: t("audit.config.pickSigningKeyTitle", {
         defaultValue: "Select SSH signing key",
       }),
@@ -359,9 +361,9 @@ export const AuditConfigDialog: React.FC<AuditConfigDialogProps> = ({
   const handleBrowseAuthKey = async () => {
     const api = window.electron?.file;
 
-    if (!api?.pickFile) return;
+    if (!api?.pickKeyPath) return;
 
-    const res = await api.pickFile({
+    const res = await api.pickKeyPath({
       title: t("audit.config.pickAuthKeyTitle", {
         defaultValue: "Select SSH key",
       }),
@@ -387,15 +389,16 @@ export const AuditConfigDialog: React.FC<AuditConfigDialogProps> = ({
   };
 
   /**
-   * Browse for authorized signer public key.
-   * The actual key contents are inserted into the form.
+   * Browse for authorized signer public key. The main process reads the file
+   * and returns one OpenSSH public key line (0.22 item 35b); that line is
+   * inserted into the form.
    */
   const handleBrowsePubkey = async () => {
     const api = window.electron?.file;
 
-    if (!api?.pickFile || !api?.readText) return;
+    if (!api?.pickPublicKey) return;
 
-    const picked = await api.pickFile({
+    const picked = await api.pickPublicKey({
       title: t("audit.config.pickSignerPubkeyTitle", {
         defaultValue: "Select signer public key (.pub)",
       }),
@@ -416,11 +419,10 @@ export const AuditConfigDialog: React.FC<AuditConfigDialogProps> = ({
     });
 
     if (picked.success && picked.data) {
-      const read = await api.readText(picked.data);
-
-      if (read.success && read.data) {
-        setNewPubkey(read.data.trim());
-      }
+      setNewPubkey(picked.data.trim());
+      setPubkeyPickError(false);
+    } else if (picked.error !== "canceled") {
+      setPubkeyPickError(true);
     }
   };
 
@@ -1380,7 +1382,20 @@ export const AuditConfigDialog: React.FC<AuditConfigDialogProps> = ({
                       defaultValue: "Public key (.pub contents)",
                     })}
                     value={newPubkey}
-                    onChange={(e) => setNewPubkey(e.target.value)}
+                    onChange={(e) => {
+                      setNewPubkey(e.target.value);
+                      setPubkeyPickError(false);
+                    }}
+                    error={pubkeyPickError}
+                    helperText={
+                      pubkeyPickError
+                        ? t("audit.config.signers.pubkeyNotFound", {
+                            defaultValue:
+                              "This file holds no OpenSSH public key line — choose the .pub file.",
+                          })
+                        : undefined
+                    }
+                    inputProps={{ "data-testid": "audit-signer-pubkey" }}
                     placeholder="ssh-ed25519 AAAA…"
                     size="small"
                     fullWidth

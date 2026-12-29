@@ -44,6 +44,14 @@ export function pathGrants(): PathGrants {
         const top = r.code === 0 ? r.stdout.trim() : "";
         return top === "" ? null : top;
       },
+      lstatKind: async (p) => {
+        try {
+          const st = await fs.lstat(p);
+          return st.isSymbolicLink() ? "symlink" : st.isFile() ? "file" : st.isDirectory() ? "dir" : "other";
+        } catch {
+          return null;
+        }
+      },
       platform: process.platform,
     });
   }

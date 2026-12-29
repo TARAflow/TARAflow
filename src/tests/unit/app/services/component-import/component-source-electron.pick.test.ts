@@ -13,17 +13,17 @@ afterEach(() => {
 
 describe("pickComponentFile", () => {
   it("starts in the machine's folder", async () => {
-    const pickFile = vi.fn(async () => ({ success: true, data: "/repo/import-example/case.tara.json" }));
-    (window as { electron?: unknown }).electron = { file: { pickFile } };
+    const pickComponent = vi.fn(async () => ({ success: true, data: "/repo/import-example/case.tara.json" }));
+    (window as { electron?: unknown }).electron = { file: { pickComponent } };
     expect(await pickComponentFile("Choose", "/repo/import-example/machine.tara.json")).toBe("/repo/import-example/case.tara.json");
-    expect(pickFile).toHaveBeenCalledWith(expect.objectContaining({ defaultPath: "/repo/import-example" }));
+    expect(pickComponent).toHaveBeenCalledWith(expect.objectContaining({ defaultPath: "/repo/import-example" }));
   });
 
   it("a machine not saved yet: the dialog's own start", async () => {
-    const pickFile = vi.fn(async () => ({ success: false }));
-    (window as { electron?: unknown }).electron = { file: { pickFile } };
+    const pickComponent = vi.fn(async () => ({ success: false }));
+    (window as { electron?: unknown }).electron = { file: { pickComponent } };
     expect(await pickComponentFile("Choose")).toBeUndefined();
-    expect(pickFile.mock.calls[0]).toEqual([expect.not.objectContaining({ defaultPath: expect.anything() })]);
+    expect(pickComponent.mock.calls[0]).toEqual([expect.not.objectContaining({ defaultPath: expect.anything() })]);
   });
 
   it("folderOf: either separator", () => {

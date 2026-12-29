@@ -1,6 +1,6 @@
 # Main process — paths the renderer may name
 
-**Status:** v0.4 · 2026-12-29 · step 2b built (patch 18): origin only through the main-process dialog · v0.3 · 2026-12-29 · second review (309a02d6): a project's `remoteUrl` sets origin
+**Status:** v0.5 · 2026-12-29 · step 3 split into 3 (file channels, patch 20) and 3b; step 3 built · v0.4 · 2026-12-29 · step 2b built (patch 18): origin only through the main-process dialog · v0.3 · 2026-12-29 · second review (309a02d6): a project's `remoteUrl` sets origin
 without asking (confirmation in a main-process dialog, patch 18), `checkoutBranch` with a file
 name reset the file, symlinks get around the write allowlist, a new file is granted by its
 directory; step 2 built (patch 17) · v0.2 · 2026-12-29 · review of the other instance against 14a71b11: writes by an
@@ -184,6 +184,29 @@ forbidden".
 - Guard: no `git:addRemote` channel, no `addRemote:` in the preload, no `.addRemote(` call in
   `src/`.
 
+### 2.7 Built in step 3 (patch 20)
+
+- `path-grants.ts`: `projectWriteRefusal` (a granted file or its migration backup),
+  `projectReadRefusal` (also any `.tara.json` in the repository of a granted file),
+  `textWriteRefusal` / `textReadRefusal` (`TEXT_WRITE_ALLOWLIST` / `TEXT_READ_ALLOWLIST`, by the
+  path relative to the derived repository root) and `rootInScope(dir)`. Every check resolves
+  where the access lands first: a path that is itself a symlink is refused; otherwise the real
+  path of its nearest existing folder plus the rest — so a symlinked `.tara` lands outside the
+  repository or in `.git` and fails the allowlist.
+- `file:readProject`, `file:writeProject`, `file:readText` (a missing file still answers
+  `null`) and `file:writeText` (checked before the folder is created) apply them;
+  `file:makeExecutable` is gone.
+- **`git:installHooks(dir)`** (`git-fixed-ops.ts` `runInstallHooks`): in the root
+  `rootInScope` derived, refuses a symlink or file as `.tara` / `.tara/hooks` and a symlink or
+  folder as a hook file, writes both scripts, mode 755, then `setHooksPath`. The renderer's
+  `applyAuditRepoHooks` takes the install function instead of writing hooks.
+- `file:pickFile` is split: `file:pickComponent` (`.tara.json` filter, grants, anything else
+  refused), `file:pickKeyPath` (the path, not granted) and `file:pickPublicKey`
+  (`public-key-line.ts`: the first OpenSSH public key line of a file up to 16 KiB; a file with
+  `PRIVATE KEY` or without a key line answers an error, shown at the field).
+- Still open (step 3b): the confirmation of components of another repository, the open dialog
+  on a refused path, `pdf:generateFile`, `openExternal` schemes, the guard test.
+
 ## 3. Tests
 
 - Unit: a path outside the grants is refused for every channel of §1; `..`, a symlink out of
@@ -212,4 +235,5 @@ forbidden".
 | 1b | Review: writes by allowlist, getDiff, stateful arguments, key pickers, components, upgrade import | 35a | done (patch 16) |
 | 2 | Grants, `git:bindProject`, no implicit binding, git channels and `audit:verify` in scope, getDiff removed, stateful arguments checked, `checkoutBranch` a branch only | 35a | done (patch 17) |
 | 2b | origin only after confirmation in a main-process dialog (then local / UNC paths too), *Push* off until confirmed, the result of `addRemote` shown | 35a | done (patch 18) |
-| 3 | The open dialog on a refused path, file channels in scope (writeText allowlist, readProject in the repository), `installHooks`, key pickers, component confirmation, `makeExecutable` / `pdf:generateFile` removed, `openExternal` schemes, symlinks refused, guard test | 35b | |
+| 3 | File channels in scope (writeText allowlist, readProject in the repository, symlinks refused), `installHooks`, key pickers split, `makeExecutable` removed | 35b | done (patch 20) |
+| 3b | Component confirmation, the open dialog on a refused path, `pdf:generateFile` removed, `openExternal` schemes, guard test | 35b | |
