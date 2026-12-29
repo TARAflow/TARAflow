@@ -21,7 +21,7 @@ import { resolveGitSigning, signingFromConfig } from "./git-signing";
 import { userGitEnvironment, withSshBatchMode } from "./git-environment";
 import { pushAuthConfig, sshKeyProblem, storedUrlRepair } from "./git-push-auth";
 import { inspectSshKey } from "./ssh-key-inspect";
-import { branchNameRefusal, literalPaths, remoteNameRefusal, remoteUrlRefusal } from "../ipc/git-arg-checks";
+import { branchNameRefusal, confirmedRemoteUrlRefusal, literalPaths, remoteNameRefusal, remoteUrlRefusal } from "../ipc/git-arg-checks";
 
 // ==================== GIT SERVICE ====================
 
@@ -295,8 +295,11 @@ export class GitService {
   async addRemote(
     name: string,
     url: string,
+    opts: { confirmed?: boolean } = {},
   ): Promise<GitOperationResult<void>> {
-    const refused = remoteNameRefusal(name) ?? remoteUrlRefusal(url);
+    // a confirmed URL (main-process dialog, git-handlers git:confirmRemote)
+    // may also be a local or network path
+    const refused = remoteNameRefusal(name) ?? (opts.confirmed ? confirmedRemoteUrlRefusal(url) : remoteUrlRefusal(url));
     if (refused) return { success: false, error: `refused: ${refused}` };
     try {
       await this.git.addRemote(name, url);

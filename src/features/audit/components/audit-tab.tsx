@@ -167,9 +167,19 @@ const AuditTabView: React.FC<AuditTabProps> = ({
     return createGitService();
   }, []);
 
+  /** The push URL of the repository's origin; null = none (no push). */
+  const [originUrl, setOriginUrl] = useState<string | null>(null);
+  /** The answer of the last "Add as origin" (refused, failed) — shown. */
+  const [remoteNotice, setRemoteNotice] = useState<{ severity: "success" | "error"; text: string } | null>(null);
+  const refreshOrigin = useCallback(async () => {
+    const res = await gitService.getRemotes();
+    const origin = res.success ? res.data?.find((r) => r.name === "origin") : undefined;
+    setOriginUrl(origin?.refs.push || origin?.refs.fetch || null);
+  }, [gitService]);
+
   // Discover the audit repo from the project file, bind it (bindProject), and
-  // check .gitattributes. Until this resolves, the main GitService still points
-  // at its default path — so git init/commit below are gated on it (see effect).
+  // check .gitattributes. Until this resolves, the main process has no bound
+  // repository — so git init/commit below are gated on it (see effect).
   const repo = useAuditRepo({
     id: project.id,
     filePath: project.filePath,
@@ -421,13 +431,10 @@ const AuditTabView: React.FC<AuditTabProps> = ({
         setBranches(branchInfos);
       }
 
-      // Setup remote if configured
-      if (auditData.config.remoteUrl) {
-        const remoteExists = await gitService.remoteExists("origin");
-        if (!remoteExists) {
-          await gitService.addRemote("origin", auditData.config.remoteUrl);
-        }
-      }
+      // The repository's origin — never added from the project's remoteUrl
+      // without asking (0.22 item 35a): a project from someone else named
+      // where the branch was pushed. The tab offers it (confirmRemote).
+      await refreshOrigin();
     } catch (err) {
       console.error("Failed to initialize Git:", err);
       setError(
@@ -701,6 +708,22 @@ const AuditTabView: React.FC<AuditTabProps> = ({
     setShowCommitDialog(true);
   }, [validation.canCommit, hasChanges, t]);
 
+  /** "Add as origin…": the main process shows the URL and adds it only when confirmed (0.22 item 35a). */
+  const handleConfirmRemote = useCallback(async () => {
+    const url = auditData.config.remoteUrl;
+    if (!url) return;
+    const res = await gitService.confirmRemote(url);
+    if (res.success) {
+      setRemoteNotice({ severity: "success", text: t("audit.remote.added", { url, defaultValue: "{{url}} added as origin." }) });
+      await refreshOrigin();
+    } else if (res.error !== "canceled") {
+      setRemoteNotice({
+        severity: "error",
+        text: t("audit.remote.failed", { error: res.error, defaultValue: "The remote was not added: {{error}}" }),
+      });
+    }
+  }, [auditData.config.remoteUrl, gitService, refreshOrigin, t]);
+
   const handleCommit = useCallback(
     async (options: CommitOptions) => {
       try {
@@ -811,7 +834,7 @@ const AuditTabView: React.FC<AuditTabProps> = ({
         refreshSigningState();
 
         // Push if requested
-        if (options.pushAfterCommit && auditData.config.remoteUrl) {
+        if (options.pushAfterCommit && originUrl) {
           const pushResult = await gitService.push(
             "origin",
             options.branchName,
@@ -1071,6 +1094,36 @@ const AuditTabView: React.FC<AuditTabProps> = ({
         </Box>
       )}
 
+      {/* The project names a remote the repository does not have (0.22 item
+          35a): offered, never added without the confirmation in the main
+          process's dialog; push stays off until then. */}
+      {isGitInitialized && !originUrl && auditData.config.remoteUrl && (
+        <Box sx={{ px: 2, pt: 2 }}>
+          <Alert
+            severity="info"
+            data-testid="audit-remote-offer"
+            action={
+              <Button color="inherit" size="small" onClick={() => void handleConfirmRemote()} data-testid="audit-remote-add">
+                {t("audit.remote.add", { defaultValue: "Add as origin…" })}
+              </Button>
+            }
+          >
+            {t("audit.remote.offer", {
+              url: auditData.config.remoteUrl,
+              defaultValue:
+                "The project names the remote {{url}}, the repository has no origin. Push stays off until you add it — check the address first.",
+            })}
+          </Alert>
+        </Box>
+      )}
+      {remoteNotice && (
+        <Box sx={{ px: 2, pt: 2 }}>
+          <Alert severity={remoteNotice.severity} onClose={() => setRemoteNotice(null)} data-testid="audit-remote-notice">
+            {remoteNotice.text}
+          </Alert>
+        </Box>
+      )}
+
       {/* Main Content */}
       <Box
         sx={{
@@ -1172,6 +1225,7 @@ const AuditTabView: React.FC<AuditTabProps> = ({
           initialReviewer={commitReviewer}
           toolChanges={toolChanges}
           recentReasons={recentReasons}
+          pushTarget={originUrl}
         />
       )}
     </Box>

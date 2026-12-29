@@ -1,6 +1,6 @@
 # Main process — paths the renderer may name
 
-**Status:** v0.3 · 2026-12-29 · second review (309a02d6): a project's `remoteUrl` sets origin
+**Status:** v0.4 · 2026-12-29 · step 2b built (patch 18): origin only through the main-process dialog · v0.3 · 2026-12-29 · second review (309a02d6): a project's `remoteUrl` sets origin
 without asking (confirmation in a main-process dialog, patch 18), `checkoutBranch` with a file
 name reset the file, symlinks get around the write allowlist, a new file is granted by its
 directory; step 2 built (patch 17) · v0.2 · 2026-12-29 · review of the other instance against 14a71b11: writes by an
@@ -169,6 +169,21 @@ forbidden".
   `localStorage`) is outside the grants — its drift check and "Open component TARA" are refused
   until the confirmation dialog of step 3; picking it again in the component import grants it.
 
+### 2.6 Built in step 2b (patch 18)
+
+- `git:addRemote` is gone; **`git:confirmRemote(url)`** shows a message box of the main process
+  with the address and the repository ("Add as origin" / "Cancel", Cancel the default) and adds
+  origin only when confirmed and only when the repository has none.
+  `confirmedRemoteUrlRefusal` allows, after the confirmation, also an absolute local or UNC path.
+- The Audit tab no longer adds the project's `remoteUrl` on open (nor the unused hook
+  `useAuditGit`); it offers it ("The project names the remote …, the repository has no origin.
+  Push stays off until you add it") with *Add as origin…*. A refusal or failure is shown; a
+  cancel says nothing.
+- Push follows the repository, not the project file: the commit dialog offers *Push to <origin
+  URL> after commit* only when origin exists (`pushTarget`), preselected then.
+- Guard: no `git:addRemote` channel, no `addRemote:` in the preload, no `.addRemote(` call in
+  `src/`.
+
 ## 3. Tests
 
 - Unit: a path outside the grants is refused for every channel of §1; `..`, a symlink out of
@@ -196,5 +211,5 @@ forbidden".
 | 1 | This design, checklist split (35 → 35a + 35b) | 35a | done (patch 15) |
 | 1b | Review: writes by allowlist, getDiff, stateful arguments, key pickers, components, upgrade import | 35a | done (patch 16) |
 | 2 | Grants, `git:bindProject`, no implicit binding, git channels and `audit:verify` in scope, getDiff removed, stateful arguments checked, `checkoutBranch` a branch only | 35a | done (patch 17) |
-| 2b | origin only after confirmation in a main-process dialog (then local / UNC paths too), *Push* off until confirmed, the result of `addRemote` shown | 35a | |
+| 2b | origin only after confirmation in a main-process dialog (then local / UNC paths too), *Push* off until confirmed, the result of `addRemote` shown | 35a | done (patch 18) |
 | 3 | The open dialog on a refused path, file channels in scope (writeText allowlist, readProject in the repository), `installHooks`, key pickers, component confirmation, `makeExecutable` / `pdf:generateFile` removed, `openExternal` schemes, symlinks refused, guard test | 35b | |

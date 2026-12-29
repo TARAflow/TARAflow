@@ -69,3 +69,19 @@ export function remoteUrlRefusal(url: unknown): string | null {
   if (/^[^\s/:@]+@[^\s/:]+:[^\s]/.test(url) || /^[A-Za-z0-9.-]{2,}:[^\s/\\]/.test(url)) return null;
   return "only https, http and ssh remotes can be added here";
 }
+
+/**
+ * Why a remote URL the user confirmed in the main-process dialog may not be
+ * added; null when it may (0.22 item 35a step 2b): everything
+ * `remoteUrlRefusal` allows, and after the confirmation also an absolute
+ * local or UNC path (a bare repository on a network drive). Still no option,
+ * no remote helper, no `file:` URL.
+ */
+export function confirmedRemoteUrlRefusal(url: unknown): string | null {
+  const plain = remoteUrlRefusal(url);
+  if (plain === null) return null;
+  if (typeof url !== "string") return plain;
+  if (/[\u0000-\u001f\u007f]/.test(url) || url.startsWith("-") || url.includes("::") || /^file:/i.test(url)) return plain;
+  if (/^\//.test(url) || /^[A-Za-z]:[\\/]/.test(url) || /^\\\\[^\\]+\\[^\\]+/.test(url)) return null;
+  return "a remote is an https, http or ssh URL, or an absolute local or network path";
+}

@@ -96,6 +96,12 @@ interface CommitDialogProps {
   toolChanges?: ToolChangeFacts;
   /** The reasons recently given for this project file (git log). */
   recentReasons?: readonly RecentReason[];
+  /**
+   * The push URL of the repository's origin — set by the user or confirmed
+   * in the main-process dialog (0.22 item 35a). Without one there is no push:
+   * the project's remoteUrl alone never decides where the branch goes.
+   */
+  pushTarget?: string | null;
 }
 
 // ==================== COMPONENT ====================
@@ -115,6 +121,7 @@ export const CommitDialog: React.FC<CommitDialogProps> = ({
   loadBranchSigningState,
   toolChanges,
   recentReasons,
+  pushTarget = null,
 }) => {
   const { t } = useTranslation();
 
@@ -239,7 +246,7 @@ export const CommitDialog: React.FC<CommitDialogProps> = ({
     setCustomBranchName("");
     setRoundName(commitMessageData.round);
     setReviewer(initialReviewer ?? "");
-    setPushAfterCommit(!!config.remoteUrl);
+    setPushAfterCommit(!!pushTarget);
     setSignCommit(signingEnabled);
     setDrafts(prefill.drafts);
     setSameForAll(false);
@@ -291,7 +298,7 @@ export const CommitDialog: React.FC<CommitDialogProps> = ({
         message: commitMessage,
         roundName,
         signCommit: signingRequired || signCommit,
-        pushAfterCommit: pushAfterCommit && !!config.remoteUrl,
+        pushAfterCommit: pushAfterCommit && !!pushTarget,
         reviewer: reviewer || undefined,
       };
 
@@ -517,16 +524,18 @@ export const CommitDialog: React.FC<CommitDialogProps> = ({
           {/* Options */}
           <Box sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
             {/* Push Option */}
-            {config.remoteUrl && (
+            {pushTarget && (
               <FormControlLabel
                 control={
                   <Checkbox
                     checked={pushAfterCommit}
                     onChange={(e) => setPushAfterCommit(e.target.checked)}
+                    inputProps={{ "data-testid": "commit-push" } as React.InputHTMLAttributes<HTMLInputElement>}
                   />
                 }
-                label={t("audit.commit.pushAfterCommit", {
-                  defaultValue: "Push to remote after commit",
+                label={t("audit.commit.pushTo", {
+                  url: pushTarget,
+                  defaultValue: "Push to {{url}} after commit",
                 })}
               />
             )}

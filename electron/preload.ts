@@ -112,8 +112,8 @@ contextBridge.exposeInMainWorld("git", {
   branchExists: (name: string) => ipcRenderer.invoke("git:branchExists", name),
 
   // Remote
-  addRemote: (name: string, url: string) =>
-    ipcRenderer.invoke("git:addRemote", name, url),
+  // origin only after the user confirmed the URL in a main-process dialog (0.22 item 35a)
+  confirmRemote: (url: string) => ipcRenderer.invoke("git:confirmRemote", url),
   getRemotes: () => ipcRenderer.invoke("git:getRemotes"),
   remoteExists: (name: string) => ipcRenderer.invoke("git:remoteExists", name),
   push: (remote: string, branch: string, config: any) =>

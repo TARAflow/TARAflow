@@ -184,10 +184,12 @@ declare global {
       ) => Promise<GitOperationResult<void>>;
       checkoutBranch: (name: string) => Promise<GitOperationResult<void>>;
       branchExists: (name: string) => Promise<boolean>;
-      addRemote: (
-        name: string,
-        url: string,
-      ) => Promise<GitOperationResult<void>>;
+      /**
+       * Add `url` as origin of the bound repository after the user confirmed
+       * it in a main-process dialog that shows it (0.22 item 35a); error
+       * "canceled" when the user declined.
+       */
+      confirmRemote: (url: string) => Promise<GitOperationResult<void>>;
       getRemotes: () => Promise<GitOperationResult<GitRemote[]>>;
       remoteExists: (name: string) => Promise<boolean>;
       push: (

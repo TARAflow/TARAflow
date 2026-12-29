@@ -34,6 +34,7 @@
       "message": "Commit-Nachricht",
       "commitAndPush": "Commit & Push",
       "existingBranch": "Vorhandener Branch:",
+      "pushTo": "Nach dem Commit zu {{url}} pushen",
       "pushAfterCommit": "Nach dem Commit zum Remote-Repository pushen",
       "messagePreview": "Commit-Nachricht (Vorschau)",
       "reasons": {
@@ -510,6 +511,12 @@
       "refinement": "Verfeinerung",
       "final": "Finale Entscheidung",
       "verification": "Verifikation"
+    },
+    "remote": {
+      "offer": "Das Projekt nennt das Remote {{url}}, das Repository hat kein origin. Push bleibt aus, bis du es hinzufügst — prüfe zuerst die Adresse.",
+      "add": "Als origin hinzufügen…",
+      "added": "{{url}} als origin hinzugefügt.",
+      "failed": "Das Remote wurde nicht hinzugefügt: {{error}}"
     },
     "history": {
       "title": "Verlauf dieser Datei",

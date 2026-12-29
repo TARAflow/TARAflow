@@ -66,9 +66,8 @@ export function useAuditGit(config: AuditConfig) {
       setIsGitInitialized(true);
       await refreshBranches();
 
-      if (config.remoteUrl && !(await gitService.remoteExists("origin"))) {
-        await gitService.addRemote("origin", config.remoteUrl);
-      }
+      // origin is never added from the project's remoteUrl without asking
+      // (0.22 item 35a) — the Audit tab offers it through git:confirmRemote
     } catch (err) {
       setError(
         t("audit.errors.gitInitFailedRepo", {
@@ -77,7 +76,7 @@ export function useAuditGit(config: AuditConfig) {
         }),
       );
     }
-  }, [gitService, refreshBranches, config.remoteUrl, t]);
+  }, [gitService, refreshBranches, t]);
 
   useEffect(() => {
     initialize();

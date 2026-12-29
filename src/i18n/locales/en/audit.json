@@ -34,6 +34,7 @@
       "message": "Commit Message",
       "commitAndPush": "Commit & Push",
       "existingBranch": "Existing Branch:",
+      "pushTo": "Push to {{url}} after commit",
       "pushAfterCommit": "Push to remote after commit",
       "messagePreview": "Commit message (preview)",
       "reasons": {
@@ -510,6 +511,12 @@
       "refinement": "Refinement",
       "final": "Final Decision",
       "verification": "Verification"
+    },
+    "remote": {
+      "offer": "The project names the remote {{url}}, the repository has no origin. Push stays off until you add it — check the address first.",
+      "add": "Add as origin…",
+      "added": "{{url}} added as origin.",
+      "failed": "The remote was not added: {{error}}"
     },
     "history": {
       "title": "History of this file",

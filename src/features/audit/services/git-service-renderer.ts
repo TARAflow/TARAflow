@@ -218,29 +218,20 @@ export class GitServiceRenderer {
   // ==================== REMOTE ====================
 
   /**
-   * Add remote repository
-   * @param name - Remote name (e.g., "origin")
-   * @param url - Remote URL
+   * Add `url` as origin — only after the user confirmed it in a dialog of the
+   * main process that shows it (0.22 item 35a). Error "canceled" when declined.
    */
-  async addRemote(
-    name: string,
-    url: string,
-  ): Promise<GitOperationResult<void>> {
+  async confirmRemote(url: string): Promise<GitOperationResult<void>> {
     try {
-      if (!window.git) {
-        return {
-          success: false,
-          error: "Git API not available",
-        };
+      if (!window.git?.confirmRemote) {
+        return { success: false, error: "Git API not available" };
       }
-      return await window.git.addRemote(name, url);
+      return await window.git.confirmRemote(url);
     } catch (error) {
-      return {
-        success: false,
-        error: `Failed to add remote: ${error}`,
-      };
+      return { success: false, error: `Failed to add remote: ${error}` };
     }
   }
+
 
   /**
    * Get remote repositories

@@ -26,10 +26,12 @@ split runs against the new guards.
 **Split** (user 2026-12-28, review of the other instance): the standards (items 18 – 22) moved
 to 0.23 (roadmap §3.4); items 5, 16 and 17 were split into a / b (larger than L). Item 35 split into 35a / 35b
 (user 2026-12-29): limiting git alone closes nothing while `file:writeText` and
-`file:makeExecutable` take any path — the file channels are 35b (M); total weight 74 → 76.
+`file:makeExecutable` take any path — the file channels are 35b (M); total weight 74 → 76. Item 41
+(Audit tab in sub-tabs, S) added after the manual test of patch 17 (user 2026-12-29); total
+76 → 77. Order: 41 right after 35a (the same file as patch 18), then 35b.
 
-**Status:** 2026-12-29 · **11 of 76 weight done (14.5 %)** · 4 of 39 items · row 1: 11 of 11 ·
-row 2: 0 of 34 · row 4: 0 of 16 · row 5: 0 of 15
+**Status:** 2026-12-29 · **13 of 77 weight done (16.9 %)** · 5 of 40 items · row 1: 11 of 11 ·
+row 2: 0 of 34 · row 4: 0 of 17 · row 5: 2 of 15
 
 ## Row 1 — R-17 audit commit message (built first) — weight 11
 
@@ -68,7 +70,7 @@ when 0.23 starts.
 - ~~21. EN 40000-1-4 preview, data (Annex A lookup tables, Threat.X mapping)~~ → 0.23
 - ~~22. EN 40000-1-4 preview, view (Statement of Applicability)~~ → 0.23
 
-## Row 4 — UI / workflow (additive) — weight 16
+## Row 4 — UI / workflow (additive) — weight 17
 
 - [ ] 23. **M** `mitigates` editor in the Hazard tab (barrier column in the Bowtie)
 - [ ] 24. **S** Safety-function marker in the asset table and the DFD asset panel; SRSL header columns SF-ID / mitigates / implemented by
@@ -83,12 +85,14 @@ when 0.23 starts.
 - [ ] 33. **M** Risks tab slow on the large examples — measured, then fixed
 - [ ] 34. **S** EN 50742 example generator updated to the converted examples (or dropped); EN 50742 factors of the A example rated
 
+- [ ] 41. **S** Audit tab in sub-tabs — Changes, History, Verification (TARA), Trail check — one active at a time; the notices of the whole tab stay above; a sub-tab only when it applies (as today); counts in the titles; the last one kept for the session (user 2026-12-29)
+
 ## Row 5 — maintenance, guards, release — weight 15
 
-- [ ] 35a. **M** Paths in the main process, git: the main process grants the paths the user chose in its dialogs (`path-grants.ts`, the recent list taken over once — existing `.tara.json` only, no new import after a damaged store), derives the repository itself (`git:bindProject` replaces `git:setRepoPath`, no implicit `GitService(".")`), runs `git:rawInDir`, `git:fixedOp`, `git:restoreFile` and `audit:verify` only there, removes `git:getDiff` (`--output=` writes files) and checks the arguments of stage / commit / branch / remote / push — `main-process-path-scope.md` (design 15, review 16); grants, `git:bindProject`, git channels in scope, getDiff removed, arguments checked, `checkoutBranch` a branch only (17); origin only after confirmation in a main-process dialog open (18)
+- [x] 35a. **M** Paths in the main process, git: the main process grants the paths the user chose in its dialogs (`path-grants.ts`, the recent list taken over once — existing `.tara.json` only, no new import after a damaged store), derives the repository itself (`git:bindProject` replaces `git:setRepoPath`, no implicit `GitService(".")`), runs `git:rawInDir`, `git:fixedOp`, `git:restoreFile` and `audit:verify` only there, removes `git:getDiff` (`--output=` writes files) and checks the arguments of stage / commit / branch / remote / push — `main-process-path-scope.md` (design 15, review 16); grants, `git:bindProject`, git channels in scope, getDiff removed, arguments checked, `checkoutBranch` a branch only (17); origin only through a main-process dialog that shows the URL, push only to a real origin (18)
 - [ ] 35b. **M** Paths in the main process, files: `file:writeText` by an allowlist (`.gitignore`, `.gitattributes`, `.tara/allowed_signers`, the acknowledgements file — the hooks in `.tara/hooks` only through `installHooks`), `readProject` for granted files and any `.tara.json` in their repository, `writeProject` granted only; `pickFile` split into `pickComponent` (grants), `pickPublicKey` (content of a valid `.pub`) and `pickKeyPath`; components of another repository confirmed once in a dialog; `file:makeExecutable` and `pdf:generateFile` removed, `shell:openExternal` only https / http / mailto; a guard test over every handler that takes a path or a free argument — `main-process-path-scope.md`
 - [ ] 36. **M** Dependencies: i18next major update, `minimatch` (electron-builder)
 - [ ] 37. **S** i18n leftovers: `tabs.dfd.levels.*` keys, fallback strings of `useAuditRepo` / `useAuditProtection`
 - [ ] 38. **M** Architecture guards: depcruise rules feature → app and shared → features with a baseline; file-size guard (about 1500 lines, baseline of today's larger files)
 - [ ] 39. **L** dfd ↔ threats cycle resolved; `asset-graph-view.tsx` split (refactor with the regression net)
-- [ ] 40. **M** Release: notes (incl. "install git hooks" once — hook version 4), examples saved again, results-dump reference 0.22, manual test, tag
+- [ ] 40. **M** Release: notes (incl. "install git hooks" once — hook version 5), examples saved again, results-dump reference 0.22, manual test, tag

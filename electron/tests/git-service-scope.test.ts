@@ -13,7 +13,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("../services/credential-service-main", () => ({ credentialService: {} }));
 
 import { GitService } from "../services/git-service-main";
-import { branchNameRefusal, literalPaths, relPathRefusal, remoteNameRefusal, remoteUrlRefusal } from "../ipc/git-arg-checks";
+import {
+  branchNameRefusal,
+  confirmedRemoteUrlRefusal,
+  literalPaths,
+  relPathRefusal,
+  remoteNameRefusal,
+  remoteUrlRefusal,
+} from "../ipc/git-arg-checks";
+import { readFileSync, readdirSync, statSync } from "node:fs";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const config: any = { author: { name: "Test Author", email: "author@example.com" }, signing: { enabled: false } };
@@ -40,6 +48,30 @@ describe("argument checks", () => {
       expect(remoteUrlRefusal(ok), ok).toBeNull();
     for (const bad of ["", "ext::sh -c touch% /tmp/x", "fd::3", "file:///tmp/x", "file:x", "--upload-pack=x", "/srv/repo.git", "C:\\repo", "\\\\server\\share\\repo", "./repo", "https://a\nb"])
       expect(remoteUrlRefusal(bad), bad).not.toBeNull();
+  });
+});
+
+describe("origin only after confirmation (step 2b)", () => {
+  it("a confirmed URL may also be an absolute local or network path — still no helper, option or file: URL", () => {
+    for (const ok of ["https://example.com/x.git", "git@host:x.git", "/srv/audit.git", "C:\\audit\\repo.git", "D:/audit.git", "\\\\server\\share\\audit.git"])
+      expect(confirmedRemoteUrlRefusal(ok), ok).toBeNull();
+    for (const bad of ["", "ext::sh -c x", "file:///srv/x", "-u", "./relative", "relative/path", "/srv/a\nb"])
+      expect(confirmedRemoteUrlRefusal(bad), bad).not.toBeNull();
+  });
+
+  it("no channel adds a remote on the renderer's word, and the renderer calls none (guard)", () => {
+    // vitest runs from the repository root
+    const read = (p: string) => readFileSync(join(process.cwd(), p), "utf8");
+    expect(read("electron/ipc/git-handlers.ts")).not.toMatch(/"git:addRemote"/);
+    expect(read("electron/preload.ts")).not.toMatch(/git:addRemote|addRemote:/);
+    const walk = (dir: string): string[] =>
+      readdirSync(dir).flatMap((name) => {
+        const p = join(dir, name);
+        if (statSync(p).isDirectory()) return name === "tests" ? [] : walk(p);
+        return /\.(ts|tsx)$/.test(name) ? [p] : [];
+      });
+    const callers = walk(join(process.cwd(), "src")).filter((f) => /\.addRemote\(/.test(readFileSync(f, "utf8")));
+    expect(callers).toEqual([]);
   });
 });
 
@@ -97,11 +129,13 @@ describe("GitService with arguments from the renderer (real git)", () => {
     expect((await git.raw(["branch", "--show-current"])).trim()).toBe("audit/round-2");
   });
 
-  it("addRemote refuses a remote helper and a local path; push refuses an option as remote or branch", async () => {
+  it("addRemote refuses a remote helper and — unconfirmed — a local path; push refuses an option as remote or branch", async () => {
     const s = new GitService(repo);
     expect((await s.addRemote("origin", "ext::sh -c touch% /tmp/pwned")).error).toMatch(/^refused:/);
     expect((await s.addRemote("origin", "/srv/other.git")).error).toMatch(/^refused:/);
     expect((await git.getRemotes()).length).toBe(0);
+    expect((await s.addRemote("backup", "/srv/other.git", { confirmed: true })).success).toBe(true);
+    expect((await s.addRemote("x", "ext::sh -c touch% /tmp/pwned", { confirmed: true })).error).toMatch(/^refused:/);
     expect((await s.addRemote("origin", "https://example.com/org/repo.git")).success).toBe(true);
     expect((await s.push("--upload-pack=touch /tmp/pwned", "main")).error).toMatch(/^refused:/);
     expect((await s.push("origin", "--force")).error).toMatch(/^refused:/);

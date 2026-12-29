@@ -1,13 +1,14 @@
 // electron/ipc/git-handlers.ts
 // ==================== GIT SERVICE ====================
 
-import { ipcMain } from "electron";
+import { BrowserWindow, dialog, ipcMain } from "electron";
 import { simpleGit } from "simple-git";
 import { GitService } from "../services/git-service-main";
 import { rawGitInDir } from "./git-raw-in-dir";
 import { refuseGitArgs } from "./git-arg-policy";
 import { isFixedGitOp, runFixedGitOp, runRestoreFile } from "./git-fixed-ops";
 import { resolveRemoteRef } from "./remote-ref";
+import { confirmedRemoteUrlRefusal } from "./git-arg-checks";
 import { pathGrants } from "../services/path-grants-main";
 
 // The repository the stateful calls work on — bound only by git:bindProject,
@@ -61,8 +62,36 @@ export function registerGitHandlers() {
 
   ipcMain.handle("git:branchExists", (_, name) => bound((s) => s.branchExists(name), false));
 
-  // Remote — name and URL checked in the service
-  ipcMain.handle("git:addRemote", (_, name, url) => bound((s) => s.addRemote(name, url), unboundResult));
+  // Remote. There is no channel that adds a remote on the renderer's word
+  // (0.22 item 35a step 2b): a project file names its remoteUrl, and the
+  // Audit tab used to add it as origin without asking — a project from
+  // someone else chose where the branch and its history were pushed (review
+  // 2026-12-29). git:confirmRemote shows the URL in a dialog of the main
+  // process; only a confirmed URL becomes origin.
+  ipcMain.handle("git:confirmRemote", (event, url: unknown) =>
+    bound(async (s) => {
+      if (await s.remoteExists("origin")) return { success: false, error: "the repository already has an origin" };
+      const refused = confirmedRemoteUrlRefusal(url);
+      if (refused) return { success: false, error: `refused: ${refused}` };
+      const parent = BrowserWindow.fromWebContents(event.sender);
+      const options = {
+        type: "question" as const,
+        buttons: ["Add as origin", "Cancel"],
+        defaultId: 1,
+        cancelId: 1,
+        noLink: true,
+        title: "Add a remote",
+        message: "Add this address as origin of the audit repository?",
+        detail:
+          `Address: ${url as string}\nRepository: ${s.getRepoPath()}\n\n` +
+          "TARAflow pushes the audit branches and their history there when you choose Push. " +
+          "The address comes from the project file — add it only if you know it.",
+      };
+      const answer = parent ? await dialog.showMessageBox(parent, options) : await dialog.showMessageBox(options);
+      if (answer.response !== 0) return { success: false, error: "canceled" };
+      return s.addRemote("origin", url as string, { confirmed: true });
+    }, unboundResult),
+  );
 
   ipcMain.handle("git:getRemotes", () => bound((s) => s.getRemotes(), unboundResult));
 
