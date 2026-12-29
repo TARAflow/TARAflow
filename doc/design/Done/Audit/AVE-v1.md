@@ -246,9 +246,8 @@ pass/fail is a new AVE version, recorded so results remain interpretable over ti
 - **v3 (0.21):** acknowledged findings (`.tara/audit-acknowledged.json`) do not fail the
   result except with `--strict`; the rules `ACK_INVALID`, `ACK_NOT_ALLOWED`,
   `ACK_UNTRUSTED`, `ACK_UNUSED`.
-- **v4 (0.22):** reasons per tab in the commit message (R-17) — `MSG_REASON`. Fix in the same
-  version: the changed paths of a commit are read with `diff-tree -z` — without it git quoted a
-  non-ASCII path (`"T\303\274r.tara.json"`), it no longer ended in `.tara.json`, and the TCS
-  and component-import checks skipped such a file without a finding (review of the other
-  instance, 2026-12-28). A repository with such a file can show findings it did not show
-  before.
+  Fix in 0.21.1 (no new version, no new rule): the changed paths of a commit are read with
+  `diff-tree -z` — without it git quoted a non-ASCII path (`"T\303\274r.tara.json"`), it no
+  longer ended in `.tara.json`, and the TCS and component-import checks skipped such a file
+  without a finding. A repository with such a file can show findings it did not show before.
+- **v4 (0.22):** reasons per tab in the commit message (R-17) — `MSG_REASON`.

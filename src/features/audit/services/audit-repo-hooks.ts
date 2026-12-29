@@ -23,7 +23,8 @@ import type { GitRunner, FileIO } from "./audit-repo-attributes";
 import { REQUIRED_TARA_TRAILERS } from "./verify/message";
 import { CHANGED_TAB_PATTERN, REASON_LINE_PATTERN, REASONS_NOT_REQUIRED, SLUG_PATTERN } from "../models/commit-reasons";
 
-// HOOKS_VERSION 4 (0.22, R-17): the commit-msg hook reads the trailer block
+// HOOKS_VERSION 4 (0.22 development, R-17 — the released 0.21.1 hotfix also
+// carries 4, with the quotePath fix below alone): the commit-msg hook reads the trailer block
 // and the body like parseCommitMessage (until 3 it searched the whole
 // message — review of the other instance 2026-12-28: hook and engine judged
 // differently) and checks the reasons per tab: when the block has
@@ -37,8 +38,8 @@ import { CHANGED_TAB_PATTERN, REASON_LINE_PATTERN, REASONS_NOT_REQUIRED, SLUG_PA
 // path ("T\303\274r.tara.json" with the quotes), so it no longer ended in
 // .tara.json: for such a file the secret scan and the message schema did not
 // run at all (review of the other instance, 2026-12-28 — shipped since the
-// hooks of 0.15/0.19). Version 4 is left to a 0.21.x hotfix with this fix
-// alone, so a repository with it is offered the 0.22 hooks again.
+// hooks of 0.15/0.19). 0.21.1 shipped this fix alone as version 4, so a
+// repository with it is offered the 0.22 hooks again.
 export const HOOKS_VERSION = 5;
 export const MANAGED_HOOKS = ["commit-msg", "pre-commit"] as const;
 

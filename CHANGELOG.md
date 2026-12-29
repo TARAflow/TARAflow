@@ -1,3 +1,20 @@
+## [0.21.1-beta] - 2026-12-29
+
+One fix; no new project schema (still 15), results unchanged.
+
+### Fixed
+- **Audit checks see project files with a non-ASCII name.** git quoted such a name
+  (`"T\303\274r.tara.json"`), so it no longer ended in `.tara.json`: the managed pre-commit
+  hook did not scan the file for secrets, the commit-msg hook did not check the message, and
+  *Verify* skipped the file in the reproducibility and component-import checks without a
+  finding (since the hooks of 0.15). The hooks (`HOOKS_VERSION` 4) read the staged paths with
+  `git -c core.quotePath=false`, *Verify* the changed paths with `diff-tree -z`.
+
+### Upgrade notes
+- Install the git hooks again in every audit repository (Audit tab → *Install git hooks*).
+- With a non-ASCII project file name: check older commits of the file for passwords and
+  tokens; *Verify* can show findings it did not show before.
+
 ## [0.21.0-beta] - 2026-12-24
 
 **Physical attacks, sensors and actuators, and safety functions as barriers:** sensors,
