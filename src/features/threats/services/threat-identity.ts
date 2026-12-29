@@ -285,6 +285,11 @@ export function mergeGeneratedThreat(
     attackDescription: keepCustomText
       ? existing.attackDescription
       : fresh.attackDescription,
+    // the cause text too (0.22, threat-text-language.md §1: it was always
+    // overwritten) — for a customised threat only; the others take the fresh one
+    causeDescription: keepCustomText
+      ? existing.causeDescription
+      : fresh.causeDescription,
     proposedMitigations: mergeProposedMitigations(
       existing.proposedMitigations,
       fresh.proposedMitigations,

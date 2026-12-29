@@ -1,6 +1,6 @@
 # Threat texts independent of the UI language
 
-**Status:** v0.2 · 2026-12-29 · review of the other instance against 894a889a: the risks' copies
+**Status:** v0.2 · 2026-12-29 · step 2 built (patch 27) · review of the other instance against 894a889a: the risks' copies
 of the texts, imported components (`templateRef` outside the hash, a language-independent review
 basis — own step, item 5c), no language without a match, a re-check for threats a 0.21
 regenerated, the conversion as a tool reason; the detection tried on the examples (2318 of 2336
@@ -152,7 +152,7 @@ translated like any other).
 |---|---|---|---|
 | 1 | This design | 5a | patch 24 |
 | 1b | Review of the other instance: risks, components, no-match, re-check, tool reason (v0.2) | 5a | patch 25 |
-| 2 | Characterization: golden texts of a model in en and de per writer, a German and a mixed fixture; inventory of the writers; the cause text kept for customised threats only | 5a | |
+| 2 | Characterization: golden texts of a model in en and de per writer, a German and a mixed fixture; inventory of the writers; the cause text kept for customised threats only | 5a | patch 27 — `threat-text-language.golden.test.ts` (82 threats, 29 templates), `fixtures/threat-text-model.ts` |
 | 3 | `templateRef`, the resolver with an explicit language, the writers on the project language (the UI language while `info.language` is absent — and set then), the guard | 5a | |
 | 3b | Components: `templateRef` out of the content hash, the review basis language-independent (§5.1) | 5c | |
 | 4 | Conversion on open with the risks' copies, the re-check, notice, tool reason, snapshot hash test, examples converted, results dump | 5a | |

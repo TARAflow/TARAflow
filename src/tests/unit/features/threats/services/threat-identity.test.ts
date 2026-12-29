@@ -264,6 +264,19 @@ describe("mergeGeneratedThreat", () => {
     expect(notCustomised.threatDescription).toBe("fresh template wording");
   });
 
+  it("a customised threat keeps its cause text too; the others take the fresh one (0.22)", () => {
+    const customised = mergeGeneratedThreat(
+      baseThreat({ isTextCustomized: true, causeDescription: "analyst cause" }),
+      baseThreat({ causeDescription: "fresh cause" }),
+    );
+    expect(customised.causeDescription).toBe("analyst cause");
+    const notCustomised = mergeGeneratedThreat(
+      baseThreat({ isTextCustomized: false, causeDescription: "old cause" }),
+      baseThreat({ causeDescription: "fresh cause" }),
+    );
+    expect(notCustomised.causeDescription).toBe("fresh cause");
+  });
+
   it("preserves created and lastModified (no regeneration churn)", () => {
     const existing = baseThreat({
       created: "2025-06-01T10:00:00.000Z",
