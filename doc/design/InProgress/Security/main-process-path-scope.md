@@ -1,6 +1,9 @@
 # Main process — paths the renderer may name
 
-**Status:** v0.2 · 2026-12-29 · review of the other instance against 14a71b11: writes by an
+**Status:** v0.3 · 2026-12-29 · second review (309a02d6): a project's `remoteUrl` sets origin
+without asking (confirmation in a main-process dialog, patch 18), `checkoutBranch` with a file
+name reset the file, symlinks get around the write allowlist, a new file is granted by its
+directory; step 2 built (patch 17) · v0.2 · 2026-12-29 · review of the other instance against 14a71b11: writes by an
 allowlist (the hooks in `.tara/hooks` stayed writable), `git:getDiff` writes files
 (`--output=`), the free arguments of the stateful git calls, the key pickers split from the
 component picker, components of other repositories confirmed once, components of the same
@@ -22,6 +25,7 @@ The renderer names paths and arguments, and the main process acts on them withou
 | `git:stage(paths)`, `git:commit(…, paths)` | paths for `git add` / the commit pathspec, unchecked |
 | `git:createBranch(name)`, `git:checkoutBranch(name)` | a name that can be an option (`-…`) |
 | `git:addRemote(name, url)`, `git:push(remote, branch, config)` | free names and URL; the SSH key path of `config` is quoted (`git-push-auth.ts`) |
+| (Audit tab on open) | **a project's `remoteUrl` (in the `.tara.json`) becomes origin without asking** when the repository has none, and *Push* is preselected in the commit dialog — a project from someone else names where the branch and its history go. No renderer takeover needed (review 2026-12-29) |
 | `file:readProject` / `file:writeProject` | read / write any file |
 | `file:readText` / `file:writeText` | read / write any file, directories created |
 | `file:makeExecutable` | `chmod 755` on any file |
@@ -61,6 +65,8 @@ forbidden".
 - **Recent projects:** the renderer still writes `recent-projects.json`, but opening a recent
   entry needs its path in the grants. Grants have no expiry; the renderer can drop one
   (`file:forget`, e.g. "remove from recent") but not add one.
+- **A new file** (the first save) cannot be resolved yet: its real directory with the file name
+  appended is granted.
 - **A path not granted** (a moved project, a recent entry of another machine): the refusal
   says so, and the renderer offers the open dialog at once (starting in the remembered folder)
   — not a dead error.
@@ -90,6 +96,15 @@ forbidden".
   starting with `-`), the URL is `https:`, `http:`, `ssh:`, `git@host:path` or a local path
   inside a granted repository — never `ext::` or a `file:` URL with options.
 - `git:raw` keeps working on the bound repository (the binding is now the main process's).
+- **`checkoutBranch` switches to a branch only:** the branch must exist (`refs/heads/<name>`),
+  then `git switch --no-guess <name>` — `git checkout f` with the name of a file passed the
+  ref-format check and reset that file's changes (review 2026-12-29).
+- **origin only after confirmation (patch 18):** the Audit tab no longer adds the project's
+  `remoteUrl` on its own. Adding a remote opens a dialog of the main process that shows the URL
+  (and the repository it goes into); only a confirmed URL is added — then also a local or UNC
+  path (a bare repository on a network drive), which the scheme check alone refuses. *Push*
+  stays off until the repository has a confirmed remote. The result of `addRemote` is shown
+  (today the Audit tab ignores it, and the push fails later without a reason).
 
 ### 2.3 Files (item 35b)
 
@@ -107,6 +122,12 @@ forbidden".
   `.tara/` (the paths `audit-repo-*.ts` use). Nothing else — this also covers `.tara/hooks`,
   `.git`, `.GIT`, `.husky/`, build scripts and a repository in the home directory.
   `file:readText` reads the same list plus the hook files (the version check).
+- **Symlinks:** the allowlist compares the path relative to the repository, but a cloned
+  repository can bring `.gitignore` or the folder `.tara` as a symlink — the write landed
+  outside the repository (review 2026-12-29). Before every write the real path is resolved, and
+  a symlink is refused — the file and every folder from the repository root down (also
+  `.tara`). The same for `installHooks`, `writeProject` and its backup, and for reading a
+  `.tara.json` of the repository.
 - **Hooks** become a fixed operation `installHooks()`: the main process writes both managed
   hooks itself (the scripts from `audit-repo-hooks.ts`, the version check unchanged) into the
   hooks directory of the bound repository (`.tara/hooks`, `core.hooksPath` set as today),
@@ -128,6 +149,26 @@ forbidden".
 - Tests run the grant check without Electron (`path-grants.ts` takes the store and the git
   runner injected), like `git-raw-in-dir.ts`.
 
+### 2.5 Built in step 2 (patch 17)
+
+- `electron/services/path-grants.ts` (pure, injected store / file system / git) and
+  `path-grants-main.ts` (userData, `git rev-parse --show-toplevel`). Grants on
+  `file:openDialog`, `file:saveDialog` and — until the picker is split (35b) — `file:pickFile`
+  for a `.tara.json` only; `file:forget` from "remove from recent" (`project-registry.ts`).
+- `git:bindProject(filePath)` answers `{ repoRoot }` (null: no repository — the Audit tab
+  offers `git init`) or fails for a file not granted; the Audit tab's open flow asks the main
+  process instead of locating the repository itself, so a file not granted shows the reason,
+  not "no repository". Every stateful channel answers "no project repository" without a
+  binding (`GitService(".")` is gone).
+- `git:rawInDir`, `git:fixedOp`, `git:restoreFile` and `audit:verify` (an explicit `repoPath`)
+  check `dirRefusal`; `git init` checks `initRefusal` and the roots are derived anew after it.
+- `electron/ipc/git-arg-checks.ts`: `literalPaths` (stage / commit), `branchNameRefusal`,
+  `remoteNameRefusal`, `remoteUrlRefusal` (https / http / ssh / scp form; local paths after the
+  confirmation of 2b).
+- **Until 35b:** a component of another repository remembered before 0.22 (its path in
+  `localStorage`) is outside the grants — its drift check and "Open component TARA" are refused
+  until the confirmation dialog of step 3; picking it again in the component import grants it.
+
 ## 3. Tests
 
 - Unit: a path outside the grants is refused for every channel of §1; `..`, a symlink out of
@@ -136,10 +177,11 @@ forbidden".
   and imports nothing; `forget` removes; a granted file's repository is derived, not taken
   from the renderer.
 - Arguments: a branch, remote or path starting with `-` is refused; `ext::` and option-like
-  URLs are refused; `stage` outside the repository is refused.
+  URLs are refused; `stage` outside the repository is refused. `checkoutBranch` with the name of a file
+  leaves its changes; a foreign `remoteUrl` is not added without confirmation (patch 18).
 - Files: `writeText` to every allowlisted path passes; to `.tara/hooks/pre-commit`,
   `.git/hooks/x`, `.GIT/config`, `.husky/pre-commit`, `../x` is refused; `pickPublicKey` on a
-  private key returns nothing.
+  private key returns nothing. `.gitignore` and `.tara` as symlinks are refused.
 - Real git: `bindProject` of a granted file in a subfolder binds the toplevel; `restoreFile`
   outside the grants does not touch the file; `installHooks` writes both hooks with mode 755
   into `.tara/hooks`; **an installed hook is not overwritable through `writeText`**;
@@ -153,5 +195,6 @@ forbidden".
 |---|---|---|---|
 | 1 | This design, checklist split (35 → 35a + 35b) | 35a | done (patch 15) |
 | 1b | Review: writes by allowlist, getDiff, stateful arguments, key pickers, components, upgrade import | 35a | done (patch 16) |
-| 2 | Grants, `git:bindProject`, no implicit binding, git channels and `audit:verify` in scope, getDiff removed, stateful arguments checked, the open dialog on a refused path | 35a | |
-| 3 | File channels in scope (writeText allowlist, readProject in the repository), `installHooks`, key pickers, component confirmation, `makeExecutable` / `pdf:generateFile` removed, `openExternal` schemes, guard test | 35b | |
+| 2 | Grants, `git:bindProject`, no implicit binding, git channels and `audit:verify` in scope, getDiff removed, stateful arguments checked, `checkoutBranch` a branch only | 35a | done (patch 17) |
+| 2b | origin only after confirmation in a main-process dialog (then local / UNC paths too), *Push* off until confirmed, the result of `addRemote` shown | 35a | |
+| 3 | The open dialog on a refused path, file channels in scope (writeText allowlist, readProject in the repository), `installHooks`, key pickers, component confirmation, `makeExecutable` / `pdf:generateFile` removed, `openExternal` schemes, symlinks refused, guard test | 35b | |

@@ -167,7 +167,7 @@ const AuditTabView: React.FC<AuditTabProps> = ({
     return createGitService();
   }, []);
 
-  // Discover the audit repo from the project file, bind it (setRepoPath), and
+  // Discover the audit repo from the project file, bind it (bindProject), and
   // check .gitattributes. Until this resolves, the main GitService still points
   // at its default path — so git init/commit below are gated on it (see effect).
   const repo = useAuditRepo({
@@ -336,7 +336,7 @@ const AuditTabView: React.FC<AuditTabProps> = ({
   }, []);
 
   // Initialize git state only AFTER the audit repo is discovered and bound
-  // (useAuditRepo calls setRepoPath). Before that, the main GitService still
+  // (useAuditRepo calls bindProject). Before that, the main GitService still
   // points at its default path, so committing/init would target the wrong dir.
   useEffect(() => {
     if (

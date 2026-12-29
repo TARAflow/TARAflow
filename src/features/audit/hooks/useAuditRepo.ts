@@ -78,7 +78,7 @@ export function useAuditRepo(project: OpenFlowProject) {
     () => ({
       gitRunner,
       fileIO,
-      setRepoPath: (root: string) => gitService.setRepoPath(root),
+      bindProject: (filePath: string) => gitService.bindProject(filePath),
       cacheRepoRoot,
     }),
     [gitRunner, fileIO, gitService],
@@ -189,7 +189,7 @@ export function useAuditRepo(project: OpenFlowProject) {
         //    there is nothing to stage or no config to attribute/sign the commit.
         if (ignore.toStage.length > 0 && config) {
           const signCommit = !!(config.signing?.enabled ?? config.gpg.enabled);
-          await gitService.setRepoPath(repoRoot);
+          if (project.filePath) await gitService.bindProject(project.filePath);
           await gitService.stage(ignore.toStage);
           await gitService.commit(
             IGNORE_COMMIT_SUBJECT,
@@ -207,7 +207,7 @@ export function useAuditRepo(project: OpenFlowProject) {
         setLoading(false);
       }
     },
-    [outcome, gitRunner, fileIO, gitService, refresh],
+    [outcome, gitRunner, fileIO, gitService, refresh, project.filePath],
   );
 
   /** `git init` in the project's directory, then re-run the flow. */

@@ -21,6 +21,7 @@ import { resolveGitSigning, signingFromConfig } from "./git-signing";
 import { userGitEnvironment, withSshBatchMode } from "./git-environment";
 import { pushAuthConfig, sshKeyProblem, storedUrlRepair } from "./git-push-auth";
 import { inspectSshKey } from "./ssh-key-inspect";
+import { branchNameRefusal, literalPaths, remoteNameRefusal, remoteUrlRefusal } from "../ipc/git-arg-checks";
 
 // ==================== GIT SERVICE ====================
 
@@ -119,10 +120,10 @@ export class GitService {
    */
   async stage(relPaths: string[]): Promise<GitOperationResult<void>> {
     try {
-      if (!relPaths.length) {
-        return { success: false, error: "No paths to stage" };
-      }
-      await this.git.add(relPaths);
+      // repo-relative, no option, literal (git-arg-checks.ts, 0.22 item 35a)
+      const checked = literalPaths(relPaths);
+      if ("refused" in checked) return { success: false, error: `refused: ${checked.refused}` };
+      await this.git.add(checked.paths);
       return { success: true };
     } catch (error) {
       return { success: false, error: `Failed to stage changes: ${error}` };
@@ -146,13 +147,16 @@ export class GitService {
     relPaths: string[],
   ): Promise<GitOperationResult<GitCommitResult>> {
     try {
-      if (!relPaths.length) {
+      if (!Array.isArray(relPaths) || !relPaths.length) {
         return {
           success: false,
           error:
             "Refusing to commit without a pathspec — audit commits must be path-scoped",
         };
       }
+      // repo-relative, no option, literal (git-arg-checks.ts, 0.22 item 35a)
+      const checked = literalPaths(relPaths);
+      if ("refused" in checked) return { success: false, error: `refused: ${checked.refused}` };
 
       await this.git.addConfig("user.name", config.author.name);
       await this.git.addConfig("user.email", config.author.email);
@@ -176,7 +180,7 @@ export class GitService {
       try {
         const file = join(dir, "COMMIT_MSG");
         await writeFile(file, message, "utf8");
-        const result = (await this.git.commit([], relPaths, {
+        const result = (await this.git.commit([], checked.paths, {
           "--file": file,
         })) as GitCommitResult;
         return { success: true, data: result };
@@ -227,6 +231,8 @@ export class GitService {
     branchName: string,
     checkout: boolean = true,
   ): Promise<GitOperationResult<void>> {
+    const refused = branchNameRefusal(branchName);
+    if (refused) return { success: false, error: `refused: ${refused}` };
     try {
       if (checkout) {
         await this.git.checkoutLocalBranch(branchName);
@@ -247,8 +253,16 @@ export class GitService {
    * @param branchName - Branch to checkout
    */
   async checkoutBranch(branchName: string): Promise<GitOperationResult<void>> {
+    const refused = branchNameRefusal(branchName);
+    if (refused) return { success: false, error: `refused: ${refused}` };
     try {
-      await this.git.checkout(branchName);
+      // a branch only: `git checkout <name>` with the name of a file resets
+      // that file's changes (review 2026-12-29) — the branch must exist, and
+      // `git switch` never takes a path
+      if (!(await this.branchExists(branchName))) {
+        return { success: false, error: `Failed to checkout branch: no branch ${branchName}` };
+      }
+      await this.git.raw(["switch", "--no-guess", branchName]);
       return { success: true };
     } catch (error) {
       return {
@@ -282,6 +296,8 @@ export class GitService {
     name: string,
     url: string,
   ): Promise<GitOperationResult<void>> {
+    const refused = remoteNameRefusal(name) ?? remoteUrlRefusal(url);
+    if (refused) return { success: false, error: `refused: ${refused}` };
     try {
       await this.git.addRemote(name, url);
       return { success: true };
@@ -334,6 +350,8 @@ export class GitService {
     branch?: string,
     config?: AuditConfig,
   ): Promise<GitOperationResult<GitPushResult>> {
+    const refused = remoteNameRefusal(remote) ?? (branch !== undefined && branch !== "" ? branchNameRefusal(branch) : null);
+    if (refused) return { success: false, error: `refused: ${refused}` };
     try {
       // Get current branch if not specified
       if (!branch) {
@@ -467,26 +485,6 @@ export class GitService {
       return {
         success: false,
         error: `Failed to get latest commit: ${error}`,
-      };
-    }
-  }
-
-  // ==================== DIFF ====================
-
-  /**
-   * Get diff for a file
-   * @param filePath - Path to file
-   */
-  async getDiff(filePath?: string): Promise<GitOperationResult<string>> {
-    try {
-      const diff = filePath
-        ? await this.git.diff([filePath])
-        : await this.git.diff();
-      return { success: true, data: diff };
-    } catch (error) {
-      return {
-        success: false,
-        error: `Failed to get diff: ${error}`,
       };
     }
   }

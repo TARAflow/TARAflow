@@ -8,8 +8,24 @@ import { rawGitInDir } from "./git-raw-in-dir";
 import { refuseGitArgs } from "./git-arg-policy";
 import { isFixedGitOp, runFixedGitOp, runRestoreFile } from "./git-fixed-ops";
 import { resolveRemoteRef } from "./remote-ref";
+import { pathGrants } from "../services/path-grants-main";
 
-let gitService: GitService;
+// The repository the stateful calls work on — bound only by git:bindProject,
+// to the repository the main process derived from a granted project file
+// (0.22 item 35a, main-process-path-scope.md). No implicit binding to the
+// app's working directory.
+let gitService: GitService | undefined;
+
+/** Shown in the Audit tab: the project was not opened through a dialog of the main process. */
+export const NOT_GRANTED =
+  "TARAflow may use the repository of a project you opened through Open or Save as. Open this project once with Open project.";
+const NOT_BOUND = "no project repository — open a project in a git repository first";
+/** The bound service, or a failure answer. */
+function bound<T, U>(fn: (s: GitService) => Promise<T>, unbound: U): Promise<T | U> {
+  return gitService ? fn(gitService) : Promise.resolve(unbound);
+}
+const unboundResult = { success: false as const, error: NOT_BOUND };
+const refusedRaw = (reason: string) => ({ stdout: "", stderr: `refused: ${reason}`, code: 128 });
 
 /** Exposed so audit:verify (main.ts, for now) can fall back to the bound repo. */
 export function getGitService(): GitService | undefined {
@@ -18,84 +34,50 @@ export function getGitService(): GitService | undefined {
 
 export function registerGitHandlers() {
   // Repository
-  ipcMain.handle("git:isRepository", async () => {
-    if (!gitService) gitService = new GitService(".");
-    return await gitService.isRepository();
-  });
+  ipcMain.handle("git:isRepository", () => bound((s) => s.isRepository(), false));
 
-  ipcMain.handle("git:initRepository", async () => {
-    if (!gitService) gitService = new GitService(".");
-    return await gitService.initRepository();
-  });
+  ipcMain.handle("git:initRepository", () => bound((s) => s.initRepository(), unboundResult));
 
   // Status
-  ipcMain.handle("git:getStatus", async () => {
-    return await gitService.getStatus();
-  });
+  ipcMain.handle("git:getStatus", () => bound((s) => s.getStatus(), unboundResult));
 
-  ipcMain.handle("git:isClean", async () => {
-    return await gitService.isClean();
-  });
+  ipcMain.handle("git:isClean", () => bound((s) => s.isClean(), false));
 
-  // Commit
-  ipcMain.handle("git:stage", (_e, relPaths) => gitService.stage(relPaths));
+  // Commit — paths checked in the service (git-arg-checks.ts)
+  ipcMain.handle("git:stage", (_e, relPaths) => bound((s) => s.stage(relPaths), unboundResult));
 
   ipcMain.handle("git:commit", (_e, m, cfg, sign, relPaths) =>
-    gitService.commit(m, cfg, sign, relPaths),
+    bound((s) => s.commit(m, cfg, sign, relPaths), unboundResult),
   );
 
-  // Branches
-  ipcMain.handle("git:getBranches", async () => {
-    return await gitService.getBranches();
-  });
+  // Branches — names checked in the service
+  ipcMain.handle("git:getBranches", () => bound((s) => s.getBranches(), unboundResult));
 
-  ipcMain.handle("git:getCurrentBranch", async () => {
-    return await gitService.getCurrentBranch();
-  });
+  ipcMain.handle("git:getCurrentBranch", () => bound((s) => s.getCurrentBranch(), null));
 
-  ipcMain.handle("git:createBranch", async (_, name, checkout) => {
-    return await gitService.createBranch(name, checkout);
-  });
+  ipcMain.handle("git:createBranch", (_, name, checkout) => bound((s) => s.createBranch(name, checkout), unboundResult));
 
-  ipcMain.handle("git:checkoutBranch", async (_, name) => {
-    return await gitService.checkoutBranch(name);
-  });
+  ipcMain.handle("git:checkoutBranch", (_, name) => bound((s) => s.checkoutBranch(name), unboundResult));
 
-  ipcMain.handle("git:branchExists", async (_, name) => {
-    return await gitService.branchExists(name);
-  });
+  ipcMain.handle("git:branchExists", (_, name) => bound((s) => s.branchExists(name), false));
 
-  // Remote
-  ipcMain.handle("git:addRemote", async (_, name, url) => {
-    return await gitService.addRemote(name, url);
-  });
+  // Remote — name and URL checked in the service
+  ipcMain.handle("git:addRemote", (_, name, url) => bound((s) => s.addRemote(name, url), unboundResult));
 
-  ipcMain.handle("git:getRemotes", async () => {
-    return await gitService.getRemotes();
-  });
+  ipcMain.handle("git:getRemotes", () => bound((s) => s.getRemotes(), unboundResult));
 
-  ipcMain.handle("git:remoteExists", async (_, name) => {
-    return await gitService.remoteExists(name);
-  });
+  ipcMain.handle("git:remoteExists", (_, name) => bound((s) => s.remoteExists(name), false));
 
   // Push
-  ipcMain.handle("git:push", async (_, remote, branch, config) => {
-    return await gitService.push(remote, branch, config);
-  });
+  ipcMain.handle("git:push", (_, remote, branch, config) => bound((s) => s.push(remote, branch, config), unboundResult));
 
   // Log
-  ipcMain.handle("git:getLog", async (_, maxCount) => {
-    return await gitService.getLog(maxCount);
-  });
+  ipcMain.handle("git:getLog", (_, maxCount) => bound((s) => s.getLog(maxCount), unboundResult));
 
-  ipcMain.handle("git:getLatestCommit", async () => {
-    return await gitService.getLatestCommit();
-  });
+  ipcMain.handle("git:getLatestCommit", () => bound((s) => s.getLatestCommit(), unboundResult));
 
-  // Diff
-  ipcMain.handle("git:getDiff", async (_, filePath) => {
-    return await gitService.getDiff(filePath);
-  });
+  // git:getDiff is gone (0.22 item 35a): its argument reached `git diff`, and
+  // `--output=<path>` wrote a file anywhere. The history reads through git:raw.
 
   // Raw
   // Read-only git calls on the bound repo (git-arg-policy.ts, roadmap 0.20):
@@ -103,44 +85,59 @@ export function registerGitHandlers() {
   ipcMain.handle("git:raw", async (_, command) => {
     const refused = refuseGitArgs(command);
     if (refused) return { success: false, error: `refused: ${refused}` };
-    return await gitService.raw(command);
+    return bound((s) => s.raw(command), unboundResult);
   });
 
-  // Raw git in an ARBITRARY directory — for repo discovery (rev-parse) and the
-  // .gitattributes check (check-attr), which must run in a dir that may not be
-  // the bound repo (and before any repo is selected). Uses its own
-  // simpleGit(dir), but stays in the main process, so the "one git path" rule
-  // (no git in the renderer) still holds. Never throws to the renderer: a
-  // non-zero exit is returned as { code }.
-  // The real exit code — also for a "no" without stderr (rawGitInDir).
-  // Read-only calls only (git-arg-policy.ts); a refused call comes back as a
-  // git failure (code 128) and never runs.
+  // Raw git in a directory the renderer names — repository discovery,
+  // .gitattributes check, a component's repository. Read-only
+  // (git-arg-policy.ts), and only in a granted file's directory or inside the
+  // repository of one (path-grants.ts, 0.22 item 35a). Never throws to the
+  // renderer: a refused call comes back as a git failure (code 128).
   ipcMain.handle("git:rawInDir", async (_, dir: string, args: string[]) => {
+    const refused = await pathGrants().dirRefusal(dir);
+    if (refused) return { success: true, data: refusedRaw(refused) };
     return { success: true, data: await rawGitInDir(dir, args) };
   });
 
   // What changes a repository (init, hooks path, untrack the hook file, the
   // component fetch): an operation name and a directory, the arguments are
-  // fixed in the main process (git-fixed-ops.ts, roadmap 0.20).
+  // fixed in the main process (git-fixed-ops.ts, roadmap 0.20). The directory
+  // in scope like git:rawInDir; `git init` only in a granted file's directory.
   ipcMain.handle("git:fixedOp", async (_, op: unknown, dir: string) => {
     if (!isFixedGitOp(op)) return { success: false, error: `unknown git operation ${String(op)}` };
-    return { success: true, data: await runFixedGitOp(op, dir) };
+    const grants = pathGrants();
+    const refused = op === "initRepo" ? await grants.initRefusal(dir) : await grants.dirRefusal(dir);
+    if (refused) return { success: true, data: refusedRaw(refused) };
+    const result = await runFixedGitOp(op, dir);
+    if (op === "initRepo") grants.forgetRoots();
+    return { success: true, data: result };
   });
 
   // Audit "Discard changes" (0.21 item 43): one project file back to HEAD.
   // The path is checked and taken literally in the main process
-  // (git-fixed-ops.ts restoreFileRefusal) — git:raw stays read-only.
+  // (git-fixed-ops.ts restoreFileRefusal) — git:raw stays read-only. The
+  // directory in scope like git:rawInDir.
   ipcMain.handle("git:restoreFile", async (_, dir: string, relPath: unknown) => {
+    const refused = await pathGrants().dirRefusal(dir);
+    if (refused) return { success: true, data: refusedRaw(refused) };
     return { success: true, data: await runRestoreFile(dir, relPath) };
   });
 
-  // Rebind the bound GitService to the discovered audit repo root. Called on
-  // project open (after discovery) before any stateful op (commit/branch/push).
-  ipcMain.handle("git:setRepoPath", async (_, root: string) => {
+  // Bind the GitService to the repository of a project file (0.22 item 35a,
+  // replaces git:setRepoPath): the file must be granted, the root is derived
+  // here — the renderer names the file, never the repository. A file in no
+  // repository unbinds (the Audit tab offers git init).
+  ipcMain.handle("git:bindProject", async (_, filePath: unknown) => {
     try {
-      gitService = new GitService(root);
-      return { success: true };
+      const repo = await pathGrants().repositoryOf(filePath);
+      if (!repo) {
+        gitService = undefined;
+        return { success: false, error: NOT_GRANTED };
+      }
+      gitService = repo.root ? new GitService(repo.root) : undefined;
+      return { success: true, data: { repoRoot: repo.root } };
     } catch (err) {
+      gitService = undefined;
       return { success: false, error: String(err) };
     }
   });

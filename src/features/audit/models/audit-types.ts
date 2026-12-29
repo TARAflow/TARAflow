@@ -322,7 +322,7 @@ export interface AuditProjectData {
   id: string;
   name: string;
   /** Absolute path of the .tara.json on THIS machine — needed for audit-repo
-   *  discovery (setRepoPath / .gitattributes). Runtime-only, never persisted. */
+   *  discovery (bindProject / .gitattributes). Runtime-only, never persisted. */
   filePath?: string;
   audit: AuditData | null;
   phaseStatus: PhaseStatusMap;

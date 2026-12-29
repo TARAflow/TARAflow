@@ -11,6 +11,11 @@ import fs from "fs/promises";
 import path from "path";
 import { homedir } from "os";
 import { inspectSshKey } from "../services/ssh-key-inspect";
+import { pathGrants } from "../services/path-grants-main";
+
+// A file the user chooses in one of these dialogs is granted (path-grants.ts,
+// 0.22 item 35a): git may then run in its directory and its repository.
+const PROJECT_FILE = /\.tara\.json$/i;
 
 export function registerFileHandlers() {
   // Save Dialog
@@ -33,6 +38,7 @@ export function registerFileHandlers() {
         return { success: false, error: "Save canceled" };
       }
 
+      await pathGrants().grant(result.filePath);
       return { success: true, data: result.filePath };
     } catch (error: any) {
       return { success: false, error: error.message };
@@ -64,6 +70,9 @@ export function registerFileHandlers() {
       if (result.canceled || result.filePaths.length === 0) {
         return { success: false, error: "canceled" };
       }
+      // a component (a project file) is granted; a key file never is. Until
+      // the picker is split by use (item 35b), the extension decides.
+      if (PROJECT_FILE.test(result.filePaths[0])) await pathGrants().grant(result.filePaths[0]);
       return { success: true, data: result.filePaths[0] };
     } catch (error) {
       return { success: false, error: (error as Error).message };
@@ -79,6 +88,12 @@ export function registerFileHandlers() {
     } catch (error) {
       return { success: false, error: (error as Error).message };
     }
+  });
+
+  // The renderer may drop a grant (remove from recent), never add one.
+  ipcMain.handle("file:forget", async (_, filePath: unknown) => {
+    await pathGrants().forget(filePath);
+    return { success: true };
   });
 
   // Open Dialog — starts in the folder of the open project, else in the
@@ -103,6 +118,7 @@ export function registerFileHandlers() {
         return { success: false, error: "Open canceled" };
       }
 
+      await pathGrants().grant(result.filePaths[0]);
       return { success: true, data: result.filePaths[0] };
     } catch (error: any) {
       return { success: false, error: error.message };

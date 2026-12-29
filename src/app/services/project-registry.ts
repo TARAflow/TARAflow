@@ -130,6 +130,18 @@ class ProjectRegistry {
     const all = await this.getAll();
     const filtered = all.filter((m) => m.id !== projectId);
     await this._persist(filtered);
+    // the main process drops its grant too (0.22 item 35a) — git no longer
+    // runs there until the file is opened through the dialog again
+    if (isElectron()) {
+      for (const m of all) {
+        if (m.id !== projectId || !m.filePath) continue;
+        try {
+          await (window as any).electron.file?.forget?.(m.filePath);
+        } catch {
+          // a grant that stays is harmless here
+        }
+      }
+    }
   }
 
   // ── Persistence ─────────────────────────────────────────────────────────

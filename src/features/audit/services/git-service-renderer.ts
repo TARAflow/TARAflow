@@ -362,42 +362,24 @@ export class GitServiceRenderer {
     }
   }
 
-  // ==================== DIFF ====================
-
-  /**
-   * Get diff for a file
-   * @param filePath - Path to file
-   */
-  async getDiff(filePath?: string): Promise<GitOperationResult<string>> {
-    try {
-      if (!window.git) {
-        return {
-          success: false,
-          error: "Git API not available",
-        };
-      }
-      return await window.git.getDiff(filePath);
-    } catch (error) {
-      return {
-        success: false,
-        error: `Failed to get diff: ${error}`,
-      };
-    }
-  }
-
   // ==================== UTILITY ====================
 
-  /** Select the audit repo the main-process GitService operates on. */
-  async setRepoPath(root: string): Promise<GitOperationResult<void>> {
+  /**
+   * Bind the main-process GitService to the repository of a project file
+   * (0.22 item 35a): the main process derives the root from a file the user
+   * opened through a dialog; repoRoot null = the file lies in no repository.
+   */
+  async bindProject(filePath: string): Promise<GitOperationResult<{ repoRoot: string | null }>> {
     try {
-      if (!window.git) {
+      if (!window.git?.bindProject) {
         return { success: false, error: "Git API not available" };
       }
-      return await window.git.setRepoPath(root);
+      return await window.git.bindProject(filePath);
     } catch (error) {
-      return { success: false, error: `Failed to set repo path: ${error}` };
+      return { success: false, error: `Failed to bind the project repository: ${error}` };
     }
   }
+
 
   /**
    * Restore one project file (repo-relative) to HEAD — the audit's "Discard

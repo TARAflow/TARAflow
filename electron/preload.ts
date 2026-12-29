@@ -67,6 +67,8 @@ contextBridge.exposeInMainWorld("electron", {
       ipcRenderer.invoke("file:writeText", filePath, content),
     makeExecutable: (filePath: string) =>
       ipcRenderer.invoke("file:makeExecutable", filePath),
+    /** Drop the main process's grant of a project file (remove from recent, 0.22 item 35a). */
+    forget: (filePath: string) => ipcRenderer.invoke("file:forget", filePath),
   },
 
   // Metadata API (Recent Projects)
@@ -121,9 +123,6 @@ contextBridge.exposeInMainWorld("git", {
   getLog: (maxCount: number) => ipcRenderer.invoke("git:getLog", maxCount),
   getLatestCommit: () => ipcRenderer.invoke("git:getLatestCommit"),
 
-  // Diff
-  getDiff: (filePath?: string) => ipcRenderer.invoke("git:getDiff", filePath),
-
   // Raw
   raw: (command: string[]) => ipcRenderer.invoke("git:raw", command),
   rawInDir: (dir: string, args: string[]) =>
@@ -131,7 +130,8 @@ contextBridge.exposeInMainWorld("git", {
   fixedOp: (op: string, dir: string) => ipcRenderer.invoke("git:fixedOp", op, dir),
   restoreFile: (dir: string, relPath: string) => ipcRenderer.invoke("git:restoreFile", dir, relPath),
 
-  setRepoPath: (root: string) => ipcRenderer.invoke("git:setRepoPath", root),
+  // the repository of a granted project file, derived in the main process (0.22 item 35a)
+  bindProject: (filePath: string) => ipcRenderer.invoke("git:bindProject", filePath),
 
   // Source Version Binding (Phase 2)
   resolveRemoteRef: (repoUrl: string, refLabel: string) =>

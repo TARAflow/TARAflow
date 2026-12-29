@@ -45,21 +45,26 @@ function gitRunnerFor(kind: "not-repo" | "attrs-ok" | "attrs-missing"): GitRunne
 
 const fileIO: FileIO = { async read() { return null; }, async write() {} };
 
-function trackingDeps(git: GitRunner) {
-  const setRepoPathCalls: string[] = [];
+/**
+ * The main process binds (0.22 item 35a): it answers with the root it derived
+ * from the granted file, null outside a repository, or a failure when the file
+ * was not opened through a dialog.
+ */
+function trackingDeps(git: GitRunner, bind: { repoRoot: string | null } | { error: string } = { repoRoot: "/r" }) {
+  const bindCalls: string[] = [];
   const cacheCalls: Array<[string, string | null]> = [];
   const deps: AuditRepoOpenFlowDeps = {
     gitRunner: git,
     fileIO,
-    setRepoPath: async (root) => {
-      setRepoPathCalls.push(root);
-      return { success: true };
+    bindProject: async (filePath) => {
+      bindCalls.push(filePath);
+      return "error" in bind ? { success: false, error: bind.error } : { success: true, data: bind };
     },
     cacheRepoRoot: async (id, root) => {
       cacheCalls.push([id, root]);
     },
   };
-  return { deps, setRepoPathCalls, cacheCalls };
+  return { deps, bindCalls, cacheCalls };
 }
 
 // ── open-flow branches ───────────────────────────────────────────────────────
@@ -72,18 +77,19 @@ describe("runAuditRepoOpenFlow", () => {
   });
 
   it("returns not-a-repo and caches null when outside a work tree", async () => {
-    const { deps, cacheCalls, setRepoPathCalls } = trackingDeps(gitRunnerFor("not-repo"));
+    const { deps, cacheCalls, bindCalls } = trackingDeps(gitRunnerFor("not-repo"), { repoRoot: null });
     const out = await runAuditRepoOpenFlow(deps, {
       id: "p1",
       filePath: "/loose/foo.tara.json",
     });
     expect(out).toEqual({ kind: "not-a-repo", fileDir: "/loose" });
     expect(cacheCalls).toContainEqual(["p1", null]);
-    expect(setRepoPathCalls).toEqual([]); // never bind a non-repo
+    // the main process was asked with the file, never with a directory
+    expect(bindCalls).toEqual(["/loose/foo.tara.json"]);
   });
 
   it("binds + caches the root and returns repo-ok when attributes are fine", async () => {
-    const { deps, cacheCalls, setRepoPathCalls } = trackingDeps(gitRunnerFor("attrs-ok"));
+    const { deps, cacheCalls, bindCalls } = trackingDeps(gitRunnerFor("attrs-ok"));
     const out = await runAuditRepoOpenFlow(deps, {
       id: "p2",
       filePath: "/r/sub/foo.tara.json",
@@ -94,12 +100,12 @@ describe("runAuditRepoOpenFlow", () => {
       expect(out.hooks.ok).toBe(false);
       expect(out.hooks.toWrite).toEqual(["commit-msg", "pre-commit"]);
     }
-    expect(setRepoPathCalls).toEqual(["/r"]);
+    expect(bindCalls).toEqual(["/r/sub/foo.tara.json"]);
     expect(cacheCalls).toContainEqual(["p2", "/r"]);
   });
 
   it("returns repo-needs-attributes when the .gitattributes rule is absent", async () => {
-    const { deps, setRepoPathCalls } = trackingDeps(gitRunnerFor("attrs-missing"));
+    const { deps, bindCalls } = trackingDeps(gitRunnerFor("attrs-missing"));
     const out = await runAuditRepoOpenFlow(deps, {
       id: "p3",
       filePath: "/r/foo.tara.json",
@@ -109,6 +115,12 @@ describe("runAuditRepoOpenFlow", () => {
       expect(out.repoRoot).toBe("/r");
       expect(out.status.ok).toBe(false);
     }
-    expect(setRepoPathCalls).toEqual(["/r"]); // still bound — repo exists
+    expect(bindCalls).toEqual(["/r/foo.tara.json"]); // still bound — repo exists
+  });
+
+  it("a file not opened through a dialog: the main process refuses — an error, not 'not a repository' (0.22 item 35a)", async () => {
+    const { deps, cacheCalls } = trackingDeps(gitRunnerFor("attrs-ok"), { error: "open it once" });
+    await expect(runAuditRepoOpenFlow(deps, { id: "p4", filePath: "/r/foo.tara.json" })).rejects.toThrow("open it once");
+    expect(cacheCalls).toEqual([]);
   });
 });

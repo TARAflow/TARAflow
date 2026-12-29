@@ -45,7 +45,7 @@ export type AuditVerifyResult =
 
 /**
  * Verify an audit repository. `boundRepoPath` is the currently bound audit repo
- * root (from git:setRepoPath) and is used when the caller doesn't pass an
+ * root (from git:bindProject) and is used when the caller doesn't pass an
  * explicit repoPath.
  */
 export async function runAuditVerify(

@@ -8,7 +8,7 @@
 // renderer, and NOT a bound-repo call. All git execution stays in main.
 //
 // The bound GitService (commit/branch/push/status on the *current* repo) is a
-// separate concern, selected via `git:setRepoPath`.
+// separate concern, selected via `git:bindProject`.
 
 import type { GitRunner } from "./audit-repo-locator";
 import type { FileIO } from "./audit-repo-attributes";

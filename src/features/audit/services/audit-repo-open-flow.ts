@@ -1,12 +1,13 @@
 // ==================== AUDIT REPO OPEN-FLOW ====================
 // The orchestration that runs when a project is opened:
-//   locate the audit repo → bind it → cache the path → check .gitattributes
+//   bind the repository of the project file (derived in the main process)
+//   → cache the path → check .gitattributes
 //   AND check the managed git hooks
 // Pure and dependency-injected (no React, no window), so it is fully unit-
 // testable. `useAuditRepo` is a thin React wrapper that supplies real deps.
 
 import type { GitOperationResult } from "../models/git-types";
-import { locateAuditRepo, type GitRunner } from "./audit-repo-locator";
+import type { GitRunner } from "./audit-repo-locator";
 import {
   inspectAuditRepoAttributes,
   type FileIO,
@@ -35,8 +36,13 @@ export function gitattributesPathOf(repoRoot: string): string {
 export interface AuditRepoOpenFlowDeps {
   gitRunner: GitRunner;
   fileIO: FileIO;
-  /** Bind the main-process GitService to the discovered repo root. */
-  setRepoPath: (root: string) => Promise<GitOperationResult<void>>;
+  /**
+   * Bind the main-process GitService to the repository of the project file
+   * (0.22 item 35a): the main process derives the root from a file the user
+   * opened through a dialog; repoRoot null = no repository. A failure (the
+   * file was not opened through a dialog) is shown, not taken for "no repo".
+   */
+  bindProject: (filePath: string) => Promise<GitOperationResult<{ repoRoot: string | null }>>;
   /** Cache the resolved root out-of-band (registry/localStorage), NOT the file. */
   cacheRepoRoot: (projectId: string, root: string | null) => Promise<void>;
 }
@@ -73,15 +79,17 @@ export async function runAuditRepoOpenFlow(
   }
 
   const fileDir = dirnameOf(project.filePath);
-  const loc = await locateAuditRepo(deps.gitRunner, fileDir);
+  // the main process binds and names the root — the renderer never does
+  const bound = await deps.bindProject(project.filePath);
+  if (!bound.success) throw new Error(bound.error ?? "The project repository could not be bound");
+  const repoRoot = bound.data?.repoRoot ?? null;
 
-  if (!loc.isRepo || !loc.repoRoot) {
+  if (!repoRoot) {
     await deps.cacheRepoRoot(project.id, null);
     return { kind: "not-a-repo", fileDir };
   }
+  const loc = { repoRoot };
 
-  // Bind the bound GitService and cache the path before any audit op.
-  await deps.setRepoPath(loc.repoRoot);
   await deps.cacheRepoRoot(project.id, loc.repoRoot);
 
   // Point local git at the COMMITTED manifest so %G? / --show-signature verify

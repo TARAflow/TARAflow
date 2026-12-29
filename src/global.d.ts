@@ -65,6 +65,8 @@ declare global {
         makeExecutable: (
           filePath: string,
         ) => Promise<{ success: boolean; error?: string }>;
+        /** Drop the main process's grant of a project file (0.22 item 35a). */
+        forget?: (filePath: string) => Promise<{ success: boolean }>;
       };
       metadata?: {
         getRecentProjects: () => Promise<{
@@ -195,7 +197,6 @@ declare global {
       ) => Promise<GitOperationResult<GitPushResult>>;
       getLog: (maxCount: number) => Promise<GitOperationResult<GitLogSummary>>;
       getLatestCommit: () => Promise<GitOperationResult<any>>;
-      getDiff: (filePath?: string) => Promise<GitOperationResult<string>>;
       raw: (command: string[]) => Promise<GitOperationResult<string>>;
       rawInDir: (
         dir: string,
@@ -217,7 +218,12 @@ declare global {
       ) => Promise<
         GitOperationResult<{ stdout: string; stderr: string; code: number }>
       >;
-      setRepoPath: (root: string) => Promise<GitOperationResult<void>>;
+      /**
+       * Bind the main-process GitService to the repository of a project file
+       * the user opened through a dialog (0.22 item 35a): the main process
+       * derives the root; repoRoot null = the file lies in no repository.
+       */
+      bindProject: (filePath: string) => Promise<GitOperationResult<{ repoRoot: string | null }>>;
 
       // Source Version Binding (Phase 2) — no bound repo needed, works via
       // bare `git ls-remote`. `reachable: false` = host/network unreachable;
