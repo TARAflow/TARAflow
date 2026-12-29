@@ -1,21 +1,32 @@
 # Main process — paths the renderer may name
 
-**Status:** v0.1 · 2026-12-29 · design for 0.22 items 35a and 35b (user decision 2026-12-29:
-split item 35, both M)
+**Status:** v0.2 · 2026-12-29 · review of the other instance against 14a71b11: writes by an
+allowlist (the hooks in `.tara/hooks` stayed writable), `git:getDiff` writes files
+(`--output=`), the free arguments of the stateful git calls, the key pickers split from the
+component picker, components of other repositories confirmed once, components of the same
+repository readable, the upgrade import narrowed · v0.1 · 2026-12-29 · design for 0.22 items
+35a and 35b (user decision 2026-12-29: split item 35, both M)
 
 ## 1. Problem
 
-The renderer names paths, and the main process acts on them without a check:
+The renderer names paths and arguments, and the main process acts on them without a check:
 
-| Channel | What it does with the renderer's path |
+| Channel | What it does with the renderer's input |
 |---|---|
 | `git:setRepoPath(root)` | binds the GitService (commit, push, branch) to any directory |
+| `git:isRepository`, `git:initRepository` | without a binding: `GitService(".")` — the app's working directory |
 | `git:rawInDir(dir, args)` | read-only git (argument policy, 0.20) in any directory |
 | `git:fixedOp(op, dir)` | `init`, hooks path, untrack, component fetch in any directory |
 | `git:restoreFile(dir, rel)` | `git checkout HEAD -- <rel>` in any repository |
+| `git:getDiff(arg)` | `git diff <arg>` — `--output=<path>` writes any file (no caller but the wrapper) |
+| `git:stage(paths)`, `git:commit(…, paths)` | paths for `git add` / the commit pathspec, unchecked |
+| `git:createBranch(name)`, `git:checkoutBranch(name)` | a name that can be an option (`-…`) |
+| `git:addRemote(name, url)`, `git:push(remote, branch, config)` | free names and URL; the SSH key path of `config` is quoted (`git-push-auth.ts`) |
 | `file:readProject` / `file:writeProject` | read / write any file |
 | `file:readText` / `file:writeText` | read / write any file, directories created |
 | `file:makeExecutable` | `chmod 755` on any file |
+| `file:inspectSshKey(path)` | reads the start of any file (says private / public / other) |
+| `file:pickFile(options)` | one picker for four uses: a component, the push key, the signing key, a signer's `.pub` |
 | `pdf:generateFile(html, opts, outputPath)` | write a PDF to any path (no caller in the renderer) |
 | `shell:openExternal(url)` | open any URL — a `file:` URL starts a program on Windows |
 | `audit:verify(params)` | verify any repository |
@@ -23,14 +34,18 @@ The renderer names paths, and the main process acts on them without a check:
 The 0.20 hardening (read-only argument policy, fixed operations) assumed the renderer stays
 honest about *where*. If the renderer is taken over (a script injected through a project file,
 a draw.io page, a dependency), `file:writeText` + `file:makeExecutable` write and arm
-`.git/hooks/pre-commit` of any repository, or a shell start file, and the next git call runs
-it. Limiting git alone (item 35 as first written) closes nothing while the file channels stay
-open (review 2026-12-29).
+`.git/hooks/pre-commit` of any repository or a shell start file; `git:getDiff --output=`
+writes a file anywhere; and **the TARAflow hooks themselves live in `.tara/hooks`**
+(`core.hooksPath`) — an installed hook stays executable when its content is replaced, so
+`writeText` alone runs code at the next commit (shown by the review). Limiting git alone
+(item 35 as first written) closes nothing while the file channels stay open.
 
 ## 2. Rule
 
-**The main process decides which paths the renderer may name.** A path is in scope when the
-user chose it in a dialog the main process showed — never because the renderer says so.
+**The main process decides which paths the renderer may name, and writes only what it knows.**
+A path is in scope when the user chose it in a dialog the main process showed — never because
+the renderer says so. A write goes to a file of a fixed list, never to "anything not
+forbidden".
 
 ### 2.1 Grants (item 35a)
 
@@ -38,38 +53,70 @@ user chose it in a dialog the main process showed — never because the renderer
 `userData/path-grants.json` (written only by the main process):
 
 - **A project file** is granted when the user picks it in `file:openDialog`, names it in
-  `file:saveDialog`, or picks a component file in `file:pickFile`. The grant is the absolute,
-  real path (symlinks resolved).
+  `file:saveDialog`, or picks a component in **`file:pickComponent`**. The grant is the
+  absolute, real path (symlinks resolved).
 - **The repository of a granted file** is derived by the main process: `git rev-parse
   --show-toplevel` in the file's directory, the result resolved like the file. Not stored —
   derived when needed (a folder can become a repository later, `git init` of the Audit tab).
 - **Recent projects:** the renderer still writes `recent-projects.json`, but opening a recent
   entry needs its path in the grants. Grants have no expiry; the renderer can drop one
   (`file:forget`, e.g. "remove from recent") but not add one.
+- **A path not granted** (a moved project, a recent entry of another machine): the refusal
+  says so, and the renderer offers the open dialog at once (starting in the remembered folder)
+  — not a dead error.
 - **Upgrade:** the first start of 0.22 takes the paths of the existing `recent-projects.json`
-  into the grants once (marker in `path-grants.json`) — trust on first use, so a user's recent
-  list keeps working. A path added to that file after the upgrade is not granted.
+  into the grants once — trust on first use, so a user's recent list keeps working. Only paths
+  that exist and end in `.tara.json`. The marker is the existence of `path-grants.json`: a
+  damaged file is set aside (`path-grants.damaged.json`) and starts an empty store **without**
+  a new import — otherwise a renderer could plant a path in the recent list and break the
+  store to get it imported. A path added to the recent list after the upgrade is not granted.
 
 ### 2.2 git (item 35a)
 
 - `git:setRepoPath(root)` → **`git:bindProject(filePath)`**: the file must be granted; the main
   process derives the root itself and binds the GitService to it. The old channel goes.
+- **No implicit binding:** the fallback `GitService(".")` of `git:isRepository` /
+  `git:initRepository` goes; without a binding they fail ("no project repository").
 - `git:rawInDir`, `git:fixedOp`, `git:restoreFile`, `audit:verify`: the directory must be a
   granted file's directory or lie inside the repository of a granted file (after resolving
-  `..` and symlinks). Before a file is granted nothing runs. `git:fixedOp init` additionally
-  only in the directory of a granted file (the Audit tab's "create repository").
+  `..` and symlinks). Before a file is granted nothing runs. `git:fixedOp init` only in the
+  directory of a granted file (the Audit tab's "create repository").
+- **`git:getDiff` goes** (no caller; the history reads through `git:raw`, which refuses
+  `--output`).
+- **Arguments of the stateful calls:** `stage` / `commit` paths must be repo-relative, inside
+  the bound repository, no option (`-…`), taken literally (`:(literal)` pathspec);
+  `createBranch` / `checkoutBranch` / `push` branch names pass `git check-ref-format --branch`
+  and never start with `-`; `addRemote` / `push` remote names are names (`[A-Za-z0-9._-]`, not
+  starting with `-`), the URL is `https:`, `http:`, `ssh:`, `git@host:path` or a local path
+  inside a granted repository — never `ext::` or a `file:` URL with options.
 - `git:raw` keeps working on the bound repository (the binding is now the main process's).
 
 ### 2.3 Files (item 35b)
 
-- `file:readProject` / `file:writeProject`: a granted file, or its migration backup next to it
-  (`<name>.tara.v<n>.backup.json`).
-- `file:readText` / `file:writeText`: only inside the repository of a granted file, never under
-  `.git/`; `writeText` creates no directory outside that repository.
-- **Hooks** become a fixed operation `installHooks(dir)`: the main process writes both managed
+- **Project files:** `file:readProject` reads a granted file, its migration backup
+  (`<name>.tara.v<n>.backup.json`), and **any `.tara.json` inside the repository of a granted
+  file** (a component of the same repository, never picked on its own). `file:writeProject`
+  writes a granted file and its backup only.
+- **Components of another repository** (path remembered in `localStorage` at import): the
+  path is not taken from the renderer. On first access after the upgrade (drift check, "Open
+  component TARA") the renderer asks the user to confirm the file once in
+  `file:pickComponent` (starting at the remembered path); the pick grants it.
+- **`file:writeText` by an allowlist**, inside the repository of a granted file, by the path
+  relative to the repository root, compared exactly (no case folding):
+  `.gitignore`, `.gitattributes`, the allowed-signers file and the acknowledgements file of
+  `.tara/` (the paths `audit-repo-*.ts` use). Nothing else — this also covers `.tara/hooks`,
+  `.git`, `.GIT`, `.husky/`, build scripts and a repository in the home directory.
+  `file:readText` reads the same list plus the hook files (the version check).
+- **Hooks** become a fixed operation `installHooks()`: the main process writes both managed
   hooks itself (the scripts from `audit-repo-hooks.ts`, the version check unchanged) into the
-  hooks directory git reports for the bound repository, with mode 755. `file:makeExecutable`
-  goes.
+  hooks directory of the bound repository (`.tara/hooks`, `core.hooksPath` set as today),
+  mode 755. Nothing else writes there. `file:makeExecutable` goes.
+- **Keys:** `file:pickFile` splits by use, none of them grants:
+  - `file:pickPublicKey` returns the **content** of the chosen file only when it is one valid
+    OpenSSH public key line (the signer dialog) — never a path, never a private key;
+  - `file:pickKeyPath` returns the chosen path for the push key and the signing key (git and
+    ssh read the key, TARAflow does not); `file:inspectSshKey` stays for that path and reads
+    only the first line to say private / public / other.
 - `pdf:generateFile` goes (no caller; the report saves through the save dialog).
 - `shell:openExternal`: `https:`, `http:` and `mailto:` only.
 
@@ -85,18 +132,26 @@ user chose it in a dialog the main process showed — never because the renderer
 
 - Unit: a path outside the grants is refused for every channel of §1; `..`, a symlink out of
   the repository, a different drive / UNC path on Windows, a case variant on Windows / macOS;
-  the upgrade imports the recent list once; `forget` removes; a granted file's repository is
-  derived, not taken from the renderer.
+  the upgrade imports only existing `.tara.json` paths, once; a damaged store is set aside
+  and imports nothing; `forget` removes; a granted file's repository is derived, not taken
+  from the renderer.
+- Arguments: a branch, remote or path starting with `-` is refused; `ext::` and option-like
+  URLs are refused; `stage` outside the repository is refused.
+- Files: `writeText` to every allowlisted path passes; to `.tara/hooks/pre-commit`,
+  `.git/hooks/x`, `.GIT/config`, `.husky/pre-commit`, `../x` is refused; `pickPublicKey` on a
+  private key returns nothing.
 - Real git: `bindProject` of a granted file in a subfolder binds the toplevel; `restoreFile`
   outside the grants does not touch the file; `installHooks` writes both hooks with mode 755
-  into the repository's hooks directory (also with `core.hooksPath`).
-- Guard: every `ipcMain.handle` that takes a path is listed with its check (a test reads the
-  handler files), so a new channel without a check fails.
+  into `.tara/hooks`; **an installed hook is not overwritable through `writeText`**;
+  `--output=` reaches no git call (getDiff gone, `git:raw` refuses it).
+- Guard: every `ipcMain.handle` that takes a path or a free argument is listed with its check
+  (a test reads the handler files), so a new channel without a check fails.
 
 ## 4. Steps
 
 | Step | Content | Item | State |
 |---|---|---|---|
 | 1 | This design, checklist split (35 → 35a + 35b) | 35a | done (patch 15) |
-| 2 | Grants, `git:bindProject`, git channels and `audit:verify` in scope | 35a | |
-| 3 | File channels in scope, `installHooks`, `makeExecutable` / `pdf:generateFile` removed, `openExternal` schemes, guard test | 35b | |
+| 1b | Review: writes by allowlist, getDiff, stateful arguments, key pickers, components, upgrade import | 35a | done (patch 16) |
+| 2 | Grants, `git:bindProject`, no implicit binding, git channels and `audit:verify` in scope, getDiff removed, stateful arguments checked, the open dialog on a refused path | 35a | |
+| 3 | File channels in scope (writeText allowlist, readProject in the repository), `installHooks`, key pickers, component confirmation, `makeExecutable` / `pdf:generateFile` removed, `openExternal` schemes, guard test | 35b | |
