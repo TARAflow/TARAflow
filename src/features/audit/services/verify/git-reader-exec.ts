@@ -155,8 +155,13 @@ export function createGitReaderExec(
 
     async changedPaths(commit) {
       // Paths changed vs the first parent; --root shows a root commit's adds.
+      // -z: NUL-separated and unquoted — without it git quotes a non-ASCII
+      // path ("T\303\274r.tara.json"), which then no longer ended in
+      // .tara.json and the TCS and component-import checks skipped the file
+      // without a word (review of the other instance, 2026-12-28).
       const r = await raw([
         "diff-tree",
+        "-z",
         "--root",
         "--no-commit-id",
         "--no-renames",
@@ -164,17 +169,7 @@ export function createGitReaderExec(
         "-r",
         commit,
       ]);
-      const out: ChangedPath[] = [];
-      for (const line of r.stdout.split("\n")) {
-        if (!line.trim()) continue;
-        const [statusField, path] = line.split("\t");
-        if (!path) continue;
-        const s = statusField[0];
-        const status: ChangedPath["status"] =
-          s === "A" ? "A" : s === "D" ? "D" : "M"; // M, T, and anything else → M
-        out.push({ path, status });
-      }
-      return out.sort((a, b) => a.path.localeCompare(b.path));
+      return parseNameStatusZ(r.stdout);
     },
 
     async verifyCommitAgainst(commit, allowedSignersText) {
@@ -253,4 +248,22 @@ function classifyVerify(r: RawResult): VerifyResult {
     return "error";
   }
   return "bad";
+}
+
+/**
+ * `diff-tree -z --name-status` output — `<status>\0<path>\0` pairs (no
+ * renames: --no-renames) — as changed paths, sorted. Exported for the test.
+ */
+export function parseNameStatusZ(stdout: string): ChangedPath[] {
+  const tokens = stdout.split("\0");
+  const out: ChangedPath[] = [];
+  for (let i = 0; i + 1 < tokens.length; i += 2) {
+    const statusField = tokens[i].replace(/^\n+/, "");
+    const path = tokens[i + 1];
+    if (!statusField || !path) continue;
+    const s = statusField[0];
+    const status: ChangedPath["status"] = s === "A" ? "A" : s === "D" ? "D" : "M"; // M, T, and anything else → M
+    out.push({ path, status });
+  }
+  return out.sort((a, b) => a.path.localeCompare(b.path));
 }
