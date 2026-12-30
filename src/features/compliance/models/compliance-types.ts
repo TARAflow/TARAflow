@@ -118,8 +118,18 @@ export interface ChecklistAnswer {
   item: number;
   /** Read only on these of the applicable elements; absent = all of them. */
   elementTypes?: readonly EvidenceElementType[];
+  /** Yes where one of these checks holds… */
   yesIf: readonly PropertyCheck[];
+  /** …or every check of one of these groups (0.22 item 6: "in an encrypted update" and "the update encrypted"). */
+  yesIfAll?: readonly (readonly PropertyCheck[])[];
   noIf?: readonly PropertyCheck[];
+  /**
+   * The applicable flows answer through their endpoints in scope of
+   * `elementTypes` that meet `when` (e.g. "usesKeys": the endpoint holds the
+   * keys) — every such endpoint must answer yes; none: the item stays open
+   * (0.22 item 6, §3.2: a certificate flow's renewal is its endpoints').
+   */
+  viaEndpoints?: { when?: readonly ModelConditionId[] };
 }
 
 /**

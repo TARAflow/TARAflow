@@ -1,6 +1,6 @@
 # Updates, keys and credentials in the threats and the matrix (0.22 items 6 – 8)
 
-**Status:** v0.2 · 2026-12-30 · the ticket of a measure names the further causes, in the project language (patch 44) · review of 46abd2bc (patch 43): a renewal over a secure channel protects only where the element offers one (`offeredSecureChannels`, shared with the DFD warning), M-T-007 / M-I-006 marked where proposed · step 3 built (patch 42: gap I-008 / I-009, M-I-UPD-001 / M-I-KEY-001, read in `update-key-exposure.ts` through the predicate; examples unchanged) · step 2b built (patch 41: risk dialog and report) · step 2a built (patch 40: the slot rule of D1, `furtherCauses`,
+**Status:** v0.2 · 2026-12-30 · step 4 built (patch 45: CR 1.8 type B, item 6 done) · the ticket of a measure names the further causes, in the project language (patch 44) · review of 46abd2bc (patch 43): a renewal over a secure channel protects only where the element offers one (`offeredSecureChannels`, shared with the DFD warning), M-T-007 / M-I-006 marked where proposed · step 3 built (patch 42: gap I-008 / I-009, M-I-UPD-001 / M-I-KEY-001, read in `update-key-exposure.ts` through the predicate; examples unchanged) · step 2b built (patch 41: risk dialog and report) · step 2a built (patch 40: the slot rule of D1, `furtherCauses`,
 review reason `furtherCause`, a file of 0.21 reviewed once, the threat dialog; catalogue version 3;
 examples: 3 Headlamp slots — the 2 SmokeDetector slots of the second review are not generated,
 their processes are `functional_block`, which drops S); third review: step-4 notes (the answer
@@ -178,6 +178,21 @@ the firmware and what it carries, of the keys), in `shared/threats-gap.json`:
   Multiprocess only: for a certificate flow its endpoints in scope must answer — test: a
   certificate flow whose endpoint sets no `keyRenewal`, another element answering yes → the item
   stays open. The examples have no such flow, the dump would not show the error.
+- **Built (patch 45).** `ChecklistAnswer.yesIfAll` (AND groups beside the OR list `yesIf`) and
+  `ChecklistAnswer.viaEndpoints` (an applicable flow answers through its endpoints in scope of
+  the answer's element types that meet `when` — here `usesKeys`; every such endpoint must answer
+  yes, none: open; an endpoint outside the scope does not answer). The renewal item reads
+  `keyRenewal` on site · secure channel with `tlsTermination` not none · encrypted update with
+  `updateEncryption` per type / per device — a test checks it against `renewalProtected` of the
+  threat marks over all combinations. The type check of the rules covers `yesIfAll`.
+- **Result (results dump against 0.21).** CR 1.8 now evaluates like CR 1.9, which has the same
+  targets as type B: met with the checklist where every public-key user is decided
+  (Pump Station, Simple_Test_Project-IEC62443: met by the model instead of by M-S-002); **unknown** where flows leave
+  `endpointAuthentication` unset (D-19: an element of unknown applicability blocks "met") —
+  Simple_Test_Project, EN50742-A and -B from needs-statement; SmokeDetector, its leveled and
+  its two import variants from met through M-S-002 (SmokeDetector: the planned run) (a type C row was met by the
+  mitigation as a whole; a type B row is covered element by element, D-29). CR 1.9 is unknown in
+  the same files for the same flows. No SL vector changes. Release note.
 - **CR 3.10 RE(1)** unchanged — encryption is not authenticity or integrity; a signed but
   unencrypted update meets it (prAA, EN 18031 SUM-2).
 - **CR 4.1** unchanged for now — the matrix rows are about flows and stores; an update is
@@ -243,7 +258,7 @@ catalogue guards (`catalog-unreachable-templates.test.ts`), text in en + de.
 | 2a | The slot rule of D1 (`furtherCauses` with kind, domain, id; measures of every matching gap template, also under a non-gap winner), review reason `furtherCause` for a new cause (merge, drift, reconciliation; a 0.21 file once), nothing for a removed one, shown in the threat dialog; catalogue version 3; results dump: the 3 Headlamp slots of §3.1 | 6 | patch 40 |
 | 2b | The further causes in the risk dialog (cause box of both tabs, UI language) and the report (a line "Further cause: …" under the threat description, report language; Markdown, AsciiDoc, HTML, StrictDoc, PDF); the ticket text of a measure ("*Further cause:*" after "*Cause:*", project language like the stored texts — review of 46abd2bc) | 6 | patches 41, 44 |
 | 3 | Context keys through the predicate (`updateEncryption`, `keyRenewalExposed`), gap I-008 / I-009, M-I-UPD-001 / M-I-KEY-001, mitigation effects, tests (R-2 per field, hidden field, slot) | 6 | patch 42 |
-| 4 | CR 1.8 as B (policy · renewal answered by `keyRenewal` · revocation), with an AND form for checklist answers and certificate flows answered by their endpoints (§3.2); field register (`keyRenewal`, `updateEncryption` → threats + compliance); release note; tick item 6 | 6 | |
+| 4 | CR 1.8 as B (policy · renewal answered by `keyRenewal` · revocation), with an AND form for checklist answers and certificate flows answered by their endpoints (§3.2); field register (`keyRenewal`, `updateEncryption` → threats + compliance); release note; tick item 6 | 6 | patch 45 |
 | 5 | F-7: `certificateIssuer`, `certificateRevocation`, CR 1.8 / CR 1.9 answers; no threat (D5) | 7 | |
 | 6 | EMB-2b templates in two patches (update: 210 with T-004 on `manual_local` only, 217; credentials: 311/328, 312, 314) | 8 | |
 

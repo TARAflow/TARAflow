@@ -15,7 +15,7 @@ describe("describeRequirement", () => {
   });
 
   it("type C: not derivable from the model", () => {
-    expect(describeRequirement("cr-1.8", "en").check).toContain("Not derivable from the model");
+    expect(describeRequirement("cr-2.1-re3", "en").check).toContain("Not derivable from the model");
   });
 
   it("a model condition is named in words (EN / DE)", () => {

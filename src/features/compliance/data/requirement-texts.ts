@@ -111,6 +111,11 @@ export const REQUIREMENT_TEXTS: Readonly<Record<RequirementId, RequirementText>>
     title: "Public key infrastructure certificates",
     en: "Where a PKI is used, it is operated according to common best practice.",
     de: "Wird eine PKI genutzt, wird sie nach gängiger Praxis betrieben.",
+    checklistDe: [
+      "Zertifikatsrichtlinie und gängige Praxis für die Public-Key-Infrastruktur werden eingehalten",
+      "Schlüssel und Zertifikate werden erneuert",
+      "Widerrufene Zertifikate werden erkannt (Widerrufsprüfung oder kurze Gültigkeitsdauer)",
+    ],
   },
   "cr-1.9": {
     title: "Strength of public key-based authentication",

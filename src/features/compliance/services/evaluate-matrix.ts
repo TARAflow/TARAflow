@@ -394,7 +394,7 @@ function evaluateRule(rule: EvidenceRule<AnyRequirementId>, graph: Graph, input:
   // Step 5 — satisfaction in scope (types A / B); type C needs a statement.
   let model: IdOutcome;
   // Type B: checklist items answered by model fields (CM-5b) — "no" fails the row.
-  const answered = answerChecklist(rule, applicableYes.map((a) => a.element));
+  const answered = answerChecklist(rule, applicableYes.map((a) => a.element), graph, inScope);
   if (rule.type === "C") {
     model = outcome("needs-statement");
   } else {
@@ -493,21 +493,47 @@ function supportingMeasures(
 /** One element's answer to a checklist item: yes, no, or open (unknown). */
 function answerOf(element: ViewElement, answer: ChecklistAnswer): Tri {
   if (answer.yesIf.some((c) => evaluateCheck(element, c, false) === "yes")) return "yes";
+  if ((answer.yesIfAll ?? []).some((group) => group.length > 0 && group.every((c) => evaluateCheck(element, c, false) === "yes"))) return "yes";
   if ((answer.noIf ?? []).some((c) => evaluateCheck(element, c, false) === "yes")) return "no";
   return "unknown";
 }
 
+/** A flow's answer through its endpoints in scope (ChecklistAnswer.viaEndpoints); none that count: open. */
+function endpointsAnswer(flow: ViewElement, answer: ChecklistAnswer, graph: Graph, inScope: (id: string) => boolean): Tri {
+  const when = answer.viaEndpoints?.when ?? [];
+  const ends = (graph.endpoints.get(flow.id) ?? [])
+    .filter(inScope)
+    .map((id) => graph.elements.get(id))
+    .filter((e): e is ViewElement => !!e && (!answer.elementTypes || answer.elementTypes.includes(e.type as never)))
+    .filter((e) => {
+      const context = graph.contextOf(e.id);
+      return !!context && when.every((id) => MODEL_CONDITIONS[id](context));
+    });
+  return ends.length === 0 ? "unknown" : and(ends.map((e) => answerOf(e, answer)));
+}
+
 /** The checklist items still open and the elements whose fields fail one (CM-5b). */
-function answerChecklist(rule: EvidenceRule<AnyRequirementId>, elements: readonly ViewElement[]): { open: string[]; failing: string[] } {
+function answerChecklist(
+  rule: EvidenceRule<AnyRequirementId>,
+  elements: readonly ViewElement[],
+  graph: Graph,
+  inScope: (id: string) => boolean,
+): { open: string[]; failing: string[] } {
   const checklist = rule.checklist ?? [];
   if (rule.type !== "B" || !rule.answers?.length || elements.length === 0) return { open: [...checklist], failing: [] };
   const any = rule.quantifier === "any";
   const answeredYes = new Set<number>();
   const failing = new Set<string>();
   for (const answer of rule.answers) {
-    const own = answer.elementTypes ? elements.filter((e) => answer.elementTypes!.includes(e.type as never)) : elements;
+    const viaEndpoints = (e: ViewElement) => !!answer.viaEndpoints && e.type === "DataFlow";
+    const own = answer.elementTypes
+      ? elements.filter((e) => answer.elementTypes!.includes(e.type as never) || viaEndpoints(e))
+      : elements;
     if (own.length === 0) continue;
-    const results = own.map((e) => ({ id: e.id, tri: answerOf(e, answer) }));
+    const results = own.map((e) => ({
+      id: e.id,
+      tri: viaEndpoints(e) ? endpointsAnswer(e, answer, graph, inScope) : answerOf(e, answer),
+    }));
     const tris = results.map((r) => r.tri);
     const tri = any ? (tris.includes("yes") ? "yes" : tris.every((t) => t === "no") ? "no" : "unknown") : and(tris);
     if (tri === "yes") answeredYes.add(answer.item);

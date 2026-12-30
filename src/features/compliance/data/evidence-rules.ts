@@ -323,7 +323,51 @@ const RULES = [
   // 2019 RE(2): every kind of account that logs in with a password has limits.
   { id: "cr-1.7-re2-all-users", type: "A", targets: [HUMAN_PASSWORD_LIFETIME, MACHINE_PASSWORD_LIFETIME] },
   { id: "cr-1.7-re2-machines", type: "A", targets: [MACHINE_PASSWORD_LIFETIME] },
-  { id: "cr-1.8", type: "C", targets: PUBLIC_KEY_USE },
+  {
+    // 0.22 item 6 (update-key-credential-coverage.md §3.2, D4): the public-key
+    // use is the evidence; the PKI's operation is the checklist. keyRenewal
+    // answers the renewal — on site, over a channel the element offers, in an
+    // update that is encrypted (the rule of M-I-KEY-001, update-key-exposure.ts;
+    // plaintext / not possible leave it open, the DFD names why). A
+    // certificate flow is answered by its endpoints that hold the keys.
+    // Revocation: item 7 (F-7).
+    id: "cr-1.8",
+    type: "B",
+    targets: [
+      {
+        elementTypes: ["DataFlow"],
+        appliesIf: [{ property: "endpointAuthentication", in: ["certificate", "mutual_tls"] }],
+        satisfiedIf: [{ property: "endpointAuthentication", in: ["certificate", "mutual_tls"] }],
+      },
+      {
+        elementTypes: ["Multiprocess"],
+        appliesIf: [{ property: "boundaryAuthentication", in: ["certificate", "mtls"] }],
+        satisfiedIf: [{ property: "boundaryAuthentication", in: ["certificate", "mtls"] }],
+      },
+      {
+        elementTypes: ["Process"],
+        appliesIf: [{ property: "authenticationRequired", in: ["certificate", "mtls"] }],
+        satisfiedIf: [{ property: "authenticationRequired", in: ["certificate", "mtls"] }],
+      },
+    ],
+    checklist: [
+      "certificate policy and best practice for the public key infrastructure are followed",
+      "keys and certificates are renewed",
+      "revoked certificates are recognised (revocation check or a short lifetime)",
+    ],
+    answers: [
+      {
+        item: 1,
+        elementTypes: ["Process", "Multiprocess"],
+        yesIf: [{ property: "keyRenewal", in: ["on_site"] }],
+        yesIfAll: [
+          [{ property: "keyRenewal", in: ["secure_channel"] }, { property: "tlsTermination", notIn: ["none"] }],
+          [{ property: "keyRenewal", in: ["encrypted_update"] }, { property: "updateEncryption", in: ["per_type", "per_device"] }],
+        ],
+        viaEndpoints: { when: ["usesKeys"] },
+      },
+    ],
+  },
   {
     // The mechanism in use is the evidence; how it validates is the checklist.
     id: "cr-1.9",

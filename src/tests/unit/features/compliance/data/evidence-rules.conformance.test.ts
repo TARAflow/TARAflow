@@ -101,6 +101,7 @@ type TargetViolation<T> =
 /** Checks of the checklist answers (CM-5b), read on the rule's target elements. */
 type AnswerChecks<A> =
   | (A extends { readonly yesIf: readonly (infer C)[] } ? C : never)
+  | (A extends { readonly yesIfAll: readonly (readonly (infer C)[])[] } ? C : never)
   | (A extends { readonly noIf: readonly (infer C)[] } ? C : never);
 
 /** An answer with its own element types is checked on those, else on the rule's target types. */
@@ -175,6 +176,9 @@ export type RejectsUnknownNeighbourPath = AssertNone<RuleViolation<{ readonly ta
 // @ts-expect-error — a checklist answer reads a property the target type does not have
 export type RejectsUnknownAnswerPath = AssertNone<RuleViolation<{ readonly targets: readonly [{ readonly elementTypes: readonly ["Process"] }]; readonly answers: readonly [{ readonly item: 0; readonly yesIf: readonly [{ readonly property: "noSuchProperty" }] }] }>>;
 
+// @ts-expect-error — an unknown property in an AND group of an answer (yesIfAll, 0.22 item 6)
+export type RejectsUnknownAnswerAllPath = AssertNone<RuleViolation<{ readonly targets: readonly [{ readonly elementTypes: readonly ["Process"] }]; readonly answers: readonly [{ readonly item: 0; readonly yesIf: readonly []; readonly yesIfAll: readonly [readonly [{ readonly property: "noSuchProperty" }]] }] }>>;
+
 // @ts-expect-error — a property of another element type (DataFlow) on a Process
 export type RejectsWrongElementType = AssertNone<RuleViolation<ProbeRule<{ readonly property: "encryptionInTransit" }>>>;
 
@@ -201,7 +205,7 @@ describe("evidence rules conformance", () => {
       for (const answer of rule.answers ?? []) {
         expect(rule.type, rule.id).toBe("B");
         expect(answer.item, rule.id).toBeLessThan(rule.checklist?.length ?? 0);
-        for (const check of [...answer.yesIf, ...(answer.noIf ?? [])]) expect(check.property, rule.id).toMatch(/^[a-zA-Z]+(\.[a-zA-Z]+)*$/);
+        for (const check of [...answer.yesIf, ...(answer.yesIfAll ?? []).flat(), ...(answer.noIf ?? [])]) expect(check.property, rule.id).toMatch(/^[a-zA-Z]+(\.[a-zA-Z]+)*$/);
       }
     }
   });

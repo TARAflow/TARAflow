@@ -439,13 +439,14 @@ describe("two values per FR (D-14, D-20)", () => {
 // ==================== D-16 / D-21 MITIGATIONS ====================
 
 describe("mitigations (D-16, D-21)", () => {
-  const cRow = edition({ label: "CR 1.8", requirementIds: ["cr-1.8"], group: "IAC" });
+  // a type C row (CR 1.8 was the example until it became B, 0.22 item 6)
+  const cRow = edition({ label: "CR 2.1 RE(3)", requirementIds: ["cr-2.1-re3"], group: "UC" });
   const pkElements = [el("mp", "Multiprocess", { boundaryAuthentication: "certificate" })];
 
   it("a done mitigation for a risk in scope meets a type C row", () => {
     const r = row(
-      run(cRow, pkElements, [], { mitigations: [{ mitigationId: "M-1", requirementIds: ["cr-1.8"], done: true, concernsElementIds: ["mp"] }] }),
-      "CR 1.8",
+      run(cRow, pkElements, [], { mitigations: [{ mitigationId: "M-1", requirementIds: ["cr-2.1-re3"], done: true, concernsElementIds: ["mp"] }] }),
+      "CR 2.1 RE(3)",
     );
     expect(r.status).toBe("met");
     expect(r.source).toBe("mitigation");
@@ -455,9 +456,9 @@ describe("mitigations (D-16, D-21)", () => {
     const r = row(
       run(cRow, [...pkElements, el("ee", "ExternalEntity", { entityType: "service" })], [flow("df", "ee", "mp")], {
         scope: new Set(["mp"]),
-        mitigations: [{ mitigationId: "M-1", requirementIds: ["cr-1.8"], done: true, concernsElementIds: ["df"] }],
+        mitigations: [{ mitigationId: "M-1", requirementIds: ["cr-2.1-re3"], done: true, concernsElementIds: ["df"] }],
       }),
-      "CR 1.8",
+      "CR 2.1 RE(3)",
     );
     expect(r.status).toBe("met");
     expect(r.source).toBe("mitigation");
@@ -467,9 +468,9 @@ describe("mitigations (D-16, D-21)", () => {
     const r = row(
       run(cRow, [...pkElements, el("other", "Process")], [], {
         scope: new Set(["mp"]),
-        mitigations: [{ mitigationId: "M-1", requirementIds: ["cr-1.8"], done: true, concernsElementIds: ["other"] }],
+        mitigations: [{ mitigationId: "M-1", requirementIds: ["cr-2.1-re3"], done: true, concernsElementIds: ["other"] }],
       }),
-      "CR 1.8",
+      "CR 2.1 RE(3)",
     );
     expect(r.status).toBe("needs-statement");
   });
@@ -489,27 +490,27 @@ describe("mitigations (D-16, D-21)", () => {
   it("an unclear mitigation (an imported component's, phase 4b) counts in neither run but is listed on the row", () => {
     const unclear: NonNullable<ComplianceInput["mitigations"]>[number] = {
       mitigationId: "M-1",
-      requirementIds: ["cr-1.8"],
+      requirementIds: ["cr-2.1-re3"],
       done: false,
       concernsElementIds: ["mp"],
       unclear: true,
     };
     for (const r of ["achieved", "planned"] as const) {
-      const res = row(run(cRow, pkElements, [], { run: r, mitigations: [unclear] }), "CR 1.8");
+      const res = row(run(cRow, pkElements, [], { run: r, mitigations: [unclear] }), "CR 2.1 RE(3)");
       expect(res.status).toBe("needs-statement");
       expect(res.mitigationIds).toEqual([]);
       expect(res.unclearMitigationIds).toEqual(["M-1"]);
     }
     // planned (not unclear) counts in the planned run
-    const planned = row(run(cRow, pkElements, [], { run: "planned", mitigations: [{ ...unclear, unclear: false }] }), "CR 1.8");
+    const planned = row(run(cRow, pkElements, [], { run: "planned", mitigations: [{ ...unclear, unclear: false }] }), "CR 2.1 RE(3)");
     expect(planned.status).toBe("met");
     expect(planned.unclearMitigationIds).toBeUndefined();
   });
 
   it("achieved run counts only done mitigations", () => {
     const r = row(
-      run(cRow, pkElements, [], { mitigations: [{ mitigationId: "M-1", requirementIds: ["cr-1.8"], done: false, concernsElementIds: ["mp"] }] }),
-      "CR 1.8",
+      run(cRow, pkElements, [], { mitigations: [{ mitigationId: "M-1", requirementIds: ["cr-2.1-re3"], done: false, concernsElementIds: ["mp"] }] }),
+      "CR 2.1 RE(3)",
     );
     expect(r.status).toBe("needs-statement");
   });
