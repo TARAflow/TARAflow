@@ -1,10 +1,21 @@
 # Updates, keys and credentials in the threats and the matrix (0.22 items 6 – 8)
 
-**Status:** v0.1 · 2026-12-30 · design for 0.22 items 6 (M, model coverage stage 2:
+**Status:** v0.2 · 2026-12-30 · D1 – D6 confirmed (user, with the second review of the other
+instance): a new further cause is a review reason of its own; the rule holds when the winner is
+no gap template (the only case in the examples: 5 slots); further causes stored with kind,
+domain and id; D6 frees `none` by T-004 matching only `manual_local` (unset assumed
+`manual_local`); a short certificate lifetime counts as revocation · review of 7ec6bf2f (the other instance, checked against the code,
+the examples and the standards): D2 kept with a corrected reason; D1 widened (every matching gap
+template, assumed ones too, and the further causes named), D3 only on an explicit `none`, D4 with
+renewal and revocation apart, D5 matrix only with issuer and revocation as two fields, D6 only on
+an explicit `none` (else 5 threats of cnc-ref change); new ids gap I-008 / I-009 (I-002 exists on Process /
+Multiprocess in the general catalogue, I-003 on other element types); step 0: the review flag compares the
+template's catalogue, not only its id (patch 38) · v0.1 · 2026-12-30 · design for 0.22 items 6 (M, model coverage stage 2:
 `updateEncryption`, `keyRenewal`), 7 (M, F-7 certificate management) and 8 (L, EMB-2b update /
 credential templates). One design because the three items read the same properties and their
 threats compete for the same slots (checklist: "items 6 – 8 together"). Decisions D1 – D6 (§7)
-are open; item 6 is specified to build, items 7 and 8 to the level their decisions need.
+as revised in v0.2 — confirmed by the user 2026-12-30; item 6 is specified to build, items 7 and 8
+to the level their decisions need.
 
 ## 1. Problem
 
@@ -44,6 +55,22 @@ update and credential properties that feed no template today (`defaultCredential
   fields must not be read raw: a `keyRenewal: plaintext` left on an element that no longer
   holds keys would raise a threat for a field the analyst cannot see.
 - **R-2** (stage 2): `not_specified` keeps today's output.
+- **No prompt for an unset value**: the three DFD warnings react to set values only (renewal in
+  plain, over a channel the element does not offer, in an update that is not encrypted — the
+  last one also when the element is not updated at all). Nothing asks for an unset
+  `updateEncryption` or `keyRenewal`.
+- **Template ids repeat across catalogue domains.** I-001, I-002 and I-003 exist in the general
+  catalogue for Process / Multiprocess (or DataFlow); gap I-001 shares its id with general
+  I-001 (data leak from the process). Free I ids: I-008 – I-012, I-016.
+- **The review flag compared the id only** (`referenceChanges`): a regenerated threat that
+  switches from general I-001 to gap I-001 kept its rating without a review flag — the gap 5c
+  closed for the component review basis. Fixed before item 6 (step 0, patch 38): the template's
+  catalogue (`templateRef` kind and domain, detected from the stored text where the threat has
+  no reference yet) is compared as well. The examples show no such switch today (drift before
+  and after identical).
+- **T-004 and an unset `updateMechanism`**: T-004 matches `none` / `manual_local` with the FX-7
+  rule — unset counts as `none` (assumed). All 5 T-004 threats of cnc-ref come from an unset
+  mechanism.
 - **No measure** in the catalogue encrypts update packages or renews keys.
 - **Standards** (paraphrased): EN 18031-1 SUM-2 asks only for integrity and authenticity of an
   update; its guidance points to confidential communication (SCM-3) when an update carries
@@ -56,19 +83,24 @@ update and credential properties that feed no template today (`defaultCredential
 
 ### 3.1 Threats
 
-Two gap templates, both **I** on Process and Multiprocess (the consequence is disclosure — of
+Two gap templates (new ids: the general catalogue has I-002 on the same element types, I-003 elsewhere), both **I** on Process and Multiprocess (the consequence is disclosure — of
 the firmware and what it carries, of the keys), in `shared/threats-gap.json`:
 
 | Template | Matches | Threat (sense) | Measures |
 |---|---|---|---|
-| gap I-002 (EMB3D TID-215) | `updateEncryption: none`, read where shown | Update packages are readable in transit and at rest: firmware, embedded secrets and IP are exposed, and the image can be analysed for the next attack | new M-I-UPD-001 (encrypt update packages; per device where they carry device secrets), M-T-007 (signed updates — encryption does not replace it) |
-| gap I-003 | renewal exposes the keys: `keyRenewal: plaintext`, **or** `encrypted_update` while the update is not encrypted (`none`) or the element is not updated (D3) | New keys or certificates travel in plain: whoever reads the renewal impersonates the element | new M-I-KEY-001 (renew keys only over an authenticated, encrypted channel or inside an encrypted update; keys unique per device), M-I-006 (keys in protected storage) |
+| gap I-008 (EMB3D TID-215) | `updateEncryption: none`, read where shown | Update packages are readable in transit and at rest: firmware, embedded secrets and IP are exposed, and the image can be analysed for the next attack | new M-I-UPD-001 (encrypt update packages; per device where they carry device secrets), M-T-007 (signed updates — encryption does not replace it) |
+| gap I-009 | renewal exposes the keys: `keyRenewal: plaintext`, **or** `encrypted_update` while the update is explicitly not encrypted (`updateEncryption: none`, read where shown — D3) | New keys or certificates travel in plain: whoever reads the renewal impersonates the element | new M-I-KEY-001 (renew keys only over an authenticated, encrypted channel or inside an encrypted update; keys unique per device), M-I-006 (keys in protected storage) |
 
 - **Unset = no threat** (R-2, D2): the keys match only an explicit value, as `systemClass`
-  does, not the FX-7 "weak when unset" of `weak()`. The DFD warnings stay the prompt to set them.
+  does, not the FX-7 "weak when unset" of `weak()`. An unencrypted update is no weakness by
+  itself where the package carries nothing secret. (No DFD warning asks for the unset value —
+  see §2; a hint for it is not part of item 6.)
+- **Renewal in an encrypted update on an element that is not updated** (`updateMechanism`
+  unset or `none`, so `updateEncryption` is hidden): no threat — the model contradicts itself,
+  no key travels; the existing DFD warning (`KEY_RENEWAL_UPDATE_NOT_ENCRYPTED`) says so (D3).
 - **Read through the predicate**: the matcher gets the two values from `readModelField` with a
   visibility context built from the element (both conditions are element-local), so a hidden
-  value never matches. The derived case of I-003 is a context key of its own
+  value never matches. The derived case of I-009 is a context key of its own
   (`keyRenewalExposed: true`, computed from both fields in the same place), not a second
   template — one threat per cause.
 - **Mitigation effects** (D-29, `implemented-controls-mapper.ts`): `updateEncryption` per type /
@@ -76,22 +108,43 @@ the firmware and what it carries, of the keys), in `shared/threats-gap.json`:
   update with an encrypted update marks M-I-KEY-001 implemented. The threats do not fire then
   anyway; the marks matter where a measure is proposed by another template (the slot rule of
   D1).
-- **The slot**: an element with software-only key storage (I-001) **and** an unencrypted update
-  (I-002) has two gap facts in the I slot. Today one of them wins in catalogue order and the
-  other is lost (D1).
+- **The slot** (D1): an element with software-only key storage (gap I-001) **and** an
+  unencrypted update (gap I-008) has two gap causes in the I slot. Today one wins and the other
+  is lost — also when the storage is unset and gap I-001 only assumed, because a fact outranks an
+  assumption, so there is not even a tie. The rule of D1: the slot winner proposes the measures
+  of **every** gap template that matches the element, fact or assumption — as a `safetyFunction`
+  template does today (`ranked.filter(isSafety)` in `slotWinner`) — and the threat names the
+  further causes: `Threat.furtherCauses` (additive, rule 5) holds their template references
+  (kind, domain and id — the id alone is not enough: in Headlamp the winner embedded D-001 hides
+  gap D-001); the threat dialog, the risk dialog and the report show their cause texts in the
+  reader's language (the display rule of item 5b — no composed text is stored, so conversion and
+  translation keep working).
+- **A new further cause is a review reason of its own** (second review): the rating then
+  covers more than before, and with the same winner the template comparison of step 0 sees
+  nothing. A cause that appears in `furtherCauses` with an unchanged winner marks the threat for
+  review (regeneration merge, drift "changed", reconciliation) under its own reason
+  (`furtherCause`); a cause that disappears is shown as a note only (the rating covered it,
+  nothing is left unrated). Tested both ways.
+- **The winner need not be a gap template.** The rule reads every matching gap template of
+  the slot, whatever wins it. In the examples this is the only case today (checked for Process
+  and Multiprocess by the other instance) — 5 slots gain one measure and one further cause each:
+  Headlamp 3 × embedded D-001 ← gap D-001, SmokeDetector and SmokeDetector-leveled 1 × embedded
+  S-002 ← gap S-001. That is the expected difference in the results dump of step 2 and the result
+  change for the release note.
 
 ### 3.2 Matrix
 
-- **CR 1.8** (type C today, targets the public-key users): becomes **B** — the checklist
-  "certificate policy and best practice followed", "key and certificate lifecycle: renewal and
-  revocation"; the second item is answered *yes* by `keyRenewal` secure channel / on site /
-  encrypted update with an encrypted update (the same rule as M-I-KEY-001). Plaintext and not
-  possible leave it open (the DFD warning names why). Item 7 adds `certificateManagement` to the
-  same row (§4).
+- **CR 1.8** (type C today, targets the public-key users): becomes **B** with three checklist
+  items — "certificate policy and best practice followed", "keys and certificates are renewed",
+  "revoked certificates are recognised (revocation or a short lifetime)". Only the second is
+  answered: *yes* by `keyRenewal` secure channel / on site / encrypted update with
+  `updateEncryption` set and not `none` (the same rule as M-I-KEY-001). `keyRenewal` says nothing
+  about revocation, so the third stays open (D4); plaintext and not possible leave the second
+  open (the DFD warning names why). Item 7 answers the revocation item (§4).
 - **CR 3.10 RE(1)** unchanged — encryption is not authenticity or integrity; a signed but
   unencrypted update meets it (prAA, EN 18031 SUM-2).
 - **CR 4.1** unchanged for now — the matrix rows are about flows and stores; an update is
-  neither in the model. The I-002 / I-003 risks carry the confidentiality of the update and the
+  neither in the model. The I-008 / I-009 risks carry the confidentiality of the update and the
   keys. EN 18031 SCM-3 / SUM-2 come with the EN 18031 module (roadmap §3.3), which reads the
   same two fields.
 
@@ -104,50 +157,65 @@ use certificate or mTLS authentication; the results dump compares the matrix too
 (`dumpCompliance`), so its CR 1.8 rows change — the expected difference of step 3, checked
 against `results-dump/0.21`.
 
-## 4. Item 7 — F-7 `certificateManagement` (CR 1.8)
+## 4. Item 7 — F-7 certificate management (CR 1.8, CR 1.9)
 
-From the coverage document (§818): Process / Multiprocess, shown where certificates are used
-(the `usesKeys` condition restricted to certificates), values self-signed · own CA · PKI with
-revocation. CR 1.8 B: satisfied by own CA or PKI with revocation; self-signed leaves the
-checklist item "certificate policy" open. Threat effect (stage 2, needs a decision — D5): a
-self-signed certificate on a channel the element terminates is an **S** gap (no revocation —
-a stolen key stays valid until the certificate expires) on the Process / Multiprocess S slot,
-where gap S-001 and the general S templates are. Built after item 6, as the roadmap says.
+The coverage document (§818) planned one field `certificateManagement` (self-signed · own CA ·
+PKI with revocation). That mixes two questions (review of 7ec6bf2f): **who issues** the
+certificate and **whether a revoked one is recognised** — an own CA without revocation has the
+same gap as a self-signed certificate. IEC 62443-4-2:2019 CR 1.9 (paraphrased) allows
+self-signed certificates when they are deployed to every peer that validates them over an
+otherwise secured way and trusted only if present in the peer's trust list; revocation must be
+considered in both cases, and where it cannot be checked a short certificate lifetime can
+compensate. Hence two fields on Process / Multiprocess, shown where certificates are used (the
+`usesKeys` condition restricted to certificates):
+
+- `certificateIssuer`: self-signed, deployed to the peers · own CA · external PKI;
+- `certificateRevocation`: none · revocation list (CRL) · online status (OCSP) · short lifetime.
+
+Matrix: CR 1.8 B — the revocation item answered by `certificateRevocation` other than none —
+a short lifetime counts as answered (CR 1.9 names it as the compensation where revocation cannot
+be checked), so the matrix shows no gap that is none; the
+policy item stays a checklist item. CR 1.9 (type B today) gains the answer for its revocation
+check from the same field. Threat effect: none for now (D5 = b); a later S gap would hang on the
+missing revocation (`certificateRevocation: none`), not on the issuer. Built after item 6.
 
 ## 5. Item 8 — EMB-2b templates (outline)
 
 | TID | Property | Slot | Note |
 |---|---|---|---|
-| 210 unpatchable device | `updateMechanism: none` | T (Multiprocess, Process) | T-004 holds `none` today with the text of an unsigned update; EMB3D design §4.5: own template, so "no fix possible" and "forged fix" stay apart — T-004 keeps `manual_local` (D6) |
-| 215 unencrypted update | `updateEncryption: none` | I | = gap I-002 of item 6 |
+| 210 unpatchable device | `updateMechanism: none`, **explicit only** | T (Multiprocess, Process) | EMB3D design §4.5: own template, so "no fix possible" and "forged fix" stay apart (D6). T-004 matches `manual_local` only, and an unset mechanism is assumed `manual_local` (`weak(…, "manual_local")`) instead of `none`: unset and `manual_local` keep T-004 (the 5 threats of cnc-ref stay), an explicit `none` meets only the new template — T-004's signing measures do not come along for a device without updates. Delivered together with the new template (else `none` would lose its gap for a while) |
+| 215 unencrypted update | `updateEncryption: none` | I | = gap I-008 of item 6 |
 | 217 update-induced DoS | `updateMechanism` + `updateDelivery: automatic` | D | an update that bricks or stops the device mid-operation; competes with gap D-001 |
 | 311 default credentials | `defaultCredentials` | S | competes with gap S-001 |
 | 312 credential change abuse | `authenticatorChangeable` | E or S | changing credentials without the old one |
 | 314 brute force | `loginLockout`, `passwordStrength` | S | the interface lockout already modulates brute force (CM-5a) |
 | 328 hard-coded credentials | `defaultCredentials` value for fixed credentials | S | 311 and 328 likely one template with two values |
 
-The S slot gets up to four gap facts (S-001, 311/328, 312, 314); that makes D1 decisive for
-item 8 more than for item 6. Each template: measures, mitigation effects, R-2 (unset = no
-threat unless decided otherwise), the displacement guard (`template-displacement.ts`), the
+The S slot gets up to four gap causes (S-001, 311/328, 312, 314); D1 (measures and further
+causes of every matching gap template) keeps them all in one threat. The credential fields are
+stage-1 fields (no R-2 promise); whether an unset value counts as weak (FX-7) is decided per
+template at item 8, measured on the examples. Each template: measures, mitigation effects, the displacement guard (`template-displacement.ts`), the
 catalogue guards (`catalog-unreachable-templates.test.ts`), text in en + de.
 
 ## 6. Steps
 
 | Step | Content | Item | State |
 |---|---|---|---|
-| 1 | This design | 6 – 8 | patch 37 |
-| 2 | Context keys through the predicate (`updateEncryption`, `keyRenewalExposed`), gap I-002 / I-003, M-I-UPD-001 / M-I-KEY-001, mitigation effects, the slot rule of D1, tests (R-2 per field, hidden field, slot) | 6 | |
-| 3 | CR 1.8 as B with the `keyRenewal` answer; field register (`keyRenewal`, `updateEncryption` → threats + compliance); release note; tick item 6 | 6 | |
-| 4 | F-7 field, CR 1.8 evidence, threat effect per D5 | 7 | |
-| 5 | EMB-2b templates in two patches (update: 210, 217; credentials: 311/328, 312, 314) | 8 | |
+| 0 | The review flag compares the template's catalogue (`templateRef`, detected from the text without one), not only its id | before 6 | patch 38 |
+| 1 | This design (v0.1 patch 37, v0.2 patch 39 after the review of 7ec6bf2f) | 6 – 8 | patches 37, 39 |
+| 2 | The slot rule of D1 (`furtherCauses` with kind, domain, id; measures of every matching gap template, also under a non-gap winner), review reason `furtherCause` for a new cause (merge, drift, reconciliation), a note for a removed one, shown in the dialogs and the report; results dump: the 5 slots of §3.1 | 6 | |
+| 3 | Context keys through the predicate (`updateEncryption`, `keyRenewalExposed`), gap I-008 / I-009, M-I-UPD-001 / M-I-KEY-001, mitigation effects, tests (R-2 per field, hidden field, slot) | 6 | |
+| 4 | CR 1.8 as B (policy · renewal answered by `keyRenewal` · revocation); field register (`keyRenewal`, `updateEncryption` → threats + compliance); release note; tick item 6 | 6 | |
+| 5 | F-7: `certificateIssuer`, `certificateRevocation`, CR 1.8 / CR 1.9 answers; no threat (D5) | 7 | |
+| 6 | EMB-2b templates in two patches (update: 210 with T-004 on `manual_local` only, 217; credentials: 311/328, 312, 314) | 8 | |
 
 ## 7. Decisions
 
 | # | Question | Options | Recommendation |
 |---|---|---|---|
-| D1 | Two gap facts in one slot (I-001 + I-002, later up to four in S) | (a) as today — catalogue order, the other threat is lost · (b) the winner proposes the measures of the gap templates it ties with on facts (the safety rule of patch 44 widened to gap templates) — one threat, every measure · (c) every gap template that matches on a fact yields a threat of its own beside the slot winner — "several threats per slot" for gap facts, brought forward from after 1.0 | **(b)** for 0.22: no lost measure, no change of the slot model; the threat names one cause, the others are visible as measures. (c) is the right end state but changes identity and displacement across the catalogue — after 1.0 as planned |
-| D2 | Unset value | (a) no threat (R-2) · (b) weak when unset (FX-7) | **(a)** — R-2 is the stage-2 rule; an unencrypted update is not a weakness by itself where the package carries nothing secret; the DFD warnings ask for the value |
-| D3 | Renewal "in an encrypted update" while the update is not encrypted (or the element is not updated) | (a) the same threat as plaintext (derived key) · (b) DFD warning only | **(a)** — the keys travel in plain either way; the warning already says so, the threat makes it a risk |
-| D4 | CR 1.8 now | (a) B with the `keyRenewal` answer in item 6 · (b) wait for F-7 | **(a)** — the row says "statement only" today although the model answers half of it |
-| D5 | F-7 threat effect | (a) S gap for self-signed certificates · (b) matrix only | **(a)** if D1 = b (the S slot carries the measures); else (b) |
-| D6 | TID-210 vs. T-004 | (a) own template for `none`, T-004 keeps `manual_local` · (b) T-004 extended | **(a)** — EMB3D design §4.5: two goals (availability of a fix vs. integrity of the update) |
+| D1 | Several gap causes in one slot (I-001 + I-008, later up to four in S) | (a) as today — the winner's cause only, the others lost · (b) the winner proposes the measures of every gap template that matches the element — fact or assumption — and names them as further causes · (c) every gap template yields a threat of its own beside the slot winner — "several threats per slot", brought forward from after 1.0 | **(b)** (v0.2: not only on a tie — an assumed gap loses to a fact without a tie and its measures were lost; also under a winner that is no gap template; a new further cause is a review reason) — no lost cause or measure, no change of the slot model or the threat identity. (c) remains the end state after 1.0 |
+| D2 | Unset value | (a) no threat (R-2) · (b) weak when unset (FX-7) | **(a)** — R-2 is the stage-2 rule; an unencrypted update is no weakness by itself where the package carries nothing secret. v0.2: no DFD warning asks for the unset value (v0.1 said so wrongly) |
+| D3 | Renewal "in an encrypted update" | (a) the same threat as plaintext when the update is explicitly not encrypted (`updateEncryption: none`) · (b) also when the element is not updated (unset mechanism) | **(a)** — an element without updates carries no key in an update: a contradiction in the model, the DFD warning covers it; (b) would let an unset value raise a threat, against D2 |
+| D4 | CR 1.8 now | (a) B in item 6: policy, renewal (answered by `keyRenewal`), revocation as three items · (b) wait for F-7 | **(a)** — `keyRenewal` answers renewal only; a combined "renewal and revocation" item answered *yes* would be a wrong statement in the matrix |
+| D5 | F-7 | (a) a threat for self-signed certificates · (b) matrix only, issuer and revocation as two fields | **(b)** — CR 1.9 allows self-signed certificates deployed to the peers; the gap is a missing revocation, whoever issues; a short lifetime is a value of `certificateRevocation` and counts as answered. A threat on `certificateRevocation: none` later, if wanted |
+| D6 | TID-210 vs. T-004 | (a) own template on an explicit `none`; unset stays T-004 · (b) T-004 extended | **(a)** — two goals (availability of a fix vs. integrity of the update); explicit only, so cnc-ref (5 T-004 from an unset mechanism) does not change; T-004 on `manual_local` only with unset assumed `manual_local`, so `none` carries no signing measures |
