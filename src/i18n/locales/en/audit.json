@@ -59,7 +59,8 @@
         "prefill": {
           "migration": "Migration from schema {{from}} to {{to}}",
           "regeneration": "Threats regenerated with the threat catalogue ({{versions}})",
-          "textConversion": "Threat texts converted into the project language ({{language}})"
+          "textConversion": "Threat texts converted into the project language ({{language}})",
+          "language": "Project language for the threat texts: {{language}}"
         },
         "tab": {
           "project": "General",

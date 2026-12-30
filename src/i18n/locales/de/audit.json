@@ -59,7 +59,8 @@
         "prefill": {
           "migration": "Migration von Schema {{from}} auf {{to}}",
           "regeneration": "Bedrohungen mit dem Bedrohungskatalog neu generiert ({{versions}})",
-          "textConversion": "Bedrohungstexte in die Projektsprache übertragen ({{language}})"
+          "textConversion": "Bedrohungstexte in die Projektsprache übertragen ({{language}})",
+          "language": "Projektsprache der Bedrohungstexte: {{language}}"
         },
         "tab": {
           "project": "Allgemein",

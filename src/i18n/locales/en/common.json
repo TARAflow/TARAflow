@@ -516,6 +516,8 @@
     "projectConverted": "Project \"{{name}}\" was converted from schema v{{from}}. Backup: {{backup}}",
     "threatTextsConverted": "Threat texts of \"{{name}}\" converted into {{language}}: {{count}} threats rewritten",
     "threatTextsLanguageSet": "Project language of \"{{name}}\": {{language}} (detected from the threat texts)",
+    "threatTextsUnmatched": "{{count}} threats not recognised keep their texts",
+    "threatTextsNotSaved": "The threat text conversion could not be saved — the project is open with unsaved changes",
     "threatTextLanguage": { "en": "English", "de": "German" },
     "autoClosed": "Auto-closed \"{{name}}\"",
     "openFailed": "Failed to open project: {{error}}",

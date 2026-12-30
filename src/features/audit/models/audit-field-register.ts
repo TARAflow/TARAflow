@@ -174,6 +174,8 @@ export const AUDIT_FIELD_REGISTER: readonly AuditFieldEntry[] = [
   derived("threats/*/*/displayId", "numbering"),
   derived("threats/*/*/sequenceNumber", "numbering"),
   derived("threats/*/*/templateId", "catalogue template"),
+  derived("threats/*/*/templateRef", "catalogue template reference — how the text is found (0.22 item 5a)"),
+  derived("threats/*/*/templateRef/*", "catalogue template reference — how the text is found (0.22 item 5a)"),
   derived("threats/*/*/strideCategory", "from the template"),
   derived("threats/*/*/source", "how the threat came in"),
   derived("threats/*/*/isTextCustomized", "marker of a text edit (the text is listed)"),

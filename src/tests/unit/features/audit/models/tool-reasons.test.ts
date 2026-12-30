@@ -10,6 +10,7 @@ const texts: ToolReasonTexts = {
   derived: () => "derived",
   regeneration: (v) => `regeneration ${v}`,
   textConversion: (l) => `conversion ${l}`,
+  language: (l) => `language ${l}`,
 };
 
 const tab = (id: TabChanges["tab"], phases: string[]): TabChanges => ({
@@ -56,25 +57,44 @@ describe("toolChangeFacts", () => {
   });
 });
 
-describe("toolChangeFacts — threat text conversion (0.22 item 5a)", () => {
-  const withThreats = (threats: { id: string; templateRef?: unknown }[], language?: string) => ({
+describe("toolChangeFacts — threat text conversion (0.22 item 5a, per tab after the review of 3e1638a8)", () => {
+  type T = { id: string; templateRef?: unknown; isTextCustomized?: boolean; threatDescription?: string };
+  const withThreats = (threats: T[], language?: string) => ({
     schemaVersion: 15,
     ...(language ? { info: { language } } : { info: {} }),
     threats: { perElementTables: [{ threats }], perInteractionTables: [] },
   });
   const ref = { kind: "element", domain: "general" };
+  const de = "Manipulation der Prozesseingaben";
+  const en = "Process input tampering";
 
-  it("a language set on a file that had threats → conversion", () => {
-    expect(toolChangeFacts(withThreats([{ id: "a" }]), withThreats([{ id: "a", templateRef: ref }], "de")).textConversion).toEqual({ language: "de" });
+  it("texts rewritten and the language set → Threats and General", () => {
+    expect(toolChangeFacts(withThreats([{ id: "a", threatDescription: de }]), withThreats([{ id: "a", templateRef: ref, threatDescription: en }], "en")).textConversion).toEqual({
+      language: "en",
+      threatsRewritten: true,
+      languageSet: true,
+    });
   });
 
-  it("the re-check: a threat of HEAD without templateRef has one now, same language → conversion", () => {
-    expect(toolChangeFacts(withThreats([{ id: "a", templateRef: ref }, { id: "b" }], "de"), withThreats([{ id: "a", templateRef: ref }, { id: "b", templateRef: ref }], "de")).textConversion).toEqual({ language: "de" });
+  it("only references added (an English project) → the language only, no rewritten threats", () => {
+    expect(toolChangeFacts(withThreats([{ id: "a", threatDescription: en }]), withThreats([{ id: "a", templateRef: ref, threatDescription: en }], "en")).textConversion).toEqual({
+      language: "en",
+      threatsRewritten: false,
+      languageSet: true,
+    });
   });
 
-  it("the first generation (no threats at HEAD), a new threat with templateRef, no language → no conversion", () => {
+  it("the re-check: a threat of HEAD without templateRef rewritten, same language → Threats only", () => {
+    expect(
+      toolChangeFacts(withThreats([{ id: "a", templateRef: ref, threatDescription: de }, { id: "b", threatDescription: en }], "de"), withThreats([{ id: "a", templateRef: ref, threatDescription: de }, { id: "b", templateRef: ref, threatDescription: de }], "de")).textConversion,
+    ).toEqual({ language: "de", threatsRewritten: true, languageSet: false });
+  });
+
+  it("no conversion: the first generation, a new threat, a customised text, references only in the re-check", () => {
     expect(toolChangeFacts(withThreats([]), withThreats([{ id: "a", templateRef: ref }], "en")).textConversion).toBeUndefined();
-    expect(toolChangeFacts(withThreats([{ id: "a", templateRef: ref }], "de"), withThreats([{ id: "a", templateRef: ref }, { id: "n", templateRef: ref }], "de")).textConversion).toBeUndefined();
+    expect(toolChangeFacts(withThreats([{ id: "a", templateRef: ref }], "de"), withThreats([{ id: "a", templateRef: ref }, { id: "n", templateRef: ref, threatDescription: de }], "de")).textConversion).toBeUndefined();
+    expect(toolChangeFacts(withThreats([{ id: "a", threatDescription: en }], "de"), withThreats([{ id: "a", templateRef: ref, isTextCustomized: true, threatDescription: "own" }], "de")).textConversion).toBeUndefined();
+    expect(toolChangeFacts(withThreats([{ id: "a", threatDescription: de }], "de"), withThreats([{ id: "a", templateRef: ref, threatDescription: de }], "de")).textConversion).toBeUndefined();
     expect(toolChangeFacts(withThreats([{ id: "a" }]), withThreats([{ id: "a" }])).textConversion).toBeUndefined();
   });
 });
@@ -110,14 +130,25 @@ describe("toolReasons", () => {
     expect(suggestions).toEqual({ threats: { text: "regeneration per-element 2 → 3, per-interaction 1 → 2", categories: ["regeneration"] } });
   });
 
-  it("text conversion → Threats and Risks are offered it with the language — never prefilled; a regeneration keeps Threats", () => {
-    const tabs = [tab("threats", ["threats"]), tab("risks", ["risks"])];
-    expect(toolReasons(tabs, { textConversion: { language: "de" } }, texts)).toEqual({
+  it("text conversion → Threats offered it only when texts were rewritten, General the language; Risks never (its copies are derived)", () => {
+    const tabs = [tab("threats", ["threats"]), tab("risks", ["risks"]), tab("project", ["project"])];
+    expect(toolReasons(tabs, { textConversion: { language: "de", threatsRewritten: true, languageSet: true } }, texts)).toEqual({
       drafts: {},
-      suggestions: { threats: { text: "conversion de", categories: ["migration"] }, risks: { text: "conversion de", categories: ["migration"] } },
+      suggestions: { threats: { text: "conversion de", categories: ["migration"] }, project: { text: "language de", categories: ["migration"] } },
     });
-    const both = toolReasons(tabs, { textConversion: { language: "de" }, regeneration: [{ method: "per-element", from: 2, to: 3 }] }, texts);
+    // references only (an English project): no sentence about converted texts
+    const refsOnly = toolReasons(tabs, { textConversion: { language: "en", threatsRewritten: false, languageSet: true } }, texts);
+    expect(refsOnly.suggestions.threats).toBeUndefined();
+    expect(refsOnly.suggestions.risks).toBeUndefined();
+    expect(refsOnly.suggestions.project).toEqual({ text: "language en", categories: ["migration"] });
+    // a migration of General keeps its sentence, the language is added
+    expect(toolReasons(tabs, { migration: { from: 14, to: 15 }, textConversion: { language: "en", threatsRewritten: false, languageSet: true } }, texts).suggestions.project).toEqual({
+      text: "migration 14->15; language en",
+      categories: ["migration"],
+    });
+    // a regeneration keeps Threats
+    const both = toolReasons(tabs, { textConversion: { language: "de", threatsRewritten: true, languageSet: false }, regeneration: [{ method: "per-element", from: 2, to: 3 }] }, texts);
     expect(both.suggestions.threats?.categories).toEqual(["regeneration"]);
-    expect(both.suggestions.risks?.text).toBe("conversion de");
+    expect(both.suggestions.project).toBeUndefined();
   });
 });

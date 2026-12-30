@@ -296,7 +296,21 @@ export const ProjectShell: React.FC = () => {
         );
 
         const success = await syncProjectToStorage(reconciled);
-        if (!success) return;
+        if (!success) {
+          // Only the conversion needed the write (an unchanged file is not
+          // written): a read-only 0.21 file still opens, unsaved, and says
+          // so (review of 3e1638a8). Any other failed write stays a refusal.
+          if (conversion.project === settled.project) return;
+          activateProject({ ...reconciled, hasUnsavedChanges: true });
+          toast.warning(
+            t("messages.threatTextsNotSaved", {
+              defaultValue: "The threat text conversion could not be saved — the project is open with unsaved changes",
+            }),
+            10000,
+          );
+          if (conversionNotice) toast.info(conversionNotice, 8000);
+          return;
+        }
         activateProject(reconciled);
         if (conversionNotice) toast.info(conversionNotice, 8000);
       } catch (error: any) {

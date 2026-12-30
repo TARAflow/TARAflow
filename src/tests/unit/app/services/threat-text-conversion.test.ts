@@ -9,7 +9,7 @@ import "i18n/services/i18n";
 import type { Threat, ThreatTable } from "features/threats/models/threat-types";
 import { genericThreatText } from "features/threats/services/threat-text-source";
 import type { Project } from "app/models/project-types";
-import { convertThreatTextLanguage, votedLanguage } from "app/services/threat-text-conversion";
+import { convertThreatTextLanguage, threatTextConversionNotice, votedLanguage, type ThreatTextConversion } from "app/services/threat-text-conversion";
 import { generateTextModel, mixedTextModel, type TextModelTables } from "../../../fixtures/threat-text-model";
 import { parseAndRepair } from "app/services/migration-service";
 import { buildComponentSnapshot, snapshotContentHash } from "app/services/component-import/snapshot-builder";
@@ -172,5 +172,16 @@ describe("threat text conversion (0.22 item 5a)", () => {
     for (const file of ["app/services/migration-service.ts", "app/services/component-import/component-source.ts", "app/services/project-repository.ts"]) {
       expect(readFileSync(join(SRC, file), "utf8"), file).not.toMatch(/threat-text-conversion|convertThreatTextLanguage/);
     }
+  });
+
+  it("the notice: rewritten, or the language set; the unrecognised threats named (review of 3e1638a8); nothing on a quiet re-check", () => {
+    const t = (key: string, o?: Record<string, unknown>) => `${key.split(".").pop()}(${Object.entries(o ?? {}).filter(([k]) => k !== "defaultValue").map(([k, v]) => `${k}=${v}`).join(",")})`;
+    const r = (x: Partial<ThreatTextConversion>) => ({ project: {} as Project, language: "en", firstConversion: true, rewritten: 0, referenced: 0, unmatched: 0, risksUpdated: 0, ...x }) as ThreatTextConversion;
+    expect(threatTextConversionNotice(r({ rewritten: 2 }), "P", t)).toBe("threatTextsConverted(name=P,language=en(),count=2)");
+    expect(threatTextConversionNotice(r({}), "P", t)).toBe("threatTextsLanguageSet(name=P,language=en())");
+    expect(threatTextConversionNotice(r({ unmatched: 18 }), "P", t)).toBe("threatTextsLanguageSet(name=P,language=en()) · threatTextsUnmatched(count=18)");
+    // the re-check on every open: 18 unmatched again, nothing rewritten → silent
+    expect(threatTextConversionNotice(r({ firstConversion: false, unmatched: 18 }), "P", t)).toBeUndefined();
+    expect(threatTextConversionNotice(r({ language: undefined, unmatched: 3 }), "P", t)).toBeUndefined();
   });
 });

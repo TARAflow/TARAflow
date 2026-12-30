@@ -166,6 +166,25 @@ describe("threat texts converted on open (0.22 item 5a)", () => {
     expect(saveExistingProject.mock.calls[0]![0].info.language).toBe("de");
     expect(toast.info).toHaveBeenCalledWith("converted Old 3", 8000);
     expect(result.current.projects.find((p) => p.id === "p-1")!.info.language).toBe("de");
+    expect(result.current.projects.find((p) => p.id === "p-1")!.hasUnsavedChanges).toBe(false);
+    expect(toast.warning).not.toHaveBeenCalled();
+  });
+
+  it("a read-only file (review of 3e1638a8): opens anyway, unsaved, says so — not as saved", async () => {
+    (projectService.getAllProjects as any).mockResolvedValue({ success: true, data: [] });
+    const { result } = renderHook(() => useProjectManager());
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+    saveExistingProject.mockResolvedValue({ success: false, error: "EACCES" });
+    (projectRepository.loadFromPath as any).mockResolvedValue({ success: true, data: project("p-5", "Old", "/ro/old.tara.json") });
+    await act(async () => {
+      await result.current.handleOpenFromFile("/ro/old.tara.json");
+    });
+    const opened = result.current.projects.find((p) => p.id === "p-5")!;
+    expect(opened.info.language).toBe("de");
+    expect(opened.hasUnsavedChanges).toBe(true);
+    expect(result.current.activeProjectId).toBe("p-5");
+    expect(toast.error.mock.calls[0]![0]).toContain("EACCES");
+    expect(toast.warning.mock.calls[0]![0]).toContain("messages.threatTextsNotSaved");
   });
 
   it("nothing to convert: no write, no notice", async () => {

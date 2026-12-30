@@ -267,3 +267,21 @@ describe("unlistedChangesOf — personal values of an older file", () => {
     for (const value of ["j@example.com", "Analyst A", "acc-1", "pat-1", "/opt/keys", "K1", "G1"]) expect(text).not.toContain(value);
   });
 });
+
+// 0.22 item 5a (review of 3e1638a8): the template reference the conversion on
+// open adds is derived, like templateId — an English project converted shows
+// the project language, not a line per threat.
+describe("unlistedChangesOf — the threat text conversion", () => {
+  const file = (threat: Record<string, unknown>, language?: string) => ({
+    info: { name: "P", ...(language ? { language } : {}) },
+    threats: { perElementTables: [{ id: "tb", threats: [{ id: "t1", displayId: "P1-T-1", templateId: "T-001", threatDescription: "x", ...threat }] }], perInteractionTables: [] },
+  });
+  it("templateRef added: derived; info.language set: listed", () => {
+    const { changes, derivedOnly } = unlistedChangesOf(file({}), file({ templateRef: { kind: "element", domain: "general" } }, "en"));
+    expect(derivedOnly).toBe(false);
+    expect(changes.map((c) => c.path)).toEqual([expect.stringMatching(/language/)]);
+  });
+  it("templateRef alone: derived only", () => {
+    expect(unlistedChangesOf(file({}), file({ templateRef: { kind: "element", domain: "general" } })).derivedOnly).toBe(true);
+  });
+});

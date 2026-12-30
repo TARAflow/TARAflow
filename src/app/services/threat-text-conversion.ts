@@ -158,24 +158,33 @@ type Translate = (key: string, options?: Record<string, unknown>) => string;
  * The notice after a conversion on open (§5 step 5), in the UI language:
  * the number of rewritten threats, or — when only the language was decided
  * (texts already in it) — the language; undefined when nothing happened.
+ * Threats no catalogue source matched are named too (review of 3e1638a8:
+ * else a mixed project stays mixed unnoticed) — only with a notice, so the
+ * re-check on every open does not repeat it.
  */
 export function threatTextConversionNotice(r: ThreatTextConversion, projectName: string, t: Translate): string | undefined {
   if (!r.language) return undefined;
   const language = t(`messages.threatTextLanguage.${r.language}`, { defaultValue: r.language });
+  let notice: string;
   if (r.rewritten > 0) {
-    return t("messages.threatTextsConverted", {
+    notice = t("messages.threatTextsConverted", {
       name: projectName,
       language,
       count: r.rewritten,
       defaultValue: 'Threat texts of "{{name}}" converted into {{language}}: {{count}} threats rewritten',
     });
-  }
-  if (r.firstConversion) {
-    return t("messages.threatTextsLanguageSet", {
+  } else if (r.firstConversion) {
+    notice = t("messages.threatTextsLanguageSet", {
       name: projectName,
       language,
       defaultValue: 'Project language of "{{name}}": {{language}} (detected from the threat texts)',
     });
+  } else {
+    return undefined;
   }
-  return undefined;
+  if (r.unmatched === 0) return notice;
+  return `${notice} · ${t("messages.threatTextsUnmatched", {
+    count: r.unmatched,
+    defaultValue: "{{count}} threats not recognised keep their texts",
+  })}`;
 }

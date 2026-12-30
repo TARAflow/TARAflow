@@ -223,6 +223,11 @@ export const CommitDialog: React.FC<CommitDialogProps> = ({
             language,
             defaultValue: "Threat texts converted into the project language ({{language}})",
           }),
+        language: (language) =>
+          t("audit.commit.reasons.prefill.language", {
+            language,
+            defaultValue: "Project language for the threat texts: {{language}}",
+          }),
       }),
     [tabs, toolChanges, t],
   );

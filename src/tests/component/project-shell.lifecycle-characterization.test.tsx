@@ -782,6 +782,39 @@ describe("ProjectShell lifecycle — activeProjectId reassignment characterizati
     });
   });
 
+  describe("handleProjectOpen — a read-only file that needs the conversion (review of 3e1638a8)", () => {
+    const openB = async (data: Project) => {
+      (projectRepository.loadById as any).mockResolvedValue({ success: true, data });
+      await act(async () => {
+        screen.getByRole("button", { name: "open-dialog" }).click();
+      });
+      fireEvent.change(screen.getByTestId("open-dialog-id-input"), { target: { value: "B" } });
+      await act(async () => {
+        screen.getByRole("button", { name: "open-selected" }).click();
+      });
+    };
+    const german = { id: "t1", templateId: "__generic-T", strideCategory: "T", threatDescription: genericThreatText("T", "de"), attackDescription: "" };
+
+    it("opens anyway, unsaved, and says so", async () => {
+      await renderShellWith([makeProject({ id: "A", isOpen: true })]);
+      await waitFor(() => expect(activeIdShown()).toBe("A"));
+      h.persistence.saveExistingProject.mockResolvedValue({ success: false, error: "EACCES" });
+      await openB(makeProject({ id: "B", isOpen: false, threats: { perElementTables: [{ id: "tb", threats: [german] }], perInteractionTables: [] } as never }));
+      await waitFor(() => expect(activeIdShown()).toBe("B"));
+      expect(h.toast.warning).toHaveBeenCalledWith(expect.stringContaining("could not be saved"), 10000);
+    });
+
+    it("a failed write without a conversion still refuses the open, as before", async () => {
+      await renderShellWith([makeProject({ id: "A", isOpen: true })]);
+      await waitFor(() => expect(activeIdShown()).toBe("A"));
+      h.persistence.saveExistingProject.mockResolvedValue({ success: false, error: "EACCES" });
+      await openB(makeProject({ id: "B", isOpen: false }));
+      await act(async () => {});
+      expect(activeIdShown()).toBe("A");
+      expect(h.toast.warning).not.toHaveBeenCalled();
+    });
+  });
+
   // ── #1: confirmProjectSwitch (unsaved-changes gate before switching) ────
 
   describe("confirmProjectSwitch — switching away from an unsaved active project", () => {

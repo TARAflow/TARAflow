@@ -527,7 +527,7 @@ export function useProjectManager(): UseProjectManagerReturn {
       // Audit tab sees it as a tool change.
       const conversion = convertThreatTextLanguage(settled.project);
       const rawProject = conversion.project;
-      const project = commitProjectSafety(
+      let project = commitProjectSafety(
         commitAssetSync(
           undefined,
           ensureProjectGraph({
@@ -541,8 +541,15 @@ export function useProjectManager(): UseProjectManagerReturn {
 
       await projectRegistry.upsert(project);
       if (conversion.project !== settled.project) {
-        await persistence.saveExistingProject(project);
         const notice = threatTextConversionNotice(conversion, project.info.name, tRef.current);
+        const saved = await persistence.saveExistingProject(project);
+        if (!saved.success) {
+          // A read-only file (review of 3e1638a8): open it anyway, unsaved —
+          // the conversion is written when the file can be.
+          project = { ...project, hasUnsavedChanges: true };
+          toastRef.current.error(tRef.current("messages.saveFailed", { error: saved.error }));
+          toastRef.current.warning(tRef.current("messages.threatTextsNotSaved"), 10000);
+        }
         if (notice) toastRef.current.info(notice, 8000);
       }
 
