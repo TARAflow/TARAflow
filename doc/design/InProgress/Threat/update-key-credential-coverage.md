@@ -1,6 +1,6 @@
 # Updates, keys and credentials in the threats and the matrix (0.22 items 6 – 8)
 
-**Status:** v0.2 · 2026-12-30 · step 3 built (patch 42: gap I-008 / I-009, M-I-UPD-001 / M-I-KEY-001, read in `update-key-exposure.ts` through the predicate; examples unchanged) · step 2b built (patch 41: risk dialog and report) · step 2a built (patch 40: the slot rule of D1, `furtherCauses`,
+**Status:** v0.2 · 2026-12-30 · review of 46abd2bc (patch 43): a renewal over a secure channel protects only where the element offers one (`offeredSecureChannels`, shared with the DFD warning), M-T-007 / M-I-006 marked where proposed · step 3 built (patch 42: gap I-008 / I-009, M-I-UPD-001 / M-I-KEY-001, read in `update-key-exposure.ts` through the predicate; examples unchanged) · step 2b built (patch 41: risk dialog and report) · step 2a built (patch 40: the slot rule of D1, `furtherCauses`,
 review reason `furtherCause`, a file of 0.21 reviewed once, the threat dialog; catalogue version 3;
 examples: 3 Headlamp slots — the 2 SmokeDetector slots of the second review are not generated,
 their processes are `functional_block`, which drops S); third review: step-4 notes (the answer
@@ -116,6 +116,16 @@ the firmware and what it carries, of the keys), in `shared/threats-gap.json`:
   — CR 1.8 is step 4, CR 4.1 stays unchanged (§3.2). Slot results: I-008 or I-009 as a fact
   wins; gap I-001 (key storage assumed software-only where the element authenticates) becomes a
   further cause; with both, I-008 wins in catalogue order and I-009 is a further cause.
+- **Review of 46abd2bc (patch 43).** (1) "Over a secure channel" protects the renewal only where
+  the element offers a channel — one reading, `offeredSecureChannels` in shared, for the `usesKeys`
+  condition, the DFD warning `KEY_RENEWAL_NO_CHANNEL` and `renewalProtected`; a test checks that
+  the DFD warns exactly where the renewal is not protected, so CR 1.8 (step 4) cannot say yes
+  where the DFD warns. (2) What I-008 / I-009 propose besides is marked from the model: M-T-007
+  by a signed update mechanism (`signed_local`, `signed_ota`; not `vendor_only`, `mdm_managed`,
+  `ci_cd` — they say who or how it is delivered, not that it is signed), M-I-006 by key storage
+  in hardware (TPM, secure element, HSM; not the OS keychain, not custom). These two marks only
+  mark a measure the template proposes (`markWhereProposed`), they are not appended to other I
+  threats — results dump: no example changes.
 - **Mitigation effects** (D-29, `implemented-controls-mapper.ts`): `updateEncryption` per type /
   per device marks M-I-UPD-001 implemented; `keyRenewal` secure channel, on site, or encrypted
   update with an encrypted update marks M-I-KEY-001 implemented. The threats do not fire then

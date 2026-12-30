@@ -34,7 +34,7 @@ import type {
 import { SECURE_CHANNEL_OPTIONS, selectionOf } from "../../models/element-properties";
 import { NO_TRANSPORT_MEDIUM_PROTOCOLS } from "../../models/element-property-defaults";
 import { PROTOCOL_META } from "../../models/protocol-registry";
-import { MODEL_FIELDS, isFieldShown, readModelField, visibilityContexts } from "shared";
+import { MODEL_FIELDS, isFieldShown, offeredSecureChannels, readModelField, visibilityContexts } from "shared";
 
 /** TLS termination capability of an endpoint. mutual ⊃ server ⊃ none. */
 type TlsTermination = "none" | "server" | "mutual";
@@ -278,7 +278,8 @@ function warnKeyRenewal(
       params: { detail: el.name || el.displayId || el.id },
     });
     if (renewal === "plaintext") warnings.push(finding(ValidationMessages.KEY_RENEWAL_PLAINTEXT));
-    if (renewal === "secure_channel" && channelsOf(el).length === 0) {
+    // the same reading as the threat marks and the matrix (offeredSecureChannels)
+    if (renewal === "secure_channel" && offeredSecureChannels(context.element).length === 0) {
       warnings.push(finding(ValidationMessages.KEY_RENEWAL_NO_CHANNEL));
     }
     if (renewal === "encrypted_update") {

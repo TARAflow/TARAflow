@@ -137,6 +137,17 @@ export const HUMAN_ENTITY_TYPES = ["user", "admin_user", "operator", "maintenanc
 
 const prop = (element: VisibilityElement | undefined, key: string): unknown => element?.properties?.[key];
 
+/**
+ * The secure channels the element offers (`tlsTermination`, "none" left
+ * out). One reading for every consumer (review of 46abd2bc): the `usesKeys`
+ * condition, the DFD warning for a key renewal over a channel the element
+ * does not offer, and the threat marks / matrix answer for a protected
+ * renewal.
+ */
+export function offeredSecureChannels(element: VisibilityElement | undefined): string[] {
+  return [prop(element, "tlsTermination")].flat().filter((v): v is string => typeof v === "string" && v !== "" && v !== "none");
+}
+
 const isHuman = (element: VisibilityElement | undefined): boolean =>
   element?.type === "ExternalEntity" && (HUMAN_ENTITY_TYPES as readonly unknown[]).includes(prop(element, "entityType"));
 
@@ -213,7 +224,7 @@ export const MODEL_CONDITIONS = {
    * or its peers authenticate by certificate (user 2026-11-06).
    */
   usesKeys: (c: VisibilityContext): boolean => {
-    const channels = [prop(c.element, "tlsTermination")].flat().filter((v) => typeof v === "string" && v !== "none");
+    const channels = offeredSecureChannels(c.element);
     const certificate = (v: unknown) => v === "certificate" || v === "mtls" || v === "mutual_tls";
     return channels.length > 0 || certificate(prop(c.element, "boundaryAuthentication")) || certificate(prop(c.element, "authenticationRequired"));
   },

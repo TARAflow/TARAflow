@@ -256,6 +256,7 @@ export {
   safetyZoneIds,
   USER_ACCOUNTS_VALUES,
   modelField,
+  offeredSecureChannels,
   NOT_SPECIFIED,
   readModelField,
   visibilityContexts,

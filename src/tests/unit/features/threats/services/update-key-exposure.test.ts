@@ -9,7 +9,7 @@ import { describe, expect, it } from "vitest";
 import i18n from "i18n/services/i18n";
 import { MODEL_FIELDS, type VisibilityContext } from "shared";
 import { findElementTemplate, getLocalizedElementCause } from "features/threats/services/threat-catalog-service";
-import { getImplementedMitigationHints } from "features/threats/services/implemented-controls-mapper";
+import { getImplementedMitigationHints, mergeMitigationHints } from "features/threats/services/implemented-controls-mapper";
 import { updateKeyFacts } from "features/threats/services/update-key-exposure";
 import type { ThreatProjectData } from "features/threats/models/threat-types";
 
@@ -80,25 +80,81 @@ describe.each(["Process", "Multiprocess"])("%s — gap I-009, renewal exposes th
 describe("implemented measures (D-29)", () => {
   const marked = (type: string, props: Record<string, unknown>, stride: "I" | "T" = "I") =>
     getImplementedMitigationHints(type, props, stride).map((h) => `${h.id}=${h.implementedByProperty}:${h.implementedByValue}`);
+  const channel = { tlsTermination: ["server"] };
+  // signed_ota also marks M-T-007 (below) — an unsigned mechanism keeps these cases to the two fields
+  const updatedUnsigned = { updateMechanism: "vendor_only" };
 
   it.each(["Process", "Multiprocess"])("%s: encrypted update → M-I-UPD-001; protected renewal → M-I-KEY-001", (type) => {
-    expect(marked(type, { ...updated, updateEncryption: "per_type" })).toEqual(["M-I-UPD-001=updateEncryption:per_type"]);
-    expect(marked(type, { ...keys, keyRenewal: "secure_channel" })).toEqual(["M-I-KEY-001=keyRenewal:secure_channel"]);
+    expect(marked(type, { ...updatedUnsigned, updateEncryption: "per_type" })).toEqual(["M-I-UPD-001=updateEncryption:per_type"]);
+    expect(marked(type, { ...keys, ...channel, keyRenewal: "secure_channel" })).toEqual(["M-I-KEY-001=keyRenewal:secure_channel"]);
     expect(marked(type, { ...keys, keyRenewal: "on_site" })).toEqual(["M-I-KEY-001=keyRenewal:on_site"]);
-    expect(marked(type, { ...keys, ...updated, keyRenewal: "encrypted_update", updateEncryption: "per_device" })).toEqual([
+    expect(marked(type, { ...keys, ...updatedUnsigned, keyRenewal: "encrypted_update", updateEncryption: "per_device" })).toEqual([
       "M-I-UPD-001=updateEncryption:per_device",
       "M-I-KEY-001=keyRenewal:encrypted_update",
     ]);
   });
 
+  it("review of 46abd2bc: a secure channel the element does not offer protects nothing (the DFD warns)", () => {
+    expect(marked("Process", { ...keys, keyRenewal: "secure_channel" })).toEqual([]);
+    expect(marked("Process", { ...keys, tlsTermination: ["none"], keyRenewal: "secure_channel" })).toEqual([]);
+    expect(updateKeyFacts("Process", { ...keys, keyRenewal: "secure_channel" }).renewalProtected).toBe(false);
+    // and it exposes nothing either: no I-009
+    expect(slot("Process", { ...keys, keyRenewal: "secure_channel" }).winner).not.toBe("gap I-009");
+  });
+
   it("nothing for weak, unset or hidden values, nor outside the I slot", () => {
-    expect(marked("Process", { ...updated, updateEncryption: "none" })).toEqual([]);
-    expect(marked("Process", { ...keys, ...updated, keyRenewal: "encrypted_update", updateEncryption: "none" })).toEqual([]);
+    expect(marked("Process", { ...updatedUnsigned, updateEncryption: "none" })).toEqual([]);
+    expect(marked("Process", { ...keys, ...updatedUnsigned, keyRenewal: "encrypted_update", updateEncryption: "none" })).toEqual([]);
     expect(marked("Process", { ...keys, keyRenewal: "encrypted_update" })).toEqual([]);
     expect(marked("Process", { ...keys, keyRenewal: "plaintext" })).toEqual([]);
     expect(marked("Process", { updateEncryption: "per_type", keyRenewal: "secure_channel" })).toEqual([]);
-    expect(marked("Process", { ...updated, updateEncryption: "per_type" }, "T")).toEqual([]);
-    expect(marked("DataStore", { ...updated, updateEncryption: "per_type" })).toEqual([]);
+    expect(marked("Process", { ...updated, updateEncryption: "per_type", authenticatorStorage: "tpm" }, "T")).toEqual([]);
+    expect(marked("DataStore", { ...updated, updateEncryption: "per_type", authenticatorStorage: "tpm" })).toEqual([]);
+  });
+
+  it.each([
+    ["updateMechanism", "signed_ota", "M-T-007"],
+    ["updateMechanism", "signed_local", "M-T-007"],
+    ["authenticatorStorage", "tpm", "M-I-006"],
+    ["authenticatorStorage", "secure_element", "M-I-006"],
+    ["authenticatorStorage", "hsm", "M-I-006"],
+  ])("review of 46abd2bc: %s %s marks %s in the I slot", (property, value, id) => {
+    expect(marked("Process", { [property]: value })).toEqual([`${id}=${property}:${value}`]);
+    expect(marked("Multiprocess", { [property]: value })).toEqual([`${id}=${property}:${value}`]);
+  });
+
+  it.each([
+    ["updateMechanism", ["none", "manual_local", "vendor_only", "mdm_managed", "ci_cd"]],
+    ["authenticatorStorage", ["none", "software_only", "system_software", "keychain_os", "custom"]],
+  ])("%s: no signature / no hardware → no mark", (property, values) => {
+    for (const value of values as string[]) expect(marked("Process", { [property]: value })).toEqual([]);
+  });
+
+  it("M-T-007 / M-I-006 marked where I-008 / I-009 propose them, never appended to another threat", () => {
+    const hints = getImplementedMitigationHints("Process", { ...keys, ...updated, authenticatorStorage: "secure_element", updateEncryption: "none", keyRenewal: "plaintext" }, "I");
+    const proposed = slot("Process", { ...keys, ...updated, authenticatorStorage: "secure_element", updateEncryption: "none", keyRenewal: "plaintext" }).mitigations;
+    const merged = mergeMitigationHints(proposed.map((id) => ({ id })), hints);
+    expect(merged.filter((m) => m.alreadyImplemented).map((m) => m.id).sort()).toEqual(["M-I-006", "M-T-007"]);
+    // a threat that proposes neither: nothing appended
+    expect(mergeMitigationHints([{ id: "M-I-002" }], hints)).toEqual([{ id: "M-I-002" }]);
+    // the other marks still append (unchanged behaviour)
+    const encrypted = getImplementedMitigationHints("Process", { ...updatedUnsigned, updateEncryption: "per_type" }, "I");
+    expect(mergeMitigationHints([{ id: "M-I-002" }], encrypted).map((m) => m.id)).toEqual(["M-I-002", "M-I-UPD-001"]);
+  });
+
+  it("the same reading as the DFD: a key-renewal warning exactly where the renewal is not protected", async () => {
+    const { validateEndpointProtection } = await import("features/dfd/services/validators/endpoint-protection-validator");
+    const warns = (props: Record<string, unknown>) => {
+      const warnings: { key: string }[] = [];
+      validateEndpointProtection([], [{ id: "A", type: "Process", name: "A", properties: props } as never], [], warnings as never);
+      return warnings.some((w) => w.key.split(".").pop()!.startsWith("keyRenewal"));
+    };
+    for (const keyRenewal of ["secure_channel", "on_site", "encrypted_update", "plaintext"])
+      for (const tls of [{}, channel, { tlsTermination: ["none"] }])
+        for (const update of [{}, { updateMechanism: "signed_ota", updateEncryption: "none" }, { updateMechanism: "signed_ota", updateEncryption: "per_type" }]) {
+          const props = { ...keys, ...tls, ...update, keyRenewal };
+          expect([keyRenewal, tls, update, warns(props)]).toEqual([keyRenewal, tls, update, !updateKeyFacts("Process", props).renewalProtected]);
+        }
   });
 });
 

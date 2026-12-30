@@ -35,6 +35,21 @@ function mark(
   };
 }
 
+/**
+ * Update mechanisms that verify a signature. Not "vendor_only" (who updates,
+ * not how), "mdm_managed" or "ci_cd" — they say nothing about signing.
+ */
+const SIGNED_UPDATE_MECHANISMS = ["signed_local", "signed_ota"];
+/** Key storage in hardware (TPM, secure element, HSM); not the OS keychain, not custom. */
+const HARDWARE_KEY_STORAGE = ["tpm", "secure_element", "hsm"];
+
+/** Hints that only mark a measure the template proposes — mergeMitigationHints does not append them. */
+const WHERE_PROPOSED = new WeakSet<MitigationDraft>();
+function markWhereProposed(hint: MitigationDraft): MitigationDraft {
+  WHERE_PROPOSED.add(hint);
+  return hint;
+}
+
 // ── Public API ────────────────────────────────────────────────────────────────
 
 /**
@@ -148,6 +163,17 @@ export function getImplementedMitigationHints(
     // Encrypted update packages, a renewal that keeps the keys protected (0.22 item 6)
     if (strideCategory === "I") {
       for (const m of updateKeyImplementedMarks(elementType, props)) hints.push(mark(m.id, m.property, m.value));
+      // What gap I-008 / I-009 propose besides (review of 46abd2bc): signed
+      // updates, keys in hardware — marked where proposed, never appended
+      // (a T measure; every I threat of such an element would change).
+      const mechanism = props["updateMechanism"];
+      if (typeof mechanism === "string" && SIGNED_UPDATE_MECHANISMS.includes(mechanism)) {
+        hints.push(markWhereProposed(mark("M-T-007", "updateMechanism", mechanism)));
+      }
+      const storage = props["authenticatorStorage"];
+      if (typeof storage === "string" && HARDWARE_KEY_STORAGE.includes(storage)) {
+        hints.push(markWhereProposed(mark("M-I-006", "authenticatorStorage", storage)));
+      }
     }
   }
 
@@ -251,7 +277,8 @@ const SIDE_CHANNEL_MEASURES: Record<"basic" | "certified", readonly string[]> = 
  *
  * For each hint:
  *   - Matching id found in template list → marks it as alreadyImplemented
- *   - No match → appends as additional already-implemented entry
+ *   - No match → appends as additional already-implemented entry, unless
+ *     the hint marks only where proposed (markWhereProposed)
  *
  * This ensures analysts always see the full picture:
  *   - Template mitigations (recommended + already done)
@@ -271,7 +298,7 @@ export function mergeMitigationHints(
       existing.alreadyImplemented = hint.alreadyImplemented;
       existing.implementedByProperty = hint.implementedByProperty;
       existing.implementedByValue = hint.implementedByValue;
-    } else {
+    } else if (!WHERE_PROPOSED.has(hint)) {
       // Append as additional hint — control exists but wasn't in template
       result.push(hint);
     }

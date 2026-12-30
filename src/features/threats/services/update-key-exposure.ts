@@ -13,7 +13,13 @@
 // Explicit values only (D2, R-2): an unset field matches no template and
 // marks no measure.
 
-import { modelField, readModelField, type ModelField, type VisibilityContext } from "shared/models/property-visibility";
+import {
+  modelField,
+  offeredSecureChannels,
+  readModelField,
+  type ModelField,
+  type VisibilityContext,
+} from "shared/models/property-visibility";
 
 const UPDATE_ENCRYPTION = modelField("updateEncryption") as ModelField;
 const KEY_RENEWAL = modelField("keyRenewal") as ModelField;
@@ -23,8 +29,6 @@ export const UPDATE_KEY_CONTEXT_KEYS = ["updateEncryption", "keyRenewalExposed"]
 
 /** Encrypted update packages (per type or per device). */
 const ENCRYPTED = ["per_type", "per_device"];
-/** Renewals that never carry a key in plain (with an encrypted update for "encrypted_update"). */
-const PROTECTED_RENEWALS = ["secure_channel", "on_site"];
 
 export interface UpdateKeyFacts {
   /** updateEncryption where shown. */
@@ -35,7 +39,12 @@ export interface UpdateKeyFacts {
   renewalExposesKeys: boolean;
   /** The update package is encrypted (M-I-UPD-001 implemented). */
   updateEncrypted: boolean;
-  /** Renewal keeps the keys protected (M-I-KEY-001 implemented; the same rule answers CR 1.8 in step 4). */
+  /**
+   * Renewal keeps the keys protected (M-I-KEY-001 implemented; the same rule
+   * answers CR 1.8 in step 4): on site; over a secure channel the element
+   * offers (none offered = the DFD warning, not protected); in an encrypted
+   * update.
+   */
   renewalProtected: boolean;
 }
 
@@ -56,7 +65,10 @@ export function updateKeyFacts(elementType: string | undefined, props: Record<st
     keyRenewal,
     renewalExposesKeys: keyRenewal === "plaintext" || (keyRenewal === "encrypted_update" && updateEncryption === "none"),
     updateEncrypted,
-    renewalProtected: (!!keyRenewal && PROTECTED_RENEWALS.includes(keyRenewal)) || (keyRenewal === "encrypted_update" && updateEncrypted),
+    renewalProtected:
+      keyRenewal === "on_site" ||
+      (keyRenewal === "secure_channel" && offeredSecureChannels(context.element).length > 0) ||
+      (keyRenewal === "encrypted_update" && updateEncrypted),
   };
 }
 
