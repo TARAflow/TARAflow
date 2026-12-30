@@ -2,13 +2,15 @@
 // regeneration would do — new, unchanged, references changed (kept, flagged
 // for review), obsolete — and the review flag set by the merge.
 import { describe, expect, it } from "vitest";
+import "i18n/services/i18n";
 import { reconcileThreats } from "features/threats/services/threat-reconciliation";
 import {
   interactionThreatNaturalKey,
   mergeGeneratedThreat,
   referenceChanges,
 } from "features/threats/services/threat-identity";
-import type { Threat } from "features/threats/models/threat-types";
+import type { Threat, ThreatTemplateRef } from "features/threats/models/threat-types";
+import { catalogueTextsIn } from "features/threats/services/threat-text-source";
 
 const flowThreat = (
   id: string,
@@ -44,6 +46,45 @@ describe("referenceChanges", () => {
     expect(referenceChanges(before, flowThreat("b", { sourceId: "p5" }))).toEqual(["endpoint"]);
     expect(referenceChanges(before, flowThreat("b", { tb: "tb2" }))).toEqual(["boundary"]);
     expect(referenceChanges(before, flowThreat("b", { template: "T-009" }))).toEqual(["template"]);
+  });
+});
+
+describe("referenceChanges — the template's catalogue (review of 7ec6bf2f)", () => {
+  // general I-001 (data leak from the process) and gap I-001 (keys in software
+  // storage) share the id on Process / Multiprocess: a switch is a new template.
+  const general: ThreatTemplateRef = { kind: "element", domain: "general" };
+  const gap: ThreatTemplateRef = { kind: "element", domain: "gap" };
+  const processThreat = (ref: ThreatTemplateRef | null, withRef = true) => {
+    const base = { id: "t", strideCategory: "I", templateId: "I-001", linkedElement: { elementId: "p1", displayId: "P-1" } };
+    const texts = catalogueTextsIn(base as unknown as Threat, { ref }, "en");
+    return {
+      ...base,
+      ...(withRef && ref ? { templateRef: ref } : {}),
+      threatDescription: texts.threat,
+      attackDescription: texts.attack,
+    } as unknown as Threat;
+  };
+
+  it("the two catalogue texts differ (the fixture is real)", () => {
+    expect(processThreat(general).threatDescription).toBeTruthy();
+    expect(processThreat(general).threatDescription).not.toBe(processThreat(gap).threatDescription);
+  });
+
+  it("the same id from another catalogue domain is a template change; the same source is none", () => {
+    expect(referenceChanges(processThreat(general), processThreat(gap))).toEqual(["template"]);
+    expect(referenceChanges(processThreat(gap), processThreat(general))).toEqual(["template"]);
+    expect(referenceChanges(processThreat(gap), processThreat(gap))).toEqual([]);
+  });
+
+  it("a predecessor without templateRef: its source from the stored text", () => {
+    expect(referenceChanges(processThreat(general, false), processThreat(gap))).toEqual(["template"]);
+    expect(referenceChanges(processThreat(gap, false), processThreat(gap))).toEqual([]);
+  });
+
+  it("source unknown (a customised text without templateRef): the id alone decides", () => {
+    const customised = { ...processThreat(general, false), threatDescription: "Own text", isTextCustomized: true } as Threat;
+    expect(referenceChanges(customised, processThreat(gap))).toEqual([]);
+    expect(referenceChanges(customised, { ...processThreat(gap), templateId: "I-002" } as Threat)).toEqual(["template"]);
   });
 });
 

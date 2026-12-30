@@ -43,6 +43,7 @@ import { normalizeThreatTables } from "./threat-table-normalize";
 import { refreshImplementedFlags } from "./implemented-controls-mapper";
 import { isProjectMitigationId } from "./project-mitigations";
 import { withValidDismissal } from "./proposal-dismissal";
+import { textSourceOf } from "./threat-text-source";
 
 // ==================== NATURAL KEYS ====================
 
@@ -228,10 +229,23 @@ export function mergeProposedVerifications(
  *   endpoint  the resolved source or target of its data flow (e.g. the flow
  *             now ends at a part instead of the fallback multiprocess)
  *   boundary  its trust boundary, or whether its flow crosses one
- *   template  the catalog template that produced it
+ *   template  the catalog template that produced it — its id and its
+ *             catalogue (kind, domain): the id repeats across domains, so
+ *             general I-001 → gap I-001 is a change too (0.22, review of
+ *             7ec6bf2f; the same gap as the component review basis of 5c).
+ *             A threat without templateRef (written before 0.22, not yet
+ *             converted) gets its source from its stored text; when that
+ *             is unknown (a customised text) only the id is compared.
  *
  * Empty = unchanged. Pure.
  */
+/** The catalogue source of a threat's template ("generic" for a STRIDE fallback); undefined = unknown. */
+function templateSourceKey(threat: Threat): string | undefined {
+  const ref = threat.templateRef ?? textSourceOf(threat)?.ref;
+  if (ref === undefined) return undefined;
+  return ref === null ? "generic" : `${ref.kind}|${ref.domain}`;
+}
+
 export function referenceChanges(
   previous: Threat,
   fresh: Threat,
@@ -249,8 +263,12 @@ export function referenceChanges(
   ) {
     reasons.push("boundary");
   }
-  if (previous.templateId && fresh.templateId && previous.templateId !== fresh.templateId) {
-    reasons.push("template");
+  if (previous.templateId && fresh.templateId) {
+    const before = templateSourceKey(previous);
+    const after = templateSourceKey(fresh);
+    if (previous.templateId !== fresh.templateId || (before !== undefined && after !== undefined && before !== after)) {
+      reasons.push("template");
+    }
   }
   return reasons;
 }
