@@ -32,8 +32,8 @@ to 0.23 (roadmap §3.4); items 5, 16 and 17 were split into a / b (larger than L
 item 5, M) split off 5a after the review of the design (2026-12-29: risks' copies and components
 made 5a larger than L); total 77 → 79.
 
-**Status:** 2026-12-29 · **18 of 79 weight done (22.8 %)** · 8 of 41 items · row 1: 11 of 11 ·
-row 2: 2 of 36 · row 4: 1 of 17 · row 5: 4 of 15
+**Status:** 2026-12-30 · **22 of 79 weight done (27.8 %)** · 9 of 41 items · row 1: 11 of 11 ·
+row 2: 6 of 36 · row 4: 1 of 17 · row 5: 4 of 15
 
 ## Row 1 — R-17 audit commit message (built first) — weight 11
 
@@ -44,7 +44,7 @@ row 2: 2 of 36 · row 4: 1 of 17 · row 5: 4 of 15
 
 ## Row 2 — result-changing (before the RC, rule 1) — weight 36
 
-- [ ] 5a. **L** (R)(S?) Threat texts independent of the UI language — storage: the catalogue texts in the project language or as template reference + parameters, migration of stored texts — `threat-text-language.md` (decided 2026-12-29: project language + translated display, detect and rewrite once on open, outside `parseAndRepair`; design 24); characterization, mixed fixture, cause text of customised threats kept (27); `templateRef`, resolver with explicit language, writers on the project language, first generation sets it (28); the conversion as a pure function with generic threats and the several-matches rule (31, review of d78d7994)
+- [x] 5a. **L** (R)(S?) Threat texts independent of the UI language — storage: the catalogue texts in the project language or as template reference + parameters, migration of stored texts — `threat-text-language.md` (decided 2026-12-29: project language + translated display, detect and rewrite once on open, outside `parseAndRepair`; design 24); characterization, mixed fixture, cause text of customised threats kept (27); `templateRef`, resolver with explicit language, writers on the project language, first generation sets it (28); the conversion as a pure function with generic threats and the several-matches rule (31, review of d78d7994); the conversion on open in both open paths and the restore, notice, tool reason `migration` for Threats and Risks (32); examples: 2318 referenced, 18 unmatched, none rewritten — results dump unchanged, examples convert when opened (manual test C)
 - [x] 5c. **M** (R) Threat texts independent of the UI language — imported components: `templateRef` outside the snapshot content hash, the review basis of a catalogue threat without its text (no review after a component team converted; a conversion that rewrites texts is a newer state of the component — only `templateRef` alone leaves the hash, §5.1) — `threat-text-language.md` §5.1 (review 2026-12-29, step 3b); built in patch 29 (hash without `templateRef`, catalogue threats compared by template; open `reviewBasis` entries stored with the text stay open until confirmed — release note); patch 30 after the review of 8c3d1f23 (the template id alone missed a change of domain and of the flow's ends): basis by the English catalogue text from `templateRef` or the detected source, plus source, target and trust boundary; detection as a pure module (`threat-text-source.ts`) for step 4. Ticked again with 30 — the tick of 29 was early
 - [ ] 5b. **M** (R) Threat texts independent of the UI language — translated on display, regeneration writes the project language
 - [ ] 6. **M** (R) Model coverage stage 2 — the matrix and the threats react to `updateEncryption` and `keyRenewal`

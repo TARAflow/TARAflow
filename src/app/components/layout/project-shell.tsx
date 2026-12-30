@@ -47,6 +47,7 @@ import { projectRegistry } from "../../services/project-registry";
 import storageService from "../../services/storage-service";
 import { projectRepository } from "../../services/project-repository";
 import { isRefusedPath } from "../../services/refused-path";
+import { convertThreatTextLanguage, threatTextConversionNotice } from "../../services/threat-text-conversion";
 import {
   settleMigrationOnOpen,
   type MigrationPrompt,
@@ -225,7 +226,12 @@ export const ProjectShell: React.FC = () => {
           );
           return;
         }
-        const rawLoaded = settled.project;
+        // The threat texts into the project language (0.22 item 5a, §5):
+        // after the migration, outside parseAndRepair; written below with
+        // syncProjectToStorage, so the Audit tab sees it as a tool change.
+        const conversion = convertThreatTextLanguage(settled.project);
+        const rawLoaded = conversion.project;
+        const conversionNotice = threatTextConversionNotice(conversion, rawLoaded.info?.name ?? "", t);
 
         // Same load-side commit as every other open path (file open, import,
         // restore on start): graph, asset mirror re-derived from the store
@@ -292,6 +298,7 @@ export const ProjectShell: React.FC = () => {
         const success = await syncProjectToStorage(reconciled);
         if (!success) return;
         activateProject(reconciled);
+        if (conversionNotice) toast.info(conversionNotice, 8000);
       } catch (error: any) {
         toast.error(
           t("messages.openFailed", {

@@ -58,7 +58,8 @@
         "useSuggestion": "Use",
         "prefill": {
           "migration": "Migration from schema {{from}} to {{to}}",
-          "regeneration": "Threats regenerated with the threat catalogue ({{versions}})"
+          "regeneration": "Threats regenerated with the threat catalogue ({{versions}})",
+          "textConversion": "Threat texts converted into the project language ({{language}})"
         },
         "tab": {
           "project": "General",

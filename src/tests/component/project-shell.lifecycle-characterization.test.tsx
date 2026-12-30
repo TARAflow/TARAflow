@@ -47,7 +47,7 @@ import type { Project } from "app/models/project-types";
 // factory needs to share with the test body must go through vi.hoisted.
 
 const h = vi.hoisted(() => ({
-  toast: { success: vi.fn(), error: vi.fn(), warning: vi.fn() },
+  toast: { success: vi.fn(), error: vi.fn(), warning: vi.fn(), info: vi.fn() },
   persistence: {
     mode: "file-system-access" as const,
     hasFileReference: true,
@@ -288,6 +288,7 @@ import { projectRegistry } from "app/services/project-registry";
 import { buildDfdGraphWithRecords } from "features/dfd";
 import { commitAssetSync } from "app/utils/commit-asset-sync";
 import { commitHazardSafety } from "app/utils/commit-hazard-safety";
+import { genericThreatText } from "features/threats/services/threat-text-source";
 
 // ==================== FIXTURES ====================
 
@@ -751,6 +752,33 @@ describe("ProjectShell lifecycle — activeProjectId reassignment characterizati
         expect.objectContaining({ id: "B", isOpen: true }),
       );
       expect(commitHazardSafety).toHaveBeenCalled();
+    });
+  });
+
+  // 0.22 item 5a (threat-text-language.md §5): the open from the list converts
+  // the threat texts after the migration and writes them with the open.
+  describe("handleProjectOpen — threat texts into the project language", () => {
+    it("a 0.21 project with German texts gets its language, is written with it and says so", async () => {
+      const a = makeProject({ id: "A", isOpen: true });
+      await renderShellWith([a]);
+      await waitFor(() => expect(activeIdShown()).toBe("A"));
+      const threat = { id: "t1", templateId: "__generic-T", strideCategory: "T", threatDescription: genericThreatText("T", "de"), attackDescription: "" };
+      (projectRepository.loadById as any).mockResolvedValue({
+        success: true,
+        data: makeProject({ id: "B", isOpen: false, threats: { perElementTables: [{ id: "tb", threats: [threat] }], perInteractionTables: [] } as never }),
+      });
+      await act(async () => {
+        screen.getByRole("button", { name: "open-dialog" }).click();
+      });
+      fireEvent.change(screen.getByTestId("open-dialog-id-input"), { target: { value: "B" } });
+      await act(async () => {
+        screen.getByRole("button", { name: "open-selected" }).click();
+      });
+      await waitFor(() => expect(activeIdShown()).toBe("B"));
+      expect(h.persistence.saveExistingProject).toHaveBeenCalledWith(
+        expect.objectContaining({ id: "B", info: expect.objectContaining({ language: "de" }) }),
+      );
+      expect(h.toast.info).toHaveBeenCalledWith(expect.stringContaining("detected from the threat texts"), 8000);
     });
   });
 

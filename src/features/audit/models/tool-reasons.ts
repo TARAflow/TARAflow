@@ -7,7 +7,12 @@
 //     already had generated threats → Threats is offered `regeneration` with
 //     the catalogue versions; a schema change → General is offered
 //     `migration` — offered, not prefilled: the tab may hold the analyst's
-//     changes too.
+//     changes too;
+//   - the threat texts converted into the project language on open (0.22
+//     item 5a, threat-text-language.md §5): the file at HEAD had threats and
+//     no language and now has one, or a threat of HEAD without templateRef
+//     has one now (the re-check) → Threats and Risks are offered `migration`
+//     with the language — offered, not prefilled, like a regeneration.
 // The dialog starts with the drafts; the analyst's text is never replaced.
 //
 // Pure: the texts come in as functions (the dialog translates them).
@@ -24,16 +29,37 @@ export interface ToolChangeFacts {
   migration?: { from: number; to: number };
   /** The methods whose catalogue version changed on a file that had generated threats. */
   regeneration?: { method: StrideMethod; from: number; to: number }[];
+  /** The threat texts converted into the project language (on open) since HEAD. */
+  textConversion?: { language: string };
 }
 
+interface ThreatLike {
+  id?: string;
+  templateRef?: unknown;
+}
 interface ThreatsLike {
   catalogStamp?: ThreatCatalogStamp;
-  perElementTables?: unknown[];
-  perInteractionTables?: unknown[];
+  perElementTables?: { threats?: ThreatLike[] }[];
+  perInteractionTables?: { threats?: ThreatLike[] }[];
 }
 interface ProjectLike {
   schemaVersion?: number;
+  info?: { language?: string } | null;
   threats?: ThreatsLike | null;
+}
+
+const threatsOf = (data: ThreatsLike | null | undefined): ThreatLike[] =>
+  [...(data?.perElementTables ?? []), ...(data?.perInteractionTables ?? [])].flatMap((t) => (Array.isArray(t?.threats) ? t.threats : []));
+
+/** The conversion of §5: a language set on a file with threats, or threats that got their templateRef since HEAD. */
+function textConversionOf(before: ProjectLike, after: ProjectLike): ToolChangeFacts["textConversion"] {
+  const language = after.info?.language;
+  if (!language) return undefined;
+  const old = threatsOf(before.threats);
+  if (old.length === 0) return undefined;
+  if (!before.info?.language) return { language };
+  const unreferenced = new Set(old.filter((t) => !t.templateRef && t.id).map((t) => t.id));
+  return threatsOf(after.threats).some((t) => t.templateRef && unreferenced.has(t.id)) ? { language } : undefined;
 }
 
 /** The facts from the file at HEAD (as committed, not migrated) and the project now. */
@@ -54,6 +80,8 @@ export function toolChangeFacts(previous: unknown, current: unknown): ToolChange
       .map((m) => ({ method: m, from: storedCatalogVersion(before.threats, m), to: stamp[m] as number }));
     if (changed.length > 0) facts.regeneration = changed;
   }
+  const textConversion = textConversionOf(before, after);
+  if (textConversion) facts.textConversion = textConversion;
   return facts;
 }
 
@@ -63,6 +91,8 @@ export interface ToolReasonTexts {
   derived: () => string;
   /** `versions`: "per-element 2 → 3, per-interaction 1 → 2" */
   regeneration: (versions: string) => string;
+  /** `language`: the project language code ("de") */
+  textConversion: (language: string) => string;
 }
 
 function onlyDerived(tab: TabChanges): boolean {
@@ -102,6 +132,8 @@ export function toolReasons(tabs: readonly TabChanges[], facts: ToolChangeFacts,
       suggestions.threats = { text: texts.regeneration(versions), categories: ["regeneration"] };
     } else if (tab.tab === "project" && migration !== null) {
       suggestions.project = { text: migration, categories: ["migration"] };
+    } else if ((tab.tab === "threats" || tab.tab === "risks") && facts.textConversion) {
+      suggestions[tab.tab] = { text: texts.textConversion(facts.textConversion.language), categories: ["migration"] };
     }
   }
   return { drafts, suggestions };

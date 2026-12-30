@@ -64,6 +64,25 @@ Use the audit repository of section A.
 | B.10 | *Open component TARA* for a component of the **same** repository, change something, save. | Opens without a dialog and saves. |
 | B.11 | Overview → source references → *Resolve* for an https URL and for a local repository path. | Both resolve as in 0.21. |
 
+## C. Threat texts in the project language (item 5a)
+
+Since 0.22 the generated threat texts are stored in the **project language**, not the UI
+language of whoever generated them
+([`threat-text-language.md`](../../design/InProgress/Threat/threat-text-language.md)). An
+existing project gets its language detected from its texts when it is opened, once. Use a copy of
+the examples repository (`TARAflow_Examples`, all examples English) with the hooks installed.
+
+| Step | Action | Expected |
+|---|---|---|
+| C.1 | UI in German. Open `Simple_Test_Project.tara.json` from the file dialog. | Notice "Projektsprache von "…": Englisch (aus den Bedrohungstexten erkannt)". The threat texts stay English. |
+| C.2 | Audit tab → *Changes*. | Changes in Threats (the template references) and General (the language); no change in Risks (no text was rewritten). *Commit…*: Threats is offered "Bedrohungstexte in die Projektsprache übertragen (en)" — not prefilled. Commit with it. |
+| C.3 | Open the other examples once each (recent list and file dialog), commit each with the offered reason. | The same notice per example; `simple-controller/00`–`03` (no threats yet) show none and stay unchanged. Headlamp: 18 interface threats keep their texts (no match — names missing in their stored flow). |
+| C.4 | Results dump of the converted examples against `results-dump/0.21` (`npm run dump:results -- TARAflow_Examples --out /tmp/d --compare doc/Testing/results-dump/0.21`). | No difference — no text was rewritten, the reference is not compared. |
+| C.5 | A copy of an example: in a text editor replace the threat and attack text of two threats by the German texts of the same template (e.g. from a project generated with the German UI), remove `"language"` from `info`. Open it. | Notice "Bedrohungstexte von "…" auf Englisch übertragen: 2 Bedrohungen umgeschrieben". The two threats are English again; their risks show the English texts; no risk turns *outdated*. Commit: Threats **and** Risks are offered the conversion reason. |
+| C.6 | A copy with `"language": "de"` in `info` whose threats have no `templateRef` (as 0.21 saves them). Open it. | The re-check: the English catalogue texts are rewritten to German; the notice names the number. Customised threats (edited text) stay as written. |
+| C.7 | A new project, UI German, generate threats. Then switch the UI to English and regenerate. | The project language is German after the first generation; the regeneration writes German texts again. (Translated display in the UI language comes with 5b.) |
+| C.8 | Close TARAflow with a 0.21 project open (no language), start it again. | The restored project shows the notice; the conversion is written with the next save. |
+
 ## Reporting
 
 Per deviation, note the step number, what happened, and a screenshot. Name the project

@@ -151,3 +151,31 @@ export function convertThreatTextLanguage(project: Project): ThreatTextConversio
     risksUpdated,
   };
 }
+
+type Translate = (key: string, options?: Record<string, unknown>) => string;
+
+/**
+ * The notice after a conversion on open (§5 step 5), in the UI language:
+ * the number of rewritten threats, or — when only the language was decided
+ * (texts already in it) — the language; undefined when nothing happened.
+ */
+export function threatTextConversionNotice(r: ThreatTextConversion, projectName: string, t: Translate): string | undefined {
+  if (!r.language) return undefined;
+  const language = t(`messages.threatTextLanguage.${r.language}`, { defaultValue: r.language });
+  if (r.rewritten > 0) {
+    return t("messages.threatTextsConverted", {
+      name: projectName,
+      language,
+      count: r.rewritten,
+      defaultValue: 'Threat texts of "{{name}}" converted into {{language}}: {{count}} threats rewritten',
+    });
+  }
+  if (r.firstConversion) {
+    return t("messages.threatTextsLanguageSet", {
+      name: projectName,
+      language,
+      defaultValue: 'Project language of "{{name}}": {{language}} (detected from the threat texts)',
+    });
+  }
+  return undefined;
+}

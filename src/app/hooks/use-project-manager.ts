@@ -23,6 +23,7 @@ import {
   type ConfirmMigration,
 } from "../services/project-migration-open";
 import { sameIdConflict, type ConfirmSameId } from "../services/same-project-id";
+import { convertThreatTextLanguage, threatTextConversionNotice } from "../services/threat-text-conversion";
 import { folderOfPath, isRefusedPath } from "../services/refused-path";
 import { projectRegistry } from "../services/project-registry";
 import storageService from "../services/storage-service";
@@ -289,15 +290,27 @@ export function useProjectManager(): UseProjectManagerReturn {
         // A project that needs a migration is never restored as open: it is
         // only migrated in memory, and converting the file needs the user's
         // consent when it is opened (settleMigrationOnOpen).
+        // The threat texts into the project language (0.22 item 5a,
+        // threat-text-language.md §5) — in memory like the backfill, written
+        // with the next save; the projects restored as open say so.
+        const restoreNotices: string[] = [];
         const projectsWithGraph = validProjects
           .map((p: any) => {
             const { _migrated, _fromVersion, _originalText, ...plain } = p;
             return (_migrated ? { ...plain, isOpen: false } : plain) as Project;
           })
+          .map((p) => {
+            if (!p.isOpen) return p;
+            const conversion = convertThreatTextLanguage(p);
+            const notice = threatTextConversionNotice(conversion, p.info?.name ?? "", tRef.current);
+            if (notice) restoreNotices.push(notice);
+            return conversion.project;
+          })
           .map(ensureProjectGraph)
           .map((p) => commitAssetSync(undefined, p))
           .map(commitProjectSafety);
         setProjects(projectsWithGraph);
+        for (const notice of restoreNotices) toastRef.current.info(notice, 8000);
 
         const firstOpen = projectsWithGraph.find((p) => p.isOpen);
         if (firstOpen) {
@@ -509,7 +522,11 @@ export function useProjectManager(): UseProjectManagerReturn {
         toastRef.current.error(tRef.current("messages.cannotConvertProject", { error: settled.error }));
         return;
       }
-      const rawProject = settled.project;
+      // The threat texts into the project language (0.22 item 5a, §5): after
+      // the migration, outside parseAndRepair; written right away so the
+      // Audit tab sees it as a tool change.
+      const conversion = convertThreatTextLanguage(settled.project);
+      const rawProject = conversion.project;
       const project = commitProjectSafety(
         commitAssetSync(
           undefined,
@@ -523,6 +540,11 @@ export function useProjectManager(): UseProjectManagerReturn {
       );
 
       await projectRegistry.upsert(project);
+      if (conversion.project !== settled.project) {
+        await persistence.saveExistingProject(project);
+        const notice = threatTextConversionNotice(conversion, project.info.name, tRef.current);
+        if (notice) toastRef.current.info(notice, 8000);
+      }
 
       if (settled.status === "migrated") {
         toastRef.current.success(
@@ -542,7 +564,7 @@ export function useProjectManager(): UseProjectManagerReturn {
       toastRef.current.success(tRef.current("messages.projectOpened", { name: project.info.name }));
       await loadRecentProjects();
     },
-    [ensureProjectGraph, loadRecentProjects],
+    [ensureProjectGraph, loadRecentProjects, persistence],
   );
 
   // Anything that fails after the file was read (a conversion, the asset or

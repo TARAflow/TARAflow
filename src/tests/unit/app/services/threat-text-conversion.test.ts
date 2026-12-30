@@ -2,6 +2,8 @@
 // (0.22 item 5a, threat-text-language.md §5): detection and vote, the rewrite
 // with templateRef, the risks' copies, the re-check, idempotence.
 
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import "i18n/services/i18n";
 import type { Threat, ThreatTable } from "features/threats/models/threat-types";
@@ -9,6 +11,9 @@ import { genericThreatText } from "features/threats/services/threat-text-source"
 import type { Project } from "app/models/project-types";
 import { convertThreatTextLanguage, votedLanguage } from "app/services/threat-text-conversion";
 import { generateTextModel, mixedTextModel, type TextModelTables } from "../../../fixtures/threat-text-model";
+import { parseAndRepair } from "app/services/migration-service";
+import { buildComponentSnapshot, snapshotContentHash } from "app/services/component-import/snapshot-builder";
+import { loadProjectFixture } from "../../../fixtures/load-fixture";
 
 /** As 0.21 stored it: no templateRef. */
 const strip = (tables: ThreatTable[]): ThreatTable[] =>
@@ -149,5 +154,23 @@ describe("threat text conversion (0.22 item 5a)", () => {
     const twice = convertThreatTextLanguage(once);
     expect(twice.project).toBe(once);
     expect(twice).toMatchObject({ firstConversion: false, rewritten: 0, referenced: 0 });
+  });
+
+  it("outside parseAndRepair (§5, rule 5): loading converts nothing, so a component file read for import builds the snapshot it built before", () => {
+    const loaded = parseAndRepair(loadProjectFixture("SmokeDetector.tara.json")) as Project;
+    expect(loaded.info.language).toBeUndefined();
+    expect(threatsOf(loaded).some((t) => t.templateRef)).toBe(false);
+    // (the old fixtures get fresh threat UUIDs per migration — the hash is compared on one load)
+    const hash = snapshotContentHash(buildComponentSnapshot(loaded));
+    expect(snapshotContentHash(buildComponentSnapshot(structuredClone(loaded)))).toBe(hash);
+    // SmokeDetector's threats predate templateId: nothing to detect — no language, the same object
+    const converted = convertThreatTextLanguage(loaded);
+    expect(converted).toMatchObject({ language: undefined, rewritten: 0 });
+    expect(converted.project).toBe(loaded);
+    // the loader and the component source never call the conversion
+    const SRC = join(__dirname, "../../../..");
+    for (const file of ["app/services/migration-service.ts", "app/services/component-import/component-source.ts", "app/services/project-repository.ts"]) {
+      expect(readFileSync(join(SRC, file), "utf8"), file).not.toMatch(/threat-text-conversion|convertThreatTextLanguage/);
+    }
   });
 });

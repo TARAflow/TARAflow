@@ -218,6 +218,11 @@ export const CommitDialog: React.FC<CommitDialogProps> = ({
             versions,
             defaultValue: "Threats regenerated with the threat catalogue ({{versions}})",
           }),
+        textConversion: (language) =>
+          t("audit.commit.reasons.prefill.textConversion", {
+            language,
+            defaultValue: "Threat texts converted into the project language ({{language}})",
+          }),
       }),
     [tabs, toolChanges, t],
   );

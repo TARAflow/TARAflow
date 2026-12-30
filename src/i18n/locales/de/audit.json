@@ -58,7 +58,8 @@
         "useSuggestion": "Übernehmen",
         "prefill": {
           "migration": "Migration von Schema {{from}} auf {{to}}",
-          "regeneration": "Bedrohungen mit dem Bedrohungskatalog neu generiert ({{versions}})"
+          "regeneration": "Bedrohungen mit dem Bedrohungskatalog neu generiert ({{versions}})",
+          "textConversion": "Bedrohungstexte in die Projektsprache übertragen ({{language}})"
         },
         "tab": {
           "project": "Allgemein",
