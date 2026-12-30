@@ -31,8 +31,9 @@ const threat: Threat = {
   attackDescription: "Attacker modifies inputs",
   linkedElement: { elementId: "p1", displayId: "P-1", elementName: "MyProcess", elementType: "Process" },
 };
-// the shown text: "[de] " + stored, for the dialog's threat only (by its id)
-const show: ShowThreatText = (id, _field, stored) => (id === threat.id && stored ? `[de] ${stored}` : (stored ?? ""));
+// the shown text: "[de] " + stored, for the dialog's threat (by its id)
+// like the app's: only a field whose text is still the threat's stored (catalogue) text
+const show: ShowThreatText = (id, field, stored) => (id === threat.id && stored && stored === threat[field] ? `[de] ${stored}` : (stored ?? ""));
 const open = (onSave = vi.fn()) => {
   render(
     <ThreatTextDisplayContext.Provider value={show}>
@@ -75,3 +76,17 @@ describe.each([
     expect(screen.queryByText(`[de] Eigener Text`)).toBeNull();
   });
 });
+
+// review of c130659a: isTextCustomized is the threat's — editing one text must
+// not put the other one back into the project language
+describe("threat dialog — one text edited, the other stays in the UI language", () => {
+  it("attack text edited: the threat text is still shown translated", () => {
+    open();
+    fireEvent.click(screen.getByTestId("attack-text-edit"));
+    fireEvent.change(screen.getByTestId("attack-text-input"), { target: { value: "Eigener Angriff" } });
+    fireEvent.click(screen.getByTestId("attack-text-save"));
+    expect(screen.getByTestId("attack-text-value").textContent).toBe("Eigener Angriff");
+    expect(screen.getByTestId("threat-text-value").textContent).toBe("[de] Process input tampering");
+  });
+});
+

@@ -21,6 +21,7 @@
 // and then has a row for each, next to each other.
 
 import type { Threat, ThreatTable } from "../../models/threat-types";
+import { storedThreatText, type ShowThreatText } from "shared/hooks/threat-text-display";
 import { compareThreatsByLabel } from "./threat-table-utils";
 
 export type ThreatFindingKind = "unrated" | "uncertain" | "review" | "noDescription" | "orphaned" | "en50742Unjustified";
@@ -77,6 +78,8 @@ export function threatFindings(
   orphanedIds: readonly string[] = [],
   /** EN 50742 relevant interfaces and flows (app layer); absent = no EN 50742 project. */
   en50742RelevantAnchorIds?: ReadonlySet<string>,
+  /** The text shown (0.22 item 5b: a catalogue text in the UI language); absent = as stored. */
+  show: ShowThreatText = storedThreatText,
 ): ThreatFinding[] {
   const orphaned = new Set(orphanedIds);
   const all = tables
@@ -92,7 +95,7 @@ export function threatFindings(
         kind,
         severity: "warning",
         displayId: threat.displayId ?? threat.id,
-        description: shorten((threat.threatDescription ?? "").trim()),
+        description: shorten(show(threat.id, "threatDescription", threat.threatDescription).trim()),
         tableIndex,
         threatId: threat.id,
       });

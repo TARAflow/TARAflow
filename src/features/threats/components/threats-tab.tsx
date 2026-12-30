@@ -13,6 +13,7 @@ import React, {
   useMemo,
 } from "react";
 import { useTranslation } from "react-i18next";
+import { useThreatTextDisplay } from "shared/hooks/threat-text-display";
 import { Alert, Box, Collapse } from "@mui/material";
 import type {
   Threat,
@@ -128,6 +129,8 @@ export const ThreatsTab: React.FC<ThreatTabProps> = ({
   onOverrideImportedRelevance,
 }) => {
   const { t } = useTranslation();
+  // 0.22 item 5b: catalogue texts in the UI language (display only)
+  const showThreatText = useThreatTextDisplay();
   // ==================== STATE ====================
 
   // STRIDE methods the active regulation preset disables (derived live from the
@@ -595,8 +598,8 @@ export const ThreatsTab: React.FC<ThreatTabProps> = ({
   // exactly that threat in the dialog — and the drift as an info (its dialog).
   const orphanedThreatIds = activeHook.syncStatus?.orphanedThreats.threatIds;
   const tableFindings = useMemo(
-    () => threatFindings(activeHook.tables, orphanedThreatIds ?? [], project.en50742RelevantAnchorIds),
-    [activeHook.tables, orphanedThreatIds, project.en50742RelevantAnchorIds],
+    () => threatFindings(activeHook.tables, orphanedThreatIds ?? [], project.en50742RelevantAnchorIds, showThreatText),
+    [activeHook.tables, orphanedThreatIds, project.en50742RelevantAnchorIds, showThreatText],
   );
   const FINDING_TEXT: Record<ThreatFindingKind, string> = {
     unrated: "{{id}}: not rated yet — {{description}}",

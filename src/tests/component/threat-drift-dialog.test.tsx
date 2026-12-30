@@ -8,6 +8,7 @@ import { describe, expect, it, vi } from "vitest";
 import { ThreatDriftDialog } from "features/threats/components/shared/threat-drift-dialog";
 import { ThreatDriftBanner } from "features/threats/components/shared/threat-drift-banner";
 import type { ObsoleteThreat } from "features/threats/services/threat-generation-drift";
+import { ThreatTextDisplayContext, type ShowThreatText } from "shared/hooks/threat-text-display";
 
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({
@@ -150,3 +151,19 @@ describe("SourceBadge for retained threats", () => {
     expect(screen.getByText("M")).toBeTruthy();
   });
 });
+
+// 0.22 item 5b (review of c130659a): the obsolete threats show their text as
+// the table does — a catalogue text in the UI language
+describe("ThreatDriftDialog — the text shown", () => {
+  it("threat text through the display function", () => {
+    const show: ShowThreatText = (id, field, text) => (id === "t-1" && field === "threatDescription" ? "Sensorwerte werden am Bus gelesen" : (text ?? ""));
+    render(
+      <ThreatTextDisplayContext.Provider value={show}>
+        <ThreatDriftDialog open obsolete={obsolete} riskAttachments={risks} onApply={() => {}} onClose={() => {}} />
+      </ThreatTextDisplayContext.Provider>,
+    );
+    expect(screen.getByText("Sensorwerte werden am Bus gelesen")).toBeTruthy();
+    expect(screen.queryByText("Sensor values are read on the bus")).toBeNull();
+  });
+});
+

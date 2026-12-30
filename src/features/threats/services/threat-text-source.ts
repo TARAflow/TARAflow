@@ -190,9 +190,9 @@ const FIELD_KEY = { threatDescription: "threat", attackDescription: "attack", ca
  * The text of a field to SHOW in `lang` (0.22 item 5b, §6): a catalogue text
  * the analyst did not customise, in `lang` — when the stored text is the text
  * of the threat's source (its templateRef; a generic fallback threat's
- * STRIDE definition) in one of the languages. Anything else — customised,
- * manual, an older wording, a source the threat does not name — is shown as
- * stored. Display only: nothing here is written.
+ * STRIDE definition) in one of the languages — per field. Anything else —
+ * a text the analyst wrote, manual, an older wording, a source the threat
+ * does not name — is shown as stored. Display only: nothing here is written.
  */
 export function displayCatalogueText(
   threat: TextThreat & { isTextCustomized?: boolean; causeDescription?: string; strideCategory?: string },
@@ -200,7 +200,11 @@ export function displayCatalogueText(
   lang: ThreatTextLanguage,
 ): string {
   const stored = threat[field] ?? "";
-  if (!stored || threat.isTextCustomized === true || !threat.templateId) return stored;
+  // Per field, not by isTextCustomized (review of c130659a): the flag is the
+  // threat's, set when ONE text was edited — the other fields are still the
+  // catalogue's and stay translated. A field the analyst wrote is no source
+  // text and is shown as written.
+  if (!stored || !threat.templateId) return stored;
   const ref = threat.templateRef ?? (genericStrideOf(threat.templateId) ? null : undefined);
   if (ref === undefined) return stored;
   const key = FIELD_KEY[field];

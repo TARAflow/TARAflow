@@ -1,6 +1,7 @@
 // File: CreateAttackTreeDialog.tsx
 import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useThreatTextDisplay } from "shared/hooks/threat-text-display";
 import {
   Box,
   Chip,
@@ -52,6 +53,9 @@ export const AttackTreeCreateDialog: React.FC<AttackTreeCreateDialogProps> = ({
   onCreate,
 }) => {
   const { t } = useTranslation();
+  // 0.22 item 5b: the selection shows the catalogue text in the UI language;
+  // the tree's title stays the stored text (copied when the tree is made)
+  const show = useThreatTextDisplay();
 
   const [anchorType, setAnchorType] = useState<AttackTreeAnchorType>(
     isCriticalWorkflow ? "asset" : "standalone",
@@ -319,7 +323,7 @@ export const AttackTreeCreateDialog: React.FC<AttackTreeCreateDialogProps> = ({
               >
                 {threats.map((threat) => (
                   <MenuItem key={threat.id} value={threat.id}>
-                    {threat.displayId}: {threat.threatDescription.substring(0, 50)}
+                    {threat.displayId}: {show(threat.id, "threatDescription", threat.threatDescription).substring(0, 50)}
                   </MenuItem>
                 ))}
               </Select>

@@ -24,6 +24,10 @@ export const useAutoSave = (
   const { enabled, interval, onSuccess, onError } = options;
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
   const lastSaveRef = useRef<string>(""); // JSON string of last saved state
+  // The state whose write failed (a read-only file, review of 3e1638a8): the
+  // interval does not try it again and the error is shown once — a new
+  // change or a manual save tries again.
+  const failedSaveRef = useRef<string>("");
 
   useEffect(() => {
     // Clear any existing interval
@@ -46,7 +50,7 @@ export const useAutoSave = (
 
       // Check if project state actually changed (avoid unnecessary writes)
       const currentState = JSON.stringify(activeProject);
-      if (currentState === lastSaveRef.current) {
+      if (currentState === lastSaveRef.current || currentState === failedSaveRef.current) {
         return;
       }
 
@@ -59,11 +63,14 @@ export const useAutoSave = (
 
         if (result.success) {
           lastSaveRef.current = currentState;
+          failedSaveRef.current = "";
           onSuccess?.(activeProject.id, activeProject.revision);
         } else {
+          failedSaveRef.current = currentState;
           onError?.(activeProject.id, result.error || "Save failed");
         }
       } catch (error: any) {
+        failedSaveRef.current = currentState;
         onError?.(activeProject.id, error.message || "Save failed");
       }
     }, interval * 1000);
@@ -85,13 +92,17 @@ export const useAutoSave = (
 
       if (result.success) {
         lastSaveRef.current = JSON.stringify(activeProject);
+        failedSaveRef.current = "";
         onSuccess?.(activeProject.id, activeProject.revision);
         return true;
       } else {
+        // a manual save always tries; its failure is not tried again by the interval
+        failedSaveRef.current = JSON.stringify(activeProject);
         onError?.(activeProject.id, result.error || "Save failed");
         return false;
       }
     } catch (error: any) {
+      failedSaveRef.current = JSON.stringify(activeProject);
       onError?.(activeProject.id, error.message || "Save failed");
       return false;
     }

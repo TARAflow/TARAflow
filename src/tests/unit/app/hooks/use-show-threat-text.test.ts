@@ -35,7 +35,13 @@ describe("shown threat texts (0.22 item 5b)", () => {
 
   it("shown as stored: a customised text, a manual threat, an older wording, a threat without templateRef", async () => {
     const t = all(await generateTextModel("en", "en")).find((x) => x.templateRef?.kind === "element")!;
-    expect(displayCatalogueText({ ...t, isTextCustomized: true }, "threatDescription", "de")).toBe(t.threatDescription);
+    // per field (review of c130659a): only the attack text edited — the threat is
+    // isTextCustomized, its threat and cause text are still the catalogue's
+    const german = new Map(all(await generateTextModel("en", "de")).map((x) => [anchor(x), x]));
+    const edited = { ...t, isTextCustomized: true, attackDescription: "Own attack text" };
+    expect(displayCatalogueText(edited, "attackDescription", "de")).toBe("Own attack text");
+    expect(displayCatalogueText(edited, "threatDescription", "de")).toBe(german.get(anchor(t))!.threatDescription);
+    expect(displayCatalogueText(edited, "causeDescription", "de")).toBe(german.get(anchor(t))!.causeDescription ?? "");
     expect(displayCatalogueText({ ...t, templateId: undefined } as Threat, "threatDescription", "de")).toBe(t.threatDescription);
     expect(displayCatalogueText({ ...t, threatDescription: "Older wording" }, "threatDescription", "de")).toBe("Older wording");
     const { templateRef: _ref, ...noRef } = t;

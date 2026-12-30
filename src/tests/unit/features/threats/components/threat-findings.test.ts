@@ -75,3 +75,15 @@ describe("threatFindings — EN 50742 dismissals without a reason (0.20 patch 28
     expect(threatFindings(tables).some((f) => f.kind === "en50742Unjustified")).toBe(false);
   });
 });
+
+// 0.22 item 5b (review of c130659a): the findings list shows the threat text as
+// the table does — a catalogue text in the UI language
+describe("threatFindings — the text shown", () => {
+  it("takes the description from the display function", () => {
+    const tables = [table("[TB]", [threat("a", "TB-DF1-S-1", "DF-1", "S", { relevance: "unrated" })])];
+    const show = (id: string | undefined, _f: string, text: string | undefined | null) => (id === "a" ? "Gefälschter Absender" : (text ?? ""));
+    expect(threatFindings(tables, [], undefined, show)[0].description).toBe("Gefälschter Absender");
+    expect(threatFindings(tables)[0].description).toBe("Threat TB-DF1-S-1");
+  });
+});
+

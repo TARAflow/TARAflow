@@ -9,6 +9,7 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useThreatTextDisplay } from "shared/hooks/threat-text-display";
 import {
   Box,
   Button,
@@ -58,6 +59,8 @@ export const ThreatDriftDialog: React.FC<ThreatDriftDialogProps> = ({
   onClose,
 }) => {
   const { t } = useTranslation();
+  // 0.22 item 5b: catalogue texts in the UI language (display only)
+  const show = useThreatTextDisplay();
 
   const initial = useMemo(
     () =>
@@ -100,7 +103,7 @@ export const ThreatDriftDialog: React.FC<ThreatDriftDialogProps> = ({
         {t("tabs.threats.drift.dialog.colThreat", { defaultValue: "Threat" })}
       </Typography>
       <Typography variant="body2" component="div">
-        {o.threatDescription}
+        {show(o.threatId, "threatDescription", o.threatDescription)}
       </Typography>
       {o.attackDescription ? (
         <>
@@ -108,7 +111,7 @@ export const ThreatDriftDialog: React.FC<ThreatDriftDialogProps> = ({
             {t("tabs.threats.drift.dialog.attack", { defaultValue: "Attack" })}
           </Typography>
           <Typography variant="body2" component="div">
-            {o.attackDescription}
+            {show(o.threatId, "attackDescription", o.attackDescription)}
           </Typography>
         </>
       ) : null}
@@ -167,7 +170,7 @@ export const ThreatDriftDialog: React.FC<ThreatDriftDialogProps> = ({
                     {o.threatDescription ? (
                       <Tooltip title={threatTooltip(o)} placement="bottom-start">
                         <Typography variant="body2" sx={ellipsisSx}>
-                          {o.threatDescription}
+                          {show(o.threatId, "threatDescription", o.threatDescription)}
                         </Typography>
                       </Tooltip>
                     ) : (

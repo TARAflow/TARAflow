@@ -319,10 +319,13 @@ export const ThreatEvalDialog: React.FC<ThreatEvalDialogProps> = ({
   const { t } = useTranslation();
   // 0.22 item 5b: catalogue texts in the UI language (display only)
   const show = useThreatTextDisplay();
-  // The dialog's text: the analyst's own (customised, also a draft just taken
-  // over) as written, a catalogue text as shown in the UI language.
+  // The dialog's text per field (review of c130659a: not by isTextCustomized,
+  // which is the threat's): the analyst's own text — also a draft just taken
+  // over — as written, a catalogue text in the UI language. show() compares
+  // with the stored threat and the catalogue, so an edited field stays as
+  // written and the others stay translated.
   const shownText = (field: "threatDescription" | "attackDescription"): string =>
-    !local || !currentThreat ? "" : local.isTextCustomized ? (local[field] ?? "") : show(currentThreat.id, field, local[field]);
+    !local || !currentThreat ? "" : show(currentThreat.id, field, local[field]);
 
   // ── Navigation state ──────────────────────────────────────────────────────
   // In the table's grouping: per element / flow, natural order (manual test 2026-11-16).
