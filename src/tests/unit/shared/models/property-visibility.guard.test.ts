@@ -32,6 +32,7 @@ const DECLARATIVE = [
   "features/compliance/data/en50742-a-rules.ts", // rules (EN 50742 A), masked the same way
   "features/compliance/data/en50742-b-rules.ts", // rules (EN 50742 B), masked the same way
   "app/services/versions/", // migrations write the stored form
+  "features/threats/models/threat-types.ts", // template context keys; the matcher reads them through the predicate (update-key-exposure.ts)
 ];
 const PREDICATE_USE = /\b(isFieldShown|readModelField|withoutHiddenFields)\b/;
 

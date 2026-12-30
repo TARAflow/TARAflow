@@ -214,6 +214,49 @@
       ],
       "isCustom": false,
       "domain": "gap"
+    },
+    {
+      "id": "I-008",
+      "strideCategory": "I",
+      "elementTypes": [
+        "Process",
+        "Multiprocess"
+      ],
+      "context": {
+        "updateEncryption": [
+          "none"
+        ]
+      },
+      "mitigations": [
+        "M-I-UPD-001",
+        "M-T-007"
+      ],
+      "verifications": [
+        "V-I-001"
+      ],
+      "isCustom": false,
+      "domain": "gap"
+    },
+    {
+      "id": "I-009",
+      "strideCategory": "I",
+      "elementTypes": [
+        "Process",
+        "Multiprocess"
+      ],
+      "context": {
+        "keyRenewalExposed": true
+      },
+      "mitigations": [
+        "M-I-KEY-001",
+        "M-I-006"
+      ],
+      "verifications": [
+        "V-I-002",
+        "V-I-005"
+      ],
+      "isCustom": false,
+      "domain": "gap"
     }
   ]
 }

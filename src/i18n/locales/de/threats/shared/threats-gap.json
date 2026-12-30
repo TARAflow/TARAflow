@@ -39,6 +39,16 @@
       "threat": "Kryptografischer Standard nicht bewertet — nicht konforme oder schwache Algorithmen könnten im Einsatz sein",
       "cause": "Krypto-Standard-Konformität für diese Chip-Boundary nicht bewertet — verwendete Algorithmen, Schlüssellängen und Protokolle sind unbekannt und entsprechen möglicherweise nicht aktuellen Anforderungen",
       "attack": "Angreifer nutzt schwache oder veraltete kryptografische Algorithmen (MD5, SHA-1, DES, RSA-1024) die aufgrund fehlender Konformitätsbewertung beim Design nicht erkannt wurden"
+    },
+    "I-008": {
+      "threat": "Unverschlüsselte Update-Pakete — Firmware, eingebettete Geheimnisse und geistiges Eigentum sind bei der Übertragung und im Ruhezustand lesbar",
+      "cause": "Update-Pakete sind nicht verschlüsselt — wer ein Image erhält, kann es lesen und analysieren",
+      "attack": "Angreifer lädt ein Update-Image herunter oder fängt es ab, extrahiert eingebettete Geheimnisse und analysiert die Firmware für den nächsten Angriff"
+    },
+    "I-009": {
+      "threat": "Schlüsselerneuerung legt die Schlüssel offen — neue Schlüssel oder Zertifikate werden im Klartext übertragen und können gelesen werden",
+      "cause": "Schlüssel und Zertifikate werden im Klartext erneuert oder in einem nicht verschlüsselten Update-Paket",
+      "attack": "Angreifer zeichnet die Erneuerung auf, liest den neuen Schlüssel und gibt sich als das Element aus"
     }
   }
 }

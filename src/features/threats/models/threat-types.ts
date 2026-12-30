@@ -872,6 +872,21 @@ export interface TemplateContext {
    */
   encryptionInTransit?: string[];
 
+  /**
+   * Element-level (0.22 item 6): Process / Multiprocess updateEncryption,
+   * read where the field is shown (update-key-exposure.ts). Explicit values
+   * only — unset matches nothing (D2).
+   * @example ["none"]
+   */
+  updateEncryption?: string[];
+
+  /**
+   * Element-level (0.22 item 6): true = the key renewal exposes the keys —
+   * in plain, or in an update explicitly not encrypted (D3); derived in
+   * update-key-exposure.ts, read where the fields are shown.
+   */
+  keyRenewalExposed?: boolean;
+
   // ── Transducer context (transducer-threat-catalogue-design.md §4.1, phase 1) ──
   // Matched against the element itself. Identity keys need the value; control
   // keys match an unset property as their weak value (FX-7).

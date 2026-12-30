@@ -28,5 +28,11 @@
   },
   "M-NET-002": {
     "mitigation": "Filter outbound (egress) traffic — only the required destinations and protocols are allowed"
+  },
+  "M-I-UPD-001": {
+    "mitigation": "Encrypt update packages — per device where they carry device secrets; encryption complements signed updates, it never replaces them"
+  },
+  "M-I-KEY-001": {
+    "mitigation": "Renew keys and certificates only over an authenticated, encrypted channel or inside an encrypted update; keys unique per device"
   }
 }

@@ -39,6 +39,16 @@
       "threat": "Cryptographic standard not assessed — non-compliant or weak algorithms may be in use",
       "cause": "Crypto standard compliance has not been assessed — algorithms in use may not meet current requirements",
       "attack": "Attacker targets weak or deprecated cryptographic algorithms not identified during design"
+    },
+    "I-008": {
+      "threat": "Unencrypted update packages — firmware, embedded secrets and intellectual property are readable in transit and at rest",
+      "cause": "Update packages are not encrypted — anyone who obtains an image can read and analyse it",
+      "attack": "Attacker downloads or intercepts an update image, extracts embedded secrets and analyses the firmware for the next attack"
+    },
+    "I-009": {
+      "threat": "Key renewal exposes the keys — new keys or certificates travel in plain and can be read",
+      "cause": "Keys and certificates are renewed in plain, or inside an update package that is not encrypted",
+      "attack": "Attacker captures the renewal, reads the new key and impersonates the element"
     }
   }
 }

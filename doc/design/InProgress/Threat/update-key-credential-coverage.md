@@ -1,6 +1,6 @@
 # Updates, keys and credentials in the threats and the matrix (0.22 items 6 – 8)
 
-**Status:** v0.2 · 2026-12-30 · step 2a built (patch 40: the slot rule of D1, `furtherCauses`,
+**Status:** v0.2 · 2026-12-30 · step 3 built (patch 42: gap I-008 / I-009, M-I-UPD-001 / M-I-KEY-001, read in `update-key-exposure.ts` through the predicate; examples unchanged) · step 2b built (patch 41: risk dialog and report) · step 2a built (patch 40: the slot rule of D1, `furtherCauses`,
 review reason `furtherCause`, a file of 0.21 reviewed once, the threat dialog; catalogue version 3;
 examples: 3 Headlamp slots — the 2 SmokeDetector slots of the second review are not generated,
 their processes are `functional_block`, which drops S); third review: step-4 notes (the answer
@@ -107,6 +107,15 @@ the firmware and what it carries, of the keys), in `shared/threats-gap.json`:
   value never matches. The derived case of I-009 is a context key of its own
   (`keyRenewalExposed: true`, computed from both fields in the same place), not a second
   template — one threat per cause.
+- **Built (patch 42)**: one module, `features/threats/services/update-key-exposure.ts`, reads both
+  fields through `readModelField` with a context of the element alone (guard test: the two
+  conditions touch nothing but the element) and gives the matcher (`matchesUpdateKeyContext`,
+  keys in `MATCHED_CONTEXT_KEYS`) and the mapper (`updateKeyImplementedMarks`) the same facts;
+  the R-3 source guard lists `threat-types.ts` (the template context type) as declarative. The
+  new measures carry no `affectsProperties` (no closed-loop "apply") and no `iec62443` reference
+  — CR 1.8 is step 4, CR 4.1 stays unchanged (§3.2). Slot results: I-008 or I-009 as a fact
+  wins; gap I-001 (key storage assumed software-only where the element authenticates) becomes a
+  further cause; with both, I-008 wins in catalogue order and I-009 is a further cause.
 - **Mitigation effects** (D-29, `implemented-controls-mapper.ts`): `updateEncryption` per type /
   per device marks M-I-UPD-001 implemented; `keyRenewal` secure channel, on site, or encrypted
   update with an encrypted update marks M-I-KEY-001 implemented. The threats do not fire then
@@ -223,7 +232,7 @@ catalogue guards (`catalog-unreachable-templates.test.ts`), text in en + de.
 | 1 | This design (v0.1 patch 37, v0.2 patch 39 after the review of 7ec6bf2f) | 6 – 8 | patches 37, 39 |
 | 2a | The slot rule of D1 (`furtherCauses` with kind, domain, id; measures of every matching gap template, also under a non-gap winner), review reason `furtherCause` for a new cause (merge, drift, reconciliation; a 0.21 file once), nothing for a removed one, shown in the threat dialog; catalogue version 3; results dump: the 3 Headlamp slots of §3.1 | 6 | patch 40 |
 | 2b | The further causes in the risk dialog (cause box of both tabs, UI language) and the report (a line "Further cause: …" under the threat description, report language; Markdown, AsciiDoc, HTML, StrictDoc, PDF) | 6 | patch 41 |
-| 3 | Context keys through the predicate (`updateEncryption`, `keyRenewalExposed`), gap I-008 / I-009, M-I-UPD-001 / M-I-KEY-001, mitigation effects, tests (R-2 per field, hidden field, slot) | 6 | |
+| 3 | Context keys through the predicate (`updateEncryption`, `keyRenewalExposed`), gap I-008 / I-009, M-I-UPD-001 / M-I-KEY-001, mitigation effects, tests (R-2 per field, hidden field, slot) | 6 | patch 42 |
 | 4 | CR 1.8 as B (policy · renewal answered by `keyRenewal` · revocation), with an AND form for checklist answers and certificate flows answered by their endpoints (§3.2); field register (`keyRenewal`, `updateEncryption` → threats + compliance); release note; tick item 6 | 6 | |
 | 5 | F-7: `certificateIssuer`, `certificateRevocation`, CR 1.8 / CR 1.9 answers; no threat (D5) | 7 | |
 | 6 | EMB-2b templates in two patches (update: 210 with T-004 on `manual_local` only, 217; credentials: 311/328, 312, 314) | 8 | |

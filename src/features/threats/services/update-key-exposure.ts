@@ -1,0 +1,88 @@
+// ==================== UPDATE AND KEY RENEWAL (0.22 item 6) ====================
+// What the threat matcher and the implemented-controls mapper read from the
+// two stage-2 fields (update-key-credential-coverage.md §3.1):
+//
+//   updateEncryption  how an update package is protected (none / per type / per device)
+//   keyRenewal        how the element's keys and certificates are renewed
+//
+// Both are registered model fields: read through the predicate (R-3 / R-4),
+// so a value left on an element where the field is hidden says nothing. Their
+// conditions (`updatable`, `usesKeys`) read the element alone — the context
+// holds the element only (guard: update-key-exposure.test.ts).
+//
+// Explicit values only (D2, R-2): an unset field matches no template and
+// marks no measure.
+
+import { modelField, readModelField, type ModelField, type VisibilityContext } from "shared/models/property-visibility";
+
+const UPDATE_ENCRYPTION = modelField("updateEncryption") as ModelField;
+const KEY_RENEWAL = modelField("keyRenewal") as ModelField;
+
+/** The template context keys of this module — the matcher's MATCHED_CONTEXT_KEYS take them. */
+export const UPDATE_KEY_CONTEXT_KEYS = ["updateEncryption", "keyRenewalExposed"] as const;
+
+/** Encrypted update packages (per type or per device). */
+const ENCRYPTED = ["per_type", "per_device"];
+/** Renewals that never carry a key in plain (with an encrypted update for "encrypted_update"). */
+const PROTECTED_RENEWALS = ["secure_channel", "on_site"];
+
+export interface UpdateKeyFacts {
+  /** updateEncryption where shown. */
+  updateEncryption?: string;
+  /** keyRenewal where shown. */
+  keyRenewal?: string;
+  /** Renewal exposes the keys (gap I-009): in plain, or in an update that is explicitly not encrypted (D3). */
+  renewalExposesKeys: boolean;
+  /** The update package is encrypted (M-I-UPD-001 implemented). */
+  updateEncrypted: boolean;
+  /** Renewal keeps the keys protected (M-I-KEY-001 implemented; the same rule answers CR 1.8 in step 4). */
+  renewalProtected: boolean;
+}
+
+const asString = (v: unknown): string | undefined => (typeof v === "string" && v !== "" && v !== "not_specified" ? v : undefined);
+
+/** The two fields of an element as the model shows them, and what follows from them. */
+export function updateKeyFacts(elementType: string | undefined, props: Record<string, unknown> | null | undefined): UpdateKeyFacts {
+  const context: VisibilityContext = {
+    element: { id: "", type: elementType ?? "", properties: props ?? {} },
+    incoming: [],
+    outgoing: [],
+  };
+  const updateEncryption = asString(readModelField(UPDATE_ENCRYPTION, context));
+  const keyRenewal = asString(readModelField(KEY_RENEWAL, context));
+  const updateEncrypted = !!updateEncryption && ENCRYPTED.includes(updateEncryption);
+  return {
+    updateEncryption,
+    keyRenewal,
+    renewalExposesKeys: keyRenewal === "plaintext" || (keyRenewal === "encrypted_update" && updateEncryption === "none"),
+    updateEncrypted,
+    renewalProtected: (!!keyRenewal && PROTECTED_RENEWALS.includes(keyRenewal)) || (keyRenewal === "encrypted_update" && updateEncrypted),
+  };
+}
+
+/** A template's update / key context against the element; true when it asks for neither key. */
+export function matchesUpdateKeyContext(
+  ctx: { updateEncryption?: string[]; keyRenewalExposed?: boolean },
+  elementType: string | undefined,
+  props: Record<string, unknown> | null | undefined,
+): boolean {
+  const wantsEncryption = !!ctx.updateEncryption?.length;
+  const wantsExposure = ctx.keyRenewalExposed === true;
+  if (!wantsEncryption && !wantsExposure) return true;
+  const facts = updateKeyFacts(elementType, props);
+  if (wantsEncryption && !(facts.updateEncryption && ctx.updateEncryption!.includes(facts.updateEncryption))) return false;
+  if (wantsExposure && !facts.renewalExposesKeys) return false;
+  return true;
+}
+
+/** The measures the two fields mark implemented, for the I slot (D-29). */
+export function updateKeyImplementedMarks(
+  elementType: string,
+  props: Record<string, unknown> | null,
+): { id: string; property: string; value: string }[] {
+  const facts = updateKeyFacts(elementType, props);
+  const marks: { id: string; property: string; value: string }[] = [];
+  if (facts.updateEncrypted) marks.push({ id: "M-I-UPD-001", property: UPDATE_ENCRYPTION.property, value: facts.updateEncryption! });
+  if (facts.renewalProtected) marks.push({ id: "M-I-KEY-001", property: KEY_RENEWAL.property, value: facts.keyRenewal! });
+  return marks;
+}

@@ -45,6 +45,7 @@ import verificationsChipBoundaryData from "./catalog/verifications/verifications
 import verificationsTransducerData from "./catalog/verifications/verifications-transducer.json";
 import verificationsPhysicalBoundaryData from "./catalog/verifications/verifications-physicalboundary.json";
 import { getMitigationCatalogVersion, registeredProjectMitigations } from "shared/services/project-mitigation-registry";
+import { UPDATE_KEY_CONTEXT_KEYS, matchesUpdateKeyContext } from "./update-key-exposure";
 
 // ==================== CATALOG SINGLETONS ====================
 
@@ -107,6 +108,8 @@ export const MATCHED_CONTEXT_KEYS = [
   "stimulusDomain", "transductionPrinciple", "secondaryChannel", "actuatorClass", "signalAuthentication",
   "plausibilityCheck", "sensorRedundancy", "lossDetection", "commandAuthentication", "safeState",
   "feedbackVerification", "hardwareInterlock", "elementType", "edge", "peer",
+  // update and key renewal (0.22 item 6), read through the predicate
+  ...UPDATE_KEY_CONTEXT_KEYS,
 ] as const;
 
 // ==================== SCOPED CONTEXT (transducer design §4.1, §4.2) ====================
@@ -458,6 +461,11 @@ export function contextMatch(
   if (encryptionInTransit?.length) {
     if (!weak(encryptionInTransit, "encryptionInTransit", "none")) return no;
   }
+
+  // ── Update and key renewal (0.22 item 6, update-key-credential-coverage.md §3.1) ──
+  // Registered fields: read where shown, explicit values only (D2).
+
+  if (!matchesUpdateKeyContext(templateCtx, scope?.elementType, elementProps)) return no;
 
   // ── Transducer context and scope (transducer design §4.1, §4.2) ───────────
 

@@ -176,6 +176,22 @@
       "isCustom": false,
       "affectsProperties": [],
       "verifications": ["V-NET-002"]
+    },
+    {
+      "id": "M-I-UPD-001",
+      "strideCategory": "I",
+      "context": {},
+      "isCustom": false,
+      "affectsProperties": [],
+      "verifications": ["V-I-001"]
+    },
+    {
+      "id": "M-I-KEY-001",
+      "strideCategory": "I",
+      "context": {},
+      "isCustom": false,
+      "affectsProperties": [],
+      "verifications": ["V-I-002"]
     }
   ]
 }

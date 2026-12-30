@@ -28,5 +28,11 @@
   },
   "M-NET-002": {
     "mitigation": "Ausgehenden Verkehr (Egress) filtern — nur die benötigten Ziele und Protokolle sind erlaubt"
+  },
+  "M-I-UPD-001": {
+    "mitigation": "Update-Pakete verschlüsseln — pro Gerät, wo sie gerätespezifische Geheimnisse enthalten; die Verschlüsselung ergänzt signierte Updates, sie ersetzt sie nie"
+  },
+  "M-I-KEY-001": {
+    "mitigation": "Schlüssel und Zertifikate nur über einen authentisierten, verschlüsselten Kanal oder in einem verschlüsselten Update erneuern; Schlüssel pro Gerät eindeutig"
   }
 }

@@ -14,6 +14,7 @@
 
 import type { StrideCategory } from "shared";
 import type { MitigationDraft } from "../models/threat-types";
+import { updateKeyImplementedMarks } from "./update-key-exposure";
 
 /** The measures of a control that may hold several (schema 13, MS-1) — "none" and empty entries left out. */
 const selected = (value: unknown): string[] =>
@@ -143,6 +144,10 @@ export function getImplementedMitigationHints(
       if (strideCategory === "T") {
         hints.push(mark("M-T-001", "malwareProtection", mp));
       }
+    }
+    // Encrypted update packages, a renewal that keeps the keys protected (0.22 item 6)
+    if (strideCategory === "I") {
+      for (const m of updateKeyImplementedMarks(elementType, props)) hints.push(mark(m.id, m.property, m.value));
     }
   }
 
