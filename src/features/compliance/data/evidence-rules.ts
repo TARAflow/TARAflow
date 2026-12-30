@@ -69,6 +69,9 @@ const PUBLIC_KEY_USE = [
   { elementTypes: ["Process"], appliesIf: [{ property: "authenticationRequired", in: ["certificate", "mtls"] }] },
 ] as const;
 
+/** F-7: a revoked certificate is recognised — by a list, an online check, or a short lifetime (CR 1.9 compensation). */
+const REVOCATION_RECOGNISED = ["crl", "ocsp", "short_lifetime"] as const;
+
 const SYMMETRIC_KEY_USE = [
   { elementTypes: ["DataFlow"], appliesIf: [{ property: "endpointAuthentication", in: ["symmetric_key"] }] },
   { elementTypes: ["Interface"], appliesIf: [{ property: "implementedControls.linkAuthentication", in: ["pre_shared_key"] }] },
@@ -330,7 +333,8 @@ const RULES = [
     // update that is encrypted (the rule of M-I-KEY-001, update-key-exposure.ts;
     // plaintext / not possible leave it open, the DFD names why). A
     // certificate flow is answered by its endpoints that hold the keys.
-    // Revocation: item 7 (F-7).
+    // F-7 (0.22 item 7, D5): certificateRevocation answers the revocation — a
+    // revocation list, an online check or a short lifetime; "none" fails it.
     id: "cr-1.8",
     type: "B",
     targets: [
@@ -366,6 +370,13 @@ const RULES = [
         ],
         viaEndpoints: { when: ["usesKeys"] },
       },
+      {
+        item: 2,
+        elementTypes: ["Process", "Multiprocess"],
+        yesIf: [{ property: "certificateRevocation", in: REVOCATION_RECOGNISED }],
+        noIf: [{ property: "certificateRevocation", in: ["none"] }],
+        viaEndpoints: { when: ["usesCertificates"] },
+      },
     ],
   },
   {
@@ -379,7 +390,21 @@ const RULES = [
         satisfiedIf: [{ property: "endpointAuthentication", in: ["certificate", "mutual_tls"] }],
       },
     ],
-    checklist: ["signatures and certificate data are validated", "proof of possession of the private key"],
+    checklist: [
+      "signatures and certificate data are validated",
+      "proof of possession of the private key",
+      "the revocation status is checked (or the certificate lifetime is short)",
+    ],
+    // F-7 (0.22 item 7): the endpoints that use certificates answer the revocation check.
+    answers: [
+      {
+        item: 2,
+        elementTypes: ["Process", "Multiprocess"],
+        yesIf: [{ property: "certificateRevocation", in: REVOCATION_RECOGNISED }],
+        noIf: [{ property: "certificateRevocation", in: ["none"] }],
+        viaEndpoints: { when: ["usesCertificates"] },
+      },
+    ],
   },
   { id: "cr-1.9-re1", type: "A", appliesWhen: PUBLIC_KEY_USE, targets: AUTHENTICATORS_IN_HARDWARE },
   { id: "cr-1.10", type: "C", targets: [HUMAN_ACCESS_FLOWS] },

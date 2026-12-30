@@ -10,8 +10,8 @@ A dash in **Label** means the field has no form label of its own: TARAflow sets 
 
 ## Contents
 
-- [Process](#process) — 35 fields
-- [Multiprocess](#multiprocess) — 46 fields
+- [Process](#process) — 37 fields
+- [Multiprocess](#multiprocess) — 48 fields
 - [ExternalEntity](#externalentity) — 11 fields
 - [DataStore](#datastore) — 21 fields
 - [DataFlow](#dataflow) — 34 fields
@@ -51,6 +51,8 @@ A dash in **Label** means the field has no form label of its own: TARAflow sets 
 | `updateDelivery` | Update delivery | structured | calculation (evidence-rules) | How updates reach the element: only manually, a notification of an available update, installation on request or on a schedule, or automatically. EN IEC 62443-4-2/prAA CR 3.10 RE(2) accepts any of the last three. A mechanism that needs physical access offers manual only or notification. |
 | `updateEncryption` | Update package encrypted | structured | calculation (endpoint-protection-validator, update-key-exposure, evidence-rules) | Whether the update package is encrypted, not only signed. The signature proves origin and integrity; encryption keeps the firmware and what it carries (keys, configuration) from being read. Per device: each device decrypts with its own key. |
 | `keyRenewal` | Key / certificate renewal | structured | calculation (endpoint-protection-validator, update-key-exposure, evidence-rules) | How the element's keys and certificates are renewed (EN 18031 CCK, IEC 62443-4-2 CR 1.8, 4.3). New keys must not travel in plain: “unencrypted” is reported in the DFD. |
+| `certificateIssuer` | Certificate issuer | structured | documentation | Who issues the element's certificates (IEC 62443-4-2 CR 1.8, 1.9; EN 18031 CCK). A self-signed certificate is acceptable when it is deployed to every peer that validates it and trusted only from its trust list. |
+| `certificateRevocation` | Certificate revocation check | structured | calculation (evidence-rules) | How a revoked certificate is recognised (IEC 62443-4-2 CR 1.8, 1.9). A short certificate lifetime compensates where revocation cannot be checked. “None” fails the revocation item of CR 1.8 and CR 1.9. |
 | `updateDefaults` | Automatic update settings | list of text | documentation | How automatic updates are set up when delivered: switched on by default, the user can switch them off, the user can postpone them. CRA Annex I (2)(c), ETSI EN 303 645 5.3-6. |
 | `secureByDefault` | Secure by default | structured | calculation (evidence-rules) | Is the component delivered with — and configurable to — its secure-by-default network and security settings? IEC 62443-4-2 CR 7.6 a). Asked on the element that stands for the component: a multiprocess, or the process under evaluation. |
 | `securityConfigReporting` | Security settings report | structured | calculation (evidence-rules) | Can the deployed network and security settings be read: no, through an interface (e.g. a configuration page), or as a machine-readable report? IEC 62443-4-2 CR 7.6 b) and RE(1). |
@@ -96,6 +98,8 @@ A dash in **Label** means the field has no form label of its own: TARAflow sets 
 | `updateDelivery` | Update delivery | structured | calculation (evidence-rules) | How updates reach the element: only manually, a notification of an available update, installation on request or on a schedule, or automatically. EN IEC 62443-4-2/prAA CR 3.10 RE(2) accepts any of the last three. A mechanism that needs physical access offers manual only or notification. |
 | `updateEncryption` | Update package encrypted | structured | calculation (endpoint-protection-validator, update-key-exposure, evidence-rules) | Whether the update package is encrypted, not only signed. The signature proves origin and integrity; encryption keeps the firmware and what it carries (keys, configuration) from being read. Per device: each device decrypts with its own key. |
 | `keyRenewal` | Key / certificate renewal | structured | calculation (endpoint-protection-validator, update-key-exposure, evidence-rules) | How the element's keys and certificates are renewed (EN 18031 CCK, IEC 62443-4-2 CR 1.8, 4.3). New keys must not travel in plain: “unencrypted” is reported in the DFD. |
+| `certificateIssuer` | Certificate issuer | structured | documentation | Who issues the element's certificates (IEC 62443-4-2 CR 1.8, 1.9; EN 18031 CCK). A self-signed certificate is acceptable when it is deployed to every peer that validates it and trusted only from its trust list. |
+| `certificateRevocation` | Certificate revocation check | structured | calculation (evidence-rules) | How a revoked certificate is recognised (IEC 62443-4-2 CR 1.8, 1.9). A short certificate lifetime compensates where revocation cannot be checked. “None” fails the revocation item of CR 1.8 and CR 1.9. |
 | `updateDefaults` | Automatic update settings | list of text | documentation | How automatic updates are set up when delivered: switched on by default, the user can switch them off, the user can postpone them. CRA Annex I (2)(c), ETSI EN 303 645 5.3-6. |
 | `secureByDefault` | Secure by default | structured | calculation (evidence-rules) | Is the component delivered with — and configurable to — its secure-by-default network and security settings? IEC 62443-4-2 CR 7.6 a). Asked on the element that stands for the component: a multiprocess, or the process under evaluation. |
 | `securityConfigReporting` | Security settings report | structured | calculation (evidence-rules) | Can the deployed network and security settings be read: no, through an interface (e.g. a configuration page), or as a machine-readable report? IEC 62443-4-2 CR 7.6 b) and RE(1). |

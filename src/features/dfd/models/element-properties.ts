@@ -47,6 +47,8 @@ import type {
   UPDATE_DELIVERY_VALUES,
   UPDATE_ENCRYPTION_VALUES,
   KEY_RENEWAL_VALUES,
+  CERTIFICATE_ISSUER_VALUES,
+  CERTIFICATE_REVOCATION_VALUES,
   USER_ACCOUNTS_VALUES,
   USER_DATA_DELETION_VALUES,
   AUDIT_RECORD_RETENTION_VALUES,
@@ -81,6 +83,10 @@ export type UpdateDelivery = (typeof UPDATE_DELIVERY_VALUES)[number];
 export type UpdateEncryption = (typeof UPDATE_ENCRYPTION_VALUES)[number];
 /** How keys and certificates are renewed (user 2026-11-06; EN 18031 CCK). */
 export type KeyRenewal = (typeof KEY_RENEWAL_VALUES)[number];
+/** F-7: who issues the element's certificates (0.22 item 7). */
+export type CertificateIssuer = (typeof CERTIFICATE_ISSUER_VALUES)[number];
+/** F-7: how a revoked certificate is recognised (0.22 item 7). */
+export type CertificateRevocation = (typeof CERTIFICATE_REVOCATION_VALUES)[number];
 /** Defaults of automatic updates (CRA Annex I (2)(c)); multi-select. */
 export type UpdateDefault = Exclude<(typeof UPDATE_DEFAULTS_VALUES)[number], "not_specified">;
 /** Configured to its secure-by-default settings (CR 7.6 a). */
@@ -376,6 +382,10 @@ export interface ProcessProperties {
   updateEncryption?: UpdateEncryption;
   /** Key / certificate renewal — shown where the element holds keys (user 2026-11-06). */
   keyRenewal?: KeyRenewal;
+  /** F-7 certificate issuer — shown where the element uses certificates (0.22 item 7). */
+  certificateIssuer?: CertificateIssuer;
+  /** F-7 revocation check — shown where the element uses certificates (0.22 item 7). */
+  certificateRevocation?: CertificateRevocation;
   /** F-27b — shown with automatic updates. */
   updateDefaults?: UpdateDefault[];
   /** F-25a — shown where the element stands for the component. */
@@ -644,6 +654,10 @@ export interface MultiprocessProperties {
   updateEncryption?: UpdateEncryption;
   /** Key / certificate renewal — shown where the element holds keys (user 2026-11-06). */
   keyRenewal?: KeyRenewal;
+  /** F-7 certificate issuer — shown where the element uses certificates (0.22 item 7). */
+  certificateIssuer?: CertificateIssuer;
+  /** F-7 revocation check — shown where the element uses certificates (0.22 item 7). */
+  certificateRevocation?: CertificateRevocation;
   /** F-27b — shown with automatic updates. */
   updateDefaults?: UpdateDefault[];
   /** F-25a — shown where the element stands for the component. */

@@ -440,6 +440,25 @@
             "plaintext": "Unverschlüsselt"
           }
         },
+        "certificateIssuer": {
+          "label": "Zertifikatsaussteller",
+          "help": "Wer die Zertifikate des Elements ausstellt (IEC 62443-4-2 CR 1.8, 1.9; EN 18031 CCK). Ein selbstsigniertes Zertifikat ist zulässig, wenn es allen Gegenstellen, die es prüfen, verteilt ist und nur aus deren Vertrauensliste anerkannt wird.",
+          "values": {
+            "self_signed": "Selbstsigniert, an die Gegenstellen verteilt",
+            "own_ca": "Eigene Zertifizierungsstelle",
+            "external_pki": "Externe PKI"
+          }
+        },
+        "certificateRevocation": {
+          "label": "Prüfung auf Zertifikatswiderruf",
+          "help": "Wie ein widerrufenes Zertifikat erkannt wird (IEC 62443-4-2 CR 1.8, 1.9). Eine kurze Gültigkeitsdauer gleicht aus, wo der Widerruf nicht geprüft werden kann. „Keine“ lässt den Widerrufspunkt von CR 1.8 und CR 1.9 scheitern.",
+          "values": {
+            "none": "Keine",
+            "crl": "Sperrliste (CRL)",
+            "ocsp": "Online-Statusabfrage (OCSP)",
+            "short_lifetime": "Kurze Zertifikatsgültigkeit"
+          }
+        },
         "innerInputValidation": {
           "label": "Eingabevalidierung",
           "help": "Die schwächste Eingabevalidierung der Prozesse, die diese Black Box enthält (z. B. die Firmware eines Zulieferer-Moduls). IEC 62443-4-2 CR 3.5. Leer lassen, wenn die Software nicht bekannt ist — die Zeile bleibt offen für eine Aussage oder den Nachweis des Herstellers.",

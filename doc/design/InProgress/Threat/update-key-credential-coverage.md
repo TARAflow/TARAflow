@@ -1,6 +1,6 @@
 # Updates, keys and credentials in the threats and the matrix (0.22 items 6 – 8)
 
-**Status:** v0.2 · 2026-12-30 · step 4 built (patch 45: CR 1.8 type B, item 6 done) · the ticket of a measure names the further causes, in the project language (patch 44) · review of 46abd2bc (patch 43): a renewal over a secure channel protects only where the element offers one (`offeredSecureChannels`, shared with the DFD warning), M-T-007 / M-I-006 marked where proposed · step 3 built (patch 42: gap I-008 / I-009, M-I-UPD-001 / M-I-KEY-001, read in `update-key-exposure.ts` through the predicate; examples unchanged) · step 2b built (patch 41: risk dialog and report) · step 2a built (patch 40: the slot rule of D1, `furtherCauses`,
+**Status:** v0.2 · 2026-12-30 · step 5 built (patch 46: F-7 `certificateIssuer`, `certificateRevocation`, item 7 done) · step 4 built (patch 45: CR 1.8 type B, item 6 done) · the ticket of a measure names the further causes, in the project language (patch 44) · review of 46abd2bc (patch 43): a renewal over a secure channel protects only where the element offers one (`offeredSecureChannels`, shared with the DFD warning), M-T-007 / M-I-006 marked where proposed · step 3 built (patch 42: gap I-008 / I-009, M-I-UPD-001 / M-I-KEY-001, read in `update-key-exposure.ts` through the predicate; examples unchanged) · step 2b built (patch 41: risk dialog and report) · step 2a built (patch 40: the slot rule of D1, `furtherCauses`,
 review reason `furtherCause`, a file of 0.21 reviewed once, the threat dialog; catalogue version 3;
 examples: 3 Headlamp slots — the 2 SmokeDetector slots of the second review are not generated,
 their processes are `functional_block`, which drops S); third review: step-4 notes (the answer
@@ -231,6 +231,20 @@ policy item stays a checklist item. CR 1.9 (type B today) gains the answer for i
 check from the same field. Threat effect: none for now (D5 = b); a later S gap would hang on the
 missing revocation (`certificateRevocation: none`), not on the issuer. Built after item 6.
 
+**Built (patch 46).** Condition `usesCertificates`: a certificate / mTLS login, or a TLS (server,
+mutual) or application-level channel (OPC UA runs on certificates); VPN / IPsec, SSH and other
+methods hold keys (`usesKeys`), not necessarily certificates — the fields are not shown there.
+Wherever they are shown, `keyRenewal` is too (test). Revocation: CRL, OCSP or a short lifetime
+answer the item; **"none" fails it** (a gap naming the element, or the flow for CR 1.9) — the
+explicit statement that a revoked certificate is not recognised, where the standard asks for
+the check or its compensation; unset leaves it open. CR 1.9 gains a third checklist item (the
+revocation check, in 2019 a separate point of CR 1.9); its targets are flows, so it is answered
+by the flow's endpoints in scope that use certificates (`viaEndpoints`, `when: usesCertificates`;
+CR 1.8 the same for its revocation item). The issuer is documentation (field register `DOC`) —
+it answers no checklist item: the policy item stays to confirm. Results dump: only the two
+files where CR 1.9 is met show the new item (Pump Station, Simple_Test_Project-IEC62443); no
+example sets the fields.
+
 ## 5. Item 8 — EMB-2b templates (outline)
 
 | TID | Property | Slot | Note |
@@ -259,7 +273,7 @@ catalogue guards (`catalog-unreachable-templates.test.ts`), text in en + de.
 | 2b | The further causes in the risk dialog (cause box of both tabs, UI language) and the report (a line "Further cause: …" under the threat description, report language; Markdown, AsciiDoc, HTML, StrictDoc, PDF); the ticket text of a measure ("*Further cause:*" after "*Cause:*", project language like the stored texts — review of 46abd2bc) | 6 | patches 41, 44 |
 | 3 | Context keys through the predicate (`updateEncryption`, `keyRenewalExposed`), gap I-008 / I-009, M-I-UPD-001 / M-I-KEY-001, mitigation effects, tests (R-2 per field, hidden field, slot) | 6 | patch 42 |
 | 4 | CR 1.8 as B (policy · renewal answered by `keyRenewal` · revocation), with an AND form for checklist answers and certificate flows answered by their endpoints (§3.2); field register (`keyRenewal`, `updateEncryption` → threats + compliance); release note; tick item 6 | 6 | patch 45 |
-| 5 | F-7: `certificateIssuer`, `certificateRevocation`, CR 1.8 / CR 1.9 answers; no threat (D5) | 7 | |
+| 5 | F-7: `certificateIssuer`, `certificateRevocation`, CR 1.8 / CR 1.9 answers; no threat (D5) | 7 | patch 46 |
 | 6 | EMB-2b templates in two patches (update: 210 with T-004 on `manual_local` only, 217; credentials: 311/328, 312, 314) | 8 | |
 
 ## 7. Decisions

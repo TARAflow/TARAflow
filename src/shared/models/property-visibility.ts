@@ -144,6 +144,9 @@ const prop = (element: VisibilityElement | undefined, key: string): unknown => e
  * does not offer, and the threat marks / matrix answer for a protected
  * renewal.
  */
+/** Secure channels that run on certificates (F-7): TLS server / mutual, application level (e.g. OPC UA). */
+const CERTIFICATE_CHANNELS = ["server", "mutual", "application"];
+
 export function offeredSecureChannels(element: VisibilityElement | undefined): string[] {
   return [prop(element, "tlsTermination")].flat().filter((v): v is string => typeof v === "string" && v !== "" && v !== "none");
 }
@@ -227,6 +230,21 @@ export const MODEL_CONDITIONS = {
     const channels = offeredSecureChannels(c.element);
     const certificate = (v: unknown) => v === "certificate" || v === "mtls" || v === "mutual_tls";
     return channels.length > 0 || certificate(prop(c.element, "boundaryAuthentication")) || certificate(prop(c.element, "authenticationRequired"));
+  },
+  /**
+   * The element uses certificates (F-7, 0.22 item 7): it authenticates by
+   * certificate / mTLS, or it terminates a TLS channel (server or mutual) or
+   * an application-level secure channel (e.g. OPC UA, certificate-based).
+   * VPN / IPsec, SSH and other methods may run on pre-shared or raw keys —
+   * they hold keys (usesKeys), not necessarily certificates.
+   */
+  usesCertificates: (c: VisibilityContext): boolean => {
+    const certificate = (v: unknown) => v === "certificate" || v === "mtls" || v === "mutual_tls";
+    return (
+      offeredSecureChannels(c.element).some((ch) => CERTIFICATE_CHANNELS.includes(ch)) ||
+      certificate(prop(c.element, "boundaryAuthentication")) ||
+      certificate(prop(c.element, "authenticationRequired"))
+    );
   },
   /**
    * A trust boundary can be the EN 50742 safety zone: asked in EN 50742
@@ -326,6 +344,20 @@ export const KEY_RENEWAL_VALUES = [
   "on_site",
   "plaintext",
 ] as const;
+
+/**
+ * F-7 (0.22 item 7, update-key-credential-coverage.md §4): who issues the
+ * element's certificates. IEC 62443-4-2 CR 1.9 allows self-signed ones when
+ * they are deployed to every peer that validates them (trust list).
+ */
+export const CERTIFICATE_ISSUER_VALUES = ["not_specified", "self_signed", "own_ca", "external_pki"] as const;
+
+/**
+ * F-7: whether a revoked certificate is recognised — a revocation list, an
+ * online status check, or a short lifetime where revocation cannot be
+ * checked (CR 1.9 names it as the compensation).
+ */
+export const CERTIFICATE_REVOCATION_VALUES = ["not_specified", "none", "crl", "ocsp", "short_lifetime"] as const;
 
 /** F-27b — CRA Annex I (2)(c), EN 303 645 5.3-6: automatic updates on by default, can be switched off, postponed. */
 export const UPDATE_DEFAULTS_VALUES = ["not_specified", "enabled_by_default", "user_can_disable", "user_can_postpone"] as const;
@@ -489,6 +521,20 @@ export const MODEL_FIELDS: readonly ModelField[] = [
     elementTypes: ["Process", "Multiprocess"],
     values: KEY_RENEWAL_VALUES,
     shownWhen: MODEL_CONDITIONS.usesKeys,
+  },
+  {
+    property: "certificateIssuer",
+    group: "communication",
+    elementTypes: ["Process", "Multiprocess"],
+    values: CERTIFICATE_ISSUER_VALUES,
+    shownWhen: MODEL_CONDITIONS.usesCertificates,
+  },
+  {
+    property: "certificateRevocation",
+    group: "communication",
+    elementTypes: ["Process", "Multiprocess"],
+    values: CERTIFICATE_REVOCATION_VALUES,
+    shownWhen: MODEL_CONDITIONS.usesCertificates,
   },
   {
     property: "updateDefaults",

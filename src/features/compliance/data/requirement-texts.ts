@@ -121,7 +121,11 @@ export const REQUIREMENT_TEXTS: Readonly<Record<RequirementId, RequirementText>>
     title: "Strength of public key-based authentication",
     en: "Certificate-based authentication checks signatures, validity and possession of the private key.",
     de: "Zertifikatsbasierte Authentisierung prüft Signaturen, Gültigkeit und den Besitz des privaten Schlüssels.",
-    checklistDe: ["Signaturen und Zertifikatsdaten werden geprüft", "Nachweis des Besitzes des privaten Schlüssels"],
+    checklistDe: [
+      "Signaturen und Zertifikatsdaten werden geprüft",
+      "Nachweis des Besitzes des privaten Schlüssels",
+      "Der Widerrufsstatus wird geprüft (oder die Zertifikatsgültigkeit ist kurz)",
+    ],
   },
   "cr-1.9-re1": {
     title: "Hardware security for public key-based authentication",

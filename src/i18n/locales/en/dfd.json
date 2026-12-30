@@ -440,6 +440,25 @@
             "plaintext": "Unencrypted"
           }
         },
+        "certificateIssuer": {
+          "label": "Certificate issuer",
+          "help": "Who issues the element's certificates (IEC 62443-4-2 CR 1.8, 1.9; EN 18031 CCK). A self-signed certificate is acceptable when it is deployed to every peer that validates it and trusted only from its trust list.",
+          "values": {
+            "self_signed": "Self-signed, deployed to the peers",
+            "own_ca": "Own certificate authority",
+            "external_pki": "External PKI"
+          }
+        },
+        "certificateRevocation": {
+          "label": "Certificate revocation check",
+          "help": "How a revoked certificate is recognised (IEC 62443-4-2 CR 1.8, 1.9). A short certificate lifetime compensates where revocation cannot be checked. “None” fails the revocation item of CR 1.8 and CR 1.9.",
+          "values": {
+            "none": "None",
+            "crl": "Revocation list (CRL)",
+            "ocsp": "Online status check (OCSP)",
+            "short_lifetime": "Short certificate lifetime"
+          }
+        },
         "innerInputValidation": {
           "label": "Input validation",
           "help": "The weakest input validation of the processes this black box contains (e.g. the firmware of a supplier module). IEC 62443-4-2 CR 3.5. Leave unset when the software is not known — the row stays open for a statement or the supplier's evidence.",
