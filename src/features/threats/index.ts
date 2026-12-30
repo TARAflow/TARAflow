@@ -89,6 +89,9 @@ export {
   canonicalCatalogueText,
   detectThreatTextSources,
   templateRefCandidates,
+  catalogueTextsIn,
+  genericStrideOf,
+  textSourceOf,
   type ThreatTextSource,
 } from "./services/threat-text-source";
 export {

@@ -13,21 +13,46 @@
 // template id × language. The conversion on open (step 4) and the review
 // basis of imported components (5c) both rest on this.
 
-import type { DataFlowReference } from "shared";
-import type { Threat, ThreatTemplateRef, ThreatTextLanguage } from "../models/threat-types";
+import type { DataFlowReference, StrideCategory } from "shared";
+import { STRIDE_DEFINITIONS, type Threat, type ThreatTemplateRef, type ThreatTextLanguage } from "../models/threat-types";
 import { ALL_ELEMENT_TEMPLATES, ALL_INTERACTION_TEMPLATES } from "./catalog/threats/index";
 import {
   getLocalizedElementAttack,
+  getLocalizedElementCause,
   getLocalizedElementThreat,
   getLocalizedInteractionAttack,
+  getLocalizedInteractionCause,
   getLocalizedInteractionThreat,
 } from "./threat-catalog-service";
 
 export const THREAT_TEXT_LANGUAGES: readonly ThreatTextLanguage[] = ["en", "de"];
 
-/** One catalogue source of a stored text: the template's kind and domain, and the text's language. */
-export interface ThreatTextSource extends ThreatTemplateRef {
+/**
+ * One catalogue source of a stored text: the template's kind and domain —
+ * `ref: null` for a generic fallback threat (`__generic-<STRIDE>`, texts from
+ * STRIDE_DEFINITIONS, no templateRef needed) — and the text's language.
+ */
+export interface ThreatTextSource {
+  ref: ThreatTemplateRef | null;
   lang: ThreatTextLanguage;
+}
+
+const GENERIC_PREFIX = "__generic-";
+
+/** The STRIDE category of a generic fallback threat's template id, if it is one. */
+export function genericStrideOf(templateId: string | undefined | null): StrideCategory | undefined {
+  if (!templateId?.startsWith(GENERIC_PREFIX)) return undefined;
+  const stride = templateId.slice(GENERIC_PREFIX.length);
+  return STRIDE_DEFINITIONS.some((d) => d.type === stride) ? (stride as StrideCategory) : undefined;
+}
+
+/** The text of a generic fallback threat — the one place the generator and the detection share. */
+export function genericThreatText(stride: StrideCategory, lang: ThreatTextLanguage): string {
+  const def = STRIDE_DEFINITIONS.find((d) => d.type === stride);
+  const isDE = lang === "de";
+  const name = (isDE ? def?.nameDE : def?.name) ?? stride;
+  const description = (isDE ? def?.descriptionDE : def?.description) ?? "";
+  return description ? `${name} — ${description}` : name;
 }
 
 type TextThreat = Pick<Threat, "templateId" | "threatDescription" | "attackDescription" | "trustBoundaryName"> & {
@@ -50,14 +75,10 @@ export function templateRefCandidates(templateId: string): ThreatTemplateRef[] {
   return out;
 }
 
-/** The threat and attack text the catalogue writes for a threat from `ref` in `lang` (interaction placeholders from the threat). */
-export function catalogueTexts(threat: TextThreat, templateId: string, ref: ThreatTemplateRef, lang: ThreatTextLanguage): { threat: string; attack: string } {
-  if (ref.kind === "element") {
-    return { threat: getLocalizedElementThreat(templateId, ref.domain, lang), attack: getLocalizedElementAttack(templateId, ref.domain, lang) };
-  }
+/** The interaction placeholders as the generator fills them (interaction-generator.ts), from the stored threat. */
+function interactionPlaceholders(threat: TextThreat) {
   const flow = threat.dataFlow ?? {};
-  // as the generator fills them (interaction-generator.ts)
-  const placeholders = {
+  return {
     sourceName: flow.sourceName ?? "",
     targetName: flow.targetName ?? "",
     sourceType: flow.sourceType,
@@ -65,6 +86,14 @@ export function catalogueTexts(threat: TextThreat, templateId: string, ref: Thre
     dataFlowName: flow.dataFlowId ?? flow.dataFlowName ?? "",
     trustBoundaryName: threat.trustBoundaryName ?? "",
   };
+}
+
+/** The threat and attack text the catalogue writes for a threat from `ref` in `lang` (interaction placeholders from the threat). */
+export function catalogueTexts(threat: TextThreat, templateId: string, ref: ThreatTemplateRef, lang: ThreatTextLanguage): { threat: string; attack: string } {
+  if (ref.kind === "element") {
+    return { threat: getLocalizedElementThreat(templateId, ref.domain, lang), attack: getLocalizedElementAttack(templateId, ref.domain, lang) };
+  }
+  const placeholders = interactionPlaceholders(threat);
   return {
     threat: getLocalizedInteractionThreat(templateId, placeholders, ref.domain, lang),
     attack: getLocalizedInteractionAttack(templateId, placeholders, ref.domain, lang),
@@ -72,22 +101,67 @@ export function catalogueTexts(threat: TextThreat, templateId: string, ref: Thre
 }
 
 /**
+ * The three texts a source writes in `lang` — what the conversion stores
+ * (cause included; a generic threat has no attack and no cause text).
+ */
+export function catalogueTextsIn(threat: TextThreat, source: { ref: ThreatTemplateRef | null }, lang: ThreatTextLanguage): { threat: string; attack: string; cause: string } {
+  const templateId = threat.templateId ?? "";
+  if (source.ref === null) {
+    const stride = genericStrideOf(templateId);
+    return { threat: stride ? genericThreatText(stride, lang) : threat.threatDescription, attack: "", cause: "" };
+  }
+  const texts = catalogueTexts(threat, templateId, source.ref, lang);
+  const cause =
+    source.ref.kind === "element"
+      ? getLocalizedElementCause(templateId, source.ref.domain, lang)
+      : getLocalizedInteractionCause(templateId, interactionPlaceholders(threat), source.ref.domain, lang);
+  return { ...texts, cause };
+}
+
+/**
  * Every catalogue source whose texts equal the threat's stored threat AND
- * attack text exactly. Empty: no catalogue text (customised, manual, an older
- * catalogue wording). Several: the candidates write the same text.
+ * attack text exactly, in a fixed order (the template's candidates in
+ * catalogue order — element before interaction — then en before de): the
+ * same file gives everyone in the team the same result. Empty: no catalogue
+ * text (customised, manual, an older catalogue wording). Several: the
+ * candidates write the same text. A generic fallback threat is matched
+ * against STRIDE_DEFINITIONS.
  */
 export function detectThreatTextSources(threat: TextThreat): ThreatTextSource[] {
   const templateId = threat.templateId;
   if (!templateId || !threat.threatDescription) return [];
+  const stride = genericStrideOf(templateId);
+  if (stride) {
+    if (threat.attackDescription) return [];
+    return THREAT_TEXT_LANGUAGES.filter((lang) => genericThreatText(stride, lang) === threat.threatDescription).map((lang) => ({ ref: null, lang }));
+  }
   const refs = threat.templateRef ? [threat.templateRef] : templateRefCandidates(templateId);
   const out: ThreatTextSource[] = [];
   for (const ref of refs) {
     for (const lang of THREAT_TEXT_LANGUAGES) {
       const texts = catalogueTexts(threat, templateId, ref, lang);
-      if (texts.threat === threat.threatDescription && texts.attack === (threat.attackDescription ?? "")) out.push({ ...ref, lang });
+      if (texts.threat === threat.threatDescription && texts.attack === (threat.attackDescription ?? "")) out.push({ ref, lang });
     }
   }
   return out;
+}
+
+/**
+ * The one source a conversion uses (design §5 step 1, review of d78d7994):
+ * the first match in the fixed order of detectThreatTextSources — several
+ * matches write the same text, so which one is no content question, only a
+ * question of determinism. `lang` only when every match has the same
+ * language (a text equal in en and de casts no vote). Undefined: no match.
+ */
+export function textSourceOf(threat: TextThreat): { ref: ThreatTemplateRef | null; lang?: ThreatTextLanguage } | undefined {
+  return sourceOfMatches(detectThreatTextSources(threat));
+}
+
+/** The rule of textSourceOf on the matches (no catalogue text is equal in en and de today — the rule is tested here). */
+export function sourceOfMatches(found: readonly ThreatTextSource[]): { ref: ThreatTemplateRef | null; lang?: ThreatTextLanguage } | undefined {
+  if (found.length === 0) return undefined;
+  const lang = found.every((s) => s.lang === found[0].lang) ? found[0].lang : undefined;
+  return { ref: found[0].ref, ...(lang ? { lang } : {}) };
 }
 
 /**
@@ -101,7 +175,10 @@ export function canonicalCatalogueText(threat: TextThreat): { threat: string; at
   const templateId = threat.templateId;
   if (!templateId) return undefined;
   if (threat.templateRef) return catalogueTexts(threat, templateId, threat.templateRef, "en");
-  const english = detectThreatTextSources(threat).map((s) => catalogueTexts(threat, templateId, s, "en"));
+  const english = detectThreatTextSources(threat).map((s) => {
+    const texts = catalogueTextsIn(threat, s, "en");
+    return { threat: texts.threat, attack: texts.attack };
+  });
   if (english.length === 0) return undefined;
   const [first] = english;
   return english.every((e) => e.threat === first.threat && e.attack === first.attack) ? first : undefined;

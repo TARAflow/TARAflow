@@ -1,6 +1,6 @@
 # Threat texts independent of the UI language
 
-**Status:** v0.2 · 2026-12-29 · step 3c built (patch 30: review basis by the English catalogue text, flow ends and trust boundary; detection as a pure module — review of 8c3d1f23) · step 3b built (patch 29) · step 3 built (patch 28) · step 2 built (patch 27) · review of the other instance against 894a889a: the risks' copies
+**Status:** v0.2 · 2026-12-30 · step 4a built (patch 31: the conversion as a pure function; generic threats, several matches — review of d78d7994) · 2026-12-29 · step 3c built (patch 30: review basis by the English catalogue text, flow ends and trust boundary; detection as a pure module — review of 8c3d1f23) · step 3b built (patch 29) · step 3 built (patch 28) · step 2 built (patch 27) · review of the other instance against 894a889a: the risks' copies
 of the texts, imported components (`templateRef` outside the hash, a language-independent review
 basis — own step, item 5c), no language without a match, a re-check for threats a 0.21
 regenerated, the conversion as a tool reason; the detection tried on the examples (2318 of 2336
@@ -96,20 +96,24 @@ shown, once:
 
 1. For every catalogue threat that is not customised, find the candidates for its
    `templateId` (kind × domain) and the language whose resolved text equals the stored threat
-   text exactly (placeholders as in §3). A unique match gives the threat its `templateRef` and
-   one vote for the language.
-   Built ahead as a pure module in patch 30 (`detectThreatTextSources` in
-   `threat-text-source.ts`, also the basis of 5c): it returns every match; several sources
-   (domains writing the same text) are no unique match — step 4 decides whether they still vote
-   for the language.
-2. The project language is the majority of the votes; no vote → no language (the first
-   generation sets it).
-3. Every matched threat gets its three texts in the project language. A threat that matched
-   nothing (a text of an older catalogue, hand-edited without the flag) keeps its texts and no
-   `templateRef`.
+   and attack text exactly (placeholders as in §3) — `detectThreatTextSources`
+   (`threat-text-source.ts`, patch 30, also the basis of 5c). A **generic fallback threat**
+   (`__generic-<STRIDE>`) is matched against `STRIDE_DEFINITIONS` in en and de (review of
+   d78d7994; `genericThreatText`, shared with the generator); it gets no `templateRef`.
+   **Several matches** (decided with the review of d78d7994, patch 31): the source is the
+   first in a fixed order — the template's candidates in catalogue order, element before
+   interaction, then en before de — so everyone in the team gets the same `templateRef`; the
+   threat votes when all matches have the same language (`sourceOfMatches`). Today no
+   catalogue text is equal in en and de; the rule is defensive and tested on its own.
+2. The project language is `info.language` if set; else the majority of the votes, a tie →
+   English; no vote → no language (the first generation sets it).
+3. Every matched threat gets its three texts in the project language (the cause from the same
+   source) and its `templateRef`. A threat that matched nothing (a text of an older catalogue,
+   hand-edited without the flag) keeps its texts and no `templateRef`.
 4. **The risks follow in the same step:** a risk's copies of the threat, attack and cause text
    take the rewritten texts — no recalculation, no new `lastModified`, so no risk turns
-   outdated.
+   outdated. Only a copy equal to the threat's old text follows; a copy already out of sync
+   stays (the risk sync shows it, as before).
 5. `info.language` is set; the project is saved like after a migration. A notice names the
    language and the number of rewritten threats. The audit diff shows the text changes; the
    commit dialog proposes the reason as a **tool change** for Threats and Risks, like a
@@ -179,7 +183,8 @@ translated like any other).
 | 3 | `templateRef`, the resolver with an explicit language, the writers on the project language (the UI language while `info.language` is absent — and set then), the guard | 5a | patch 28 — getters take `lang` (`lng`), `threatTextLanguageOf` / `uiThreatTextLanguage`, `ThreatTextLanguageProvider` for "Create threat", repair by `templateRef`, `infoWithFirstThreatLanguage` |
 | 3b | Components: `templateRef` out of the content hash, the review basis language-independent (§5.1) | 5c | patch 29 — `withoutTemplateRefs` in `snapshotContentHash` (a snapshot without any ref is hashed as the same object), `ownText` in `threatBasis`; the successor matching of `component-update.ts` (same text) unchanged — after the conversion it matches by template |
 | 3c | Components (review of 8c3d1f23): the review basis by the English catalogue text, the flow's ends and the trust boundary; the detection of §4 as a pure module first | 5c | patch 30 — `threat-text-source.ts` (`templateRefCandidates`, `detectThreatTextSources`, `canonicalCatalogueText`), `threatBasis` with `source`/`target`/`boundary` |
-| 4 | Conversion on open with the risks' copies, the re-check, notice, tool reason, snapshot hash test, examples converted, results dump | 5a | |
+| 4a | The conversion as a pure function: detection incl. generic threats, several matches, vote, rewrite with `templateRef`, the risks' copies, the re-check (review of d78d7994) | 5a | patch 31 — `convertThreatTextLanguage` / `votedLanguage` (`app/services/threat-text-conversion.ts`), `textSourceOf` / `sourceOfMatches` / `catalogueTextsIn` / `genericThreatText`; not wired yet |
+| 4b | Conversion on open (outside `parseAndRepair`), notice, tool reason, snapshot hash test, examples converted, results dump | 5a | |
 | 5 | Translated display, report language, settings field, new-project default | 5b | |
 
 ## 8. Tests

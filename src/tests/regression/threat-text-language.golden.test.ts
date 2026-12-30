@@ -190,7 +190,11 @@ const WRITERS = [
   "features/threats/services/per-interaction/interaction-generator.ts",
   "features/threats/services/threat-text-repair.ts",
 ];
-/** Callers that only compare with the catalogue — detection and the language-independent identity (5c) — never store a text. */
+/**
+ * Detection, the language-independent identity (5c) and the texts the
+ * conversion stores (catalogueTextsIn → app/services/threat-text-conversion.ts,
+ * always with the project language passed in) — like a writer, never the UI's.
+ */
 const READERS = ["features/threats/services/threat-text-source.ts"];
 
 function sources(dir: string): string[] {

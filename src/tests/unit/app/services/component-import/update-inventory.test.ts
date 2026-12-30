@@ -6,7 +6,7 @@
 import { describe, expect, it } from "vitest";
 import "i18n/services/i18n";
 import type { ThreatTemplateRef } from "features/threats/models/threat-types";
-import { catalogueTexts } from "features/threats/services/threat-text-source";
+import { catalogueTexts, genericThreatText } from "features/threats/services/threat-text-source";
 import type { ComponentInstance } from "shared";
 import type { Project } from "app/models/project-types";
 import type { ComponentSnapshot } from "app/models/component-snapshot-types";
@@ -124,6 +124,18 @@ describe("update inventory (phase 5b)", () => {
         expect(rating(p, english, german)).toBe("take_over");
         expect(relevance(p, english, german)).toBe("take_over");
       }
+    });
+
+    it("a generic fallback threat (__generic-<STRIDE>) in another language: taken over; another category: review (review of d78d7994)", () => {
+      const p = project();
+      const generic = (s: ComponentSnapshot, stride: "T" | "S", lang: "en" | "de") =>
+        withThreat(s, (t) => {
+          Object.assign(t, { templateId: `__generic-${stride}`, isTextCustomized: false, threatDescription: genericThreatText(stride, lang), attackDescription: "" });
+          delete t.templateRef;
+        });
+      expect(rating(p, generic(snapshotOf(p), "T", "en"), generic(snapshotOf(p), "T", "de"))).toBe("take_over");
+      expect(relevance(p, generic(snapshotOf(p), "T", "en"), generic(snapshotOf(p), "T", "de"))).toBe("take_over");
+      expect(rating(p, generic(snapshotOf(p), "T", "en"), generic(snapshotOf(p), "S", "de"))).toBe("review");
     });
 
     it("the same template id in another domain is another threat: review — by templateRef and, for 0.21, by the detected text", () => {

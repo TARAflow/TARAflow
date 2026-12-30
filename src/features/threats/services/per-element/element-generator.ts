@@ -18,7 +18,8 @@ import {
   generateThreatIdPerElement,
   generateThreatIdForInterface,
 } from "../../models/per-element-types";
-import { createEmptyThreat, STRIDE_DEFINITIONS } from "../../models/threat-types";
+import { createEmptyThreat } from "../../models/threat-types";
+import { genericThreatText } from "../threat-text-source";
 
 /**
  * Cap on how many catalog STRIDE-category controls a generic (template-less)
@@ -984,14 +985,7 @@ export class ElementThreatGenerator {
       // A real template, once authored, wins via selectElementTemplate and this
       // branch is skipped.
       threat.templateId = `__generic-${strideCategory}`;
-      const def = STRIDE_DEFINITIONS.find((d) => d.type === strideCategory);
-      const isDE = lang === "de";
-      const strideName =
-        (isDE ? def?.nameDE : def?.name) ?? strideCategory;
-      const strideDesc = (isDE ? def?.descriptionDE : def?.description) ?? "";
-      threat.threatDescription = strideDesc
-        ? `${strideName} — ${strideDesc}`
-        : strideName;
+      threat.threatDescription = genericThreatText(strideCategory, lang);
       threat.attackDescription = "";
       threat.causeDescription = "";
       const hints = getImplementedMitigationHints(
