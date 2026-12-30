@@ -3,6 +3,7 @@
 // RiskStatus removed — risks no longer have a status field.
 // Filter by: searchText, priorityFilter (MoSCoW), treatmentFilter, riskLevelFilter.
 
+import { useThreatTextDisplay } from "shared/hooks/threat-text-display";
 import { matchesImplementationFilter, type ImplementationFilter } from "../../utils/implementation-filter";
 import { isoReviewItems } from "../../models/iso-scenarios";
 import { useState, useCallback, useMemo } from "react";
@@ -87,6 +88,8 @@ export function useRiskFilters(
     safetyOnly: false,
     implementationFilter: "",
   });
+  // 0.22 item 5b: the search matches the text shown
+  const show = useThreatTextDisplay();
   const inScope = useMemo(
     () => dfdScopePredicate(scopeIndex, filters.scope),
     [scopeIndex, filters.scope],
@@ -222,7 +225,7 @@ export function useRiskFilters(
           (r) =>
             r.id.toLowerCase().includes(search) ||
             r.threatDisplayId.toLowerCase().includes(search) ||
-            r.threatDescription.toLowerCase().includes(search) ||
+            show(r.threatId, "threatDescription", r.threatDescription).toLowerCase().includes(search) ||
             r.selectedMitigations.some(
               (m) =>
                 (m.id ?? "").toLowerCase().includes(search) ||
@@ -232,7 +235,7 @@ export function useRiskFilters(
       }
       return filtered;
     },
-    [filters, hasActiveFilters, inScope, safetyRelevantThreatIds],
+    [filters, hasActiveFilters, inScope, safetyRelevantThreatIds, show],
   );
 
   return {

@@ -12,6 +12,7 @@ import React, {
   useRef,
 } from "react";
 import { useTranslation } from "react-i18next";
+import { useThreatTextDisplay } from "shared/hooks/threat-text-display";
 import {
   Alert,
   Dialog,
@@ -316,6 +317,12 @@ export const ThreatEvalDialog: React.FC<ThreatEvalDialogProps> = ({
   readOnlyNote,
 }) => {
   const { t } = useTranslation();
+  // 0.22 item 5b: catalogue texts in the UI language (display only)
+  const show = useThreatTextDisplay();
+  // The dialog's text: the analyst's own (customised, also a draft just taken
+  // over) as written, a catalogue text as shown in the UI language.
+  const shownText = (field: "threatDescription" | "attackDescription"): string =>
+    !local || !currentThreat ? "" : local.isTextCustomized ? (local[field] ?? "") : show(currentThreat.id, field, local[field]);
 
   // ── Navigation state ──────────────────────────────────────────────────────
   // In the table's grouping: per element / flow, natural order (manual test 2026-11-16).
@@ -1042,7 +1049,7 @@ export const ThreatEvalDialog: React.FC<ThreatEvalDialogProps> = ({
                           noWrap
                           sx={{ display: "block" }}
                         >
-                          {threat.threatDescription || "—"}
+                          {show(threat.id, "threatDescription", threat.threatDescription) || "—"}
                         </Typography>
                       }
                     />
@@ -1097,7 +1104,7 @@ export const ThreatEvalDialog: React.FC<ThreatEvalDialogProps> = ({
                       })}
                     </Typography>
                     <Typography variant="body2" color="warning.900">
-                      {currentThreat.causeDescription}
+                      {show(currentThreat.id, "causeDescription", currentThreat.causeDescription)}
                     </Typography>
                   </Box>
                 </Stack>
@@ -1147,9 +1154,10 @@ export const ThreatEvalDialog: React.FC<ThreatEvalDialogProps> = ({
                   <TextEditActions
                     editing={threatDraft !== null}
                     testId="threat-text"
-                    onEdit={() => setThreatDraft(local.threatDescription ?? "")}
+                    onEdit={() => setThreatDraft(shownText("threatDescription"))}
                     onSave={() => {
-                      if (threatDraft !== null && threatDraft !== local.threatDescription) {
+                      // compared with the text shown: saving it unchanged keeps the catalogue text (0.22 item 5b)
+                      if (threatDraft !== null && threatDraft !== shownText("threatDescription")) {
                         patch({ threatDescription: threatDraft, isTextCustomized: true });
                       }
                       setThreatDraft(null);
@@ -1170,7 +1178,7 @@ export const ThreatEvalDialog: React.FC<ThreatEvalDialogProps> = ({
                 />
               ) : (
                 <Typography variant="body2" color="#1e3a5f" fontWeight="medium" data-testid="threat-text-value">
-                  {local.threatDescription || "—"}
+                  {shownText("threatDescription") || "—"}
                 </Typography>
               )}
             </Box>
@@ -1208,9 +1216,9 @@ export const ThreatEvalDialog: React.FC<ThreatEvalDialogProps> = ({
                   <TextEditActions
                     editing={attackDraft !== null}
                     testId="attack-text"
-                    onEdit={() => setAttackDraft(local.attackDescription ?? "")}
+                    onEdit={() => setAttackDraft(shownText("attackDescription"))}
                     onSave={() => {
-                      if (attackDraft !== null && attackDraft !== local.attackDescription) {
+                      if (attackDraft !== null && attackDraft !== shownText("attackDescription")) {
                         patch({ attackDescription: attackDraft, isTextCustomized: true });
                       }
                       setAttackDraft(null);
@@ -1231,7 +1239,7 @@ export const ThreatEvalDialog: React.FC<ThreatEvalDialogProps> = ({
                 />
               ) : (
                 <Typography variant="body2" color="#334155" fontStyle="italic" data-testid="attack-text-value">
-                  {local.attackDescription || "—"}
+                  {shownText("attackDescription") || "—"}
                 </Typography>
               )}
             </Box>

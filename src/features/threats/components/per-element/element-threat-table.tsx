@@ -6,6 +6,7 @@
 import { compareDisplayIds, compareElementTypes } from "shared";
 import React, { useMemo, useState, useCallback } from "react";
 import { useTranslation } from "react-i18next";
+import { useThreatTextDisplay } from "shared/hooks/threat-text-display";
 import {
   Box,
   Chip,
@@ -223,6 +224,8 @@ const ThreatRows: React.FC<{
   onDelete: (id: string) => void;
 }> = React.memo(
   ({ threats, assetDataRef, showThreatActor = false, t, onEdit, onDelete }) => {
+    // 0.22 item 5b: catalogue texts in the UI language (display only)
+    const show = useThreatTextDisplay();
     const [sortField, setSortField] = useState<ThreatSortField>("priority");
     const [sortDir, setSortDir] = useState<SortDir>("asc");
 
@@ -383,7 +386,7 @@ const ThreatRows: React.FC<{
 
                   <TableCell sx={cellSx}>
                     <DescriptionCell
-                      value={threat.threatDescription}
+                      value={show(threat.id, "threatDescription", threat.threatDescription)}
                       fallback={t("tabs.threats.noDescription", {
                         defaultValue: "No description",
                       })}
@@ -393,7 +396,7 @@ const ThreatRows: React.FC<{
                   <TableCell sx={cellSx}>
                     {threat.attackDescription ? (
                       <DescriptionCell
-                        value={threat.attackDescription}
+                        value={show(threat.id, "attackDescription", threat.attackDescription)}
                         fallback=""
                       />
                     ) : (

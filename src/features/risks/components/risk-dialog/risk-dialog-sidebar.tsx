@@ -2,6 +2,7 @@
 // Split out of risk-dialog.tsx (MT-2): the risk list on the left (display-id order, before /
 // after value per risk, a click switches and saves).
 
+import { useThreatTextDisplay } from "shared/hooks/threat-text-display";
 import React from "react";
 import type { RiskDialogModel } from "./use-risk-dialog-model";
 import { STRIDE_COLORS } from "./local-risk-state";
@@ -11,6 +12,8 @@ import { getRiskColor, getRiskLabel } from "../../services/risk-calculation-serv
 import { useCreditedOf, UncreditedMark } from "../credited-residual-context";
 
 export function RiskDialogSidebar({ m }: { m: RiskDialogModel }) {
+  // 0.22 item 5b: catalogue texts in the UI language (display only)
+  const show = useThreatTextDisplay();
   const { t, configuration, sortedRisks, currentIndex, isISO, beforeValues, afterValues, assessedCount, trustBoundaryName, navigateTo, liveIso } = m;
   // The residual risk that counts (multi-project TARA I7 (4)) — before-values when not credited.
   const creditedOf = useCreditedOf();
@@ -236,7 +239,7 @@ export function RiskDialogSidebar({ m }: { m: RiskDialogModel }) {
                       noWrap
                       sx={{ display: "block" }}
                     >
-                      {risk.threatDescription || "—"}
+                      {show(risk.threatId, "threatDescription", risk.threatDescription) || "—"}
                     </Typography>
                   }
                 />

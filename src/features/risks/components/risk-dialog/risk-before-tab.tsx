@@ -2,6 +2,7 @@
 // Split out of risk-dialog.tsx (MT-2): tab "Risk Before" — threat, factor ratings, calculated
 // score, EN 50742 SRSL / ISO panels.
 
+import { useThreatTextDisplay } from "shared/hooks/threat-text-display";
 import React from "react";
 import type { RiskDialogModel } from "./use-risk-dialog-model";
 import { renderFactorRowOf, type FactorRowFactor, renderIsoFactorRowOf, renderTreeFactorRowOf } from "./factor-rows";
@@ -20,6 +21,8 @@ import { SrslBadge } from "../shared/srsl-badge";
 import { SrslReferenceTables } from "../shared/srsl-reference-tables";
 
 export function RiskBeforeTab({ m }: { m: RiskDialogModel }) {
+  // 0.22 item 5b: catalogue texts in the UI language (display only)
+  const show = useThreatTextDisplay();
   const { t, configuration, currentRisk, local, setLocal, showSrslTables, setShowSrslTables, isEN50742, isISO, linkedAssets, en50742Severity, hasExposureAnchor, en50742NotRelevant, en50742Reason, en50742IsolationReason, srslFormula, beforeValues, effectiveCauseDescription, impactFactors, likelihoodFactors, elFactor, acFactor, liveIso, hasTreeIsoFactors } = m;
   const renderFactorRow = (factor: FactorRowFactor, mitigated: boolean) => renderFactorRowOf(m, factor, mitigated);
   const renderIsoFactorRow = (factorId: string, mitigated: boolean) => renderIsoFactorRowOf(m, factorId, mitigated);
@@ -37,13 +40,13 @@ export function RiskBeforeTab({ m }: { m: RiskDialogModel }) {
         </Typography>
         <Paper variant="outlined" sx={{ p: 1.5, bgcolor: "grey.50" }}>
           <Typography variant="body2">
-            {currentRisk.threatDescription}
+            {show(currentRisk.threatId, "threatDescription", currentRisk.threatDescription)}
           </Typography>
           {currentRisk.attackDescription && (
             <>
               <Divider sx={{ my: 1 }} />
               <Typography variant="body2" color="text.secondary">
-                {currentRisk.attackDescription}
+                {show(currentRisk.threatId, "attackDescription", currentRisk.attackDescription)}
               </Typography>
             </>
           )}
@@ -72,7 +75,7 @@ export function RiskBeforeTab({ m }: { m: RiskDialogModel }) {
             })}
           </Typography>
           <Typography variant="body2">
-            {effectiveCauseDescription}
+            {show(currentRisk.threatId, "causeDescription", effectiveCauseDescription)}
           </Typography>
         </Box>
       )}

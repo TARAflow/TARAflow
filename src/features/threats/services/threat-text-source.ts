@@ -183,3 +183,28 @@ export function canonicalCatalogueText(threat: TextThreat): { threat: string; at
   const [first] = english;
   return english.every((e) => e.threat === first.threat && e.attack === first.attack) ? first : undefined;
 }
+
+const FIELD_KEY = { threatDescription: "threat", attackDescription: "attack", causeDescription: "cause" } as const;
+
+/**
+ * The text of a field to SHOW in `lang` (0.22 item 5b, §6): a catalogue text
+ * the analyst did not customise, in `lang` — when the stored text is the text
+ * of the threat's source (its templateRef; a generic fallback threat's
+ * STRIDE definition) in one of the languages. Anything else — customised,
+ * manual, an older wording, a source the threat does not name — is shown as
+ * stored. Display only: nothing here is written.
+ */
+export function displayCatalogueText(
+  threat: TextThreat & { isTextCustomized?: boolean; causeDescription?: string; strideCategory?: string },
+  field: keyof typeof FIELD_KEY,
+  lang: ThreatTextLanguage,
+): string {
+  const stored = threat[field] ?? "";
+  if (!stored || threat.isTextCustomized === true || !threat.templateId) return stored;
+  const ref = threat.templateRef ?? (genericStrideOf(threat.templateId) ? null : undefined);
+  if (ref === undefined) return stored;
+  const key = FIELD_KEY[field];
+  const isSource = THREAT_TEXT_LANGUAGES.some((l) => catalogueTextsIn(threat, { ref }, l)[key] === stored);
+  if (!isSource) return stored;
+  return catalogueTextsIn(threat, { ref }, lang)[key] || stored;
+}

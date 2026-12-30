@@ -7,6 +7,7 @@
 
 import React, { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useThreatTextDisplay } from "shared/hooks/threat-text-display";
 import {
   Box,
   Chip,
@@ -64,6 +65,8 @@ export function isoCellOf(
 export const IsoRiskMatrix = React.memo<IsoRiskMatrixProps>(
   ({ risks, onRiskClick, headerControls }) => {
     const { t } = useTranslation();
+    // 0.22 item 5b: catalogue texts in the UI language (display only)
+    const show = useThreatTextDisplay();
     const [view, setView] = useState<ViewMode>("before");
     const creditedOf = useCreditedOf();
 
@@ -154,7 +157,7 @@ export const IsoRiskMatrix = React.memo<IsoRiskMatrixProps>(
                     </Typography>
                     <Box sx={{ display: "flex", flexWrap: "wrap", gap: 0.5 }}>
                       {cellRisks.slice(0, MAX_CHIPS).map((risk) => (
-                        <Tooltip key={risk.id} title={risk.threatDescription} arrow>
+                        <Tooltip key={risk.id} title={show(risk.threatId, "threatDescription", risk.threatDescription)} arrow>
                           <Chip
                             label={risk.threatDisplayId}
                             size="small"

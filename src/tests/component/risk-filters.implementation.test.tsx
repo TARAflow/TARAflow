@@ -8,6 +8,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { RiskFilters } from "features/risks/components/risk-filters";
 import { useRiskFilters } from "features/risks/hooks/shared/use-risk-filters";
 import type { Risk } from "features/risks/models/risk-assessment-types";
+import { ThreatTextDisplayContext, type ShowThreatText } from "shared/hooks/threat-text-display";
 
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({
@@ -70,3 +71,19 @@ describe("RiskFilters — the implementation select", () => {
     expect(screen.queryByTestId("risk-filter-implementation-select")).toBeNull();
   });
 });
+
+// 0.22 item 5b: the risk search matches the threat text shown (a catalogue
+// text in the UI language) — the risk finds it by its threatId
+describe("useRiskFilters — search on the threat text shown", () => {
+  const r = { id: "R-1", threatId: "t1", threatDisplayId: "P1-T-1", threatDescription: "Process input tampering", selectedMitigations: [] } as unknown as Risk;
+  const show: ShowThreatText = (id, _f, text) => (id === "t1" ? "Manipulation der Prozesseingaben" : (text ?? ""));
+  const wrapper = ({ children }: { children: React.ReactNode }) => <ThreatTextDisplayContext.Provider value={show}>{children}</ThreatTextDisplayContext.Provider>;
+  it("finds the shown text, not the stored one", () => {
+    const { result } = renderHook(() => useRiskFilters(), { wrapper });
+    act(() => result.current.setSearchText("manipulation"));
+    expect(result.current.filterRisks([r]).map((x) => x.id)).toEqual(["R-1"]);
+    act(() => result.current.setSearchText("tampering"));
+    expect(result.current.filterRisks([r])).toEqual([]);
+  });
+});
+

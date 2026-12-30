@@ -15,6 +15,7 @@
 // side list and one file per tab. This file renders the frame: header, side
 // list, tab bar, the selected tab, footer.
 
+import { useThreatTextDisplay } from "shared/hooks/threat-text-display";
 import React from "react";
 import type { RiskDialogProps } from "./risk-dialog/types";
 import { useRiskDialogModel } from "./risk-dialog/use-risk-dialog-model";
@@ -55,6 +56,8 @@ function riskAnchor(threat: ThreatReference | undefined): { label: string; targe
 }
 
 export const RiskDialog: React.FC<RiskDialogProps> = (props) => {
+  // 0.22 item 5b: catalogue texts in the UI language (display only)
+  const show = useThreatTextDisplay();
   const m = useRiskDialogModel(props);
   if (!m) return null;
   const { t, open, risks, assetDataRef, onClose, concept, onConceptChange, allRisks, assumptions, isoMode, sortedRisks, currentRisk, currentIndex, tabValue, setTabValue, local, handlePrev, handleNext, isUncertain } = m;
@@ -118,7 +121,7 @@ export const RiskDialog: React.FC<RiskDialogProps> = (props) => {
             sx={{ flexGrow: 1, minWidth: 0 }}
             noWrap
           >
-            {currentRisk.threatDescription}
+            {show(currentRisk.threatId, "threatDescription", currentRisk.threatDescription)}
           </Typography>
           {isUncertain && (
             <Chip

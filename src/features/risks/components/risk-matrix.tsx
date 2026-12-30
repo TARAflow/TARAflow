@@ -11,6 +11,7 @@
 
 import React, { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useThreatTextDisplay } from "shared/hooks/threat-text-display";
 import { IsoRiskMatrix } from "./iso-risk-matrix";
 import { useCreditedOf } from "./credited-residual-context";
 import { isIsoRiskMode } from "../models/iso-risk-display";
@@ -123,6 +124,9 @@ export const RiskMatrix = React.memo<RiskMatrixProps>((props) =>
 const GenericRiskMatrix = React.memo<RiskMatrixProps>(
   ({ risks, configuration, onRiskClick, headerControls, assetDataRef }) => {
     const { t } = useTranslation();
+    // 0.22 item 5b: catalogue texts in the UI language (display only)
+    const show = useThreatTextDisplay();
+    const shorten = (text: string, n: number) => (text.length > n ? `${text.slice(0, n)}…` : text);
 
     // Risk level word of the configured scale ("High" …) in the UI language.
     const riskLevelWord = (label: string) =>
@@ -341,9 +345,7 @@ const GenericRiskMatrix = React.memo<RiskMatrixProps>(
               display="block"
               sx={{ mt: 0.5, opacity: 0.9 }}
             >
-              {risk.threatDescription.length > 100
-                ? `${risk.threatDescription.slice(0, 100)}…`
-                : risk.threatDescription}
+              {shorten(show(risk.threatId, "threatDescription", risk.threatDescription), 100)}
             </Typography>
           )}
 

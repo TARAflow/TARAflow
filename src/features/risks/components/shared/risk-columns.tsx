@@ -6,6 +6,7 @@ import React from "react";
 import { useSafetyMarks } from "../safety-marks-context";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
+import { useThreatTextDisplay } from "shared/hooks/threat-text-display";
 import {
   Box,
   Chip,
@@ -302,6 +303,8 @@ export const useRiskColumns = ({
   reviewThreatIds,
 }: UseRiskColumnsProps): RiskColumn[] => {
   const { t } = useTranslation();
+  // 0.22 item 5b: catalogue texts in the UI language (display only)
+  const show = useThreatTextDisplay();
   // ISO 21434 plan Phase 4 (P4-2): goal / claim warnings next to the treatment.
   const conceptFindings = useConceptFindingsByRisk();
   // The residual risk that counts (multi-project TARA I7 (4)).
@@ -404,7 +407,7 @@ export const useRiskColumns = ({
         flex: 1,
         minWidth: 120,
         renderCell: (risk) => (
-          <Tooltip title={risk.threatDescription ?? ""}>
+          <Tooltip title={show(risk.threatId, "threatDescription", risk.threatDescription)}>
             <Typography
               variant="body2"
               sx={{
@@ -414,7 +417,7 @@ export const useRiskColumns = ({
                 fontSize: "0.8rem",
               }}
             >
-              {risk.threatDescription || "–"}
+              {show(risk.threatId, "threatDescription", risk.threatDescription) || "–"}
             </Typography>
           </Tooltip>
         ),
@@ -1111,5 +1114,6 @@ export const useRiskColumns = ({
     conceptFindings,
     creditedOf,
     relevantThreatIds,
+    show,
   ]);
 };

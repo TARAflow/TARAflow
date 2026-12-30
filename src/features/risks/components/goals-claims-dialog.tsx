@@ -9,6 +9,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useThreatTextDisplay } from "shared/hooks/threat-text-display";
 import {
   Alert,
   Box,
@@ -98,6 +99,8 @@ export const GoalsClaimsDialog: React.FC<GoalsClaimsDialogProps> = ({
   onOpenRisk,
 }) => {
   const { t } = useTranslation();
+  // 0.22 item 5b: catalogue texts in the UI language (display only)
+  const show = useThreatTextDisplay();
   const concept = stored ?? emptyCybersecurityConcept();
   // Supporting claims cover matrix requirements (IEC-6); they are edited in the Compliance tab.
   const riskClaims = concept.claims.filter((c) => RISK_CLAIM_KINDS.includes(c.kind));
@@ -148,7 +151,7 @@ export const GoalsClaimsDialog: React.FC<GoalsClaimsDialogProps> = ({
             {candidates.map((r) => (
               <MenuItem key={r.id} value={r.id}>
                 {r.threatDisplayId}
-                {r.threatDescription ? ` — ${r.threatDescription}` : ""}
+                {r.threatDescription ? ` — ${show(r.threatId, "threatDescription", r.threatDescription)}` : ""}
               </MenuItem>
             ))}
           </TextField>

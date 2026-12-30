@@ -4,6 +4,7 @@
 
 import React, { useMemo, useState, useCallback } from "react";
 import { useTranslation } from "react-i18next";
+import { useThreatTextDisplay } from "shared/hooks/threat-text-display";
 import {
   Box,
   Chip,
@@ -206,6 +207,8 @@ const InteractionThreatRows: React.FC<{
   onDelete: (id: string) => void;
 }> = React.memo(
   ({ threats, assetDataRef, showThreatActor = false, t, onEdit, onDelete }) => {
+    // 0.22 item 5b: catalogue texts in the UI language (display only)
+    const show = useThreatTextDisplay();
     // Default: reading order by data flow (DF-1, DF-2 …), then STRIDE.
     const [sortField, setSortField] = useState<ThreatSortField>("id");
     const [sortDir, setSortDir] = useState<SortDir>("asc");
@@ -402,7 +405,7 @@ const InteractionThreatRows: React.FC<{
                   </TableCell>
                   <TableCell sx={cellSx}>
                     {threat.threatDescription ? (
-                      <Tooltip title={threat.threatDescription}>
+                      <Tooltip title={show(threat.id, "threatDescription", threat.threatDescription)}>
                         <Typography
                           variant="body2"
                           sx={{
@@ -412,7 +415,7 @@ const InteractionThreatRows: React.FC<{
                             fontSize: "0.8rem",
                           }}
                         >
-                          {threat.threatDescription}
+                          {show(threat.id, "threatDescription", threat.threatDescription)}
                         </Typography>
                       </Tooltip>
                     ) : (
@@ -425,7 +428,7 @@ const InteractionThreatRows: React.FC<{
                   </TableCell>
                   <TableCell sx={cellSx}>
                     {threat.attackDescription ? (
-                      <Tooltip title={threat.attackDescription}>
+                      <Tooltip title={show(threat.id, "attackDescription", threat.attackDescription)}>
                         <Typography
                           variant="body2"
                           sx={{
@@ -435,7 +438,7 @@ const InteractionThreatRows: React.FC<{
                             fontSize: "0.8rem",
                           }}
                         >
-                          {threat.attackDescription}
+                          {show(threat.id, "attackDescription", threat.attackDescription)}
                         </Typography>
                       </Tooltip>
                     ) : (

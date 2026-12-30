@@ -76,6 +76,8 @@ import { ComplianceFrame, suggestMitigations } from "features/compliance";
 
 import { notifyProjectMitigations, setProjectMitigations } from "shared/services/project-mitigation-registry";
 import { MatrixRequirementsContext } from "shared/hooks/matrix-requirements";
+import { ThreatTextDisplayContext } from "shared/hooks/threat-text-display";
+import { useShowThreatText } from "../../hooks/use-show-threat-text";
 import { transformProjectToDocData } from "app/services/doc-transform";
 import { migrateCommitPair } from "app/services/history-migration";
 import { buildAttackPathThreatReferences } from "app/utils/build-attack-path-threat-references";
@@ -136,6 +138,8 @@ export const WorkspaceLayout: React.FC = () => {
   const customMitigations = activeProject?.threats?.configuration?.customMitigations;
   setProjectMitigations(customMitigations);
   useEffect(() => notifyProjectMitigations(), [customMitigations]);
+  // 0.22 item 5b: catalogue threat texts shown in the UI language (Threats, Risks)
+  const showThreatText = useShowThreatText(activeProject?.threats, i18n.language);
 
   // ── Projects-by-id ref — target-project lookup for late-firing handlers ────
   // activeProjectRef always points at whatever is active NOW. That is wrong
@@ -486,6 +490,7 @@ export const WorkspaceLayout: React.FC = () => {
   // ── Render ────────────────────────────────────────────────────────────────
 
   return (
+    <ThreatTextDisplayContext.Provider value={showThreatText}>
     <MatrixRequirementsContext.Provider value={matrixRequirements}>
       <PhaseTabs
         project={activeProject}
@@ -873,5 +878,6 @@ export const WorkspaceLayout: React.FC = () => {
         )}
       </div>
     </MatrixRequirementsContext.Provider>
+    </ThreatTextDisplayContext.Provider>
   );
 }

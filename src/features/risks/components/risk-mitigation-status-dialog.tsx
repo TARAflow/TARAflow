@@ -22,6 +22,7 @@
 
 import React, { useState, useCallback, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
+import { useThreatTextDisplay } from "shared/hooks/threat-text-display";
 import {
   Dialog,
   DialogTitle,
@@ -117,6 +118,9 @@ export const RiskMitigationStatusDialog: React.FC<
   RiskMitigationStatusDialogProps
 > = ({ open, risk: singleRisk, risks: riskList, initialIndex = 0, focus, integrationConnection, ticketPort, issueTypes: projectIssueTypes, ticketLinks, onSave, onClose }) => {
   const { t } = useTranslation();
+  // 0.22 item 5b: catalogue texts in the UI language (display only)
+  const show = useThreatTextDisplay();
+  const shorten = (text: string, n: number) => (text.length > n ? `${text.slice(0, n)}…` : text);
   const risks: readonly Risk[] = riskList ?? (singleRisk ? [singleRisk] : []);
   const [index, setIndex] = useState(initialIndex);
   const currentIndex = Math.min(Math.max(0, index), Math.max(0, risks.length - 1));
@@ -249,13 +253,11 @@ export const RiskMitigationStatusDialog: React.FC<
             })}
           </Typography>
           <Typography variant="caption" color="text.secondary" display="block">
-            {risk.threatDisplayId} — {risk.threatDescription?.slice(0, 80)}
-            {(risk.threatDescription?.length ?? 0) > 80 ? "…" : ""}
+            {risk.threatDisplayId} — {shorten(show(risk.threatId, "threatDescription", risk.threatDescription), 80)}
           </Typography>
           {risk.attackDescription && (
             <Typography variant="caption" color="text.disabled" display="block">
-              {risk.attackDescription.slice(0, 80)}
-              {risk.attackDescription.length > 80 ? "…" : ""}
+              {shorten(show(risk.threatId, "attackDescription", risk.attackDescription), 80)}
             </Typography>
           )}
         </Box>

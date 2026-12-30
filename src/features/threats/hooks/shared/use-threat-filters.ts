@@ -2,6 +2,7 @@
 // Shared hook for filtering threats by STRIDE category and search text;
 // for a leveled DFD also by page and analysis state (6f).
 
+import { useThreatTextDisplay } from "shared/hooks/threat-text-display";
 import { useState, useMemo, useCallback } from "react";
 import {
   NO_DFD_SCOPE_FILTER,
@@ -46,6 +47,7 @@ export function useThreatFilters(scopeIndex?: DfdScopeIndex): UseThreatFiltersRe
   const [strideCategory, setStrideCategory] = useState<StrideCategory | "">("");
   const [relevance, setRelevance] = useState<ThreatRelevanceFilter>("");
   const [searchText, setSearchText] = useState("");
+  const show = useThreatTextDisplay();
   const [scope, setScopeFilter] = useState<DfdScopeFilter>(NO_DFD_SCOPE_FILTER);
   const inScope = useMemo(() => dfdScopePredicate(scopeIndex, scope), [scopeIndex, scope]);
 
@@ -88,9 +90,10 @@ export function useThreatFilters(scopeIndex?: DfdScopeIndex): UseThreatFiltersRe
           if (t.id.toLowerCase().includes(searchLower)) return true;
 
           // Search in descriptions
-          if (t.threatDescription?.toLowerCase().includes(searchLower))
+          // the text shown (0.22 item 5b: a catalogue text in the UI language)
+          if (show(t.id, "threatDescription", t.threatDescription).toLowerCase().includes(searchLower))
             return true;
-          if (t.attackDescription?.toLowerCase().includes(searchLower))
+          if (show(t.id, "attackDescription", t.attackDescription).toLowerCase().includes(searchLower))
             return true;
           if (
             t.proposedMitigations.some((m) =>
@@ -119,7 +122,7 @@ export function useThreatFilters(scopeIndex?: DfdScopeIndex): UseThreatFiltersRe
 
       return filtered;
     },
-    [strideCategory, relevance, searchText, inScope],
+    [strideCategory, relevance, searchText, inScope, show],
   );
 
   // Clear all filters

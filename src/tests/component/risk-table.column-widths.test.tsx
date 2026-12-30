@@ -13,6 +13,7 @@ import { fixedColumnWidth } from "shared/components/data-table";
 import { textWidth } from "shared/utils/text-width";
 import { useRiskColumns } from "features/risks/components/shared/risk-columns";
 import { DEFAULT_CONFIGURATION } from "features/risks/models/risk-config-types";
+import { ThreatTextDisplayContext, type ShowThreatText } from "shared/hooks/threat-text-display";
 
 // German labels: the longer ones
 const DE: Record<string, string> = {
@@ -74,3 +75,20 @@ describe("risk table columns", () => {
     }
   });
 });
+
+// 0.22 item 5b: the threat column shows the threat text through the display
+// function (a catalogue text in the UI language), found by the risk's threatId
+describe("risk table — threat text shown in the UI language", () => {
+  it("the threat column renders the shown text", () => {
+    const show: ShowThreatText = (id, _f, text) => (id === "t1" ? "Manipulation der Prozesseingaben" : (text ?? ""));
+    const wrapper = ({ children }: { children: React.ReactNode }) => <ThreatTextDisplayContext.Provider value={show}>{children}</ThreatTextDisplayContext.Provider>;
+    const { result } = renderHook(
+      () => useRiskColumns({ configuration: DEFAULT_CONFIGURATION, onEdit: vi.fn(), onPriorityChange: vi.fn(), onTreatmentChange: vi.fn() }),
+      { wrapper },
+    );
+    const column = result.current.find((c) => c.id === "threatDescription")!;
+    const { container } = render(<>{column.renderCell!({ id: "R-1", threatId: "t1", threatDescription: "Process input tampering" } as never)}</>);
+    expect(container.textContent).toBe("Manipulation der Prozesseingaben");
+  });
+});
+

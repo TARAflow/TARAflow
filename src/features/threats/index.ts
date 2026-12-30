@@ -90,6 +90,7 @@ export {
   detectThreatTextSources,
   templateRefCandidates,
   catalogueTextsIn,
+  displayCatalogueText,
   genericStrideOf,
   textSourceOf,
   type ThreatTextSource,
