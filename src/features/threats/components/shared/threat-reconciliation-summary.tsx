@@ -21,6 +21,7 @@ export function reviewReasonLabel(
     endpoint: "flow endpoint",
     boundary: "trust boundary",
     template: "template",
+    furtherCause: "new further cause",
   };
   return t(`tabs.threats.reconciliation.reason.${reason}`, { defaultValue: defaults[reason] });
 }

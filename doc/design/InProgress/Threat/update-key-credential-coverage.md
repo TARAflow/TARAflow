@@ -1,6 +1,10 @@
 # Updates, keys and credentials in the threats and the matrix (0.22 items 6 – 8)
 
-**Status:** v0.2 · 2026-12-30 · D1 – D6 confirmed (user, with the second review of the other
+**Status:** v0.2 · 2026-12-30 · step 2a built (patch 40: the slot rule of D1, `furtherCauses`,
+review reason `furtherCause`, a file of 0.21 reviewed once, the threat dialog; catalogue version 3;
+examples: 3 Headlamp slots — the 2 SmokeDetector slots of the second review are not generated,
+their processes are `functional_block`, which drops S); third review: step-4 notes (the answer
+needs an AND of conditions; certificate flows answered by their endpoints) · D1 – D6 confirmed (user, with the second review of the other
 instance): a new further cause is a review reason of its own; the rule holds when the winner is
 no gap template (the only case in the examples: 5 slots); further causes stored with kind,
 domain and id; D6 frees `none` by T-004 matching only `manual_local` (unset assumed
@@ -123,14 +127,21 @@ the firmware and what it carries, of the keys), in `shared/threats-gap.json`:
   covers more than before, and with the same winner the template comparison of step 0 sees
   nothing. A cause that appears in `furtherCauses` with an unchanged winner marks the threat for
   review (regeneration merge, drift "changed", reconciliation) under its own reason
-  (`furtherCause`); a cause that disappears is shown as a note only (the rating covered it,
-  nothing is left unrated). Tested both ways.
+  (`furtherCause`); a cause that disappears flags nothing (the rating covered it, nothing is
+  left unrated) — the dialog lists the current causes. Tested both ways.
+- **Files of 0.21** (third review) know no `furtherCauses`: at the first regeneration every
+  hidden gap cause is new, and the threat is flagged for review once — the old rating did not
+  know the cause. The drift banner counts these threats as changed until then. Release note.
 - **The winner need not be a gap template.** The rule reads every matching gap template of
-  the slot, whatever wins it. In the examples this is the only case today (checked for Process
-  and Multiprocess by the other instance) — 5 slots gain one measure and one further cause each:
-  Headlamp 3 × embedded D-001 ← gap D-001, SmokeDetector and SmokeDetector-leveled 1 × embedded
-  S-002 ← gap S-001. That is the expected difference in the results dump of step 2 and the result
-  change for the release note.
+  the slot, whatever wins it. In the examples this is the only case today. The results dump
+  against `results-dump/0.21` (patch 40) shows 3 slots: Headlamp MP-1, MP-4, MP-5 — embedded
+  D-001 ← gap D-001, one measure (M-D-004) and one verification (V-D-005) more each. The second
+  review expected 2 more (SmokeDetector P-9, SmokeDetector-leveled P-2.5: embedded S-002 ← gap
+  S-001); the template rule would give them, but these processes are `functional_block`, and the
+  STRIDE rule drops their S slot (`modifyProcessStride`) — no S threat, nothing to carry. The
+  test fixture `SmokeDetector.tara.json` (not an example) changes in one T slot (gap T-001 as a
+  further cause). Result change for the release note: the 3 Headlamp slots; catalogue version
+  3.
 
 ### 3.2 Matrix
 
@@ -141,6 +152,13 @@ the firmware and what it carries, of the keys), in `shared/threats-gap.json`:
   `updateEncryption` set and not `none` (the same rule as M-I-KEY-001). `keyRenewal` says nothing
   about revocation, so the third stays open (D4); plaintext and not possible leave the second
   open (the DFD warning names why). Item 7 answers the revocation item (§4).
+- **Two prerequisites for step 4** (third review): (1) the checklist answers (`answers` →
+  `yesIf`) combine their conditions with OR; "encrypted update **and** the update encrypted"
+  needs an AND form — test: `encrypted_update` with `updateEncryption: none` leaves the item
+  open. (2) CR 1.8 targets public-key use on DataFlows too, `keyRenewal` lives on Process /
+  Multiprocess only: for a certificate flow its endpoints in scope must answer — test: a
+  certificate flow whose endpoint sets no `keyRenewal`, another element answering yes → the item
+  stays open. The examples have no such flow, the dump would not show the error.
 - **CR 3.10 RE(1)** unchanged — encryption is not authenticity or integrity; a signed but
   unencrypted update meets it (prAA, EN 18031 SUM-2).
 - **CR 4.1** unchanged for now — the matrix rows are about flows and stores; an update is
@@ -203,9 +221,10 @@ catalogue guards (`catalog-unreachable-templates.test.ts`), text in en + de.
 |---|---|---|---|
 | 0 | The review flag compares the template's catalogue (`templateRef`, detected from the text without one), not only its id | before 6 | patch 38 |
 | 1 | This design (v0.1 patch 37, v0.2 patch 39 after the review of 7ec6bf2f) | 6 – 8 | patches 37, 39 |
-| 2 | The slot rule of D1 (`furtherCauses` with kind, domain, id; measures of every matching gap template, also under a non-gap winner), review reason `furtherCause` for a new cause (merge, drift, reconciliation), a note for a removed one, shown in the dialogs and the report; results dump: the 5 slots of §3.1 | 6 | |
+| 2a | The slot rule of D1 (`furtherCauses` with kind, domain, id; measures of every matching gap template, also under a non-gap winner), review reason `furtherCause` for a new cause (merge, drift, reconciliation; a 0.21 file once), nothing for a removed one, shown in the threat dialog; catalogue version 3; results dump: the 3 Headlamp slots of §3.1 | 6 | patch 40 |
+| 2b | The further causes in the risk dialog and the report (reader's / report language) | 6 | |
 | 3 | Context keys through the predicate (`updateEncryption`, `keyRenewalExposed`), gap I-008 / I-009, M-I-UPD-001 / M-I-KEY-001, mitigation effects, tests (R-2 per field, hidden field, slot) | 6 | |
-| 4 | CR 1.8 as B (policy · renewal answered by `keyRenewal` · revocation); field register (`keyRenewal`, `updateEncryption` → threats + compliance); release note; tick item 6 | 6 | |
+| 4 | CR 1.8 as B (policy · renewal answered by `keyRenewal` · revocation), with an AND form for checklist answers and certificate flows answered by their endpoints (§3.2); field register (`keyRenewal`, `updateEncryption` → threats + compliance); release note; tick item 6 | 6 | |
 | 5 | F-7: `certificateIssuer`, `certificateRevocation`, CR 1.8 / CR 1.9 answers; no threat (D5) | 7 | |
 | 6 | EMB-2b templates in two patches (update: 210 with T-004 on `manual_local` only, 217; credentials: 311/328, 312, 314) | 8 | |
 

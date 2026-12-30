@@ -77,7 +77,8 @@
         "reason": {
           "endpoint": "flow endpoint",
           "boundary": "trust boundary",
-          "template": "template"
+          "template": "template",
+          "furtherCause": "new further cause"
         }
       },
       "review": {
@@ -286,6 +287,7 @@
       },
       "dialog": {
         "cause": "Root Cause",
+        "furtherCauses": "Further causes",
         "threat": "Threat",
         "attack": "Attack Scenario",
         "edit": "Edit",

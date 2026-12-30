@@ -692,6 +692,8 @@ export class InteractionThreatGenerator {
       const lang = threatTextLanguageOf(project);
       const domain = template.domain ?? "general";
       threat.templateRef = { kind: "interaction", domain };
+      // further gap causes the slot winner carries (0.22 item 6, D1)
+      if (template.furtherCauses?.length) threat.furtherCauses = template.furtherCauses;
       threat.threatDescription = getLocalizedInteractionThreat(template.id, placeholders, domain, lang);
       threat.attackDescription = getLocalizedInteractionAttack(template.id, placeholders, domain, lang);
       threat.causeDescription = getLocalizedInteractionCause(template.id, placeholders, domain, lang);

@@ -229,7 +229,7 @@ export const ReviewBadge: React.FC<{ review?: Threat["review"] }> = ({ review })
   const reasons = review.reasons
     .map((r) =>
       t(`tabs.threats.reconciliation.reason.${r}`, {
-        defaultValue: { endpoint: "flow endpoint", boundary: "trust boundary", template: "template" }[r],
+        defaultValue: { endpoint: "flow endpoint", boundary: "trust boundary", template: "template", furtherCause: "new further cause" }[r],
       }),
     )
     .join(", ");

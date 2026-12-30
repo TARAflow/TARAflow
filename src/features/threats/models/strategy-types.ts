@@ -83,7 +83,7 @@ export interface IGeneratorStrategy {
     elementProps: Record<string, unknown> | null,
     /** Transducer design §4.2: the flow / other end the template may ask for. */
     scope?: import("../services/threat-catalog-service").MatchScope,
-  ): ElementTemplate | undefined;
+  ): import("../services/threat-catalog-service").SlotWinner<ElementTemplate> | undefined;
 
   /**
    * Select the best matching interaction template.
@@ -95,7 +95,7 @@ export interface IGeneratorStrategy {
     elementProps: Record<string, unknown>,
     /** Transducer design §4.2: the perspective's own type, the flow, the other end. */
     scope?: import("../services/threat-catalog-service").MatchScope,
-  ): InteractionTemplate | undefined;
+  ): import("../services/threat-catalog-service").SlotWinner<InteractionTemplate> | undefined;
 }
 
 // ==================== ENRICHMENT PROVIDER ====================

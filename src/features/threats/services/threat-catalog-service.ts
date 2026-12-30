@@ -5,7 +5,7 @@
 //   - Mitigation / verification ref resolution (MitigationDraft[] / VerificationDraft[])
 
 import i18n from "i18next";
-import type { ThreatTextLanguage } from "../models/threat-types";
+import type { ThreatFurtherCause, ThreatTemplateRef, ThreatTextLanguage } from "../models/threat-types";
 import type { AttackVector, DismissedMarker, ProjectTags, StrideCategory } from "shared";
 import type {
   ElementTemplate,
@@ -566,13 +566,21 @@ function bySpecificity<T extends { context: TemplateContext }>(
  * Every other tie stays as it is (catalogue order, siblings not merged —
  * roadmap "several threats per slot"); a fact still ranks above an
  * assumption for the choice of the template.
+ *
+ * Gap templates (0.22 item 6, D1 of update-key-credential-coverage.md): a
+ * gap template names a missing control. Every gap template that matches the
+ * element — fact or assumption, whatever wins the slot — gives the winner
+ * its measures and is named as a further cause (`furtherCauses`, kind +
+ * domain + id: the id repeats across domains), so no cause and no measure is
+ * lost. A new further cause flags the threat for review (referenceChanges).
  */
-function slotWinner<T extends { id: string; context: TemplateContext; mitigations: string[]; verifications?: string[] }>(
+function slotWinner<T extends { id: string; context: TemplateContext; mitigations: string[]; verifications?: string[]; domain?: string }>(
   templates: readonly T[],
   project: ThreatProjectData | undefined,
   elementProps: Record<string, unknown> | null,
   scope?: MatchScope,
-): T | undefined {
+  kind: ThreatTemplateRef["kind"] = "element",
+): SlotWinner<T> | undefined {
   const ranked = bySpecificity(templates, project, elementProps, scope);
   if (!project || ranked.length < 2) return ranked[0];
   const isSafety = (t: T) => (t.context?.safetyFunction?.length ?? 0) > 0;
@@ -585,13 +593,25 @@ function slotWinner<T extends { id: string; context: TemplateContext; mitigation
   const carried = new Set<T>();
   if (tiedSafety) tied.forEach((x) => carried.add(x.t));
   ranked.filter(isSafety).forEach((t) => carried.add(t));
+  const furtherGaps = ranked.filter((t) => t !== winner && t.domain === "gap");
+  furtherGaps.forEach((t) => carried.add(t));
   carried.delete(winner);
   if (carried.size === 0) return winner;
   const union = (pick: (t: T) => readonly string[] | undefined) => [
     ...new Set([winner, ...ranked.filter((t) => carried.has(t))].flatMap((t) => pick(t) ?? [])),
   ];
-  return { ...winner, mitigations: union((t) => t.mitigations), verifications: union((t) => t.verifications) };
+  return {
+    ...winner,
+    mitigations: union((t) => t.mitigations),
+    verifications: union((t) => t.verifications),
+    ...(furtherGaps.length > 0
+      ? { furtherCauses: furtherGaps.map((t) => ({ kind, domain: "gap", templateId: t.id })) }
+      : {}),
+  };
 }
+
+/** A slot's template as the generator gets it: the winner, with the gap causes it carries (D1). */
+export type SlotWinner<T> = T & { furtherCauses?: ThreatFurtherCause[] };
 
 /** Number of non-empty context constraints on a template. */
 function contextSpecificity(ctx: TemplateContext): number {
@@ -608,7 +628,7 @@ export function findElementTemplate(
   project?: ThreatProjectData,
   elementProps?: Record<string, unknown>,
   scope?: MatchScope,
-): ElementTemplate | undefined {
+): SlotWinner<ElementTemplate> | undefined {
   return slotWinner(
     ALL_ELEMENT_TEMPLATES.filter((t) => t.strideCategory === strideCategory && t.elementTypes.includes(elementType)),
     project,
@@ -744,12 +764,13 @@ export function findInteractionTemplate(
   threatData?: ThreatProjectData,
   elementProps: Record<string, unknown> | null = null,
   scope?: MatchScope,
-): InteractionTemplate | undefined {
+): SlotWinner<InteractionTemplate> | undefined {
   return slotWinner(
     ALL_INTERACTION_TEMPLATES.filter((t) => t.strideCategory === strideCategory && t.perspective === perspective),
     threatData,
     elementProps,
     scope,
+    "interaction",
   );
 }
 
@@ -767,6 +788,21 @@ export function findInteractionTemplate(
  * threat-text-language.md §4): the project's, else the UI's — and every
  * getter below takes it explicitly, never the global UI language.
  */
+/**
+ * The cause texts of a threat's further causes (0.22 item 6, D1) in `lang` —
+ * resolved at display time, nothing composed is stored. Gap templates are
+ * element templates; an unknown entry is left out.
+ */
+export function furtherCauseTexts(
+  threat: { furtherCauses?: readonly ThreatFurtherCause[] },
+  lang: ThreatTextLanguage,
+): string[] {
+  return (threat.furtherCauses ?? [])
+    .filter((c) => c.kind === "element")
+    .map((c) => getLocalizedElementCause(c.templateId, c.domain, lang))
+    .filter((text) => !!text);
+}
+
 export function uiThreatTextLanguage(): ThreatTextLanguage {
   return (i18n.language ?? "").toLowerCase().startsWith("de") ? "de" : "en";
 }

@@ -957,6 +957,8 @@ export class ElementThreatGenerator {
       threat.templateId = template.id; // ← traceability: which catalog entry produced this
       const domain = template.domain ?? "general";
       threat.templateRef = { kind: "element", domain };
+      // further gap causes the slot winner carries (0.22 item 6, D1)
+      if (template.furtherCauses?.length) threat.furtherCauses = template.furtherCauses;
       threat.threatDescription = getLocalizedElementThreat(template.id, domain, lang);
       threat.attackDescription = getLocalizedElementAttack(template.id, domain, lang);
       threat.causeDescription = getLocalizedElementCause(template.id, domain, lang);

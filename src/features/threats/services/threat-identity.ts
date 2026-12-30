@@ -196,6 +196,69 @@ export function mergeProposedVerifications(
 
 // ==================== THREAT-LEVEL MERGE ====================
 
+/** The catalogue source of a threat's template ("generic" for a STRIDE fallback); undefined = unknown. */
+function templateSourceKey(threat: Threat): string | undefined {
+  const ref = threat.templateRef ?? textSourceOf(threat)?.ref;
+  if (ref === undefined) return undefined;
+  return ref === null ? "generic" : `${ref.kind}|${ref.domain}`;
+}
+
+/** The key of a further cause — kind, domain and id (the id repeats across domains). */
+const furtherCauseKey = (c: { kind: string; domain: string; templateId: string }) => `${c.kind}|${c.domain}|${c.templateId}`;
+
+/**
+ * What a regenerated threat refers to differently than its predecessor with
+ * the same generator key (Phase 6e, §10 "reference changed"):
+ *
+ *   endpoint  the resolved source or target of its data flow (e.g. the flow
+ *             now ends at a part instead of the fallback multiprocess)
+ *   boundary  its trust boundary, or whether its flow crosses one
+ *   template  the catalog template that produced it — its id and its
+ *             catalogue (kind, domain): the id repeats across domains, so
+ *             general I-001 → gap I-001 is a change too (0.22, review of
+ *             7ec6bf2f; the same gap as the component review basis of 5c).
+ *             A threat without templateRef (written before 0.22, not yet
+ *             converted) gets its source from its stored text; when that
+ *             is unknown (a customised text) only the id is compared.
+ *   furtherCause  the same template now carries a gap cause it did not
+ *             carry before (0.22 item 6, D1): the rating covers more than
+ *             it did. A predecessor without `furtherCauses` (a file of 0.21)
+ *             knew none — every cause counts as new once. A cause that
+ *             disappears flags nothing (the rating covered it).
+ *
+ * Empty = unchanged. Pure.
+ */
+export function referenceChanges(
+  previous: Threat,
+  fresh: Threat,
+): ThreatReviewReason[] {
+  const reasons: ThreatReviewReason[] = [];
+  const pf = previous.dataFlow;
+  const ff = fresh.dataFlow;
+  if (pf && ff && (pf.sourceId !== ff.sourceId || pf.targetId !== ff.targetId)) {
+    reasons.push("endpoint");
+  }
+  const crosses = (t: Threat) => t.interactionContext?.crossesTrustBoundary;
+  if (
+    (previous.trustBoundaryId ?? null) !== (fresh.trustBoundaryId ?? null) ||
+    crosses(previous) !== crosses(fresh)
+  ) {
+    reasons.push("boundary");
+  }
+  if (previous.templateId && fresh.templateId) {
+    const before = templateSourceKey(previous);
+    const after = templateSourceKey(fresh);
+    if (previous.templateId !== fresh.templateId || (before !== undefined && after !== undefined && before !== after)) {
+      reasons.push("template");
+    }
+  }
+  if (!reasons.includes("template")) {
+    const known = new Set((previous.furtherCauses ?? []).map(furtherCauseKey));
+    if ((fresh.furtherCauses ?? []).some((c) => !known.has(furtherCauseKey(c)))) reasons.push("furtherCause");
+  }
+  return reasons;
+}
+
 /**
  * Overlay analyst-owned fields from a previously generated threat onto a freshly
  * regenerated one.
@@ -222,57 +285,6 @@ export function mergeProposedVerifications(
  * system action, not an analyst edit, and analyst edits set lastModified
  * through the dialog save path.
  */
-/**
- * What a regenerated threat refers to differently than its predecessor with
- * the same generator key (Phase 6e, §10 "reference changed"):
- *
- *   endpoint  the resolved source or target of its data flow (e.g. the flow
- *             now ends at a part instead of the fallback multiprocess)
- *   boundary  its trust boundary, or whether its flow crosses one
- *   template  the catalog template that produced it — its id and its
- *             catalogue (kind, domain): the id repeats across domains, so
- *             general I-001 → gap I-001 is a change too (0.22, review of
- *             7ec6bf2f; the same gap as the component review basis of 5c).
- *             A threat without templateRef (written before 0.22, not yet
- *             converted) gets its source from its stored text; when that
- *             is unknown (a customised text) only the id is compared.
- *
- * Empty = unchanged. Pure.
- */
-/** The catalogue source of a threat's template ("generic" for a STRIDE fallback); undefined = unknown. */
-function templateSourceKey(threat: Threat): string | undefined {
-  const ref = threat.templateRef ?? textSourceOf(threat)?.ref;
-  if (ref === undefined) return undefined;
-  return ref === null ? "generic" : `${ref.kind}|${ref.domain}`;
-}
-
-export function referenceChanges(
-  previous: Threat,
-  fresh: Threat,
-): ThreatReviewReason[] {
-  const reasons: ThreatReviewReason[] = [];
-  const pf = previous.dataFlow;
-  const ff = fresh.dataFlow;
-  if (pf && ff && (pf.sourceId !== ff.sourceId || pf.targetId !== ff.targetId)) {
-    reasons.push("endpoint");
-  }
-  const crosses = (t: Threat) => t.interactionContext?.crossesTrustBoundary;
-  if (
-    (previous.trustBoundaryId ?? null) !== (fresh.trustBoundaryId ?? null) ||
-    crosses(previous) !== crosses(fresh)
-  ) {
-    reasons.push("boundary");
-  }
-  if (previous.templateId && fresh.templateId) {
-    const before = templateSourceKey(previous);
-    const after = templateSourceKey(fresh);
-    if (previous.templateId !== fresh.templateId || (before !== undefined && after !== undefined && before !== after)) {
-      reasons.push("template");
-    }
-  }
-  return reasons;
-}
-
 export function mergeGeneratedThreat(
   existing: Threat | undefined,
   fresh: Threat,

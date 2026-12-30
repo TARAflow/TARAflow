@@ -46,12 +46,15 @@ import type { ThreatData } from "../models/threat-types";
  *       a field cable while its location is unset (R-4), the EMB3D hardware
  *       templates (microarchitectural side channel, fault injection, USB
  *       electrical overstress — EMB-2a)
+ *   3 — 0.22: a slot winner carries every matching gap template — its
+ *       measures and its cause (`furtherCauses`, item 6 D1; in the examples
+ *       embedded D-001 ← gap D-001, embedded S-002 ← gap S-001)
  *
  * One bump per release, at its first change of the generation: later changes
  * in the same (unreleased) release update the pinned hashes of the guard test
  * only — no released file carries an intermediate stamp.
  */
-export const THREAT_CATALOG_VERSION = 2;
+export const THREAT_CATALOG_VERSION = 3;
 
 /** True when the method's stored threats were generated with an older catalogue. */
 export function isCatalogOutdated(

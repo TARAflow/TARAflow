@@ -88,7 +88,7 @@ export type ThreatRelevance =
  * Transitions: open → reviewed (Threat Eval) → closed (Risk Tab)
  */
 /** Why a regenerated threat needs a review (Phase 6e, §10). */
-export type ThreatReviewReason = "endpoint" | "boundary" | "template";
+export type ThreatReviewReason = "endpoint" | "boundary" | "template" | "furtherCause";
 
 export type ThreatWorkflowStatus =
   | "open"      // not yet fully processed
@@ -468,6 +468,9 @@ export interface Threat {
    * undefined for manually added threats and for elements with no template match.
    */
   templateId?: string;
+
+  /** Gap causes carried by the slot winner (0.22 item 6, D1); absent = none. */
+  furtherCauses?: ThreatFurtherCause[];
   /**
    * Which catalogue the template's texts come from (0.22 item 5a,
    * threat-text-language.md §3): a template id alone is ambiguous across
@@ -1042,6 +1045,17 @@ export type ThreatTextLanguage = "en" | "de";
 export interface ThreatTemplateRef {
   kind: "element" | "interaction";
   domain: string;
+}
+
+/**
+ * A gap template that matches the threat's element but did not win its slot
+ * (0.22 item 6, D1): its measures are proposed with the threat, its cause is
+ * named with it. Kind + domain + id — the id alone repeats across domains
+ * (embedded D-001 wins, gap D-001 is the further cause). Derived by the
+ * generator; the text is resolved at display time in the reader's language.
+ */
+export interface ThreatFurtherCause extends ThreatTemplateRef {
+  templateId: string;
 }
 
 export interface ThreatProjectData {

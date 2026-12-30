@@ -52,6 +52,7 @@ import type {
 import {
   findElementTemplate,
   findInteractionTemplate,
+  type SlotWinner,
   type MatchScope,
 } from "../threat-catalog-service";
 
@@ -275,7 +276,7 @@ export class UnifiedStrategy implements IGeneratorStrategy {
     project: ThreatProjectData,
     elementProps: Record<string, unknown> | null,
     scope?: MatchScope,
-  ): ElementTemplate | undefined {
+  ): SlotWinner<ElementTemplate> | undefined {
     return findElementTemplate(strideCategory, elementType, project, elementProps ?? undefined, scope);
   }
 
@@ -285,7 +286,7 @@ export class UnifiedStrategy implements IGeneratorStrategy {
     project: ThreatProjectData,
     elementProps: Record<string, unknown>,
     scope?: MatchScope,
-  ): InteractionTemplate | undefined {
+  ): SlotWinner<InteractionTemplate> | undefined {
     return findInteractionTemplate(strideCategory, perspective, project, elementProps, scope);
   }
 }

@@ -90,6 +90,18 @@ the examples repository (`TARAflow_Examples`, all examples English) with the hoo
 | C.14 | New project with the German UI; another with the English UI. | `info.language` is `de` / `en` from the start (General → Methodology shows it); the first generation writes that language. |
 | C.8 | Close TARAflow with a 0.21 project open (no language), start it again. | The restored project shows the notice; the conversion is written with the next save. |
 
+## D. Updates, keys and credentials (items 6 – 8)
+
+The slot winner carries every gap template that matches its element — its measures and its
+cause ([`update-key-credential-coverage.md`](../../design/InProgress/Threat/update-key-credential-coverage.md) §3.1, D1).
+
+| Step | Action | Expected |
+|---|---|---|
+| D.1 | Open `Headlamp_ISO21434_Example.tara.json` (a copy). Threats tab. | The catalogue banner says the threats were generated with an older catalogue (version 3). The drift banner counts 3 changed threats (MP-1, MP-4, MP-5, D). |
+| D.2 | Regenerate (per element). | The three D threats of MP-1, MP-4, MP-5 are flagged for review, reason "new further cause"; their rating is kept. Each proposes M-D-004 and V-D-005 in addition. No other threat is flagged. |
+| D.3 | Open the threat dialog of MP-1's D threat; switch the UI between English and German. | Under the root cause: "Further causes" with the cause of gap D-001 (no backup) — in the UI language. Save: the review flag goes away. |
+| D.4 | Regenerate again. | Nothing flagged (the cause is known now). |
+
 ## Reporting
 
 Per deviation, note the step number, what happened, and a screenshot. Name the project

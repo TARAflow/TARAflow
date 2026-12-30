@@ -25,9 +25,9 @@ import { THREAT_CATALOG_VERSION } from "features/threats/services/threat-catalog
 import { dumpThreatResults, stringifyDump } from "../../../../../../scripts/results-dump/core";
 
 const PINNED = {
-  version: 2,
+  version: 3,
   hashes: {
-    "SmokeDetector.tara.json": "a56e6fc661f7",
+    "SmokeDetector.tara.json": "13b129960fd0",
     "Simple_Test_Project.tara.json": "f46fbc70e098",
     "cnc-ref.tara.json": "d3939580a01e",
     "examples/simple-controller.base.tara.json": "16ae6c54b0ef",

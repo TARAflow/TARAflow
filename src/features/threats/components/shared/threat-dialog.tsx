@@ -74,6 +74,8 @@ import {
   resolveMitigationDrafts,
   resolveVerificationDrafts,
   getAllMitigations,
+  furtherCauseTexts,
+  uiThreatTextLanguage,
   type ResolvedMitigationDraft,
 } from "../../services/threat-catalog-service";
 import { CatalogEntryPicker, LinkToCatalogButton } from "./catalog-entry-picker";
@@ -337,6 +339,8 @@ export const ThreatEvalDialog: React.FC<ThreatEvalDialogProps> = ({
     return idx >= 0 ? idx : 0;
   });
   const currentThreat = sortedThreats[currentIndex] ?? null;
+  // further gap causes (0.22 item 6, D1) in the UI language, like the texts
+  const furtherCauses = currentThreat ? furtherCauseTexts(currentThreat, uiThreatTextLanguage()) : [];
   const [relevanceError, setRelevanceError] = useState<string | null>(null);
 
   // Guard against rapid repeated clicks causing IPC queue overflow
@@ -1080,7 +1084,7 @@ export const ThreatEvalDialog: React.FC<ThreatEvalDialogProps> = ({
           >
           <Stack spacing={2.5}>
             {/* CAUSE — read-only, amber */}
-            {currentThreat.causeDescription && (
+            {(currentThreat.causeDescription || furtherCauses.length > 0) && (
               <Box
                 sx={{
                   bgcolor: "#fef3c7",
@@ -1109,6 +1113,19 @@ export const ThreatEvalDialog: React.FC<ThreatEvalDialogProps> = ({
                     <Typography variant="body2" color="warning.900">
                       {show(currentThreat.id, "causeDescription", currentThreat.causeDescription)}
                     </Typography>
+                    {/* further gap causes the threat carries (0.22 item 6, D1) */}
+                    {furtherCauses.length > 0 && (
+                      <Box data-testid="threat-further-causes" sx={{ mt: 1 }}>
+                        <Typography variant="caption" color="warning.800" fontWeight="medium" display="block">
+                          {t("tabs.threats.dialog.furtherCauses", { defaultValue: "Further causes" })}
+                        </Typography>
+                        {furtherCauses.map((text) => (
+                          <Typography key={text} variant="body2" color="warning.900">
+                            • {text}
+                          </Typography>
+                        ))}
+                      </Box>
+                    )}
                   </Box>
                 </Stack>
               </Box>
