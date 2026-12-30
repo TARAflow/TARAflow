@@ -1,6 +1,6 @@
 # Threat texts independent of the UI language
 
-**Status:** v0.2 · 2026-12-30 · step 5a built (patch 34: the display in the UI language — threat and risk tables, dialogs, matrices, search) · step 4c built (patch 33, review of 3e1638a8: a read-only file opens unsaved; reasons per tab; `templateRef` derived in the audit; unrecognised threats named) · step 4b built (patch 32: the conversion on open, notice, tool reason; examples measured — 2318 referenced, 18 unmatched, none rewritten, so the results dump is unchanged; the examples convert when opened, manual test C) · step 4a built (patch 31: the conversion as a pure function; generic threats, several matches — review of d78d7994) · 2026-12-29 · step 3c built (patch 30: review basis by the English catalogue text, flow ends and trust boundary; detection as a pure module — review of 8c3d1f23) · step 3b built (patch 29) · step 3 built (patch 28) · step 2 built (patch 27) · review of the other instance against 894a889a: the risks' copies
+**Status:** v0.2 · 2026-12-30 · step 5b built (patch 36: the report in its language, the settings field with the rewrite, the new-project default; the documentation of patch 35 caught up) · step 5a review built (patch 35, review of c130659a: per field, drift dialog, findings, attack-tree selection, one auto-save error) · step 5a built (patch 34: the display in the UI language — threat and risk tables, dialogs, matrices, search) · step 4c built (patch 33, review of 3e1638a8: a read-only file opens unsaved; reasons per tab; `templateRef` derived in the audit; unrecognised threats named) · step 4b built (patch 32: the conversion on open, notice, tool reason; examples measured — 2318 referenced, 18 unmatched, none rewritten, so the results dump is unchanged; the examples convert when opened, manual test C) · step 4a built (patch 31: the conversion as a pure function; generic threats, several matches — review of d78d7994) · 2026-12-29 · step 3c built (patch 30: review basis by the English catalogue text, flow ends and trust boundary; detection as a pure module — review of 8c3d1f23) · step 3b built (patch 29) · step 3 built (patch 28) · step 2 built (patch 27) · review of the other instance against 894a889a: the risks' copies
 of the texts, imported components (`templateRef` outside the hash, a language-independent review
 basis — own step, item 5c), no language without a match, a re-check for threats a 0.21
 regenerated, the conversion as a tool reason; the detection tried on the examples (2318 of 2336
@@ -174,9 +174,11 @@ translated like any other).
 
 ## 6. Display and settings (item 5b)
 
-- Threat table, threat dialog, risk dialog, report and export show a catalogue text that is
-  not customised and has a `templateRef` in the **UI language** (report: the report language);
-  everything else as stored. A risk finds the reference through its `threatId`. The tracker
+- Threat table, threat dialog, risk dialog, report and export show a catalogue text that has a
+  `templateRef` in the **UI language** (report: the report language); everything else as stored.
+  Decided per field, not by `isTextCustomized` (review of c130659a, patch 35): the flag is the
+  threat's and set when one text is edited — the other fields are still the catalogue's and stay
+  translated. A risk finds the reference through its `threatId`. The tracker
   tickets and the audit trail take the stored text (the project language).
 - **Search and filter** match the text shown, not the stored one.
 - Built (patch 34): `ThreatTextDisplayContext` in `shared` — features must not import each other;
@@ -190,11 +192,27 @@ translated like any other).
   changed text is the analyst's and shown as written. Not translated: tickets, the audit trail,
   attack-tree titles (copied when the tree is made), the threats of imported components (their
   snapshot is frozen; translated once the component team regenerated with 0.22 — later).
+  Also translated (patch 35): the drift dialog (obsolete threats), the findings list of the
+  Threats tab (`threatFindings` takes the show function) and the threat selection of "Create
+  attack tree" (the tree's title stays the stored text). Auto-save no longer retries a state
+  whose write failed (a read-only file opened unsaved since patch 33): one error, a new change or
+  a manual save tries again.
 - Regeneration, "Create threat" and the repair write the project language.
-- Project settings: *Language of threat texts*. Changing it rewrites the catalogue texts that
-  are not customised (like the conversion step 3) — an ordinary project change, in the audit
-  diff.
-- New project: the UI language.
+- **Report and export** (patch 36): the app builds the report data in the **report language**
+  (`DocConfiguration.language`), not the UI language — `transformProjectToDocData` applies
+  `threatTextsIn` (`app/services/shown-threat-texts.ts`, the same rule as the display) to the
+  threats and the risks' copies; the documentation tab gets `projectIn(language)` from the app
+  and generates and downloads (PDF) from it. The CLI reporter calls the same transform with its
+  `--lang`. A side effect: the labels the transform computes (STRIDE names, scale labels)
+  follow the report language too — before, they followed the UI language.
+- Project settings (patch 36): *Language of the threat texts* (General → Methodology). Changing
+  it rewrites the catalogue texts nobody edited — per field, as the display decides it — and the
+  risks' copies that still equal them (`switchThreatTextLanguage`, in `buildGeneralTabPatch`); an
+  ordinary project change in the audit diff (General: the language, Threats: the texts). A toast
+  names the number of rewritten threats. Only a **change** of the language rewrites: every other
+  General edit carries the unchanged language and leaves a mixed text alone (that is the
+  re-check's job on open).
+- New project: the UI language (`info.language` set at creation, patch 36).
 
 ## 7. Steps
 
@@ -210,7 +228,8 @@ translated like any other).
 | 4b | Conversion on open (outside `parseAndRepair`), notice, tool reason, snapshot hash test, examples converted, results dump | 5a | patch 32 — both open paths (file dialog: `openFromFile`, written at once; recent list: `handleProjectOpen`, written with the open) right after `settleMigrationOnOpen`; restore at start in memory (written with the next save); `threatTextConversionNotice`; `ToolChangeFacts.textConversion` → Threats and Risks offered `migration` "Threat texts converted into the project language (…)"; guard: loader, repository and component source never call it. Examples: dry run over all 17 — 2318 threats get `templateRef`, 18 Headlamp interface threats unmatched, 0 rewritten → results dump unchanged; converted by opening them (manual test C) |
 | 4c | Review of 3e1638a8: a failed write of the conversion opens the project unsaved (both paths; a failed write without a conversion is still refused); reasons per tab — Threats only when catalogue texts were rewritten, General the language, Risks never (its copies are derived); `templateRef` derived in the audit field register; the notice names the unrecognised threats | 5a | patch 33 |
 | 5a | Translated display: threat tables, threat dialog, risk table / dialog / sidebar / matrices / status and goals dialogs, search and filter | 5b | patch 34 — `ThreatTextDisplayContext` (shared), `useShowThreatText` (app, provided in the workspace), `displayCatalogueText` (threats) |
-| 5b | Report and export language, settings field (rewrite on change), new-project default | 5b | |
+| 5a' | Review of c130659a: per field instead of `isTextCustomized`, drift dialog, findings, attack-tree selection; auto-save does not retry a failed state | 5b | patch 35 (its documentation caught up in 36) |
+| 5b | Report and export language, settings field (rewrite on change), new-project default | 5b | patch 36 — `shown-threat-texts.ts` (`threatTextsIn`, `switchThreatTextLanguage`, `countRewrittenThreats`; `showThreatTextFor` moved from the hook), `DocTabProps.projectIn`, `ProjectSettings` field, `project-shell` default |
 
 ## 8. Tests
 

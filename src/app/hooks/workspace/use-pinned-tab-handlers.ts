@@ -43,6 +43,7 @@ import { buildAssetHazardLinks } from "../../utils/build-asset-hazard-links";
 import { rememberLocalSettings, withLocalAuditOrDefault } from "../../services/local-user-settings";
 import { applyRegulationFromTags } from "../../services/regulation-preset-orchestrator";
 import { buildGeneralTabPatch } from "../../services/general-tab-update";
+import { countRewrittenThreats } from "../../services/shown-threat-texts";
 import { buildAssetsUpdate } from "../../services/assets-update-patch";
 import {
   AssetDeletionBlockedError,
@@ -87,11 +88,21 @@ export function usePinnedTabHandlers({
     (id: string) => (data: GeneralTabData) => {
       const current = findProject(id);
       if (!current) return;
-      updateProject(buildGeneralTabPatch(current, data));
+      const patch = buildGeneralTabPatch(current, data);
+      updateProject(patch);
       const conflicts = getRegulationConflicts(data.info.tags);
       if (conflicts.length > 0) toast.warning(conflicts[0].message);
+      // 0.22 item 5b: the threat texts followed the new project language
+      if (data.info.language && data.info.language !== current.info?.language)
+        toast.info(
+          t("messages.threatTextsSwitched", {
+            defaultValue: "Threat texts now stored in {{language}}: {{count}} threats rewritten",
+            language: t(`messages.threatTextLanguage.${data.info.language}`, { defaultValue: data.info.language }),
+            count: countRewrittenThreats(current.threats, patch.threats),
+          }),
+        );
     },
-    [findProject, updateProject, toast],
+    [findProject, updateProject, toast, t],
   );
   const handleGeneralTabUpdate = useMemo(
     () => makeGeneralTabUpdateHandler(projectId),

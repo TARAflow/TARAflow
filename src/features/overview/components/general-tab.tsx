@@ -382,6 +382,10 @@ const GeneralTabView: React.FC<GeneralTabProps> = ({
             settings={data.settings}
             onUpdate={handleSettingsUpdate}
             en50742={en50742ApproachFromTags(data.info.tags ?? EMPTY_PROJECT_TAGS) !== undefined}
+            {...(data.info.language ? { threatTextLanguage: data.info.language } : {})}
+            onThreatTextLanguageChange={(language) =>
+              onUpdate({ ...data, info: { ...data.info, language } })
+            }
           />
         </>
       )}

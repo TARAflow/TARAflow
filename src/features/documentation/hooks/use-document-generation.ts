@@ -34,6 +34,7 @@ import { hasConceptContent, isConceptPreset } from "../utils/cybersecurity-conce
 
 export interface UseDocumentGenerationProps {
   project: DocTabProps["project"];
+  projectIn?: DocTabProps["projectIn"];
   onUpdate: DocTabProps["onUpdate"];
   onDirtyChange?: DocTabProps["onDirtyChange"];
 }
@@ -89,6 +90,7 @@ function withMergedChapters(docData: DocData): DocData {
 
 export const useDocumentGeneration = ({
   project,
+  projectIn,
   onUpdate,
   onDirtyChange,
 }: UseDocumentGenerationProps): UseDocumentGenerationReturn => {
@@ -122,6 +124,11 @@ export const useDocumentGeneration = ({
   // ==================== COMPUTED VALUES ====================
 
   const config = docData.configuration;
+  // The report data in the report language (item 5b) — built only when generating.
+  const reportProject = useCallback(
+    () => projectIn?.(config.language) ?? project,
+    [projectIn, config.language, project],
+  );
 
   // Validation
   const validation = useMemo(() => validateProjectForDoc(project), [project]);
@@ -279,7 +286,7 @@ export const useDocumentGeneration = ({
 
   const handleGenerate = useCallback(() => {
     try {
-      const result = generateDocument(project, config, translateFn);
+      const result = generateDocument(reportProject(), config, translateFn);
       setGeneratedContent(result.content);
       setGeneratedFilename(result.filename);
       setDocData((prev) => ({
@@ -290,7 +297,7 @@ export const useDocumentGeneration = ({
     } catch (error) {
       console.error("Failed to generate document:", error);
     }
-  }, [project, config, translateFn]);
+  }, [reportProject, config, translateFn]);
 
   const handleFormatChange = useCallback((format: DocFormat) => {
     setDocData((prev) => ({
@@ -356,7 +363,7 @@ export const useDocumentGeneration = ({
     if (config.format === "pdf") {
       try {
         // Step 1: Convert SVG to PNG
-        const projectWithPng = await createProjectWithPng(project);
+        const projectWithPng = await createProjectWithPng(reportProject());
 
         // Step 2: Generate PDF
         const tWrapper = (key: string, defaultValue?: string) =>
@@ -378,7 +385,7 @@ export const useDocumentGeneration = ({
 
     // Download
     downloadBlob(blob, filename);
-  }, [generatedContent, generatedFilename, config, project, t]);
+  }, [generatedContent, generatedFilename, config, reportProject, t]);
 
   const handleSave = useCallback(() => {
     const now = new Date().toISOString();

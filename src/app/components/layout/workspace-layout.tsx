@@ -140,6 +140,11 @@ export const WorkspaceLayout: React.FC = () => {
   useEffect(() => notifyProjectMitigations(), [customMitigations]);
   // 0.22 item 5b: catalogue threat texts shown in the UI language (Threats, Risks)
   const showThreatText = useShowThreatText(activeProject?.threats, i18n.language);
+  // …and in the report language in a document (built when the report is generated)
+  const docProjectIn = useCallback(
+    (language: "en" | "de") => transformProjectToDocData(activeProject!, language),
+    [activeProject],
+  );
 
   // ── Projects-by-id ref — target-project lookup for late-firing handlers ────
   // activeProjectRef always points at whatever is active NOW. That is wrong
@@ -796,6 +801,7 @@ export const WorkspaceLayout: React.FC = () => {
               activeProject,
               i18n.language === "de" ? "de" : "en",
             )}
+            projectIn={docProjectIn}
             onUpdate={handlers.handleDocUpdate}
           />
         )}

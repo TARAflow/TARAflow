@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import "i18n/services/i18n";
 import type { Threat, ThreatData } from "features/threats/models/threat-types";
 import { displayCatalogueText, genericThreatText } from "features/threats/services/threat-text-source";
-import { showThreatTextFor, threatTextLanguageOfUi } from "app/hooks/use-show-threat-text";
+import { showThreatTextFor, threatTextLanguageOfUi } from "app/services/shown-threat-texts";
 import { generateTextModel } from "../../../fixtures/threat-text-model";
 
 const all = (m: { perElement: { threats: Threat[] }[]; perInteraction: { threats: Threat[] }[] }) =>

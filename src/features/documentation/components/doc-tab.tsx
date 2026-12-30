@@ -45,6 +45,7 @@ const SIDEBAR_COLLAPSED_WIDTH = 0;
 
 export const DocTab: React.FC<DocTabProps> = ({
   project,
+  projectIn,
   onUpdate,
   onDirtyChange,
 }) => {
@@ -77,6 +78,7 @@ export const DocTab: React.FC<DocTabProps> = ({
     setViewMode,
   } = useDocumentGeneration({
     project,
+    projectIn,
     onUpdate,
     onDirtyChange,
   });

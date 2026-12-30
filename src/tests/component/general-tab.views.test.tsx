@@ -96,6 +96,15 @@ describe("Overview sub-tabs (A-1)", () => {
     expect(screen.queryByText("settings.title")).toBeNull();
   });
 
+  it("0.22 item 5b: Methodology sets the language of the threat texts in the project info", () => {
+    const onUpdate = view(vi.fn(), "P1", { ...data, info: { ...data.info, language: "de" } } as GeneralTabData);
+    fireEvent.click(screen.getByTestId("overview-view-methodology"));
+    const select = screen.getByLabelText("Language of the threat texts") as HTMLSelectElement;
+    expect(select.value).toBe("de"); // the stored one, not the UI's (en)
+    fireEvent.change(select, { target: { value: "en" } });
+    expect(onUpdate).toHaveBeenCalledWith(expect.objectContaining({ info: expect.objectContaining({ language: "en", name: "Smoke detector" }) }));
+  });
+
   it("the last sub-tab is remembered per project", () => {
     view();
     fireEvent.click(screen.getByTestId("overview-view-definition"));

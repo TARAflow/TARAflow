@@ -39,6 +39,7 @@ import {
   act,
   waitFor,
   fireEvent,
+  cleanup,
 } from "@testing-library/react";
 import type { Project } from "app/models/project-types";
 
@@ -47,6 +48,8 @@ import type { Project } from "app/models/project-types";
 // factory needs to share with the test body must go through vi.hoisted.
 
 const h = vi.hoisted(() => ({
+  // the UI language the shell sees (0.22 item 5b: a new project's text language)
+  uiLanguage: "en",
   toast: { success: vi.fn(), error: vi.fn(), warning: vi.fn(), info: vi.fn() },
   persistence: {
     mode: "file-system-access" as const,
@@ -66,7 +69,7 @@ vi.mock("react-i18next", () => {
     typeof opts?.defaultValue === "string"
       ? opts.defaultValue.replace(/{{(\w+)}}/g, (_m, k: string) => String(opts[k] ?? ""))
       : key;
-  return { useTranslation: () => ({ t, i18n: { language: "en" } }) };
+  return { useTranslation: () => ({ t, i18n: { language: h.uiLanguage } }) };
 });
 
 // ==================== shared (Toast/ToastContainer/useToast) ====================
@@ -916,6 +919,29 @@ describe("ProjectShell lifecycle — activeProjectId reassignment characterizati
       // A (previously active, phase 3) is untouched by the new project's
       // creation — only the new project is added to the list.
       expect(screen.getByTestId("row-A")).toBeInTheDocument();
+    });
+
+    it("the new project's threat texts are in the UI language (0.22 item 5b)", async () => {
+      for (const [ui, language] of [["de-CH", "de"], ["en", "en"]] as const) {
+        h.uiLanguage = ui;
+        (h.persistence.saveNewProject as any).mockClear();
+        await renderShellWith([]);
+        (projectService.createProject as any).mockReturnValue({
+          success: true,
+          data: makeProject({ id: `new-${language}`, isOpen: true, currentPhase: 0 }),
+        });
+        (h.persistence.saveNewProject as any).mockResolvedValue({ success: true, data: { filePath: "/tmp/x.tara.json" } });
+        await act(async () => {
+          screen.getByRole("button", { name: "new-project-dialog" }).click();
+        });
+        await act(async () => {
+          screen.getByRole("button", { name: "confirm-create" }).click();
+        });
+        await waitFor(() => expect(h.persistence.saveNewProject).toHaveBeenCalled());
+        expect((h.persistence.saveNewProject as any).mock.calls[0][0].info.language).toBe(language);
+        cleanup();
+      }
+      h.uiLanguage = "en";
     });
 
     it("does NOT add or activate anything if projectService.createProject fails", async () => {

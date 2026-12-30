@@ -14,6 +14,7 @@ import type { StrideCategory } from "../../shared";
 import { EMPTY_PROJECT_TAGS, dfdBadgesShown, en50742ApproachFromTags, regulationPresetFromTags } from "../../shared";
 import { buildMethodologyRecord } from "./methodology-record";
 import { docResidualView } from "./doc-residual";
+import { threatTextsIn } from "./shown-threat-texts";
 import { docImportedAttackTrees, docImportedComponents, docImportedRiskNotes, docImportedThreats } from "./doc-imported";
 import { componentThreatData } from "../utils/component-threats";
 
@@ -220,9 +221,12 @@ function computeDocValues(
  * - 90% smaller than old transform
  */
 export function transformProjectToDocData(
-  project: Project,
+  stored: Project,
   language: DocLanguage,
 ): DocProjectData {
+  // Item 5b: catalogue threat texts (and the risks' copies of them) in the
+  // report language — the file keeps them in the project language.
+  const project: Project = { ...stored, ...threatTextsIn(stored, language) };
   // The credited residual (I7 (4)), applied once for every report reader.
   const residual = docResidualView(project);
   return {

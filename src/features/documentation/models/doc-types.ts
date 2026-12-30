@@ -661,6 +661,12 @@ export interface DocUpdateResult {
 
 export interface DocTabProps {
   project: DocProjectData;
+  /**
+   * The report data in a given language (item 5b) — the app layer builds it, so
+   * the document's threat texts and labels follow the report language, not the
+   * UI language `project` was built in. Without it, `project` is used.
+   */
+  projectIn?: (language: DocLanguage) => DocProjectData;
   onUpdate: (updates: DocUpdateResult) => void;
   onDirtyChange?: (isDirty: boolean) => void;
 }

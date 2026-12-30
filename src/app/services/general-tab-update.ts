@@ -15,10 +15,13 @@
 //   patch = { id, info, settings, phaseStatus, sourceBindings,
 //             ...itemDefinition?, ...risks? }
 // The conflict toast is a side effect and stays in the component.
+// Since 0.22 item 5b also: a changed info.language rewrites the threat texts
+// (threats + risks in the patch); the handler tells how many.
 
 import type { Project } from "app/models/project-types";
 import type { GeneralTabData } from "features/overview";
 import { applyRegulationFromTags } from "app/services/regulation-preset-orchestrator";
+import { switchThreatTextLanguage } from "app/services/shown-threat-texts";
 
 /** The shape updateProject expects: a partial project keyed by id. */
 export type GeneralTabPatch = Partial<Project> & { id: string };
@@ -41,6 +44,13 @@ export function buildGeneralTabPatch(
     edited.info.windowOfOpportunity,
   );
 
+  // The language of the threat texts changed (0.22 item 5b): rewrite the
+  // catalogue texts the analyst did not write, and the risks' copies of them.
+  const language = data.info.language;
+  const switched =
+    language && language !== current.info?.language ? switchThreatTextLanguage(project, language) : undefined;
+  const risks = switched ? switched.risks : project.risks;
+
   return {
     id: current.id,
     info: project.info,
@@ -53,6 +63,7 @@ export function buildGeneralTabPatch(
     // Item Definition (Phase 1 stage A): only when the tab carries it, so a
     // caller without it never clears the stored one.
     ...(data.itemDefinition ? { itemDefinition: data.itemDefinition } : {}),
-    ...(project.risks ? { risks: project.risks } : {}),
+    ...(risks ? { risks } : {}),
+    ...(switched?.rewritten && switched.threats ? { threats: switched.threats } : {}),
   };
 }

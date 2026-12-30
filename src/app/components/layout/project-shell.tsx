@@ -16,6 +16,7 @@
 
 import React, { useState, useCallback, useRef } from "react";
 import { useTranslation } from "react-i18next";
+import { threatTextLanguageOfUi } from "../../services/shown-threat-texts";
 import { Toast, ToastContainer, useToast } from "shared";
 import type { Project } from "../../models/project-types";
 import { applyRegulationFromTags } from "app/services/regulation-preset-orchestrator";
@@ -65,7 +66,7 @@ const folderOf = (filePath: string): string => {
   return i > 0 ? filePath.slice(0, i) : filePath;
 };
 export const ProjectShell: React.FC = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const toast = useToast();
 
   const manager = useProjectManager();
@@ -614,6 +615,8 @@ export const ProjectShell: React.FC = () => {
                 info: {
                   ...result.data.info,
                   tags: data.tags,
+                  // 0.22 item 5b: catalogue threat texts in the UI language
+                  language: threatTextLanguageOfUi(i18n.language),
                   safetyRelevant: data.safetyRelevant ?? false,
                   // Set in the dialog when the EN 50742-A tag is chosen;
                   // otherwise stays undefined (as for a fresh ProjectInfo).
