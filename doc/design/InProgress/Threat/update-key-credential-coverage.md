@@ -222,7 +222,7 @@ catalogue guards (`catalog-unreachable-templates.test.ts`), text in en + de.
 | 0 | The review flag compares the template's catalogue (`templateRef`, detected from the text without one), not only its id | before 6 | patch 38 |
 | 1 | This design (v0.1 patch 37, v0.2 patch 39 after the review of 7ec6bf2f) | 6 – 8 | patches 37, 39 |
 | 2a | The slot rule of D1 (`furtherCauses` with kind, domain, id; measures of every matching gap template, also under a non-gap winner), review reason `furtherCause` for a new cause (merge, drift, reconciliation; a 0.21 file once), nothing for a removed one, shown in the threat dialog; catalogue version 3; results dump: the 3 Headlamp slots of §3.1 | 6 | patch 40 |
-| 2b | The further causes in the risk dialog and the report (reader's / report language) | 6 | |
+| 2b | The further causes in the risk dialog (cause box of both tabs, UI language) and the report (a line "Further cause: …" under the threat description, report language; Markdown, AsciiDoc, HTML, StrictDoc, PDF) | 6 | patch 41 |
 | 3 | Context keys through the predicate (`updateEncryption`, `keyRenewalExposed`), gap I-008 / I-009, M-I-UPD-001 / M-I-KEY-001, mitigation effects, tests (R-2 per field, hidden field, slot) | 6 | |
 | 4 | CR 1.8 as B (policy · renewal answered by `keyRenewal` · revocation), with an AND form for checklist answers and certificate flows answered by their endpoints (§3.2); field register (`keyRenewal`, `updateEncryption` → threats + compliance); release note; tick item 6 | 6 | |
 | 5 | F-7: `certificateIssuer`, `certificateRevocation`, CR 1.8 / CR 1.9 answers; no threat (D5) | 7 | |

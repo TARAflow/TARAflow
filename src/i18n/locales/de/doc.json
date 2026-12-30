@@ -186,6 +186,7 @@
         "confidential": "VERTRAULICH",
         "restricted": "EINGESCHRÄNKT"
       },
+      "furtherCause": "Weitere Ursache: {{text}}",
       "imported": {
         "unpinned": "nicht festgelegt",
         "relevance": {

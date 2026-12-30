@@ -7,9 +7,9 @@
 // copy is shown as stored, the risk sync shows it). Display only: the project
 // is never changed.
 
-import type { ShowThreatText, ThreatTextField } from "shared";
+import type { ShowFurtherCauses, ShowThreatText, ThreatTextField } from "shared";
 import type { Threat, ThreatData, ThreatTextLanguage } from "features/threats/models/threat-types";
-import { displayCatalogueText } from "features/threats";
+import { displayCatalogueText, furtherCauseTexts } from "features/threats";
 import type { Project } from "../models/project-types";
 
 export const threatTextLanguageOfUi = (language: string | undefined): ThreatTextLanguage =>
@@ -36,6 +36,14 @@ export function showThreatTextFor(threats: ThreatData | null | undefined, lang: 
     }
     return shown;
   };
+}
+
+/** The further causes of each threat (0.22 item 6, D1) as cause texts in `lang`, by threat id. */
+export function furtherCausesFor(threats: ThreatData | null | undefined, lang: ThreatTextLanguage): ShowFurtherCauses {
+  const byId = new Map<string, string[]>();
+  for (const table of [...(threats?.perElementTables ?? []), ...(threats?.perInteractionTables ?? [])])
+    for (const t of table.threats ?? []) if (t.furtherCauses?.length) byId.set(t.id, furtherCauseTexts(t, lang));
+  return (threatId) => (threatId ? byId.get(threatId) ?? [] : []);
 }
 
 /** The record with its texts as shown — the same object when nothing changes. */

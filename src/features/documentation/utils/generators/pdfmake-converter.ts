@@ -31,6 +31,7 @@ import {
   importedComponentsReportSections,
   importedRiskNote,
   importedThreatDifferenceLines,
+  furtherCauseLines,
   importedThreatGroupSummary,
   importedThreatGroupTitle,
 } from "../imported-report";
@@ -1135,7 +1136,8 @@ export class PdfMakeConverter {
           { text: threat.displayId },
           { text: elementOrFlow },
           { text: strideName },
-          { text: threat.threatDescription || "-" },
+          // the further gap causes as lines under the description (0.22 item 6)
+          { text: [threat.threatDescription || "-", ...furtherCauseLines(threat.id, this.project.computed, this.t)].join("\n") },
           {
             text:
               this.proposalText(resolveMitigationDrafts(threat.proposedMitigations ?? [])),

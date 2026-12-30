@@ -429,6 +429,10 @@ export {
   ThreatTextDisplayContext,
   storedThreatText,
   useThreatTextDisplay,
+  FurtherCausesContext,
+  noFurtherCauses,
+  useFurtherCauses,
+  type ShowFurtherCauses,
   type ShowThreatText,
   type ThreatTextField,
 } from "./hooks/threat-text-display";

@@ -323,6 +323,12 @@ export interface DocComputedValues {
    */
   importedRiskNotes?: Map<string, DocImportedRiskNote>;
   /**
+   * 0.22 item 6 (D1 of update-key-credential-coverage.md): the further gap
+   * causes a threat carries (threat id → cause texts in the report
+   * language), built by the app. Absent → none.
+   */
+  furtherCauses?: Map<string, string[]>;
+  /**
    * The attack trees of imported components (6a-1b, ISO/SAE 21434: their
    * paths make the risks): per component and tree the structure once, the
    * paths per instance rated with this TARA's configuration and its window

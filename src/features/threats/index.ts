@@ -85,6 +85,9 @@ export {
   isInterfaceThreat,
 } from "./models/threat-types";
 
+// 0.22 item 6 (D1): the further gap causes as text in a language
+export { furtherCauseTexts } from "./services/threat-catalog-service";
+
 export {
   canonicalCatalogueText,
   detectThreatTextSources,

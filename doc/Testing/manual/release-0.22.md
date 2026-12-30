@@ -101,6 +101,8 @@ cause ([`update-key-credential-coverage.md`](../../design/InProgress/Threat/upda
 | D.2 | Regenerate (per element). | The three D threats of MP-1, MP-4, MP-5 are flagged for review, reason "new further cause"; their rating is kept. Each proposes M-D-004 and V-D-005 in addition. No other threat is flagged. |
 | D.3 | Open the threat dialog of MP-1's D threat; switch the UI between English and German. | Under the root cause: "Further causes" with the cause of gap D-001 (no backup) — in the UI language. Save: the review flag goes away. |
 | D.4 | Regenerate again. | Nothing flagged (the cause is known now). |
+| D.5 | Risks tab: open the risk of MP-1's D threat; look at the "before" and the "after" tab; switch the UI language. | The cause box shows "Further causes" with the same text as D.3, in the UI language, on both tabs. |
+| D.6 | Doc tab: generate the report in English, then in German (Markdown and PDF). | In the per-element threats table, MP-1's D threat has a line "Further cause: …" / "Weitere Ursache: …" under its description, in the report language. Threats without further causes have none. |
 
 ## Reporting
 

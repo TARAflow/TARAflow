@@ -26,3 +26,17 @@ export const storedThreatText: ShowThreatText = (_id, _field, stored) => stored 
 export const ThreatTextDisplayContext = createContext<ShowThreatText>(storedThreatText);
 
 export const useThreatTextDisplay = (): ShowThreatText => useContext(ThreatTextDisplayContext);
+
+/**
+ * The further gap causes of a threat (0.22 item 6, D1 of
+ * update-key-credential-coverage.md) as cause texts in the UI language — for
+ * the risk dialog, which knows its threat only by id. Built by the app from
+ * the project's threats; without a provider: none.
+ */
+export type ShowFurtherCauses = (threatId: string | undefined) => string[];
+
+export const noFurtherCauses: ShowFurtherCauses = () => [];
+
+export const FurtherCausesContext = createContext<ShowFurtherCauses>(noFurtherCauses);
+
+export const useFurtherCauses = (): ShowFurtherCauses => useContext(FurtherCausesContext);

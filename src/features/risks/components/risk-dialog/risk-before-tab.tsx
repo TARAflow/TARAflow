@@ -4,6 +4,7 @@
 
 import { useThreatTextDisplay } from "shared/hooks/threat-text-display";
 import React from "react";
+import { RiskCauseBox } from "./risk-cause-box";
 import type { RiskDialogModel } from "./use-risk-dialog-model";
 import { renderFactorRowOf, type FactorRowFactor, renderIsoFactorRowOf, renderTreeFactorRowOf } from "./factor-rows";
 import { isoFeasibilityNoteOf, isoImpactNoteOf } from "./iso-notes";
@@ -53,32 +54,8 @@ export function RiskBeforeTab({ m }: { m: RiskDialogModel }) {
         </Paper>
       </Box>
 
-      {/* Cause — amber, read-only */}
-      {effectiveCauseDescription && (
-        <Box
-          sx={{
-            p: 1.5,
-            bgcolor: "#fef3c7",
-            borderRadius: 1,
-            border: "1px solid #fcd34d",
-          }}
-        >
-          <Typography
-            variant="caption"
-            color="text.secondary"
-            fontWeight="medium"
-            display="block"
-            mb={0.5}
-          >
-            {t("tabs.risks.dialog.cause", {
-              defaultValue: "Root Cause",
-            })}
-          </Typography>
-          <Typography variant="body2">
-            {show(currentRisk.threatId, "causeDescription", effectiveCauseDescription)}
-          </Typography>
-        </Box>
-      )}
+      {/* Cause — amber, read-only; with the further gap causes (0.22 item 6) */}
+      <RiskCauseBox threatId={currentRisk.threatId} cause={effectiveCauseDescription} t={t} />
 
       {/* Linked Assets */}
       {

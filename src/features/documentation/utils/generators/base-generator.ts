@@ -60,6 +60,7 @@ import {
   importedComponentsReportSections,
   importedRiskNote,
   importedThreatDifferenceLines,
+  furtherCauseLines,
   importedThreatGroupSummary,
   importedThreatGroupTitle,
 } from "../imported-report";
@@ -1213,9 +1214,10 @@ export abstract class BaseDocumentGenerator {
         elementOrFlow: this.escapeTableText(elementOrFlow),
         trustBoundary: this.escapeTableText(threat.trustBoundaryName || "-"),
         // Full text — no truncation
-        threatDescription: this.escapeTableText(
-          threat.threatDescription || "-",
-        ),
+        // the further gap causes as lines under the description (0.22 item 6)
+        threatDescription: [threat.threatDescription || "-", ...furtherCauseLines(threat.id, project.computed, this.ctx.t)]
+          .map((x) => this.escapeTableText(x))
+          .join("<br>"),
         attackDescription: this.escapeTableText(
           threat.attackDescription || "-",
         ),

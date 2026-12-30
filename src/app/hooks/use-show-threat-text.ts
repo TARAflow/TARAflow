@@ -9,11 +9,17 @@
 // The pure part lives in app/services/shown-threat-texts.ts (also the report's).
 
 import { useMemo } from "react";
-import type { ShowThreatText } from "shared";
+import type { ShowFurtherCauses, ShowThreatText } from "shared";
 import type { ThreatData } from "features/threats/models/threat-types";
-import { showThreatTextFor, threatTextLanguageOfUi } from "../services/shown-threat-texts";
+import { furtherCausesFor, showThreatTextFor, threatTextLanguageOfUi } from "../services/shown-threat-texts";
 
 export function useShowThreatText(threats: ThreatData | null | undefined, uiLanguage: string | undefined): ShowThreatText {
   const lang = threatTextLanguageOfUi(uiLanguage);
   return useMemo(() => showThreatTextFor(threats, lang), [threats, lang]);
+}
+
+/** The further causes in the UI language (0.22 item 6, D1) — for the risk dialog. */
+export function useShowFurtherCauses(threats: ThreatData | null | undefined, uiLanguage: string | undefined): ShowFurtherCauses {
+  const lang = threatTextLanguageOfUi(uiLanguage);
+  return useMemo(() => furtherCausesFor(threats, lang), [threats, lang]);
 }

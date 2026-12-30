@@ -308,6 +308,7 @@
         "mitigationChanged": "Die Massnahme wurde im Bedrohungs-Tab geändert.",
         "threatAndMitigationChanged": "Bedrohungsbeschreibung und Massnahme wurden im Bedrohungs-Tab geändert.",
         "cause": "Grundursache",
+        "furtherCauses": "Weitere Ursachen",
         "tabBefore": "Risiko Vorher",
         "tabMitigations": "Massnahmen",
         "tabAfter": "Risiko Nachher",

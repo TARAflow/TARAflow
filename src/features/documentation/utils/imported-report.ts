@@ -60,6 +60,21 @@ export function importedThreatDifferenceLines(threat: DocImportedThreat, t: Tran
   ]);
 }
 
+/**
+ * The further gap causes of a threat (0.22 item 6, D1) as lines under its
+ * description in the threat table — the texts come in the report language
+ * from the app (DocComputedValues.furtherCauses).
+ */
+export function furtherCauseLines(
+  threatId: string,
+  computed: Pick<DocComputedValues, "furtherCauses"> | undefined,
+  t: TranslateFn,
+): string[] {
+  return (computed?.furtherCauses?.get(threatId) ?? []).map((text) =>
+    fill(t("tabs.doc.furtherCause", "Further cause: {{text}}"), { text }),
+  );
+}
+
 /** The provenance of an imported risk's rating (E10); undefined for the machine's own risks. */
 export function importedRiskNote(
   riskId: string,

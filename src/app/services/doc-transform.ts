@@ -15,6 +15,7 @@ import { EMPTY_PROJECT_TAGS, dfdBadgesShown, en50742ApproachFromTags, regulation
 import { buildMethodologyRecord } from "./methodology-record";
 import { docResidualView } from "./doc-residual";
 import { threatTextsIn } from "./shown-threat-texts";
+import { furtherCauseTexts } from "features/threats";
 import { docImportedAttackTrees, docImportedComponents, docImportedRiskNotes, docImportedThreats } from "./doc-imported";
 import { componentThreatData } from "../utils/component-threats";
 
@@ -163,6 +164,13 @@ function computeDocValues(
     ? [...importedThreatData.perElementTables, ...importedThreatData.perInteractionTables].flatMap((t) => t.threats)
     : [];
   const importedRiskNotes = docImportedRiskNotes(project);
+  // the further gap causes in the report language (0.22 item 6, D1)
+  const furtherCauses = new Map<string, string[]>();
+  for (const table of [...(project.threats?.perElementTables ?? []), ...(project.threats?.perInteractionTables ?? [])])
+    for (const threat of table.threats ?? []) {
+      const texts = threat.furtherCauses?.length ? furtherCauseTexts(threat, language) : [];
+      if (texts.length > 0) furtherCauses.set(threat.id, texts);
+    }
   // Only an ISO/SAE 21434 TARA rates attack paths; otherwise the trees are for information.
   const importedAttackTrees = docImportedAttackTrees(project, {
     pathsRated: regulationPresetFromTags(project.info?.tags ?? EMPTY_PROJECT_TAGS) === "iso-21434",
@@ -205,6 +213,7 @@ function computeDocValues(
     ...(importedThreats.length > 0 ? { importedThreats } : {}),
     ...(importedThreatRecords.length > 0 ? { importedThreatRecords } : {}),
     ...(importedRiskNotes.size > 0 ? { importedRiskNotes } : {}),
+    ...(furtherCauses.size > 0 ? { furtherCauses } : {}),
     ...(importedAttackTrees.length > 0 ? { importedAttackTrees } : {}),
     ...(importedComponents.length > 0 ? { importedComponents } : {}),
   };

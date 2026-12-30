@@ -313,6 +313,7 @@
         "tabAfter": "Risk After",
         "tabGoalClaim": "Goal / Claim",
         "cause": "Root Cause",
+        "furtherCauses": "Further causes",
         "verifications": "Selected Verifications",
         "noMitigationWarning": "No mitigation selected. Please select at least one mitigation for this treatment type.",
         "retainedNote": "Risk is retained — no mitigations required. Risk After equals Risk Before.",

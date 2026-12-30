@@ -76,8 +76,8 @@ import { ComplianceFrame, suggestMitigations } from "features/compliance";
 
 import { notifyProjectMitigations, setProjectMitigations } from "shared/services/project-mitigation-registry";
 import { MatrixRequirementsContext } from "shared/hooks/matrix-requirements";
-import { ThreatTextDisplayContext } from "shared/hooks/threat-text-display";
-import { useShowThreatText } from "../../hooks/use-show-threat-text";
+import { FurtherCausesContext, ThreatTextDisplayContext } from "shared/hooks/threat-text-display";
+import { useShowFurtherCauses, useShowThreatText } from "../../hooks/use-show-threat-text";
 import { transformProjectToDocData } from "app/services/doc-transform";
 import { migrateCommitPair } from "app/services/history-migration";
 import { buildAttackPathThreatReferences } from "app/utils/build-attack-path-threat-references";
@@ -140,6 +140,8 @@ export const WorkspaceLayout: React.FC = () => {
   useEffect(() => notifyProjectMitigations(), [customMitigations]);
   // 0.22 item 5b: catalogue threat texts shown in the UI language (Threats, Risks)
   const showThreatText = useShowThreatText(activeProject?.threats, i18n.language);
+  // 0.22 item 6 (D1): the further gap causes, for the risk dialog
+  const showFurtherCauses = useShowFurtherCauses(activeProject?.threats, i18n.language);
   // …and in the report language in a document (built when the report is generated)
   const docProjectIn = useCallback(
     (language: "en" | "de") => transformProjectToDocData(activeProject!, language),
@@ -496,6 +498,7 @@ export const WorkspaceLayout: React.FC = () => {
 
   return (
     <ThreatTextDisplayContext.Provider value={showThreatText}>
+    <FurtherCausesContext.Provider value={showFurtherCauses}>
     <MatrixRequirementsContext.Provider value={matrixRequirements}>
       <PhaseTabs
         project={activeProject}
@@ -884,6 +887,7 @@ export const WorkspaceLayout: React.FC = () => {
         )}
       </div>
     </MatrixRequirementsContext.Provider>
+    </FurtherCausesContext.Provider>
     </ThreatTextDisplayContext.Provider>
   );
 }
