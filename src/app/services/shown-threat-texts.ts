@@ -38,12 +38,27 @@ export function showThreatTextFor(threats: ThreatData | null | undefined, lang: 
   };
 }
 
-/** The further causes of each threat (0.22 item 6, D1) as cause texts in `lang`, by threat id. */
-export function furtherCausesFor(threats: ThreatData | null | undefined, lang: ThreatTextLanguage): ShowFurtherCauses {
-  const byId = new Map<string, string[]>();
+/**
+ * The further causes of each threat (0.22 item 6, D1) as cause texts, by
+ * threat id: shown in `lang`, stored in `storedLang` (the project language).
+ */
+export function furtherCausesFor(
+  threats: ThreatData | null | undefined,
+  lang: ThreatTextLanguage,
+  storedLang: ThreatTextLanguage = lang,
+): ShowFurtherCauses {
+  const withCauses = new Map<string, Threat>();
   for (const table of [...(threats?.perElementTables ?? []), ...(threats?.perInteractionTables ?? [])])
-    for (const t of table.threats ?? []) if (t.furtherCauses?.length) byId.set(t.id, furtherCauseTexts(t, lang));
-  return (threatId) => (threatId ? byId.get(threatId) ?? [] : []);
+    for (const t of table.threats ?? []) if (t.furtherCauses?.length) withCauses.set(t.id, t);
+  const cache = new Map<string, string[]>();
+  return (threatId, as = "shown") => {
+    const threat = threatId ? withCauses.get(threatId) : undefined;
+    if (!threat) return [];
+    const language = as === "stored" ? storedLang : lang;
+    const key = `${language}|${threatId}`;
+    if (!cache.has(key)) cache.set(key, furtherCauseTexts(threat, language));
+    return cache.get(key)!;
+  };
 }
 
 /** The record with its texts as shown — the same object when nothing changes. */

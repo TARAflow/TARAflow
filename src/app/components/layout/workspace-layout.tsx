@@ -140,8 +140,8 @@ export const WorkspaceLayout: React.FC = () => {
   useEffect(() => notifyProjectMitigations(), [customMitigations]);
   // 0.22 item 5b: catalogue threat texts shown in the UI language (Threats, Risks)
   const showThreatText = useShowThreatText(activeProject?.threats, i18n.language);
-  // 0.22 item 6 (D1): the further gap causes, for the risk dialog
-  const showFurtherCauses = useShowFurtherCauses(activeProject?.threats, i18n.language);
+  // 0.22 item 6 (D1): the further gap causes, for the risk dialog and a ticket (project language)
+  const showFurtherCauses = useShowFurtherCauses(activeProject?.threats, i18n.language, activeProject?.info?.language);
   // …and in the report language in a document (built when the report is generated)
   const docProjectIn = useCallback(
     (language: "en" | "de") => transformProjectToDocData(activeProject!, language),

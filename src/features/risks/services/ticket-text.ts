@@ -38,6 +38,12 @@ export const buildTicketDescription = (
    * the measure is meant to achieve — and says that it does not count now.
    */
   uncredited: readonly ResidualBlocker[] = [],
+  /**
+   * The further gap causes of the risk's threat (0.22 item 6, D1) in the
+   * language of the stored texts — the ticket names every cause the risk
+   * covers, not only the main one (review of 46abd2bc).
+   */
+  furtherCauses: readonly string[] = [],
 ): string => {
   const lines: string[] = [];
 
@@ -53,6 +59,7 @@ export const buildTicketDescription = (
   if (risk.causeDescription) {
     lines.push(`*Cause:* ${risk.causeDescription}`);
   }
+  for (const cause of furtherCauses) lines.push(`*Further cause:* ${cause}`);
 
   lines.push("");
 

@@ -10,7 +10,7 @@
 
 import { useMemo } from "react";
 import type { ShowFurtherCauses, ShowThreatText } from "shared";
-import type { ThreatData } from "features/threats/models/threat-types";
+import type { ThreatData, ThreatTextLanguage } from "features/threats/models/threat-types";
 import { furtherCausesFor, showThreatTextFor, threatTextLanguageOfUi } from "../services/shown-threat-texts";
 
 export function useShowThreatText(threats: ThreatData | null | undefined, uiLanguage: string | undefined): ShowThreatText {
@@ -18,8 +18,16 @@ export function useShowThreatText(threats: ThreatData | null | undefined, uiLang
   return useMemo(() => showThreatTextFor(threats, lang), [threats, lang]);
 }
 
-/** The further causes in the UI language (0.22 item 6, D1) — for the risk dialog. */
-export function useShowFurtherCauses(threats: ThreatData | null | undefined, uiLanguage: string | undefined): ShowFurtherCauses {
+/**
+ * The further causes (0.22 item 6, D1) in the UI language — for the risk
+ * dialog — and in the project language for a ticket ("stored").
+ */
+export function useShowFurtherCauses(
+  threats: ThreatData | null | undefined,
+  uiLanguage: string | undefined,
+  projectLanguage: ThreatTextLanguage | undefined,
+): ShowFurtherCauses {
   const lang = threatTextLanguageOfUi(uiLanguage);
-  return useMemo(() => furtherCausesFor(threats, lang), [threats, lang]);
+  const stored = projectLanguage ?? lang;
+  return useMemo(() => furtherCausesFor(threats, lang, stored), [threats, lang, stored]);
 }

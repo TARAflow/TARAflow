@@ -43,6 +43,7 @@ import type { Risk } from "../models/risk-assessment-types";
 import type { SelectedMitigation } from "../models/risk-mitigation-types";
 import type { TicketPort } from "shared/models/ticket-types";
 import { buildTicketDescription, buildTicketSummary } from "../services/ticket-text";
+import { useFurtherCauses } from "shared/hooks/threat-text-display";
 import { useUncreditedResiduals } from "./credited-residual-context";
 import { applyTicketState } from "../services/ticket-sync";
 import type { TicketLink } from "../services/ticket-links";
@@ -92,8 +93,10 @@ export const MitigationTicketRow: React.FC<MitigationTicketRowProps> = ({
   );
   // The residual may not count (I7 (4)) — the ticket says so next to the target value.
   const uncredited = useUncreditedResiduals();
+  // The further causes in the language of the stored texts (0.22 item 6)
+  const furtherCauses = useFurtherCauses()(risk.threatId, "stored");
   const [description, setDescription] = useState(() =>
-    buildTicketDescription(risk, mitigation, mitigationText, uncredited?.get(risk.id) ?? []),
+    buildTicketDescription(risk, mitigation, mitigationText, uncredited?.get(risk.id) ?? [], furtherCauses),
   );
   const [priority, setPriority] = useState("Medium");
   const [creating, setCreating] = useState(false);
