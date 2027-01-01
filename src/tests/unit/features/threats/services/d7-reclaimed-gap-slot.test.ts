@@ -13,6 +13,7 @@ import { UnifiedStrategy } from "features/threats/services/strategies/unified-st
 import { findElementTemplate } from "features/threats/services/threat-catalog-service";
 import { detectGenerationDrift } from "features/threats/services/threat-generation-drift";
 import { gapReclaimableSkips } from "features/threats/utils/stride-modifier";
+import { getAllElementTemplates } from "features/threats/services/threat-catalog-service";
 import type { Threat, ThreatConfiguration, ThreatProjectData } from "features/threats/models/threat-types";
 import type { DFDElementReference, StrideCategory } from "shared";
 
@@ -184,5 +185,51 @@ describe("D7 — one place", () => {
     const p = { ...project(cleared), threats: { perElementTables: stored } } as unknown as ThreatProjectData;
     const drift = detectGenerationDrift(p, {} as never, CONFIG, "per-element");
     expect(drift.obsolete.map((o) => o.threatId)).toEqual([s.id]);
+  });
+});
+
+describe("D7 — a slot taken back is regenerated like any other", () => {
+  it("airGapped, I-008 → key storage set to software only: I-001 wins, review reason template, id and note kept", () => {
+    const before = element("Multiprocess", { ...UPDATED, ...KEYS, updateEncryption: "none" });
+    const stored = elementThreatGenerator.generateThreatsForProject(
+      { ...project(before), threats: { configuration: CONFIG } } as unknown as ThreatProjectData,
+      CONFIG,
+      { keepManual: false },
+    );
+    const i = stored.flatMap((t) => t.threats).find((t) => t.strideCategory === "I")!;
+    expect(winner(i)).toBe("gap I-008");
+    i.evalNote = "analyst note";
+
+    const after = element("Multiprocess", { ...UPDATED, ...KEYS, updateEncryption: "none", authenticatorStorage: "software_only" });
+    const regenerated = elementThreatGenerator
+      .generateThreatsForProject(
+        { ...project(after), threats: { configuration: CONFIG, perElementTables: stored } } as unknown as ThreatProjectData,
+        CONFIG,
+        { keepManual: false },
+      )
+      .flatMap((t) => t.threats)
+      .find((t) => t.strideCategory === "I")!;
+    expect(winner(regenerated)).toBe("gap I-001");
+    expect(further(regenerated)).toEqual(["gap I-008"]);
+    expect(regenerated.review?.reasons).toContain("template");
+    expect(regenerated.id).toBe(i.id);
+    expect(regenerated.displayId).toBe(i.displayId);
+    expect(regenerated.evalNote).toBe("analyst note");
+  });
+});
+
+describe("D7 — guard: the gap templates read no match scope", () => {
+  // getStrideCategories takes a slot back by the gap facts matched with the
+  // element type alone; the winner is chosen with the element's full match
+  // scope. Both decide alike only while no gap template asks for a key the
+  // scope answers — a flow's crossing (location), the safety context
+  // (safetyFunction), a transducer's edge or a peer. A gap template that needs
+  // one must pass the same scope to both steps first.
+  const SCOPE_KEYS = ["location", "safetyFunction", "edge", "peer"];
+  it.each(getAllElementTemplates().filter((t) => t.domain === "gap").map((t) => [t.id, t] as const))("gap %s", (_id, t) => {
+    const used = Object.entries(t.context ?? {}).filter(
+      ([k, v]) => SCOPE_KEYS.includes(k) && (Array.isArray(v) ? v.length > 0 : v !== undefined && v !== null && (typeof v !== "object" || Object.keys(v).length > 0)),
+    );
+    expect(used.map(([k]) => k)).toEqual([]);
   });
 });

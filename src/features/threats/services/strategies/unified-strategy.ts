@@ -218,6 +218,9 @@ export class UnifiedStrategy implements IGeneratorStrategy {
 
     // D7: an explicitly set gap (a fact, not an assumption) takes its slot back
     // from functional_block / airGapped — the security goals still decide below.
+    // Matched with the element type alone: no gap template reads the match
+    // scope (guard in d7-reclaimed-gap-slot.test.ts), so the winner's choice
+    // with the full scope agrees.
     const props = ((element as any).properties ?? {}) as Record<string, unknown>;
     const reclaimable = gapReclaimableSkips(element.type, props).filter(
       (c) => !propsResult.categories.includes(c) && gapFactTemplates(c, element.type, project, props).length > 0,

@@ -1,6 +1,6 @@
 # Updates, keys and credentials in the threats and the matrix (0.22 items 6 – 8)
 
-**Status:** v0.2 · 2027-01-01 · D7 built (patch 48: functional_block / airGapped give a slot back to a gap set as a fact; only gap facts compete for it; examples unchanged) · review of 489fb5c5 (patch 47): every endpoint of a certificate flow answers (a silent one keeps the item open), CRL / OCSP count only for a CA-issued certificate (self-signed: DFD warning) · step 5 built (patch 46: F-7 `certificateIssuer`, `certificateRevocation`, item 7 done) · step 4 built (patch 45: CR 1.8 type B, item 6 done) · the ticket of a measure names the further causes, in the project language (patch 44) · review of 46abd2bc (patch 43): a renewal over a secure channel protects only where the element offers one (`offeredSecureChannels`, shared with the DFD warning), M-T-007 / M-I-006 marked where proposed · step 3 built (patch 42: gap I-008 / I-009, M-I-UPD-001 / M-I-KEY-001, read in `update-key-exposure.ts` through the predicate; examples unchanged) · step 2b built (patch 41: risk dialog and report) · step 2a built (patch 40: the slot rule of D1, `furtherCauses`,
+**Status:** v0.2 · 2027-01-01 · review of fb1e9013 (patch 49): guard — no gap template reads the match scope (the slot is taken back without it, the winner chosen with it); a winner change in a slot taken back is a review reason like any other; for item 8 the credential gaps 311/328 go before S-001 in the catalogue (§5) · D7 built (patch 48: functional_block / airGapped give a slot back to a gap set as a fact; only gap facts compete for it; examples unchanged) · review of 489fb5c5 (patch 47): every endpoint of a certificate flow answers (a silent one keeps the item open), CRL / OCSP count only for a CA-issued certificate (self-signed: DFD warning) · step 5 built (patch 46: F-7 `certificateIssuer`, `certificateRevocation`, item 7 done) · step 4 built (patch 45: CR 1.8 type B, item 6 done) · the ticket of a measure names the further causes, in the project language (patch 44) · review of 46abd2bc (patch 43): a renewal over a secure channel protects only where the element offers one (`offeredSecureChannels`, shared with the DFD warning), M-T-007 / M-I-006 marked where proposed · step 3 built (patch 42: gap I-008 / I-009, M-I-UPD-001 / M-I-KEY-001, read in `update-key-exposure.ts` through the predicate; examples unchanged) · step 2b built (patch 41: risk dialog and report) · step 2a built (patch 40: the slot rule of D1, `furtherCauses`,
 review reason `furtherCause`, a file of 0.21 reviewed once, the threat dialog; catalogue version 3;
 examples: 3 Headlamp slots — the 2 SmokeDetector slots of the second review are not generated,
 their processes are `functional_block`, which drops S); third review: step-4 notes (the answer
@@ -274,7 +274,11 @@ The S slot gets up to four gap causes (S-001, 311/328, 312, 314); D1 (measures a
 causes of every matching gap template) keeps them all in one threat. On a `functional_block`
 Process or an `airGapped` Multiprocess the S slot (and I on the Multiprocess) is skipped; a
 credential gap set as a fact takes it back (D7), and only the gap facts compete for it — the new
-templates enter `threats-gap.json` so D7 sees them. The credential fields are
+templates enter `threats-gap.json` so D7 sees them. **Order** — gap facts of equal specificity
+tie, and the catalogue order names the threat (D1): 311/328 (default / hard-coded credentials),
+the usual larger problem, go before S-001, so a device with local accounts and a universal default
+password is headed by the default password, S-001 a further cause; the order of 312, 314 and
+S-001 is reasoned in the item-8 patch, with a test per pair. The credential fields are
 stage-1 fields (no R-2 promise); whether an unset value counts as weak (FX-7) is decided per
 template at item 8, measured on the examples. Each template: measures, mitigation effects, the displacement guard (`template-displacement.ts`), the
 catalogue guards (`catalog-unreachable-templates.test.ts`), text in en + de.
@@ -290,6 +294,7 @@ catalogue guards (`catalog-unreachable-templates.test.ts`), text in en + de.
 | 3 | Context keys through the predicate (`updateEncryption`, `keyRenewalExposed`), gap I-008 / I-009, M-I-UPD-001 / M-I-KEY-001, mitigation effects, tests (R-2 per field, hidden field, slot) | 6 | patch 42 |
 | 4 | CR 1.8 as B (policy · renewal answered by `keyRenewal` · revocation), with an AND form for checklist answers and certificate flows answered by their endpoints (§3.2); field register (`keyRenewal`, `updateEncryption` → threats + compliance); release note; tick item 6 | 6 | patch 45 |
 | 5 | F-7: `certificateIssuer`, `certificateRevocation`, CR 1.8 / CR 1.9 answers; no threat (D5) | 7 | patch 46 |
+| 6b | Review of fb1e9013: guard that gap templates read no match scope (`location`, `safetyFunction`, `edge`, `peer`); winner change in a slot taken back (I-008 → I-001: review reason template, id and note kept) | before 8 | patch 49 |
 | 6a | D7: a slot skipped by `functional_block` (S, R) or `airGapped` (S, I) comes back when a gap template matches the element by facts (`gapReclaimableSkips`, `gapFactTemplates`); only those gap facts compete for it (`MatchScope.reclaimedGapSlot`, D1 among them); the security goals still decide; `getStrideCategories` reports `reclaimed`; results dump: no example changes | before 8 | patch 48 |
 | 6 | EMB-2b templates in two patches (update: 210 with T-004 on `manual_local` only, 217; credentials: 311/328, 312, 314) | 8 | |
 
