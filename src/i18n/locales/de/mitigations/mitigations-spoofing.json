@@ -52,5 +52,11 @@
   },
   "M-VEH-005": {
     "mitigation": "Bluetooth härten — nur Secure-Connections-Pairing, ungenutzte Profile abgeschaltet, Pairing nur auf Benutzeraktion"
+  },
+  "M-S-CRED-001": {
+    "mitigation": "Jedem Gerät eigene Zugangsdaten geben — pro Gerät einzigartig (zufällig, nicht aus Seriennummer oder MAC abgeleitet) oder keine vorinstalliert und bei der Inbetriebnahme gesetzt; einen Standardwert nur mit erzwungener Änderung bei der ersten Nutzung"
+  },
+  "M-S-CRED-002": {
+    "mitigation": "Feste Zugangsdaten aus der Firmware entfernen — Passwörter, PINs und Schlüssel so speichern, dass sie im Feld geändert und widerrufen werden können"
   }
 }

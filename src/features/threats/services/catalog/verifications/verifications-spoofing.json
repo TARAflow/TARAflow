@@ -85,6 +85,18 @@
         "domain": ["Automotive"]
       },
       "isCustom": false
+    },
+    {
+      "id": "V-S-CRED-001",
+      "strideCategory": "S",
+      "context": {},
+      "isCustom": false
+    },
+    {
+      "id": "V-S-CRED-002",
+      "strideCategory": "S",
+      "context": {},
+      "isCustom": false
     }
   ]
 }

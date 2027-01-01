@@ -37,5 +37,11 @@
   },
   "V-VEH-005": {
     "verification": "Check the Bluetooth configuration; attempt legacy pairing and access to disabled profiles"
+  },
+  "V-S-CRED-001": {
+    "verification": "Compare the credentials of two devices of the same type (passwords, PINs, keys): none is shared; a default is refused until it is changed"
+  },
+  "V-S-CRED-002": {
+    "verification": "Search the firmware image for embedded credentials and keys; change each authenticator on a test device and verify the old one is refused"
   }
 }

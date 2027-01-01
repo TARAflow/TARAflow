@@ -706,6 +706,8 @@ Compliance tab (IEC-8).
 | M-S-009 | Authenticate each sensor per device (device keys/certificates, signed readings) with fr… | `cr-1.2`, `cr-1.2-re1` |
 | M-S-010 | Bind the sensor to a provisioned identity at commissioning; reject unprovisioned sources | `cr-1.2-re1` |
 | M-S-012 | Authenticate the command source over an authenticated control channel; where per-device… | `cr-1.2` |
+| M-S-CRED-001 | Give every device its own credentials — unique per device (random, not derived from… | `cr-1.5` |
+| M-S-CRED-002 | Remove fixed credentials from the firmware — store passwords, PINs and keys so they c… | `cr-1.5` |
 | M-I-006 | Store cryptographic keys and credentials in hardware-protected storage (TPM, Secure Ele… | `cr-1.5-re1` |
 | M-CB-I-002 | Store device keys and certificates in dedicated hardware security module (TPM, Secure E… | `cr-1.5-re1` |
 | M-S-008 | Implement hardware authentication (secure elements, cryptographic chips) | `cr-1.5-re1` |

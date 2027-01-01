@@ -52,5 +52,11 @@
   },
   "M-VEH-005": {
     "mitigation": "Harden Bluetooth — Secure Connections pairing only, unused profiles disabled, pairing only on user action"
+  },
+  "M-S-CRED-001": {
+    "mitigation": "Give every device its own credentials — unique per device (random, not derived from serial number or MAC), or none pre-installed and set at commissioning; a default only with its change enforced at first use"
+  },
+  "M-S-CRED-002": {
+    "mitigation": "Remove fixed credentials from the firmware — store passwords, PINs and keys so they can be changed and revoked in the field"
   }
 }

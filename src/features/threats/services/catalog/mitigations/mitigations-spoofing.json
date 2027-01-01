@@ -313,6 +313,24 @@
         }
       ],
       "verifications": ["V-VEH-005"]
+    },
+    {
+      "id": "M-S-CRED-001",
+      "strideCategory": "S",
+      "context": {},
+      "isCustom": false,
+      "iec62443": ["cr-1.5"],
+      "affectsProperties": [],
+      "verifications": ["V-S-CRED-001"]
+    },
+    {
+      "id": "M-S-CRED-002",
+      "strideCategory": "S",
+      "context": {},
+      "isCustom": false,
+      "iec62443": ["cr-1.5"],
+      "affectsProperties": [],
+      "verifications": ["V-S-CRED-002"]
     }
   ]
 }

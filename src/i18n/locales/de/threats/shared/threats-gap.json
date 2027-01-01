@@ -15,6 +15,16 @@
       "cause": "Schnittstelle als wartungsgebunden deklariert aber keine Richtlinienerzwingung deaktiviert sie ausserhalb deklarierter Wartungsfenster — Zugriff dauerhaft verfügbar",
       "attack": "Angreifer verbindet sich ausserhalb eines geplanten Wartungsfensters mit der Wartungsschnittstelle und greift auf privilegierte Diagnose- oder Konfigurationsfunktionen zu"
     },
+    "S-003": {
+      "threat": "Fest eingebaute Zugangsdaten — auf allen Geräten gleich und nicht änderbar",
+      "cause": "Die Zugangsdaten sind im Gerät fest vorgegeben — auf jedem Exemplar gleich und nicht änderbar, ein Leck lässt sich im Feld nicht beheben",
+      "attack": "Angreifer liest das feste Passwort, die PIN oder den Schlüssel aus dem Firmware-Image oder einem Gerät aus und nutzt es an jedem Gerät des Typs; der Betreiber kann es nicht ändern"
+    },
+    "S-002": {
+      "threat": "Zugangsdaten auf allen Geräten gleich — ein bekannt gewordenes Passwort, eine PIN oder ein Schlüssel öffnet jedes Gerät des Typs",
+      "cause": "Das Gerät wird mit Zugangsdaten ausgeliefert, die auf jedem Exemplar gleich sind (ein universeller Standardwert)",
+      "attack": "Angreifer liest die gemeinsamen Zugangsdaten aus einem Handbuch, einer öffentlichen Liste oder einem Gerät aus und meldet sich an jedem anderen Gerät des Typs an"
+    },
     "S-001": {
       "threat": "Nur lokales Account-Management — veraltete Konten bleiben bestehen, keine zentrale Sperrung möglich",
       "cause": "Account-Management ist nur lokal — kein zentrales Verzeichnis oder IAM-System. Konten ehemaliger Mitarbeiter, Dienstleister oder kompromittierte Zugangsdaten können nicht geräteübergreifend gesperrt werden",

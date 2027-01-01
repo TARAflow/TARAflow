@@ -896,6 +896,15 @@ export interface TemplateContext {
   updateDelivery?: string[];
 
   /**
+   * Element-level (0.22 item 8, D9): defaultCredentials / authenticatorChangeable,
+   * read where shown (credential-exposure.ts). Explicit values only — unset
+   * matches nothing.
+   * @example ["universal"]
+   */
+  defaultCredentials?: string[];
+  authenticatorChangeable?: string[];
+
+  /**
    * Element-level (0.22 item 8, D9): true = logins can be guessed without a
    * limit — loginLockout or passwordStrength explicitly "none", each read
    * where shown (with the flows: MatchScope.visibility); derived in

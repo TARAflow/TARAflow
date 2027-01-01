@@ -168,6 +168,63 @@
       "domain": "gap"
     },
     {
+      "id": "S-003",
+      "strideCategory": "S",
+      "elementTypes": [
+        "Process",
+        "Multiprocess"
+      ],
+      "context": {
+        "defaultCredentials": [
+          "universal"
+        ],
+        "authenticatorChangeable": [
+          "no"
+        ]
+      },
+      "mitigations": [
+        "M-S-CRED-002",
+        "M-S-CRED-001",
+        "M-S-006",
+        "M-S-001",
+        "M-S-003"
+      ],
+      "verifications": [
+        "V-S-CRED-002",
+        "V-S-CRED-001",
+        "V-S-001",
+        "V-S-004"
+      ],
+      "isCustom": false,
+      "domain": "gap"
+    },
+    {
+      "id": "S-002",
+      "strideCategory": "S",
+      "elementTypes": [
+        "Process",
+        "Multiprocess"
+      ],
+      "context": {
+        "defaultCredentials": [
+          "universal"
+        ]
+      },
+      "mitigations": [
+        "M-S-CRED-001",
+        "M-S-006",
+        "M-S-001",
+        "M-S-003"
+      ],
+      "verifications": [
+        "V-S-CRED-001",
+        "V-S-001",
+        "V-S-004"
+      ],
+      "isCustom": false,
+      "domain": "gap"
+    },
+    {
       "id": "S-001",
       "strideCategory": "S",
       "elementTypes": [

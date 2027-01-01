@@ -37,5 +37,11 @@
   },
   "V-VEH-005": {
     "verification": "Bluetooth-Konfiguration prüfen; Legacy-Pairing und Zugriff auf abgeschaltete Profile versuchen"
+  },
+  "V-S-CRED-001": {
+    "verification": "Die Zugangsdaten zweier Geräte desselben Typs vergleichen (Passwörter, PINs, Schlüssel): keine sind gemeinsam; ein Standardwert wird abgewiesen, bis er geändert ist"
+  },
+  "V-S-CRED-002": {
+    "verification": "Das Firmware-Image nach eingebetteten Zugangsdaten und Schlüsseln durchsuchen; jeden Authentifikator auf einem Testgerät ändern und prüfen, dass der alte abgewiesen wird"
   }
 }
