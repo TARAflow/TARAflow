@@ -127,6 +127,7 @@ See [`catalogue-pass-0-22.md`](../../design/InProgress/Threat/catalogue-pass-0-2
 | # | Steps | Expected |
 |---|---|---|
 | E.1 | Per element. A Process with "Technology" "Bootloader"; generate; open its T threat. Then "Technology" "Protocol stack" and a flow "Protocol" "Modbus RTU" to it; regenerate. | Bootloader: "Embedded process firmware tampering …" with code signing, secure boot, digital signatures for data — no "restrict data flow to read-only access". Protocol stack: the process keeps the firmware threat; the Modbus flow has its own T threat "Unauthorized write access via OT protocol …" with the read-only measure. In "Create threat" on the process, "OT protocol data tampering" is offered as an alternative. |
+| E.2 | Open Pump Station; regenerate (both methods). Open the D threat of the touchscreen interface. Then an Actuator (e.g. in Headlamp) and its D threat. | Touchscreen: "Interface denial of service — …" (not "wireless"), ESD / overcurrent and redundancy proposed, review flag "template"; its risks keep their measures. Actuator: "Monitor command timing/latency and raise an alarm …" and "Enter a defined safe state …" as two measures. |
 
 ## Reporting
 

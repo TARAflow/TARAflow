@@ -42,7 +42,10 @@
     "mitigation": "Watchdog with a defined fail-safe or fail-operational state"
   },
   "M-D-015": {
-    "mitigation": "Monitor command timing/latency and enter safe-state on violation"
+    "mitigation": "Monitor command timing/latency and raise an alarm on violation"
+  },
+  "M-D-016": {
+    "mitigation": "Enter a defined safe state when the command timing is violated (command loss, timeout, excessive latency)"
   },
   "M-D-UPD-001": {
     "mitigation": "Install updates atomically with a fallback — A/B slots or a recovery image; roll back automatically when the new version fails its health check"

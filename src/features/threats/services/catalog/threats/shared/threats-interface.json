@@ -57,7 +57,7 @@
       "strideCategory": "D",
       "elementTypes": ["PhysicalInterface", "Interface"],
       "context": {
-        "interfaceType": ["wifi", "bluetooth", "nfc", "touchscreen"]
+        "interfaceType": ["wifi", "bluetooth", "nfc"]
       },
       "mitigations": ["M-IF-D-002"],
       "verifications": ["V-IF-D-001"],

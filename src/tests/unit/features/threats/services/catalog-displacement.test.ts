@@ -18,14 +18,14 @@ import { ALL_ELEMENT_TEMPLATES, ALL_INTERACTION_TEMPLATES } from "features/threa
 import { displacementLosses, generalises, type CatalogTemplate } from "../../../../template-displacement";
 
 export const NOT_INHERITED_ELEMENT: Readonly<Record<string, readonly string[]>> = {
-  // wireless / touchscreen: no cable — overcurrent protection and fuses are meaningless (D-006 / D-009
-  // split). A touchscreen does need ESD (IEC 61000-4-2), which M-IF-D-001 bundles: roadmap §3.3, 0.22
+  // wireless: no cable — ESD, overcurrent protection and fuses at a connector are meaningless (D-006 /
+  // D-009 split). The touchscreen left D-009 (0.22 item 10): it gets D-006 with M-IF-D-001 (ESD)
   "interface:D-009": ["M-IF-D-001"],
   // sensor blinding is saturation, not flooding — rate limiting does not apply
   "embedded:D-009": ["M-D-012"],
-  // the de-energized "safe" state releases the load — entering it on a timing violation is the hazard
-  // (the timing monitoring in the same measure would fit — split it: roadmap §3.3, 0.22)
-  "embedded:D-011": ["M-D-015"],
+  // the de-energized "safe" state releases the load — entering it on a timing violation is the hazard;
+  // the timing monitoring (M-D-015, split off in 0.22 item 10) it keeps
+  "embedded:D-011": ["M-D-016"],
   // data in motion on board traces (SPI / I²C): neither at-rest encryption nor TLS
   "physical:I-017": ["M-I-001", "M-I-002"],
   // a portable device taken away — not a load problem
@@ -39,7 +39,7 @@ export const NOT_INHERITED_INTERACTION: Readonly<Record<string, readonly string[
   "embedded:I-003": ["M-I-002"],
   // as per element (D-009 / D-011): blinding is not flooding; the de-energized state is the hazard
   "embedded:D-007": ["M-D-012"],
-  "embedded:D-011": ["M-D-015"],
+  "embedded:D-011": ["M-D-016"],
 };
 
 const T = (id: string, context: Record<string, unknown>, mitigations: string[], verifications: string[] = []): CatalogTemplate => ({

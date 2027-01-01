@@ -3,9 +3,11 @@
 // Module 2 companion to stride-modifier.interface.test.ts (Module 1). Covers
 // template SELECTION for the interface domain:
 //
-//  1. D-006 / D-009 specificity split — wireless + touchscreen resolve to the
-//     reduced D-009 (redundancy only), everything cabled falls back to D-006
-//     (adds ESD/overcurrent, which is meaningless without a cable).
+//  1. D-006 / D-009 specificity split — wireless resolves to the reduced D-009
+//     (redundancy only), everything cabled falls back to D-006 (adds
+//     ESD/overcurrent, which is meaningless without a cable). The touchscreen
+//     left D-009 in 0.22 (item 10): touched by people, it needs ESD
+//     (IEC 61000-4-2) — D-006.
 //
 //  2. E-004 carries the full elevation mitigation union after E-004/E-005 were
 //     merged. Rationale: the two former templates described distinct attack
@@ -35,7 +37,7 @@ import type { ThreatProjectData } from "features/threats/models/threat-types";
 const project = {} as unknown as ThreatProjectData;
 
 describe("D-006 / D-009 — interface DoS specificity split", () => {
-  it.each(["wifi", "bluetooth", "nfc", "touchscreen"])(
+  it.each(["wifi", "bluetooth", "nfc"])(
     "%s → D-009 (redundancy only, no ESD/overcurrent)",
     (type) => {
       const t = findElementTemplate("D", "Interface", project, { type });
@@ -50,7 +52,7 @@ describe("D-006 / D-009 — interface DoS specificity split", () => {
     expect(t?.mitigations).toEqual(["M-IF-D-005", "M-IF-D-001", "M-IF-D-002"]);
   });
 
-  it.each(["uart", "ethernet", "rs485", "can", "custom"])(
+  it.each(["uart", "ethernet", "rs485", "can", "custom", "touchscreen"])(
     "%s → D-006 fallback (ESD/overcurrent + redundancy)",
     (type) => {
       const t = findElementTemplate("D", "Interface", project, { type });

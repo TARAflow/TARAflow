@@ -42,7 +42,10 @@
     "mitigation": "Watchdog mit definiertem Fail-Safe- oder Fail-Operational-Zustand"
   },
   "M-D-015": {
-    "mitigation": "Kommando-Timing/Latenz überwachen und bei Verletzung in den sicheren Zustand gehen"
+    "mitigation": "Kommando-Timing/Latenz überwachen und bei Verletzung alarmieren"
+  },
+  "M-D-016": {
+    "mitigation": "Bei verletztem Kommando-Timing (Ausfall, Timeout, zu hohe Latenz) in einen definierten sicheren Zustand gehen"
   },
   "M-D-UPD-001": {
     "mitigation": "Updates atomar mit Rückfallebene installieren — A/B-Partitionen oder ein Recovery-Image; automatisch zurückrollen, wenn die neue Version ihre Funktionsprüfung nicht besteht"

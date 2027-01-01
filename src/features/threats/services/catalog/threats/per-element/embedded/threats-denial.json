@@ -103,7 +103,8 @@
       "context": {},
       "mitigations": [
         "M-D-014",
-        "M-D-015"
+        "M-D-015",
+        "M-D-016"
       ],
       "verifications": [
         "V-D-010"
@@ -158,7 +159,8 @@
         "M-TD-D-002",
         "M-TD-D-003",
         "M-D-014",
-        "M-D-015"
+        "M-D-015",
+        "M-D-016"
       ],
       "verifications": [
         "V-TD-D-002",
@@ -183,7 +185,8 @@
       },
       "mitigations": [
         "M-TD-D-002",
-        "M-D-014"
+        "M-D-014",
+        "M-D-015"
       ],
       "verifications": [
         "V-TD-D-002",

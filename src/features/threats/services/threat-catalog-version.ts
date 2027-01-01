@@ -56,7 +56,8 @@ import type { ThreatData } from "../models/threat-types";
  *       update-induced outage on an explicit automatic delivery), EMB-2b
  *       credential templates (gap S-002 / S-003 / S-004), embedded T-004
  *       without M-T-010 (item 9, D11: the measure belongs to the OT data
- *       flow, embedded T-011)
+ *       flow, embedded T-011); touchscreen out of interface D-009, M-D-015
+ *       split (new M-D-016, item 10, D12)
  *
  * One bump per release, at its first change of the generation: later changes
  * in the same (unreleased) release update the pinned hashes of the guard test
