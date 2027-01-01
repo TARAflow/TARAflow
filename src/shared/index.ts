@@ -262,6 +262,7 @@ export {
   NOT_SPECIFIED,
   readModelField,
   visibilityContexts,
+  graphVisibilityContexts,
   withoutHiddenFields,
   type ModelConditionId,
   type ModelField,
@@ -272,6 +273,7 @@ export {
   type VisibilityLink,
   type VisibilityModel,
   type VisibilityOptions,
+  type VisibilityGraph,
 } from "./models/property-visibility";
 
 // ==================== ASSET RELATION UNION TYPES ====================

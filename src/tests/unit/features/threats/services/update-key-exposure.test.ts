@@ -11,6 +11,8 @@ import { MODEL_FIELDS, type VisibilityContext } from "shared";
 import { findElementTemplate, getLocalizedElementCause } from "features/threats/services/threat-catalog-service";
 import { getImplementedMitigationHints, mergeMitigationHints } from "features/threats/services/implemented-controls-mapper";
 import { updateKeyFacts } from "features/threats/services/update-key-exposure";
+// static: loading the validator inside the test counted against its timeout under load
+import { validateEndpointProtection } from "features/dfd/services/validators/endpoint-protection-validator";
 import type { ThreatProjectData } from "features/threats/models/threat-types";
 
 const project = { info: { tags: { domain: [], regulation: [], platform: [] } } } as unknown as ThreatProjectData;
@@ -142,8 +144,7 @@ describe("implemented measures (D-29)", () => {
     expect(mergeMitigationHints([{ id: "M-I-002" }], encrypted).map((m) => m.id)).toEqual(["M-I-002", "M-I-UPD-001"]);
   });
 
-  it("the same reading as the DFD: a key-renewal warning exactly where the renewal is not protected", async () => {
-    const { validateEndpointProtection } = await import("features/dfd/services/validators/endpoint-protection-validator");
+  it("the same reading as the DFD: a key-renewal warning exactly where the renewal is not protected", () => {
     const warns = (props: Record<string, unknown>) => {
       const warnings: { key: string }[] = [];
       validateEndpointProtection([], [{ id: "A", type: "Process", name: "A", properties: props } as never], [], warnings as never);

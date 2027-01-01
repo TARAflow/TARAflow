@@ -12,6 +12,11 @@
 // conditions (`updatable`, `usesKeys`) read the element alone — the context
 // holds the element only (guard: update-key-exposure.test.ts).
 //
+// With the element's context in the analysis graph (MatchScope.visibility,
+// D9) the fields are read as the matrix reads them; without it, as the
+// element alone shows them — the same for these three fields, whose
+// conditions read the element only.
+//
 // Explicit values only (D2, R-2): an unset field matches no template and
 // marks no measure.
 
@@ -53,15 +58,29 @@ export interface UpdateKeyFacts {
   renewalProtected: boolean;
 }
 
+/**
+ * The context a field is read in: the element's context in the analysis
+ * graph when the caller has it (D9), with the properties the caller matches
+ * — else the element alone.
+ */
+export function elementContext(
+  elementType: string | undefined,
+  props: Record<string, unknown> | null | undefined,
+  visibility?: VisibilityContext,
+): VisibilityContext {
+  const element = { id: visibility?.element.id ?? "", type: elementType ?? visibility?.element.type ?? "", properties: props ?? {} };
+  return visibility ? { ...visibility, element } : { element, incoming: [], outgoing: [] };
+}
+
 const asString = (v: unknown): string | undefined => (typeof v === "string" && v !== "" && v !== "not_specified" ? v : undefined);
 
 /** The two fields of an element as the model shows them, and what follows from them. */
-export function updateKeyFacts(elementType: string | undefined, props: Record<string, unknown> | null | undefined): UpdateKeyFacts {
-  const context: VisibilityContext = {
-    element: { id: "", type: elementType ?? "", properties: props ?? {} },
-    incoming: [],
-    outgoing: [],
-  };
+export function updateKeyFacts(
+  elementType: string | undefined,
+  props: Record<string, unknown> | null | undefined,
+  visibility?: VisibilityContext,
+): UpdateKeyFacts {
+  const context = elementContext(elementType, props, visibility);
   const updateEncryption = asString(readModelField(UPDATE_ENCRYPTION, context));
   const keyRenewal = asString(readModelField(KEY_RENEWAL, context));
   const updateDelivery = asString(readModelField(UPDATE_DELIVERY, context));
@@ -84,12 +103,13 @@ export function matchesUpdateKeyContext(
   ctx: { updateEncryption?: string[]; keyRenewalExposed?: boolean; updateDelivery?: string[] },
   elementType: string | undefined,
   props: Record<string, unknown> | null | undefined,
+  visibility?: VisibilityContext,
 ): boolean {
   const wantsEncryption = !!ctx.updateEncryption?.length;
   const wantsExposure = ctx.keyRenewalExposed === true;
   const wantsDelivery = !!ctx.updateDelivery?.length;
   if (!wantsEncryption && !wantsExposure && !wantsDelivery) return true;
-  const facts = updateKeyFacts(elementType, props);
+  const facts = updateKeyFacts(elementType, props, visibility);
   if (wantsEncryption && !(facts.updateEncryption && ctx.updateEncryption!.includes(facts.updateEncryption))) return false;
   if (wantsExposure && !facts.renewalExposesKeys) return false;
   if (wantsDelivery && !(facts.updateDelivery && ctx.updateDelivery!.includes(facts.updateDelivery))) return false;

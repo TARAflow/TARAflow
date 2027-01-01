@@ -11,6 +11,8 @@ import {
   getLocalizedElementCause,
 } from "features/threats/services/threat-catalog-service";
 import { referenceChanges } from "features/threats/services/threat-identity";
+// static: loading the generator inside the test counted against its timeout under load
+import { elementThreatGenerator } from "features/threats/services/per-element/element-generator";
 import type { Threat, ThreatFurtherCause, ThreatProjectData } from "features/threats/models/threat-types";
 
 const project = { info: { tags: { domain: [], regulation: [], platform: [] } } } as unknown as ThreatProjectData;
@@ -83,8 +85,7 @@ describe("referenceChanges — further causes", () => {
 });
 
 describe("the generator writes the further causes onto the threat", () => {
-  it("embedded controller: the D threat carries gap D-001", async () => {
-    const { elementThreatGenerator } = await import("features/threats/services/per-element/element-generator");
+  it("embedded controller: the D threat carries gap D-001", () => {
     const mp = { id: "mp1", type: "Multiprocess", name: "Controller", displayId: "MP-1", properties: { systemClass: "embedded_controller" } };
     const p = {
       info: { tags: { domain: [], regulation: [], platform: [] } },

@@ -13,7 +13,6 @@ import { UnifiedStrategy } from "features/threats/services/strategies/unified-st
 import { findElementTemplate } from "features/threats/services/threat-catalog-service";
 import { detectGenerationDrift } from "features/threats/services/threat-generation-drift";
 import { gapReclaimableSkips } from "features/threats/utils/stride-modifier";
-import { getAllElementTemplates } from "features/threats/services/threat-catalog-service";
 import type { Threat, ThreatConfiguration, ThreatProjectData } from "features/threats/models/threat-types";
 import type { DFDElementReference, StrideCategory } from "shared";
 
@@ -218,18 +217,5 @@ describe("D7 — a slot taken back is regenerated like any other", () => {
   });
 });
 
-describe("D7 — guard: the gap templates read no match scope", () => {
-  // getStrideCategories takes a slot back by the gap facts matched with the
-  // element type alone; the winner is chosen with the element's full match
-  // scope. Both decide alike only while no gap template asks for a key the
-  // scope answers — a flow's crossing (location), the safety context
-  // (safetyFunction), a transducer's edge or a peer. A gap template that needs
-  // one must pass the same scope to both steps first.
-  const SCOPE_KEYS = ["location", "safetyFunction", "edge", "peer"];
-  it.each(getAllElementTemplates().filter((t) => t.domain === "gap").map((t) => [t.id, t] as const))("gap %s", (_id, t) => {
-    const used = Object.entries(t.context ?? {}).filter(
-      ([k, v]) => SCOPE_KEYS.includes(k) && (Array.isArray(v) ? v.length > 0 : v !== undefined && v !== null && (typeof v !== "object" || Object.keys(v).length > 0)),
-    );
-    expect(used.map(([k]) => k)).toEqual([]);
-  });
-});
+// The slot is taken back with the same match scope the template is chosen
+// with (D9) — credential-visibility-scope.test.ts, a gap read through the flows.

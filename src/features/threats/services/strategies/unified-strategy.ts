@@ -57,6 +57,7 @@ import {
   type SlotWinner,
   type MatchScope,
 } from "../threat-catalog-service";
+import { elementMatchScope } from "../per-element/element-match-scope";
 
 // ==================== LEVEL ORDERING ====================
 
@@ -218,12 +219,14 @@ export class UnifiedStrategy implements IGeneratorStrategy {
 
     // D7: an explicitly set gap (a fact, not an assumption) takes its slot back
     // from functional_block / airGapped — the security goals still decide below.
-    // Matched with the element type alone: no gap template reads the match
-    // scope (guard in d7-reclaimed-gap-slot.test.ts), so the winner's choice
-    // with the full scope agrees.
+    // Matched with the element's full match scope — the one the generator
+    // chooses the slot's template with (D9: the visibility context decides
+    // a field by the flows into the element), so both decide alike.
     const props = ((element as any).properties ?? {}) as Record<string, unknown>;
+    let matchScope: MatchScope | undefined | null = null;
+    const scope = () => (matchScope === null ? (matchScope = elementMatchScope(element, project)) : matchScope);
     const reclaimable = gapReclaimableSkips(element.type, props).filter(
-      (c) => !propsResult.categories.includes(c) && gapFactTemplates(c, element.type, project, props).length > 0,
+      (c) => !propsResult.categories.includes(c) && gapFactTemplates(c, element.type, project, props, scope()).length > 0,
     );
     if (reclaimable.length > 0) {
       propsResult.categories = baseCategories.filter(

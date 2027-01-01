@@ -45,7 +45,9 @@ import verificationsChipBoundaryData from "./catalog/verifications/verifications
 import verificationsTransducerData from "./catalog/verifications/verifications-transducer.json";
 import verificationsPhysicalBoundaryData from "./catalog/verifications/verifications-physicalboundary.json";
 import { getMitigationCatalogVersion, registeredProjectMitigations } from "shared/services/project-mitigation-registry";
+import type { VisibilityContext } from "shared/models/property-visibility";
 import { UPDATE_KEY_CONTEXT_KEYS, matchesUpdateKeyContext } from "./update-key-exposure";
+import { CREDENTIAL_CONTEXT_KEYS, matchesCredentialContext } from "./credential-exposure";
 
 // ==================== CATALOG SINGLETONS ====================
 
@@ -110,6 +112,8 @@ export const MATCHED_CONTEXT_KEYS = [
   "feedbackVerification", "hardwareInterlock", "elementType", "edge", "peer",
   // update and key renewal (0.22 item 6), read through the predicate
   ...UPDATE_KEY_CONTEXT_KEYS,
+  // credentials (0.22 item 8, D9), read through the predicate with the flows
+  ...CREDENTIAL_CONTEXT_KEYS,
 ] as const;
 
 // ==================== SCOPED CONTEXT (transducer design §4.1, §4.2) ====================
@@ -187,6 +191,14 @@ export interface MatchScope {
    * template and no assumed gap, nor their measures; among them D1 holds.
    */
   reclaimedGapSlot?: boolean;
+  /**
+   * D9: the element's visibility context in the analysis graph
+   * (`graphVisibilityContexts`, set by `elementMatchScope` on a Process /
+   * Multiprocess). Registered fields whose visibility depends on the flows
+   * (the login lockout, the password rules) are read with it; without it a
+   * field reads as the element alone shows it.
+   */
+  visibility?: VisibilityContext;
   edge?: Record<string, unknown> | null;
   peer?: { elementType?: string; props: Record<string, unknown> | null } | null;
 }
@@ -474,7 +486,8 @@ export function contextMatch(
   // ── Update and key renewal (0.22 item 6, update-key-credential-coverage.md §3.1) ──
   // Registered fields: read where shown, explicit values only (D2).
 
-  if (!matchesUpdateKeyContext(templateCtx, scope?.elementType, elementProps)) return no;
+  if (!matchesUpdateKeyContext(templateCtx, scope?.elementType, elementProps, scope?.visibility)) return no;
+  if (!matchesCredentialContext(templateCtx, scope?.elementType, elementProps, scope?.visibility)) return no;
 
   // ── Transducer context and scope (transducer design §4.1, §4.2) ───────────
 

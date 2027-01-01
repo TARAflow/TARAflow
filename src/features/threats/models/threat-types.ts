@@ -895,6 +895,14 @@ export interface TemplateContext {
    */
   updateDelivery?: string[];
 
+  /**
+   * Element-level (0.22 item 8, D9): true = logins can be guessed without a
+   * limit — loginLockout or passwordStrength explicitly "none", each read
+   * where shown (with the flows: MatchScope.visibility); derived in
+   * credential-exposure.ts. Unset matches nothing.
+   */
+  bruteForceExposed?: boolean;
+
   // ── Transducer context (transducer-threat-catalogue-design.md §4.1, phase 1) ──
   // Matched against the element itself. Identity keys need the value; control
   // keys match an unset property as their weak value (FX-7).

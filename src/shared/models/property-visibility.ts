@@ -665,6 +665,33 @@ export function visibilityContexts(
   };
 }
 
+/** A graph as the threat generation holds it (`DFDGraphReference`): elements and flows by id. */
+export interface VisibilityGraph {
+  elementsById: ReadonlyMap<string, VisibilityElement>;
+  connectionsById: ReadonlyMap<string, VisibilityFlowInput>;
+}
+
+const GRAPH_CONTEXTS = new WeakMap<VisibilityGraph, (id: string) => VisibilityContext | undefined>();
+
+/**
+ * The contexts of the analysis graph the threat generation works on (D9,
+ * update-key-credential-coverage.md §7) — the same builder as the DFD form
+ * and the matrix (`visibilityContexts`), fed with the graph's elements and
+ * flows: on a leveled DFD the leaves, a flow at its resolved endpoints (a
+ * flow drawn to a decomposed multiprocess on Top reaches the process inside,
+ * as in the matrix). Cached per graph. Model facts the graph does not hold —
+ * the component under evaluation, the decomposed multiprocesses, EN 50742 —
+ * are absent: no field the threat matcher reads depends on them.
+ */
+export function graphVisibilityContexts(graph: VisibilityGraph): (id: string) => VisibilityContext | undefined {
+  let contextOf = GRAPH_CONTEXTS.get(graph);
+  if (!contextOf) {
+    contextOf = visibilityContexts([...graph.elementsById.values()], [...graph.connectionsById.values()]);
+    GRAPH_CONTEXTS.set(graph, contextOf);
+  }
+  return contextOf;
+}
+
 /** Properties without the registered fields that are hidden; the same object when none is. */
 function maskProperties(
   context: VisibilityContext,
