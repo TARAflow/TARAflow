@@ -30,10 +30,11 @@ to 0.23 (roadmap §3.4); items 5, 16 and 17 were split into a / b (larger than L
 (Audit tab in sub-tabs, S) added after the manual test of patch 17 (user 2026-12-29); total
 76 → 77. Order: 41 right after 35a (the same file as patch 18), then 35b. Item 5c (the component part of
 item 5, M) split off 5a after the review of the design (2026-12-29: risks' copies and components
-made 5a larger than L); total 77 → 79.
+made 5a larger than L); total 77 → 79. Item 8b (DFD notices D10, S) added after the review of
+bab1fb82 (user 2027-01-01); total 79 → 80.
 
-**Status:** 2027-01-01 · **32 of 79 weight done (40.5 %)** · 13 of 41 items · row 1: 11 of 11 ·
-row 2: 16 of 36 · row 4: 1 of 17 · row 5: 4 of 15
+**Status:** 2027-01-01 · **33 of 80 weight done (41.3 %)** · 14 of 42 items · row 1: 11 of 11 ·
+row 2: 16 of 36 · row 4: 2 of 18 · row 5: 4 of 15
 
 ## Row 1 — R-17 audit commit message (built first) — weight 11
 
@@ -73,8 +74,9 @@ when 0.23 starts.
 - ~~21. EN 40000-1-4 preview, data (Annex A lookup tables, Threat.X mapping)~~ → 0.23
 - ~~22. EN 40000-1-4 preview, view (Statement of Applicability)~~ → 0.23
 
-## Row 4 — UI / workflow (additive) — weight 17
+## Row 4 — UI / workflow (additive) — weight 18
 
+- [x] 8b. **S** DFD notices where a weakness is set but not analysed (D10, `update-key-credential-coverage.md`; 54): (a) a decomposed multiprocess whose own settings match a gap template — the analysis reads the processes inside; (b) a guessable login that ends at a process that does not authenticate with no authentication onward — nobody verifies it. **Release note:** two new DFD warnings, results unchanged; in the examples (b) appears in SmokeDetector (DF-39 → P-11), SmokeDetector-leveled (DF-9 → P-2.7) and Headlamp (DF-2 pairing → MP-1, boundary authentication "none"); (a) in none
 - [ ] 23. **M** `mitigates` editor in the Hazard tab (barrier column in the Bowtie)
 - [ ] 24. **S** Safety-function marker in the asset table and the DFD asset panel; SRSL header columns SF-ID / mitigates / implemented by
 - [ ] 25. **S** S11 finding "linked to a safety function, but marked not safety-relevant"

@@ -434,8 +434,23 @@ export interface DFDProjectData {
   };
   /** The project follows EN 50742 (its tags) — asks for the safety zone (O18). */
   en50742?: boolean;
+  /**
+   * D10 (a), supplied by the app from the threat catalogue: the gap threats
+   * a decomposed multiprocess's own settings would raise if it were
+   * analysed. Absent → no such notice.
+   */
+  decomposedWeakness?: DecomposedWeaknessCheck;
   lastModified: string;
 }
+
+/**
+ * D10 (a): the ids of the gap threat templates an element's settings match
+ * by facts alone, read with its context on the drawn page. Empty = none.
+ */
+export type DecomposedWeaknessCheck = (
+  element: import("shared").VisibilityElement,
+  context: import("shared").VisibilityContext,
+) => string[];
 
 // ==================== DFD UPDATE RESULT ====================
 

@@ -133,6 +133,8 @@ export const FINDING_CLASS: Record<keyof typeof ValidationMessages, "structure" 
   KEY_RENEWAL_UPDATE_NOT_ENCRYPTED: "property",
   CERTIFICATE_REVOCATION_SELF_SIGNED: "property",
   EL_CHANNEL_UNUSED: "property",
+  DF_LOGIN_NOT_VERIFIED: "property",
+  EL_DECOMPOSED_WEAKNESS: "property",
 };
 
 const STRUCTURAL = new Set<string>(

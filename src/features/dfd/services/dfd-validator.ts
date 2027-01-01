@@ -7,6 +7,7 @@ import type {
   DFDConnection,
   DFDStats,
   DFDValidation,
+  DecomposedWeaknessCheck,
   ValidationFinding,
 } from "../models/dfd-types";
 import type { DFDAsset } from "../models/dfd-asset-types";
@@ -31,6 +32,8 @@ import { validateAssetProperties } from "./validators/asset-property-validator";
 import { validateAssetRelations } from "./validators/asset-relation-validator";
 import { validateAssetLinks } from "./validators/asset-link-validator";
 import { validateEndpointProtection } from "./validators/endpoint-protection-validator";
+import { warnDecomposedWeakness } from "./validators/decomposed-weakness-validator";
+import type { DecomposedRecords } from "./build-dfd-graph";
 import {
   isComplete,
   validateScenario,
@@ -77,6 +80,10 @@ export interface ValidateOptions {
     warnings: ValidationFinding[];
     infos: ValidationFinding[];
   };
+  /** D10 (a): the decomposed multiprocesses of a leveled DFD (AnalysisView.decomposed). */
+  decomposed?: DecomposedRecords;
+  /** D10 (a): the app's check which gap threats a decomposed multiprocess's settings would raise. */
+  decomposedWeakness?: DecomposedWeaknessCheck;
 }
 
 /**
@@ -150,6 +157,7 @@ export class DFDValidator {
     validateDataflowLabels(connections, elements, errors, warnings);
     validateDataflowProperties(connections, errors, warnings);
     validateEndpointProtection(connections, elements, errors, warnings);
+    warnDecomposedWeakness(options?.decomposed, options?.decomposedWeakness, warnings);
 
     // 2b. Structure findings on an imported component's own elements are
     //     the component's to fix, not the machine's (manual test 2026-11-17)

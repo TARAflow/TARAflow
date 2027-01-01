@@ -27,6 +27,7 @@ import {
 } from "../../services/component-import/component-findings";
 import { componentExcludedIds, componentOwnership } from "../../services/component-import/component-scope";
 import { componentThreatGroups } from "../../utils/component-threats";
+import { decomposedWeaknessCheck } from "../../utils/decomposed-weakness";
 
 export function useDfdDerivedData(activeProject: Project | undefined) {
   // ── DFD tab project ───────────────────────────────────────────────────────
@@ -46,6 +47,8 @@ export function useDfdDerivedData(activeProject: Project | undefined) {
 
   // EN 50742 (O18): the trust boundaries ask for the safety zone
   const isEn50742Project = en50742ApproachFromTags(activeProject?.info?.tags ?? EMPTY_PROJECT_TAGS) !== undefined;
+  // D10 (a): gap templates can read the project tags
+  const tagsKey = JSON.stringify(activeProject?.info?.tags ?? EMPTY_PROJECT_TAGS);
   const dfdTabProject = useMemo(
     () =>
       activeProject
@@ -64,6 +67,7 @@ export function useDfdDerivedData(activeProject: Project | undefined) {
             phaseStatus: activeProject.phaseStatus,
             settings: activeProject.settings,
             en50742: isEn50742Project,
+            decomposedWeakness: decomposedWeaknessCheck(activeProject.info?.tags ?? EMPTY_PROJECT_TAGS),
             lastModified: activeProject.info?.lastModified ?? "",
           }
         : null,
@@ -80,6 +84,7 @@ export function useDfdDerivedData(activeProject: Project | undefined) {
       settingsKey,
       knownAssetsKey,
       isEn50742Project,
+      tagsKey,
     ],
   );
 

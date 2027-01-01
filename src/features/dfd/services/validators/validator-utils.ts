@@ -224,6 +224,10 @@ export const ValidationMessages = {
   CERTIFICATE_REVOCATION_SELF_SIGNED: "tabs.dfd.validation.df.tls.certificateRevocationSelfSigned",
   /** A secure channel an element offers that none of its flows uses (warning). */
   EL_CHANNEL_UNUSED: "tabs.dfd.validation.df.tls.channelUnused",
+  /** D10 (b): a guessable login ends at a process that does not authenticate, nothing onward verifies it (warning). */
+  DF_LOGIN_NOT_VERIFIED: "tabs.dfd.validation.df.tls.loginNotVerified",
+  /** D10 (a): a decomposed multiprocess holds a weakness the analysis does not read (warning). */
+  EL_DECOMPOSED_WEAKNESS: "tabs.dfd.validation.df.tls.decomposedWeakness",
 } as const;
 
 /**

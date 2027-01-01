@@ -20,6 +20,7 @@ export type {
 
   // App integration
   DFDProjectData,
+  DecomposedWeaknessCheck,
   DFDUpdateResult,
   ComponentInsertContext,
   ComponentInsertOutcome,

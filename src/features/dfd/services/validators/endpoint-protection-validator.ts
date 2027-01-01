@@ -34,7 +34,15 @@ import type {
 import { SECURE_CHANNEL_OPTIONS, selectionOf } from "../../models/element-properties";
 import { NO_TRANSPORT_MEDIUM_PROTOCOLS } from "../../models/element-property-defaults";
 import { PROTOCOL_META } from "../../models/protocol-registry";
-import { MODEL_FIELDS, isFieldShown, offeredSecureChannels, readModelField, visibilityContexts } from "shared";
+import {
+  MODEL_FIELDS,
+  deniesAuthentication,
+  isFieldShown,
+  isGuessableAuthentication,
+  offeredSecureChannels,
+  readModelField,
+  visibilityContexts,
+} from "shared";
 
 /** TLS termination capability of an endpoint. mutual ⊃ server ⊃ none. */
 type TlsTermination = "none" | "server" | "mutual";
@@ -160,6 +168,50 @@ export function validateEndpointProtection(
     warnUnusedChannels(connections, elements, warnings);
     warnUnsetChannels(connections, elements, warnings);
     warnKeyRenewal(connections, elements, warnings);
+    warnLoginNotVerified(connections, elements, warnings);
+  }
+}
+
+/**
+ * D10 (b): a guessable login (password, pairing, MFA, biometrics) ends at a
+ * process that states it does not authenticate, and no flow onward to a
+ * process carries an authentication. Nobody in the model verifies the login:
+ * its lockout and password rules have no place (they are asked where the
+ * login is verified), and the login raises no brute-force threat. Notice
+ * only — the result does not change.
+ */
+function warnLoginNotVerified(
+  connections: DFDConnection[],
+  elements: DFDElement[],
+  warnings: ValidationFinding[],
+): void {
+  const elementById = new Map(elements.map((e) => [e.id, e]));
+  const isProcess = (el: DFDElement | undefined) => el?.type === "Process" || el?.type === "Multiprocess";
+  const authenticationOf = (c: DFDConnection): unknown => (c.properties as DataFlowProperties | undefined)?.endpointAuthentication;
+  const carriesAuthentication = (c: DFDConnection) => {
+    const value = authenticationOf(c);
+    return typeof value === "string" && !["", "none", "not_specified"].includes(value);
+  };
+  for (const conn of connections) {
+    if (!isGuessableAuthentication(authenticationOf(conn))) continue;
+    const target = elementById.get(conn.to);
+    if (!target) continue;
+    // only a Process / Multiprocess can state it does not authenticate
+    const element = { id: target.id, type: target.type, properties: target.properties as Record<string, unknown> | undefined };
+    if (!deniesAuthentication({ element, incoming: [], outgoing: [] })) continue;
+    const onward = connections.some(
+      (c) => c.from === target.id && c.id !== conn.id && isProcess(elementById.get(c.to)) && carriesAuthentication(c),
+    );
+    if (onward) continue;
+    warnings.push({
+      key: ValidationMessages.DF_LOGIN_NOT_VERIFIED,
+      displayId: conn.displayId ?? conn.id,
+      elementId: conn.id,
+      params: {
+        detail: conn.name || `(unnamed DF ${conn.id})`,
+        target: target.displayId && target.name ? `${target.displayId} ${target.name}` : target.name || target.displayId || target.id,
+      },
+    });
   }
 }
 

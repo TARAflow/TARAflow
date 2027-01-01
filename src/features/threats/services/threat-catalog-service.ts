@@ -694,6 +694,22 @@ export function gapFactTemplates(
   });
 }
 
+/**
+ * D10 (a): the ids of every gap template the element's settings match by
+ * facts alone, all slots — what a decomposed multiprocess would raise if it
+ * were analysed. The DFD notice reads the templates instead of a field list.
+ */
+export function gapFactTemplateIds(
+  elementType: string,
+  project: ThreatProjectData,
+  elementProps: Record<string, unknown> | null,
+  scope?: MatchScope,
+): string[] {
+  return (["S", "T", "R", "I", "D", "E"] as const).flatMap((c) =>
+    gapFactTemplates(c, elementType, project, elementProps, scope).map((t) => t.id),
+  );
+}
+
 // ==================== INTERACTION TEMPLATE ACCESS ====================
 
 export function getAllInteractionTemplates(): InteractionTemplate[] {

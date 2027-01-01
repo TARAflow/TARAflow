@@ -106,6 +106,7 @@ export {
   selectCategoryControls,
   selectCategoryVerifications,
   getProjectMitigations,
+  gapFactTemplateIds,
 } from "./services/threat-catalog-service";
 export {
   addProjectMitigation,

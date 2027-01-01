@@ -159,12 +159,15 @@ const links = (c: VisibilityContext): readonly VisibilityLink[] => [...c.incomin
 /** Authenticators an attacker can guess online — what a lockout protects (CR 1.11). */
 const GUESSABLE_AUTHENTICATION: readonly unknown[] = ["password", "pairing", "mfa", "biometric"];
 
+/** A flow's endpoint authentication an attacker can guess online (password, pairing, MFA, biometrics). */
+export const isGuessableAuthentication = (value: unknown): boolean => GUESSABLE_AUTHENTICATION.includes(value);
+
 /** Flows into the element whose endpoint authentication is a password. */
 const passwordFlows = (c: VisibilityContext): readonly VisibilityLink[] =>
   c.incoming.filter((l) => prop(l.flow, "endpointAuthentication") === "password");
 
 /** The element states that it does not authenticate (an explicit "no" / "none"). */
-function deniesAuthentication(c: VisibilityContext): boolean {
+export function deniesAuthentication(c: VisibilityContext): boolean {
   if (c.element.type === "Process") return prop(c.element, "authenticationRequired") === "no";
   if (c.element.type === "Multiprocess") return prop(c.element, "boundaryAuthentication") === "none";
   return false;

@@ -260,6 +260,8 @@ class DFDService {
           unconnectedDataflows,
           knownAssets: project.knownAssets,
           leveledFindings: view.leveledFindings,
+          decomposed: view.decomposed,
+          decomposedWeakness: project.decomposedWeakness,
         },
       );
 
@@ -615,6 +617,8 @@ class DFDService {
         {
           unconnectedDataflows,
           leveledFindings: view.leveledFindings,
+          decomposed: view.decomposed,
+          decomposedWeakness: project.decomposedWeakness,
         },
       );
 
@@ -801,6 +805,8 @@ class DFDService {
         {
           unconnectedDataflows,
           leveledFindings: view.leveledFindings,
+          decomposed: view.decomposed,
+          decomposedWeakness: project.decomposedWeakness,
         },
       );
 
@@ -923,7 +929,13 @@ class DFDService {
       stats,
       graph,
       // The canonical asset registry, as on load — not the dfd.assets mirror.
-      { unconnectedDataflows, knownAssets: project.knownAssets, leveledFindings: view.leveledFindings },
+      {
+        unconnectedDataflows,
+        knownAssets: project.knownAssets,
+        leveledFindings: view.leveledFindings,
+        decomposed: view.decomposed,
+        decomposedWeakness: project.decomposedWeakness,
+      },
     );
   }
 

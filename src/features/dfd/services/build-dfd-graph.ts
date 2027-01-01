@@ -66,6 +66,20 @@ export interface AnalysisView {
   /** Leveled DFD only: findings of the page tree and the effective model
    *  (§7), handed to the validator. */
   leveledFindings?: LeveledFindings;
+  /**
+   * Leveled DFD only: the decomposed multiprocesses (absent from `elements`,
+   * the analysis reads their parts) and the drawn records they are seen
+   * with in the DFD form — for the D10 (a) notice.
+   */
+  decomposed?: DecomposedRecords;
+}
+
+export interface DecomposedRecords {
+  /** Ids of the decomposed multiprocesses. */
+  ids: string[];
+  /** All element records, with their drawn connections. */
+  elements: DFDElement[];
+  connections: DFDConnection[];
 }
 
 export function buildAnalysisView(source: DfdGraphSource): AnalysisView {
@@ -182,10 +196,19 @@ function graphInputOf(
     model.flows.map((f) => [f.tfId, (f.interfaces ?? []).map((i) => i.tfId)]),
   );
 
+  const decomposedIds = [...new Set(model.containmentParent.values())].filter((id) => records.elements.has(id));
+
   return {
     elements,
     connections,
     validationConnections,
+    ...(decomposedIds.length > 0 && {
+      decomposed: {
+        ids: decomposedIds,
+        elements: [...records.elements.values()],
+        connections: [...records.connections.values()],
+      },
+    }),
     facts: {
       trust,
       chip,

@@ -263,6 +263,8 @@ export {
   readModelField,
   visibilityContexts,
   graphVisibilityContexts,
+  isGuessableAuthentication,
+  deniesAuthentication,
   withoutHiddenFields,
   type ModelConditionId,
   type ModelField,
