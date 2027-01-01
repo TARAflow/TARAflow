@@ -48,7 +48,12 @@ import type { ThreatData } from "../models/threat-types";
  *       electrical overstress — EMB-2a)
  *   3 — 0.22: a slot winner carries every matching gap template — its
  *       measures and its cause (`furtherCauses`, item 6 D1; in the examples
- *       embedded D-001 ← gap D-001, embedded S-002 ← gap S-001)
+ *       embedded D-001 ← gap D-001, embedded S-002 ← gap S-001); later in
+ *       0.22 (hashes only): gap I-008 / I-009 (item 6), D7 (an explicit gap
+ *       takes its slot back from functional_block / airGapped), EMB-2b
+ *       update templates (item 8: gap T-006 unpatchable device on an explicit
+ *       `none`, T-004 on `manual_local` only with unset assumed so; gap D-002
+ *       update-induced outage on an explicit automatic delivery)
  *
  * One bump per release, at its first change of the generation: later changes
  * in the same (unreleased) release update the pinned hashes of the guard test

@@ -28,5 +28,8 @@
   },
   "V-D-010": {
     "verification": "Fail-Safe-Zustand bei Kommandoverlust oder Timeout testen"
+  },
+  "V-D-UPD-001": {
+    "verification": "Ein Update unterbrechen (Stromausfall während der Installation) und ein Image installieren, das nicht startet; prüfen, dass das Element zur vorherigen Version zurückkehrt und verfügbar bleibt"
   }
 }

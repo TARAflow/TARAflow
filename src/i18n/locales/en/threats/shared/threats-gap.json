@@ -49,6 +49,16 @@
       "threat": "Key renewal exposes the keys — new keys or certificates travel in plain and can be read",
       "cause": "Keys and certificates are renewed in plain, or inside an update package that is not encrypted",
       "attack": "Attacker captures the renewal, reads the new key and impersonates the element"
+    },
+    "T-006": {
+      "threat": "Unpatchable device — known vulnerabilities stay exploitable for the whole service life",
+      "cause": "The element has no update mechanism — security fixes cannot reach it",
+      "attack": "Attacker exploits a published vulnerability in the firmware or a component, knowing no fix can be installed"
+    },
+    "D-002": {
+      "threat": "Update-induced outage — an automatically installed update stops or bricks the element during operation",
+      "cause": "Updates are installed automatically — without an operator-approved window or a fallback to the previous version",
+      "attack": "Attacker, or a faulty release, delivers an update that fails to start or restarts the element at a critical moment; the automatic installation applies it without consent"
     }
   }
 }

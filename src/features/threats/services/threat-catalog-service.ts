@@ -423,7 +423,9 @@ export function contextMatch(
   }
 
   if (updateMechanism?.length) {
-    if (!weak(updateMechanism, "updateMechanism", "none")) return no;
+    // D6: unset is assumed a manual local update (T-004), never "none" — a
+    // device without updates (gap T-006, EMB3D TID-210) only when set so
+    if (!weak(updateMechanism, "updateMechanism", "manual_local")) return no;
   }
 
   if (authenticatorStorage?.length) {

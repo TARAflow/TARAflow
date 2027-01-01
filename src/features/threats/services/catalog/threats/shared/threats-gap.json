@@ -91,7 +91,6 @@
       ],
       "context": {
         "updateMechanism": [
-          "none",
           "manual_local"
         ]
       },
@@ -103,6 +102,36 @@
         "M-T-004"
       ],
       "verifications": [
+        "V-T-001",
+        "V-T-004"
+      ],
+      "isCustom": false,
+      "domain": "gap"
+    },
+    {
+      "id": "T-006",
+      "strideCategory": "T",
+      "elementTypes": [
+        "Process",
+        "Multiprocess"
+      ],
+      "context": {
+        "updateMechanism": [
+          "none"
+        ]
+      },
+      "mitigations": [
+        "M-T-UPD-001",
+        "M-T-UPD-002",
+        "M-OPS-001",
+        "M-T-001",
+        "M-T-002",
+        "M-T-004"
+      ],
+      "verifications": [
+        "V-T-UPD-001",
+        "V-OPS-001",
+        "V-NET-001",
         "V-T-001",
         "V-T-004"
       ],
@@ -159,6 +188,30 @@
         "V-S-005",
         "V-S-001",
         "V-S-004"
+      ],
+      "isCustom": false,
+      "domain": "gap"
+    },
+    {
+      "id": "D-002",
+      "strideCategory": "D",
+      "elementTypes": [
+        "Process",
+        "Multiprocess"
+      ],
+      "context": {
+        "updateDelivery": [
+          "automatic"
+        ]
+      },
+      "mitigations": [
+        "M-D-UPD-001",
+        "M-D-UPD-002",
+        "M-D-014"
+      ],
+      "verifications": [
+        "V-D-UPD-001",
+        "V-D-004"
       ],
       "isCustom": false,
       "domain": "gap"

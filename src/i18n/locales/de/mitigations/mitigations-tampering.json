@@ -70,5 +70,11 @@
   },
   "M-OPS-002": {
     "mitigation": "Over-the-Air-Updates signiert und mit Rollback-Schutz (monotoner Versionszähler) ausliefern"
+  },
+  "M-T-UPD-001": {
+    "mitigation": "Einen sicheren Update-Weg für die ganze Supportdauer bereitstellen — signierte, authentisierte Updates, die das Gerät installieren kann (CRA: Sicherheitsupdates während der Supportdauer)"
+  },
+  "M-T-UPD-002": {
+    "mitigation": "Wo ein Gerät nicht aktualisiert werden kann: pro bekannter Schwachstelle kompensieren — erreichbare Schnittstellen einschränken (Segmentierung, freigegebene Verbindungen), das Gerät überwachen und seinen Ersatz zum Supportende planen"
   }
 }

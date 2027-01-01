@@ -28,5 +28,8 @@
   },
   "V-D-010": {
     "verification": "Test fail-safe state on command loss or timeout"
+  },
+  "V-D-UPD-001": {
+    "verification": "Interrupt an update (power loss during installation) and install an image that fails to start; verify the element returns to the previous version and stays available"
   }
 }

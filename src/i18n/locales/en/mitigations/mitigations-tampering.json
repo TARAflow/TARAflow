@@ -70,5 +70,11 @@
   },
   "M-OPS-002": {
     "mitigation": "Deliver over-the-air updates signed and with anti-rollback protection (monotonic version counter)"
+  },
+  "M-T-UPD-001": {
+    "mitigation": "Provide a secure update path for the whole support period — signed, authenticated updates the device can install (CRA: security updates during the support period)"
+  },
+  "M-T-UPD-002": {
+    "mitigation": "Where a device cannot be updated: compensate per known vulnerability — restrict its reachable interfaces (segmentation, allow-listed flows), monitor it, and plan its replacement at the end of support"
   }
 }

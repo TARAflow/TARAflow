@@ -102,6 +102,12 @@
       "strideCategory": "T",
       "context": {},
       "isCustom": false
+    },
+    {
+      "id": "V-T-UPD-001",
+      "strideCategory": "T",
+      "context": {},
+      "isCustom": false
     }
   ]
 }

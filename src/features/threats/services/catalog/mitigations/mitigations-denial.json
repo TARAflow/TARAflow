@@ -187,6 +187,24 @@
       "isCustom": false,
       "affectsProperties": [],
       "verifications": ["V-D-010"]
+    },
+    {
+      "id": "M-D-UPD-001",
+      "strideCategory": "D",
+      "context": {},
+      "isCustom": false,
+      "iec62443": ["cr-3.10", "cr-7.4"],
+      "affectsProperties": [],
+      "verifications": ["V-D-UPD-001"]
+    },
+    {
+      "id": "M-D-UPD-002",
+      "strideCategory": "D",
+      "context": {},
+      "isCustom": false,
+      "iec62443": ["cr-3.10"],
+      "affectsProperties": [],
+      "verifications": ["V-D-UPD-001"]
     }
   ]
 }

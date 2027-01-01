@@ -745,6 +745,10 @@ Compliance tab (IEC-8).
 | M-S-003 | Implement secure session management with proper timeout | `cr-3.8` |
 | M-OPS-002 | Deliver over-the-air updates signed and with anti-rollback protection (monotonic versio… | `cr-3.10`, `cr-3.10-re1`, `cr-3.10-re2` |
 | M-T-007 | Require cryptographically signed firmware updates — reject unsigned or unverifiable images | `cr-3.10-re1` |
+| M-T-UPD-001 | Provide a secure update path for the whole support period — signed, authenticated upd… | `cr-3.10` |
+| M-T-UPD-002 | Where a device cannot be updated: compensate per known vulnerability — restrict its re… | `cr-3.10`, `cr-5.1` |
+| M-D-UPD-001 | Install updates atomically with a fallback — A/B slots or a recovery image; roll back… | `cr-3.10`, `cr-7.4` |
+| M-D-UPD-002 | Control when updates are applied — an operator-approved or scheduled maintenance wind… | `cr-3.10` |
 | M-PB-T-001 | Apply tamper-evident seals or microswitches to detect unauthorized physical access | `cr-3.11` |
 | M-CB-FI-001 | Detect fault injection in hardware — voltage, clock and temperature glitch detec… | `cr-3.11` |
 | M-PB-T-002 | Apply active tamper protection (conductive mesh, potting, voltage/light sensor) with au… | `cr-3.11`, `cr-3.11-re1` |

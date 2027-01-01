@@ -49,5 +49,8 @@
   },
   "V-OPS-002": {
     "verification": "Ein unsigniertes Update und eine ältere signierte Version installieren; prüfen, dass beide abgelehnt werden"
+  },
+  "V-T-UPD-001": {
+    "verification": "Supportkonzept prüfen — jede bekannte Schwachstelle hat einen Korrekturweg oder eine dokumentierte kompensierende Massnahme, bis zum Supportende"
   }
 }

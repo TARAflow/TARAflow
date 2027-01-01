@@ -43,5 +43,11 @@
   },
   "M-D-015": {
     "mitigation": "Monitor command timing/latency and enter safe-state on violation"
+  },
+  "M-D-UPD-001": {
+    "mitigation": "Install updates atomically with a fallback — A/B slots or a recovery image; roll back automatically when the new version fails its health check"
+  },
+  "M-D-UPD-002": {
+    "mitigation": "Control when updates are applied — an operator-approved or scheduled maintenance window and a staged rollout; never restart a running production or safety function without consent"
   }
 }

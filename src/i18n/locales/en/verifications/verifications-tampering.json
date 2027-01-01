@@ -49,5 +49,8 @@
   },
   "V-OPS-002": {
     "verification": "Install an unsigned update and an older signed version; verify both are rejected"
+  },
+  "V-T-UPD-001": {
+    "verification": "Review the support concept — every known vulnerability has a fix path or a documented compensating control, until the end of the support period"
   }
 }

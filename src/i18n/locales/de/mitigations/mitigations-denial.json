@@ -43,5 +43,11 @@
   },
   "M-D-015": {
     "mitigation": "Kommando-Timing/Latenz überwachen und bei Verletzung in den sicheren Zustand gehen"
+  },
+  "M-D-UPD-001": {
+    "mitigation": "Updates atomar mit Rückfallebene installieren — A/B-Partitionen oder ein Recovery-Image; automatisch zurückrollen, wenn die neue Version ihre Funktionsprüfung nicht besteht"
+  },
+  "M-D-UPD-002": {
+    "mitigation": "Steuern, wann Updates eingespielt werden — vom Betreiber freigegebenes oder geplantes Wartungsfenster und gestaffelter Rollout; nie eine laufende Produktions- oder Sicherheitsfunktion ohne Zustimmung neu starten"
   }
 }

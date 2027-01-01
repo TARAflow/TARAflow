@@ -27,7 +27,7 @@
     },
     "T-004": {
       "threat": "Unsignierter Firmware-Update-Mechanismus — Angreifer kann Schad-Firmware unerkannt installieren",
-      "cause": "Update-Mechanismus erfordert keine kryptografischen Signaturen — manuelles lokales Update oder kein Update-Mechanismus bedeutet jedes Firmware-Image kann ohne Verifikation installiert werden",
+      "cause": "Update-Mechanismus erfordert keine kryptografischen Signaturen — bei einem manuellen lokalen Update kann jedes Firmware-Image ohne Verifikation installiert werden",
       "attack": "Angreifer erhält Zugang zum Update-Kanal oder zur physischen Update-Schnittstelle und installiert ein schädliches Firmware-Image das Sicherheitskontrollen deaktiviert, eine Backdoor öffnet oder Daten exfiltriert"
     },
     "I-001": {
@@ -49,6 +49,16 @@
       "threat": "Schlüsselerneuerung legt die Schlüssel offen — neue Schlüssel oder Zertifikate werden im Klartext übertragen und können gelesen werden",
       "cause": "Schlüssel und Zertifikate werden im Klartext erneuert oder in einem nicht verschlüsselten Update-Paket",
       "attack": "Angreifer zeichnet die Erneuerung auf, liest den neuen Schlüssel und gibt sich als das Element aus"
+    },
+    "T-006": {
+      "threat": "Nicht aktualisierbares Gerät — bekannte Schwachstellen bleiben während der ganzen Nutzungsdauer ausnutzbar",
+      "cause": "Das Element hat keinen Update-Mechanismus — Sicherheitskorrekturen erreichen es nicht",
+      "attack": "Angreifer nutzt eine veröffentlichte Schwachstelle der Firmware oder einer Komponente aus, im Wissen, dass keine Korrektur installiert werden kann"
+    },
+    "D-002": {
+      "threat": "Ausfall durch ein Update — ein automatisch installiertes Update stoppt das Element im Betrieb oder macht es unbrauchbar",
+      "cause": "Updates werden automatisch installiert — ohne vom Betreiber freigegebenes Zeitfenster und ohne Rückfall auf die vorherige Version",
+      "attack": "Angreifer oder ein fehlerhaftes Release liefert ein Update, das nicht startet oder das Element in einem kritischen Moment neu startet; die automatische Installation spielt es ohne Zustimmung ein"
     }
   }
 }

@@ -4,8 +4,10 @@
 //
 //   updateEncryption  how an update package is protected (none / per type / per device)
 //   keyRenewal        how the element's keys and certificates are renewed
+//   updateDelivery    how an update reaches the element (item 8: automatic
+//                     installation, gap D-002, EMB3D TID-217)
 //
-// Both are registered model fields: read through the predicate (R-3 / R-4),
+// All three are registered model fields: read through the predicate (R-3 / R-4),
 // so a value left on an element where the field is hidden says nothing. Their
 // conditions (`updatable`, `usesKeys`) read the element alone — the context
 // holds the element only (guard: update-key-exposure.test.ts).
@@ -23,9 +25,10 @@ import {
 
 const UPDATE_ENCRYPTION = modelField("updateEncryption") as ModelField;
 const KEY_RENEWAL = modelField("keyRenewal") as ModelField;
+const UPDATE_DELIVERY = modelField("updateDelivery") as ModelField;
 
 /** The template context keys of this module — the matcher's MATCHED_CONTEXT_KEYS take them. */
-export const UPDATE_KEY_CONTEXT_KEYS = ["updateEncryption", "keyRenewalExposed"] as const;
+export const UPDATE_KEY_CONTEXT_KEYS = ["updateEncryption", "keyRenewalExposed", "updateDelivery"] as const;
 
 /** Encrypted update packages (per type or per device). */
 const ENCRYPTED = ["per_type", "per_device"];
@@ -35,6 +38,8 @@ export interface UpdateKeyFacts {
   updateEncryption?: string;
   /** keyRenewal where shown. */
   keyRenewal?: string;
+  /** updateDelivery where shown (an updated element). */
+  updateDelivery?: string;
   /** Renewal exposes the keys (gap I-009): in plain, or in an update that is explicitly not encrypted (D3). */
   renewalExposesKeys: boolean;
   /** The update package is encrypted (M-I-UPD-001 implemented). */
@@ -59,10 +64,12 @@ export function updateKeyFacts(elementType: string | undefined, props: Record<st
   };
   const updateEncryption = asString(readModelField(UPDATE_ENCRYPTION, context));
   const keyRenewal = asString(readModelField(KEY_RENEWAL, context));
+  const updateDelivery = asString(readModelField(UPDATE_DELIVERY, context));
   const updateEncrypted = !!updateEncryption && ENCRYPTED.includes(updateEncryption);
   return {
     updateEncryption,
     keyRenewal,
+    updateDelivery,
     renewalExposesKeys: keyRenewal === "plaintext" || (keyRenewal === "encrypted_update" && updateEncryption === "none"),
     updateEncrypted,
     renewalProtected:
@@ -72,18 +79,20 @@ export function updateKeyFacts(elementType: string | undefined, props: Record<st
   };
 }
 
-/** A template's update / key context against the element; true when it asks for neither key. */
+/** A template's update / key context against the element; true when it asks for none of the keys. */
 export function matchesUpdateKeyContext(
-  ctx: { updateEncryption?: string[]; keyRenewalExposed?: boolean },
+  ctx: { updateEncryption?: string[]; keyRenewalExposed?: boolean; updateDelivery?: string[] },
   elementType: string | undefined,
   props: Record<string, unknown> | null | undefined,
 ): boolean {
   const wantsEncryption = !!ctx.updateEncryption?.length;
   const wantsExposure = ctx.keyRenewalExposed === true;
-  if (!wantsEncryption && !wantsExposure) return true;
+  const wantsDelivery = !!ctx.updateDelivery?.length;
+  if (!wantsEncryption && !wantsExposure && !wantsDelivery) return true;
   const facts = updateKeyFacts(elementType, props);
   if (wantsEncryption && !(facts.updateEncryption && ctx.updateEncryption!.includes(facts.updateEncryption))) return false;
   if (wantsExposure && !facts.renewalExposesKeys) return false;
+  if (wantsDelivery && !(facts.updateDelivery && ctx.updateDelivery!.includes(facts.updateDelivery))) return false;
   return true;
 }
 
