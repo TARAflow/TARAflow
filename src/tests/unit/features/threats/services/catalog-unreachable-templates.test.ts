@@ -24,7 +24,8 @@
 // the measures of a more general template it displaces is checked for every
 // slot by catalog-displacement.test.ts (item 49), which replaced the check of
 // patch 30 here (same keys only). A narrower alternative (embedded T-006 vs.
-// T-004) is a sibling case, not inherited — its own context comes in 0.22.
+// T-004) stays one (0.22 item 9, catalogue-pass-0-22.md D11): the OT data flow
+// carries its threat; T-004 dropped M-T-010 again.
 import { describe, expect, it } from "vitest";
 import { ALL_ELEMENT_TEMPLATES, ALL_INTERACTION_TEMPLATES } from "features/threats/services/catalog/threats/index";
 

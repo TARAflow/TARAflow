@@ -52,9 +52,10 @@
         "M-T-001",
         "M-IF-T-001",
         "M-T-006",
-        "M-T-007"
-      , "M-T-002", "M-T-010",
-        "M-T-004"],
+        "M-T-007",
+        "M-T-002",
+        "M-T-004"
+      ],
       "verifications": ["V-CB-T-001", "V-T-001", "V-IF-T-001", "V-T-004"],
       "isCustom": false,
       "domain": "embedded"

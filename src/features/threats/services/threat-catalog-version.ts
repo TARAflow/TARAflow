@@ -53,7 +53,10 @@ import type { ThreatData } from "../models/threat-types";
  *       takes its slot back from functional_block / airGapped), EMB-2b
  *       update templates (item 8: gap T-006 unpatchable device on an explicit
  *       `none`, T-004 on `manual_local` only with unset assumed so; gap D-002
- *       update-induced outage on an explicit automatic delivery)
+ *       update-induced outage on an explicit automatic delivery), EMB-2b
+ *       credential templates (gap S-002 / S-003 / S-004), embedded T-004
+ *       without M-T-010 (item 9, D11: the measure belongs to the OT data
+ *       flow, embedded T-011)
  *
  * One bump per release, at its first change of the generation: later changes
  * in the same (unreleased) release update the pinned hashes of the guard test

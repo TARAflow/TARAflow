@@ -120,6 +120,14 @@ cause ([`update-key-credential-coverage.md`](../../design/InProgress/Threat/upda
 | D.20 | Per element. An External Entity with a flow "Endpoint Authentication" "Password" to a Process with "Authentication Required" "Yes". On the Process set "After failed logins" to "Nothing"; generate. Then "After failed logins" to "Lock until an administrator unlocks" and "Password strength rules" to "None"; regenerate. Then the flow's authentication to "Certificate"; regenerate. | "Nothing": an S threat "Brute-force login …" (gap S-004) with the measures for a login limit and password rules. Lockout set, password "None": still S-004, the login-limit measure shown as already implemented. Certificate flow: the two fields disappear from the Process form and S-004 is gone (obsolete in the drift banner). |
 | D.21 | Open SmokeDetector-leveled; DFD tab, Validation. On the child page of MP-2 set "Endpoint Authentication" of the maintenance session from P-2.7 to P-2.3 to "None" and save; then back to "Password". On Top give MP-2 "Boundary Authentication" "Password", "After failed logins" "Nothing" and "Update Mechanism" "No update planned"; save. Then on P-2.3 set "After failed logins" "Nothing"; save. Open Headlamp and set MP-1 "Boundary Authentication" "None". | As opened: no warning of this kind. "None" on the internal flow: a warning on DF-9 — the login ends at P-2.7, which does not authenticate, nothing onward verifies it; set the flow or correct P-2.7. "Password" again: gone. MP-2: a warning that MP-2 is decomposed and its weaknesses raise no threat, naming the brute-force and the unpatchable-device threat by title, each in quotes (UI language). After setting P-2.3: only the unpatchable-device threat named. After generating, no threat on MP-2; the IEC 62443 matrix shows the CR 1.11 gap on MP-2. Headlamp with "None": a warning on DF-2 (pairing to MP-1). |
 
+## E. Catalogue pass (items 9 – 12)
+
+See [`catalogue-pass-0-22.md`](../../design/InProgress/Threat/catalogue-pass-0-22.md).
+
+| # | Steps | Expected |
+|---|---|---|
+| E.1 | Per element. A Process with "Technology" "Bootloader"; generate; open its T threat. Then "Technology" "Protocol stack" and a flow "Protocol" "Modbus RTU" to it; regenerate. | Bootloader: "Embedded process firmware tampering …" with code signing, secure boot, digital signatures for data — no "restrict data flow to read-only access". Protocol stack: the process keeps the firmware threat; the Modbus flow has its own T threat "Unauthorized write access via OT protocol …" with the read-only measure. In "Create threat" on the process, "OT protocol data tampering" is offered as an alternative. |
+
 ## Reporting
 
 Per deviation, note the step number, what happened, and a screenshot. Name the project
