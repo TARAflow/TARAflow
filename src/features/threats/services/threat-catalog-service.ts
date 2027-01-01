@@ -180,6 +180,13 @@ export interface MatchScope {
    * in both directions, "none" included (S11 (a)).
    */
   safetyContext?: boolean;
+  /**
+   * D7: the slot exists only because an explicitly set gap took it back from
+   * functional_block / airGapped (`gapReclaimableSkips`). Only gap templates
+   * matched by facts compete for it — no general, systemClass or technology
+   * template and no assumed gap, nor their measures; among them D1 holds.
+   */
+  reclaimedGapSlot?: boolean;
   edge?: Record<string, unknown> | null;
   peer?: { elementType?: string; props: Record<string, unknown> | null } | null;
 }
@@ -637,12 +644,39 @@ export function findElementTemplate(
   elementProps?: Record<string, unknown>,
   scope?: MatchScope,
 ): SlotWinner<ElementTemplate> | undefined {
+  const { reclaimedGapSlot, ...matchScope } = scope ?? {};
+  if (reclaimedGapSlot && project) {
+    return slotWinner(gapFactTemplates(strideCategory, elementType, project, elementProps ?? null, matchScope), project, elementProps ?? null, {
+      elementType,
+      ...matchScope,
+    });
+  }
   return slotWinner(
     ALL_ELEMENT_TEMPLATES.filter((t) => t.strideCategory === strideCategory && t.elementTypes.includes(elementType)),
     project,
     elementProps ?? null,
-    { elementType, ...scope },
+    { elementType, ...matchScope },
   );
+}
+
+/**
+ * D7: the gap templates of a slot that match the element by facts alone — no
+ * constraint met by an assumed weak value (FX-7). They take a slot back from
+ * functional_block / airGapped and are the only candidates for it.
+ */
+export function gapFactTemplates(
+  strideCategory: StrideCategory,
+  elementType: string,
+  project: ThreatProjectData,
+  elementProps: Record<string, unknown> | null,
+  scope?: MatchScope,
+): ElementTemplate[] {
+  return ALL_ELEMENT_TEMPLATES.filter(
+    (t) => t.domain === "gap" && t.strideCategory === strideCategory && t.elementTypes.includes(elementType),
+  ).filter((t) => {
+    const m = contextMatch(t.context, project, elementProps, { elementType, ...scope });
+    return m.matches && m.assumed === 0;
+  });
 }
 
 // ==================== INTERACTION TEMPLATE ACCESS ====================

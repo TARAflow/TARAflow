@@ -61,7 +61,16 @@ export interface IGeneratorStrategy {
     baseCategories: StrideCategory[],
     project: ThreatProjectData,
     config: ThreatConfiguration,
-  ): { categories: StrideCategory[]; modules: GenerationModules };
+  ): {
+    categories: StrideCategory[];
+    modules: GenerationModules;
+    /**
+     * D7: the categories of `categories` an explicitly set gap took back from
+     * functional_block / airGapped — their template comes from the gap facts
+     * only (MatchScope.reclaimedGapSlot).
+     */
+    reclaimed?: StrideCategory[];
+  };
 
   /**
    * Returns initial severity derived from CIANAAA level of linked assets.

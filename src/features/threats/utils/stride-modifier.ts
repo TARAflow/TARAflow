@@ -103,6 +103,30 @@ function skip(
   return categories.filter((c) => !toSkip.includes(c));
 }
 
+// ==================== D7: SKIPS A GAP MAY TAKE BACK ====================
+
+/** functional_block: no identity of its own (S), nothing to deny (R). */
+const FUNCTIONAL_BLOCK_SKIPS: readonly StrideCategory[] = ["S", "R"];
+/** airGapped: no network attack surface (S, I). */
+const AIR_GAPPED_SKIPS: readonly StrideCategory[] = ["S", "I"];
+
+/**
+ * D7 (update-key-credential-coverage.md §7): the two skips an explicitly set
+ * gap may take back — functional_block (Process: S, R) and airGapped
+ * (Multiprocess: S, I). They describe the element as a whole; a weakness the
+ * analyst sets on it (local accounts only, an unencrypted update, …)
+ * says otherwise for that one slot. The skips of interfaces, chips and flows
+ * stay: there a protection does not apply to the type at all.
+ */
+export function gapReclaimableSkips(
+  elementType: string,
+  props: Record<string, unknown>,
+): StrideCategory[] {
+  if (elementType === "Process" && props.processSemantic === "functional_block") return [...FUNCTIONAL_BLOCK_SKIPS];
+  if (elementType === "Multiprocess" && props.airGapped === true) return [...AIR_GAPPED_SKIPS];
+  return [];
+}
+
 // ==================== PROCESS RULES ====================
 
 /**
@@ -136,7 +160,7 @@ export function modifyProcessStride(
 
   // processSemantic reductions
   if (props.processSemantic === "functional_block") {
-    result = skip(result, "S", "R");
+    result = skip(result, ...FUNCTIONAL_BLOCK_SKIPS);
   }
 
   return result;
@@ -353,7 +377,7 @@ export function modifyMultiprocessStride(
 
   // Air-gapped → no network-based threats
   if (props.airGapped === true) {
-    result = skip(result, "S", "I");
+    result = skip(result, ...AIR_GAPPED_SKIPS);
   }
 
   // Safety system or safety-relevant → escalate T + D

@@ -37,6 +37,7 @@ import {
   modifyMultiprocessStride,
   modifySensorStride,
   modifyActuatorStride,
+  gapReclaimableSkips,
 } from "../../utils/stride-modifier";
 import type {
   ProcessModifierProps,
@@ -52,6 +53,7 @@ import type {
 import {
   findElementTemplate,
   findInteractionTemplate,
+  gapFactTemplates,
   type SlotWinner,
   type MatchScope,
 } from "../threat-catalog-service";
@@ -201,17 +203,30 @@ export class UnifiedStrategy implements IGeneratorStrategy {
     baseCategories: StrideCategory[],
     project: ThreatProjectData,
     config: ThreatConfiguration,
-  ): { categories: StrideCategory[]; modules: GenerationModules } {
+  ): { categories: StrideCategory[]; modules: GenerationModules; reclaimed: StrideCategory[] } {
     // forceClassicMode: skip all modules → base STRIDE only
     if (config.forceClassicMode) {
       return {
         categories: baseCategories,
         modules: { propertiesApplied: false, cianaaaApplied: false },
+        reclaimed: [],
       };
     }
 
     // Module 1: Element Properties
     const propsResult = applyElementProperties(element, baseCategories);
+
+    // D7: an explicitly set gap (a fact, not an assumption) takes its slot back
+    // from functional_block / airGapped — the security goals still decide below.
+    const props = ((element as any).properties ?? {}) as Record<string, unknown>;
+    const reclaimable = gapReclaimableSkips(element.type, props).filter(
+      (c) => !propsResult.categories.includes(c) && gapFactTemplates(c, element.type, project, props).length > 0,
+    );
+    if (reclaimable.length > 0) {
+      propsResult.categories = baseCategories.filter(
+        (c) => propsResult.categories.includes(c) || reclaimable.includes(c),
+      );
+    }
 
     // Module 2: CIANAAA Security Goals
     const cianaaaResult = applyCIANAAA(element.id, project);
@@ -250,6 +265,7 @@ export class UnifiedStrategy implements IGeneratorStrategy {
         propertiesApplied: propsResult.applied,
         cianaaaApplied: cianaaaResult.applied,
       },
+      reclaimed: reclaimable.filter((c) => finalCategories.includes(c)),
     };
   }
 

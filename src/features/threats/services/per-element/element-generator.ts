@@ -919,13 +919,18 @@ export class ElementThreatGenerator {
       customMitigations: [],
       customVerifications: [],
     };
-    const { modules } = strategy.getStrideCategories(
+    const { modules, reclaimed } = strategy.getStrideCategories(
       element,
       [strideCategory],
       project,
       config ?? defaultConfig,
     );
     threat.source = modulesToSource(modules);
+    // D7: a slot an explicit gap took back — only the gap facts compete for it
+    const matchScope = elementMatchScope(element, project);
+    const templateScope = reclaimed?.includes(strideCategory)
+      ? { ...matchScope, reclaimedGapSlot: true }
+      : matchScope;
 
     // Set initial impact from CIANAAA module
     const initialImpact = strategy.getInitialImpact(
@@ -945,7 +950,7 @@ export class ElementThreatGenerator {
       element.type,
       project,
       elementProps,
-      elementMatchScope(element, project),
+      templateScope,
     );
 
     // Descriptions stored empty → rendered from i18n at display time.
