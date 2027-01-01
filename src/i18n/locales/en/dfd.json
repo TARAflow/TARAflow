@@ -316,6 +316,7 @@
             "applicationRequiresBoth": "{{detail}}: the flow is secured at application level (e.g. OPC UA Secure Channel) — both endpoints must offer it under Communication → Secure channel (endpoint).",
             "channelUnused": "{{detail}} offers {{channel}}, but none of its flows uses it — an open service without a visible purpose? Remove it or draw the flow that uses it.",
             "loginNotVerified": "{{detail}}: the login on this flow (password, pairing, MFA or biometrics) ends at {{target}}, which does not authenticate, and no flow onward to a process carries an authentication — nobody in the model verifies it, so no lockout or password rules are asked and no brute-force threat arises. Set the Endpoint Authentication of the flow to the process that verifies the login — or correct the authentication setting of {{target}} if it verifies the login itself.",
+            "quotedTitle": "“{{title}}”",
             "decomposedWeakness": "{{detail}} is decomposed: the analysis reads the processes on its child page, not the multiprocess itself. A weakness set here raises no threat: {{threatTemplates}}. Set it on the process inside that it concerns.",
             "keyRenewalPlaintext": "{{detail}}: keys and certificates are renewed unencrypted — new keys travel in plain. Renew them over a secure channel, in an encrypted update package or on site.",
             "keyRenewalNoChannel": "{{detail}}: keys are renewed over a secure channel, but the element offers none under Communication → Secure channel (endpoint).",

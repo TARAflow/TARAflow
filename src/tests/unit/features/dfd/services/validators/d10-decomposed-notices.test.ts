@@ -15,6 +15,7 @@ import { warnDecomposedWeakness } from "features/dfd/services/validators/decompo
 import { ValidationMessages } from "features/dfd/services/validators/validator-utils";
 import type { DFDConnection, DFDElement, DFDPage, DFDStats, ValidationFinding, WeaknessTemplateRef } from "features/dfd/models/dfd-types";
 import { translateFinding } from "features/dfd/utils/translate-finding";
+import i18n from "i18n/services/i18n";
 import { decomposedWeaknessCheck } from "app/utils/decomposed-weakness";
 import { toReferenceGraph } from "app/utils/to-reference-graph";
 import { elementThreatGenerator } from "features/threats/services/per-element/element-generator";
@@ -147,9 +148,29 @@ describe("D10 (a): the check decides, only decomposed multiprocesses are asked",
 
 describe("D10 (a): the template titles are translated at display", () => {
   const t = (key: string, opts?: Record<string, unknown>) =>
-    key === "gap.S-004.threat" && opts?.ns === "element-threats-attacks" ? "Brute-force login" : key === DECOMPOSED ? `[${String(opts?.threatTemplates)}]` : String(opts?.defaultValue ?? key);
+    key === "gap.S-004.threat" && opts?.ns === "element-threats-attacks"
+      ? "Brute-force login — passwords, PINs"
+      : key === "tabs.dfd.validation.df.tls.quotedTitle"
+        ? `“${String(opts?.title)}”`
+        : key === DECOMPOSED
+          ? `[${String(opts?.threatTemplates)}]`
+          : String(opts?.defaultValue ?? key);
   it("domain/id → the threat title; unknown text → the id", () => {
-    expect(translateFinding(t, { key: DECOMPOSED, params: { threatTemplates: ["gap/S-004", "gap/Z-999"] } })).toBe("[Brute-force login, Z-999]");
+    expect(translateFinding(t, { key: DECOMPOSED, params: { threatTemplates: ["gap/S-004", "gap/Z-999"] } })).toBe("[“Brute-force login — passwords, PINs”, “Z-999”]");
+  });
+});
+
+describe("D10 (a): two real titles, each in the quotes of the UI language", () => {
+  const finding = { key: DECOMPOSED, params: { detail: "MP-2", threatTemplates: ["gap/S-004", "gap/T-006"] } };
+  it.each([
+    ["en", "“", "”"],
+    ["de", "„", "“"],
+  ])("%s", (lng, open, close) => {
+    const t = i18n.getFixedT(lng, "dfd") as unknown as (key: string, opts?: Record<string, unknown>) => string;
+    const title = (id: string) => i18n.t(`gap.${id}.threat`, { ns: "element-threats-attacks", lng });
+    const text = translateFinding(t, finding);
+    expect(text).toContain(`${open}${title("S-004")}${close}, ${open}${title("T-006")}${close}`);
+    expect(title("S-004")).not.toBe("gap.S-004.threat");
   });
 });
 

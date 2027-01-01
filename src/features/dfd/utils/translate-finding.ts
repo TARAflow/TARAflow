@@ -26,7 +26,8 @@
 //   expectedMessageType / gotMessageType
 //       → tabs.dfd.element_description.dataflow.fields.messageType.options.<value>
 //   threatTemplates  ("<domain>/<id>" of a gap element template, D10 a)
-//       → <domain>.<id>.threat in element-threats-attacks
+//       → <domain>.<id>.threat in element-threats-attacks, each title in
+//         quotes of the UI language (titles hold commas themselves)
 
 import type { ValidationFinding } from "../models/dfd-types";
 
@@ -92,7 +93,8 @@ function channelLabel(t: TFn, value: string): string {
 function threatTemplateTitle(t: TFn, value: string): string {
   const [domain, id] = value.split("/");
   if (!domain || !id) return value;
-  return t(`${domain}.${id}.threat`, { ns: "element-threats-attacks", defaultValue: id });
+  const title = t(`${domain}.${id}.threat`, { ns: "element-threats-attacks", defaultValue: id });
+  return t("tabs.dfd.validation.df.tls.quotedTitle", { title, defaultValue: title });
 }
 
 const PARAM_RESOLVERS: Record<string, (t: TFn, value: string) => string> = {
