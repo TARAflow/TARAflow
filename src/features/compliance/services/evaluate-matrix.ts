@@ -500,15 +500,10 @@ function answerOf(element: ViewElement, answer: ChecklistAnswer): Tri {
 
 /** A flow's answer through its endpoints in scope (ChecklistAnswer.viaEndpoints); none that count: open. */
 function endpointsAnswer(flow: ViewElement, answer: ChecklistAnswer, graph: Graph, inScope: (id: string) => boolean): Tri {
-  const when = answer.viaEndpoints?.when ?? [];
   const ends = (graph.endpoints.get(flow.id) ?? [])
     .filter(inScope)
     .map((id) => graph.elements.get(id))
-    .filter((e): e is ViewElement => !!e && (!answer.elementTypes || answer.elementTypes.includes(e.type as never)))
-    .filter((e) => {
-      const context = graph.contextOf(e.id);
-      return !!context && when.every((id) => MODEL_CONDITIONS[id](context));
-    });
+    .filter((e): e is ViewElement => !!e && (!answer.elementTypes || answer.elementTypes.includes(e.type as never)));
   return ends.length === 0 ? "unknown" : and(ends.map((e) => answerOf(e, answer)));
 }
 

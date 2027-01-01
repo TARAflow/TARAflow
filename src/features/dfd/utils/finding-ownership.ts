@@ -131,6 +131,7 @@ export const FINDING_CLASS: Record<keyof typeof ValidationMessages, "structure" 
   KEY_RENEWAL_PLAINTEXT: "property",
   KEY_RENEWAL_NO_CHANNEL: "property",
   KEY_RENEWAL_UPDATE_NOT_ENCRYPTED: "property",
+  CERTIFICATE_REVOCATION_SELF_SIGNED: "property",
   EL_CHANNEL_UNUSED: "property",
 };
 

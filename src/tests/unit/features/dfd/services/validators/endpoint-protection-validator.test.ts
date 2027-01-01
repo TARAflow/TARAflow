@@ -208,6 +208,11 @@ describe("endpoint protection validator — secure channel not stated (user 2026
 });
 
 describe("endpoint protection validator — key renewal (user 2026-11-06)", () => {
+  const certificateWarnings = (props: Record<string, unknown>) => {
+    const warnings: ValidationFinding[] = [];
+    validateEndpointProtection([], [{ ...proc("A"), properties: props as any }], [], warnings);
+    return warnings.map((w) => w.key.split(".").pop()).filter((k) => k?.startsWith("certificate"));
+  };
   const keyWarnings = (props: Record<string, unknown>) => {
     const el = { ...proc("A"), properties: props as any };
     const errors: ValidationFinding[] = [];
@@ -230,6 +235,18 @@ describe("endpoint protection validator — key renewal (user 2026-11-06)", () =
     expect(keyWarnings({ ...base, updateMechanism: "signed_ota", updateEncryption: "per_device" })).toEqual([]);
     expect(keyWarnings({ ...base, updateMechanism: "signed_ota", updateEncryption: "none" })).toEqual(["keyRenewalUpdateNotEncrypted"]);
     expect(keyWarnings({ ...base, updateMechanism: "none" })).toEqual(["keyRenewalUpdateNotEncrypted"]);
+  });
+
+  it("review of 489fb5c5: a self-signed certificate with CRL / OCSP contradicts itself (no CA publishes a revocation)", () => {
+    const certs = (extra: Record<string, unknown>) =>
+      certificateWarnings({ tlsTermination: ["server"], ...extra });
+    expect(certs({ certificateIssuer: "self_signed", certificateRevocation: "crl" })).toEqual(["certificateRevocationSelfSigned"]);
+    expect(certs({ certificateIssuer: "self_signed", certificateRevocation: "ocsp" })).toEqual(["certificateRevocationSelfSigned"]);
+    expect(certs({ certificateIssuer: "self_signed", certificateRevocation: "short_lifetime" })).toEqual([]);
+    expect(certs({ certificateIssuer: "own_ca", certificateRevocation: "ocsp" })).toEqual([]);
+    expect(certs({ certificateRevocation: "crl" })).toEqual([]);
+    // hidden (VPN only: no certificates) — values left behind say nothing
+    expect(certificateWarnings({ tlsTermination: ["vpn"], certificateIssuer: "self_signed", certificateRevocation: "crl" })).toEqual([]);
   });
 
   it("a hidden field says nothing: no keys held → the renewal value is not read", () => {

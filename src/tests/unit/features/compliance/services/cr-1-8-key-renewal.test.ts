@@ -84,12 +84,17 @@ describe("CR 1.8 — a certificate flow is answered by its endpoints (third revi
     expect(cr18([other, client, server({ keyRenewal: "on_site" })], [df]).checklist).not.toContain(RENEWAL);
   });
 
-  it("only endpoints that hold keys count; none such: open", () => {
-    // the client holds no keys in the model (no channel, no certificate login): only the server answers
-    expect(cr18([el("c", "Process", noLogin), server({ keyRenewal: "on_site" })], [df]).checklist).not.toContain(RENEWAL);
-    const r = cr18([el("c", "Process", noLogin), el("s", "Process", noLogin)], [df]);
-    expect(r.status).toBe("met");
-    expect(r.checklist).toContain(RENEWAL);
+  it("review of 489fb5c5: a silent endpoint keeps it open — the flow says it holds a certificate", () => {
+    // the client shows no channel and no certificate login, so its keyRenewal is hidden (reads unset)
+    for (const endpointAuthentication of ["certificate", "mutual_tls"]) {
+      const silent = flow("df", "c", "s", { endpointAuthentication });
+      const r = cr18([el("c", "Process", noLogin), server({ keyRenewal: "on_site" })], [silent]);
+      expect(r.status).toBe("met");
+      expect(r.checklist).toContain(RENEWAL);
+    }
+    // described, it answers
+    const client = el("c", "Process", { ...noLogin, tlsTermination: ["server"], keyRenewal: "secure_channel" });
+    expect(cr18([client, server({ keyRenewal: "on_site" })], [df]).checklist).not.toContain(RENEWAL);
     const stores = cr18([el("c", "ExternalEntity", { entityType: "service" }), el("s", "DataStore")], [df], ["c", "s"]);
     expect(stores.status).toBe("met");
     expect(stores.checklist).toContain(RENEWAL);

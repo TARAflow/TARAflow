@@ -125,11 +125,14 @@ export interface ChecklistAnswer {
   noIf?: readonly PropertyCheck[];
   /**
    * The applicable flows answer through their endpoints in scope of
-   * `elementTypes` that meet `when` (e.g. "usesKeys": the endpoint holds the
-   * keys) — every such endpoint must answer yes; none: the item stays open
+   * `elementTypes` — every one must answer yes; none: the item stays open
    * (0.22 item 6, §3.2: a certificate flow's renewal is its endpoints').
+   * The flow says the endpoint takes part (a certificate flow: both ends hold
+   * certificates), so an endpoint whose own fields do not show it — the
+   * field hidden there — reads unset and keeps the item open; it is not
+   * skipped (review of 489fb5c5).
    */
-  viaEndpoints?: { when?: readonly ModelConditionId[] };
+  viaEndpoints?: true;
 }
 
 /**

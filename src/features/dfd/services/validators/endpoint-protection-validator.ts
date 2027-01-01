@@ -249,6 +249,8 @@ function warnUnusedChannels(
 
 const KEY_RENEWAL_FIELD = MODEL_FIELDS.find((f) => f.property === "keyRenewal")!;
 const UPDATE_ENCRYPTION_FIELD = MODEL_FIELDS.find((f) => f.property === "updateEncryption")!;
+const CERTIFICATE_ISSUER_FIELD = MODEL_FIELDS.find((f) => f.property === "certificateIssuer")!;
+const CERTIFICATE_REVOCATION_FIELD = MODEL_FIELDS.find((f) => f.property === "certificateRevocation")!;
 
 /**
  * Key renewal (user 2026-11-06): new keys must not travel in plain. Read
@@ -256,6 +258,8 @@ const UPDATE_ENCRYPTION_FIELD = MODEL_FIELDS.find((f) => f.property === "updateE
  *   plaintext                                → warning
  *   secure_channel, element offers none      → warning (no channel to renew over)
  *   encrypted_update, update not encrypted   → warning ("none", or no updates at all)
+ * And the certificates (F-7, review of 489fb5c5):
+ *   self-signed with CRL / OCSP              → warning (no CA publishes a revocation)
  */
 function warnKeyRenewal(
   connections: DFDConnection[],
@@ -286,6 +290,10 @@ function warnKeyRenewal(
       const encryption = readModelField(UPDATE_ENCRYPTION_FIELD, context);
       const updatable = isFieldShown(UPDATE_ENCRYPTION_FIELD, context);
       if (!updatable || encryption === "none") warnings.push(finding(ValidationMessages.KEY_RENEWAL_UPDATE_NOT_ENCRYPTED));
+    }
+    const revocation = readModelField(CERTIFICATE_REVOCATION_FIELD, context);
+    if (readModelField(CERTIFICATE_ISSUER_FIELD, context) === "self_signed" && (revocation === "crl" || revocation === "ocsp")) {
+      warnings.push(finding(ValidationMessages.CERTIFICATE_REVOCATION_SELF_SIGNED));
     }
   }
 }

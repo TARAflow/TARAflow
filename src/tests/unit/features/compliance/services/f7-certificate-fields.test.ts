@@ -64,10 +64,21 @@ describe("F-7 fields — shown where certificates are used", () => {
 describe("F-7 — CR 1.8 revocation item", () => {
   const p = (props: Record<string, unknown>) => el("p", "Process", { authenticationRequired: "certificate", ...props });
 
-  it.each(["crl", "ocsp", "short_lifetime"])("%s answers it", (value) => {
-    const { cr18 } = rows([p({ certificateRevocation: value })]);
+  it.each([
+    [{ certificateRevocation: "crl", certificateIssuer: "own_ca" }, true],
+    [{ certificateRevocation: "ocsp", certificateIssuer: "external_pki" }, true],
+    [{ certificateRevocation: "short_lifetime" }, true],
+    [{ certificateRevocation: "short_lifetime", certificateIssuer: "self_signed" }, true],
+    // review of 489fb5c5: no CA publishes a revocation of a self-signed certificate
+    [{ certificateRevocation: "crl", certificateIssuer: "self_signed" }, false],
+    [{ certificateRevocation: "ocsp", certificateIssuer: "self_signed" }, false],
+    // a list or an online check needs the CA named
+    [{ certificateRevocation: "crl" }, false],
+    [{ certificateRevocation: "ocsp" }, false],
+  ])("%j → answered: %s (never a gap)", (props, answered) => {
+    const { cr18 } = rows([p(props)]);
     expect(cr18.status).toBe("met");
-    expect(cr18.checklist).not.toContain(REVOCATION_18);
+    expect(cr18.checklist.includes(REVOCATION_18)).toBe(!answered);
   });
 
   it("unset: open; none: a gap naming the element", () => {
@@ -86,22 +97,28 @@ describe("F-7 — CR 1.8 revocation item", () => {
     expect(cr18.checklist).toContain(REVOCATION_18);
   });
 
-  it("a certificate flow: only endpoints that use certificates answer (a VPN endpoint holds keys, not certificates)", () => {
-    const tls = el("c", "Process", { authenticationRequired: "no", tlsTermination: ["server"], certificateRevocation: "ocsp" });
+  it("review of 489fb5c5: a certificate flow's VPN-only endpoint keeps it open (the flow says it holds a certificate)", () => {
+    const tls = el("c", "Process", { authenticationRequired: "no", tlsTermination: ["server"], certificateRevocation: "ocsp", certificateIssuer: "own_ca" });
     const vpn = el("s", "Process", { authenticationRequired: "no", tlsTermination: ["vpn"] });
-    const { cr18 } = rows([tls, vpn], [flow("df", "c", "s", { endpointAuthentication: "certificate" })]);
+    const df = flow("df", "c", "s", { endpointAuthentication: "certificate" });
+    const { cr18 } = rows([tls, vpn], [df]);
     expect(cr18.status).toBe("met");
-    expect(cr18.checklist).not.toContain(REVOCATION_18);
+    expect(cr18.checklist).toContain(REVOCATION_18);
+    // the analyst adds TLS to the VPN endpoint: the fields show, it answers
+    const both = el("s", "Process", { authenticationRequired: "no", tlsTermination: ["vpn", "server"], certificateRevocation: "short_lifetime" });
+    expect(rows([tls, both], [df]).cr18.checklist).not.toContain(REVOCATION_18);
   });
 
-  it("the issuer answers nothing (documentation, D5)", () => {
+  it("the issuer alone answers nothing", () => {
     for (const issuer of ["self_signed", "own_ca", "external_pki"]) expect(rows([p({ certificateIssuer: issuer })]).cr18.checklist).toContain(REVOCATION_18);
   });
 });
 
 describe("F-7 — CR 1.9 revocation check, answered by the flow's certificate endpoints", () => {
-  const server = (props: Record<string, unknown>) => el("s", "Process", { authenticationRequired: "no", tlsTermination: ["server"], ...props });
-  const client = el("c", "Process", { authenticationRequired: "no" });
+  const tls = (id: string, props: Record<string, unknown>) => el(id, "Process", { authenticationRequired: "no", tlsTermination: ["server"], ...props });
+  const server = (props: Record<string, unknown>) => tls("s", props);
+  const ca = { certificateIssuer: "own_ca" };
+  const client = tls("c", { certificateRevocation: "ocsp", ...ca });
   const df = flow("df", "c", "s", { endpointAuthentication: "certificate" });
 
   it("three items; the endpoint's check answers the third", () => {
@@ -112,7 +129,7 @@ describe("F-7 — CR 1.9 revocation check, answered by the flow's certificate en
       "proof of possession of the private key",
       REVOCATION_19,
     ]);
-    expect(rows([client, server({ certificateRevocation: "ocsp" })], [df]).cr19.checklist).not.toContain(REVOCATION_19);
+    expect(rows([client, server({ certificateRevocation: "ocsp", ...ca })], [df]).cr19.checklist).not.toContain(REVOCATION_19);
   });
 
   it("none at the endpoint: the flow fails the check", () => {
@@ -122,11 +139,20 @@ describe("F-7 — CR 1.9 revocation check, answered by the flow's certificate en
   });
 
   it("an endpoint outside the scope does not answer", () => {
-    expect(rows([client, server({ certificateRevocation: "none" })], [df], ["c"]).cr19.status).not.toBe("gap");
+    const { cr19 } = rows([client, server({ certificateRevocation: "none" })], [df], ["c"]);
+    expect(cr19.status).toBe("met");
+    expect(cr19.checklist).not.toContain(REVOCATION_19);
   });
 
-  it("a VPN endpoint holds keys, not certificates: it does not answer", () => {
-    const vpnClient = el("c", "Process", { authenticationRequired: "no", tlsTermination: ["vpn"] });
-    expect(rows([vpnClient, server({ certificateRevocation: "ocsp" })], [df]).cr19.checklist).not.toContain(REVOCATION_19);
+  it("review of 489fb5c5: a silent or VPN-only endpoint keeps it open", () => {
+    for (const silent of [el("c", "Process", { authenticationRequired: "no" }), el("c", "Process", { authenticationRequired: "no", tlsTermination: ["vpn"] })]) {
+      const { cr19 } = rows([silent, server({ certificateRevocation: "ocsp", ...ca })], [df]);
+      expect(cr19.status).toBe("met");
+      expect(cr19.checklist).toContain(REVOCATION_19);
+    }
+  });
+
+  it("self-signed with OCSP: open, not answered", () => {
+    expect(rows([client, server({ certificateRevocation: "ocsp", certificateIssuer: "self_signed" })], [df]).cr19.checklist).toContain(REVOCATION_19);
   });
 });

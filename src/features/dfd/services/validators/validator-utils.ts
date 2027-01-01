@@ -221,6 +221,7 @@ export const ValidationMessages = {
   KEY_RENEWAL_PLAINTEXT: "tabs.dfd.validation.df.tls.keyRenewalPlaintext",
   KEY_RENEWAL_NO_CHANNEL: "tabs.dfd.validation.df.tls.keyRenewalNoChannel",
   KEY_RENEWAL_UPDATE_NOT_ENCRYPTED: "tabs.dfd.validation.df.tls.keyRenewalUpdateNotEncrypted",
+  CERTIFICATE_REVOCATION_SELF_SIGNED: "tabs.dfd.validation.df.tls.certificateRevocationSelfSigned",
   /** A secure channel an element offers that none of its flows uses (warning). */
   EL_CHANNEL_UNUSED: "tabs.dfd.validation.df.tls.channelUnused",
 } as const;

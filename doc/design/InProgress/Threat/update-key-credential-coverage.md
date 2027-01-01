@@ -1,6 +1,6 @@
 # Updates, keys and credentials in the threats and the matrix (0.22 items 6 – 8)
 
-**Status:** v0.2 · 2026-12-30 · step 5 built (patch 46: F-7 `certificateIssuer`, `certificateRevocation`, item 7 done) · step 4 built (patch 45: CR 1.8 type B, item 6 done) · the ticket of a measure names the further causes, in the project language (patch 44) · review of 46abd2bc (patch 43): a renewal over a secure channel protects only where the element offers one (`offeredSecureChannels`, shared with the DFD warning), M-T-007 / M-I-006 marked where proposed · step 3 built (patch 42: gap I-008 / I-009, M-I-UPD-001 / M-I-KEY-001, read in `update-key-exposure.ts` through the predicate; examples unchanged) · step 2b built (patch 41: risk dialog and report) · step 2a built (patch 40: the slot rule of D1, `furtherCauses`,
+**Status:** v0.2 · 2027-01-01 · review of 489fb5c5 (patch 47): every endpoint of a certificate flow answers (a silent one keeps the item open), CRL / OCSP count only for a CA-issued certificate (self-signed: DFD warning) · step 5 built (patch 46: F-7 `certificateIssuer`, `certificateRevocation`, item 7 done) · step 4 built (patch 45: CR 1.8 type B, item 6 done) · the ticket of a measure names the further causes, in the project language (patch 44) · review of 46abd2bc (patch 43): a renewal over a secure channel protects only where the element offers one (`offeredSecureChannels`, shared with the DFD warning), M-T-007 / M-I-006 marked where proposed · step 3 built (patch 42: gap I-008 / I-009, M-I-UPD-001 / M-I-KEY-001, read in `update-key-exposure.ts` through the predicate; examples unchanged) · step 2b built (patch 41: risk dialog and report) · step 2a built (patch 40: the slot rule of D1, `furtherCauses`,
 review reason `furtherCause`, a file of 0.21 reviewed once, the threat dialog; catalogue version 3;
 examples: 3 Headlamp slots — the 2 SmokeDetector slots of the second review are not generated,
 their processes are `functional_block`, which drops S); third review: step-4 notes (the answer
@@ -244,6 +244,19 @@ CR 1.8 the same for its revocation item). The issuer is documentation (field reg
 it answers no checklist item: the policy item stays to confirm. Results dump: only the two
 files where CR 1.9 is met show the new item (Pump Station, Simple_Test_Project-IEC62443); no
 example sets the fields.
+
+**Review of 489fb5c5 (patch 47).** (1) A certificate flow's endpoints were filtered by
+`usesKeys` / `usesCertificates`: an endpoint that shows neither a channel nor a certificate
+login was skipped, and the other one answered for the flow — also for `mutual_tls`, where both
+ends hold a certificate. The flow itself says the endpoints take part, so every Process /
+Multiprocess endpoint in scope answers now (`viaEndpoints: true`, the condition is gone); where
+the field is hidden, it reads unset and keeps the item open — the same for a VPN-only endpoint
+(channels are a multi-select: the analyst adds TLS). (2) A self-signed certificate has no CA to
+publish a revocation: CRL / OCSP answer the item only with the issuer "own CA" or "external
+PKI" (unset issuer: open too); a short lifetime answers it whatever the issuer. Self-signed with
+CRL / OCSP is a contradiction the DFD names (`CERTIFICATE_REVOCATION_SELF_SIGNED`). The issuer
+is read by the matrix and the DFD now (field register: calculation). Results dump: no example
+changes.
 
 ## 5. Item 8 — EMB-2b templates (outline)
 

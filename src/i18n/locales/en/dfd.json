@@ -317,7 +317,8 @@
             "channelUnused": "{{detail}} offers {{channel}}, but none of its flows uses it — an open service without a visible purpose? Remove it or draw the flow that uses it.",
             "keyRenewalPlaintext": "{{detail}}: keys and certificates are renewed unencrypted — new keys travel in plain. Renew them over a secure channel, in an encrypted update package or on site.",
             "keyRenewalNoChannel": "{{detail}}: keys are renewed over a secure channel, but the element offers none under Communication → Secure channel (endpoint).",
-            "keyRenewalUpdateNotEncrypted": "{{detail}}: keys are renewed in an encrypted update package, but the update package is not encrypted (Operation → Update package encrypted) or the element is not updated."
+            "keyRenewalUpdateNotEncrypted": "{{detail}}: keys are renewed in an encrypted update package, but the update package is not encrypted (Operation → Update package encrypted) or the element is not updated.",
+            "certificateRevocationSelfSigned": "{{detail}}: the certificate is self-signed, yet a revocation list or an online status check is named — there is no certificate authority to publish a revocation. Name the issuer (Communication → Certificate issuer) or a short certificate lifetime."
           }
         },
         "label_property": {}

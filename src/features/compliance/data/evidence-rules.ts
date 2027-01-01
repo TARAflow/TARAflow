@@ -69,8 +69,18 @@ const PUBLIC_KEY_USE = [
   { elementTypes: ["Process"], appliesIf: [{ property: "authenticationRequired", in: ["certificate", "mtls"] }] },
 ] as const;
 
-/** F-7: a revoked certificate is recognised — by a list, an online check, or a short lifetime (CR 1.9 compensation). */
-const REVOCATION_RECOGNISED = ["crl", "ocsp", "short_lifetime"] as const;
+/**
+ * F-7: a revoked certificate is recognised — a short lifetime (the CR 1.9
+ * compensation), or a revocation list / online check of a certificate a CA
+ * issued. A self-signed certificate has no CA to publish a revocation: with
+ * CRL or OCSP the item stays open (the DFD warns), as with the issuer unset
+ * (review of 489fb5c5).
+ */
+const REVOCATION_ANSWER = {
+  yesIf: [{ property: "certificateRevocation", in: ["short_lifetime"] }],
+  yesIfAll: [[{ property: "certificateRevocation", in: ["crl", "ocsp"] }, { property: "certificateIssuer", in: ["own_ca", "external_pki"] }]],
+  noIf: [{ property: "certificateRevocation", in: ["none"] }],
+} as const;
 
 const SYMMETRIC_KEY_USE = [
   { elementTypes: ["DataFlow"], appliesIf: [{ property: "endpointAuthentication", in: ["symmetric_key"] }] },
@@ -332,9 +342,9 @@ const RULES = [
     // answers the renewal — on site, over a channel the element offers, in an
     // update that is encrypted (the rule of M-I-KEY-001, update-key-exposure.ts;
     // plaintext / not possible leave it open, the DFD names why). A
-    // certificate flow is answered by its endpoints that hold the keys.
+    // certificate flow is answered by its endpoints in scope (each one must).
     // F-7 (0.22 item 7, D5): certificateRevocation answers the revocation — a
-    // revocation list, an online check or a short lifetime; "none" fails it.
+    // short lifetime, or CRL / OCSP of a CA-issued certificate; "none" fails it.
     id: "cr-1.8",
     type: "B",
     targets: [
@@ -368,14 +378,13 @@ const RULES = [
           [{ property: "keyRenewal", in: ["secure_channel"] }, { property: "tlsTermination", notIn: ["none"] }],
           [{ property: "keyRenewal", in: ["encrypted_update"] }, { property: "updateEncryption", in: ["per_type", "per_device"] }],
         ],
-        viaEndpoints: { when: ["usesKeys"] },
+        viaEndpoints: true,
       },
       {
         item: 2,
         elementTypes: ["Process", "Multiprocess"],
-        yesIf: [{ property: "certificateRevocation", in: REVOCATION_RECOGNISED }],
-        noIf: [{ property: "certificateRevocation", in: ["none"] }],
-        viaEndpoints: { when: ["usesCertificates"] },
+        ...REVOCATION_ANSWER,
+        viaEndpoints: true,
       },
     ],
   },
@@ -395,14 +404,13 @@ const RULES = [
       "proof of possession of the private key",
       "the revocation status is checked (or the certificate lifetime is short)",
     ],
-    // F-7 (0.22 item 7): the endpoints that use certificates answer the revocation check.
+    // F-7 (0.22 item 7): the flow's endpoints in scope answer the revocation check.
     answers: [
       {
         item: 2,
         elementTypes: ["Process", "Multiprocess"],
-        yesIf: [{ property: "certificateRevocation", in: REVOCATION_RECOGNISED }],
-        noIf: [{ property: "certificateRevocation", in: ["none"] }],
-        viaEndpoints: { when: ["usesCertificates"] },
+        ...REVOCATION_ANSWER,
+        viaEndpoints: true,
       },
     ],
   },

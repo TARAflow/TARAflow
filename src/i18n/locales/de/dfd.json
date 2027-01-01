@@ -317,7 +317,8 @@
             "channelUnused": "{{detail}} bietet {{channel}} an, aber keiner seiner Datenflüsse nutzt es — ein offener Dienst ohne erkennbaren Zweck? Entfernen oder den Fluss zeichnen, der es nutzt.",
             "keyRenewalPlaintext": "{{detail}}: Schlüssel und Zertifikate werden unverschlüsselt erneuert — neue Schlüssel gehen im Klartext über die Leitung. Über einen gesicherten Kanal, im verschlüsselten Update-Paket oder vor Ort erneuern.",
             "keyRenewalNoChannel": "{{detail}}: Schlüssel werden über einen gesicherten Kanal erneuert, aber das Element bietet unter Kommunikation → Sicherer Kanal (Endpunkt) keinen an.",
-            "keyRenewalUpdateNotEncrypted": "{{detail}}: Schlüssel werden im verschlüsselten Update-Paket erneuert, aber das Update-Paket ist nicht verschlüsselt (Betrieb → Update-Paket verschlüsselt) oder das Element wird nicht aktualisiert."
+            "keyRenewalUpdateNotEncrypted": "{{detail}}: Schlüssel werden im verschlüsselten Update-Paket erneuert, aber das Update-Paket ist nicht verschlüsselt (Betrieb → Update-Paket verschlüsselt) oder das Element wird nicht aktualisiert.",
+            "certificateRevocationSelfSigned": "{{detail}}: Das Zertifikat ist selbstsigniert, dennoch ist eine Sperrliste oder Online-Statusabfrage angegeben — es gibt keine Zertifizierungsstelle, die einen Widerruf veröffentlicht. Den Aussteller angeben (Kommunikation → Zertifikatsaussteller) oder eine kurze Zertifikatsgültigkeit."
           }
         },
         "label_property": {}

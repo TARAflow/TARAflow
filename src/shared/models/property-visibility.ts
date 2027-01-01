@@ -137,6 +137,9 @@ export const HUMAN_ENTITY_TYPES = ["user", "admin_user", "operator", "maintenanc
 
 const prop = (element: VisibilityElement | undefined, key: string): unknown => element?.properties?.[key];
 
+/** Secure channels that run on certificates (F-7): TLS server / mutual, application level (e.g. OPC UA). */
+const CERTIFICATE_CHANNELS = ["server", "mutual", "application"];
+
 /**
  * The secure channels the element offers (`tlsTermination`, "none" left
  * out). One reading for every consumer (review of 46abd2bc): the `usesKeys`
@@ -144,9 +147,6 @@ const prop = (element: VisibilityElement | undefined, key: string): unknown => e
  * does not offer, and the threat marks / matrix answer for a protected
  * renewal.
  */
-/** Secure channels that run on certificates (F-7): TLS server / mutual, application level (e.g. OPC UA). */
-const CERTIFICATE_CHANNELS = ["server", "mutual", "application"];
-
 export function offeredSecureChannels(element: VisibilityElement | undefined): string[] {
   return [prop(element, "tlsTermination")].flat().filter((v): v is string => typeof v === "string" && v !== "" && v !== "none");
 }
