@@ -58,5 +58,11 @@
   },
   "M-S-CRED-002": {
     "mitigation": "Remove fixed credentials from the firmware — store passwords, PINs and keys so they can be changed and revoked in the field"
+  },
+  "M-S-LOCK-001": {
+    "mitigation": "Limit failed logins where they are verified — a growing delay, or a lock after a configurable number of attempts (released after a time or by an administrator), with the attempts logged"
+  },
+  "M-S-PWD-001": {
+    "mitigation": "Enforce password rules — a minimum length and strength, or a configurable password policy; reject known, default and previously leaked passwords"
   }
 }

@@ -14,7 +14,9 @@
 
 import type { StrideCategory } from "shared";
 import type { MitigationDraft } from "../models/threat-types";
+import type { VisibilityContext } from "shared/models/property-visibility";
 import { updateKeyImplementedMarks } from "./update-key-exposure";
+import { credentialImplementedMarks } from "./credential-exposure";
 
 /** The measures of a control that may hold several (schema 13, MS-1) — "none" and empty entries left out. */
 const selected = (value: unknown): string[] =>
@@ -43,6 +45,7 @@ const SIGNED_UPDATE_MECHANISMS = ["signed_local", "signed_ota"];
 /** Key storage in hardware (TPM, secure element, HSM); not the OS keychain, not custom. */
 const HARDWARE_KEY_STORAGE = ["tpm", "secure_element", "hsm"];
 
+
 /** Hints that only mark a measure the template proposes — mergeMitigationHints does not append them. */
 const WHERE_PROPOSED = new WeakSet<MitigationDraft>();
 function markWhereProposed(hint: MitigationDraft): MitigationDraft {
@@ -64,6 +67,8 @@ export function getImplementedMitigationHints(
   elementType: string,
   props: Record<string, unknown> | null,
   strideCategory: StrideCategory,
+  /** The element's context in the analysis graph (D9) — the login fields are read with the flows. */
+  visibility?: VisibilityContext,
 ): MitigationDraft[] {
   if (!props) return [];
   const hints: MitigationDraft[] = [];
@@ -160,6 +165,16 @@ export function getImplementedMitigationHints(
         hints.push(mark("M-T-001", "malwareProtection", mp));
       }
     }
+    // Gap S-004 (0.22 item 8, D9): a login limit or password rules the
+    // model states mark their measure — where proposed only (every S threat
+    // of such an element would change otherwise); read where shown, with the
+    // flows when the caller has the context
+    if (strideCategory === "S") {
+      for (const m of credentialImplementedMarks(elementType, props, visibility)) {
+        hints.push(markWhereProposed(mark(m.id, m.property, m.value)));
+      }
+    }
+
     // Encrypted update packages, a renewal that keeps the keys protected (0.22 item 6)
     if (strideCategory === "I") {
       for (const m of updateKeyImplementedMarks(elementType, props)) hints.push(mark(m.id, m.property, m.value));

@@ -6,7 +6,7 @@
 // passwordStrength) are read as the matrix reads them; the strategy takes a
 // slot back (D7) with the same scope the generator chooses the template with.
 
-import { afterEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { buildDfdGraph } from "features/dfd";
 import { toReferenceGraph } from "app/utils/to-reference-graph";
@@ -15,8 +15,7 @@ import { elementMatchScope } from "features/threats/services/per-element/element
 import { elementThreatGenerator } from "features/threats/services/per-element/element-generator";
 import { UnifiedStrategy } from "features/threats/services/strategies/unified-strategy";
 import { credentialFacts } from "features/threats/services/credential-exposure";
-import { getAllElementTemplates } from "features/threats/services/threat-catalog-service";
-import type { ElementTemplate, ThreatConfiguration, ThreatProjectData } from "features/threats/models/threat-types";
+import type { ThreatConfiguration, ThreatProjectData } from "features/threats/models/threat-types";
 import type { DFDElementReference } from "shared";
 
 const LOCKOUT = modelField("loginLockout") as ModelField;
@@ -138,26 +137,8 @@ describe("credentialFacts — read where shown, with the flows (D9: explicit non
 });
 
 describe("D7 with the same scope: a gap read through the flows takes its slot back", () => {
-  // a gap template asking for the derived key — the catalogue's own (TID-314)
-  // comes with patch 53; here a stand-in, removed after each test
-  const probe = {
-    id: "S-PROBE",
-    strideCategory: "S",
-    elementTypes: ["Process"],
-    context: { bruteForceExposed: true },
-    mitigations: ["M-S-001"],
-    verifications: [],
-    isCustom: false,
-    domain: "gap",
-  } as unknown as ElementTemplate;
-  const templates = getAllElementTemplates();
-  afterEach(() => {
-    const i = templates.indexOf(probe);
-    if (i >= 0) templates.splice(i, 1);
-  });
-
-  it("functional_block with loginLockout none and a password login: S is back with the probe", () => {
-    templates.push(probe);
+  // gap S-004 (TID-314, patch 53) asks for the derived key read with the flows
+  it("functional_block with loginLockout none and a password login: S is back with S-004", () => {
     const props = { processSemantic: "functional_block", authenticationRequired: "yes", loginLockout: "none" };
     const g = graph(props);
     const p = project(g);
@@ -167,11 +148,10 @@ describe("D7 with the same scope: a gap read through the flows takes its slot ba
       .generateThreatsForProject(p, CONFIG, { keepManual: false })
       .flatMap((t) => t.threats)
       .find((t) => t.linkedElement?.elementId === "p1" && t.strideCategory === "S");
-    expect(s?.templateId).toBe("S-PROBE");
+    expect(s?.templateId).toBe("S-004");
   });
 
-  it("the same element read without the flows would not take it back — the flows decide", () => {
-    templates.push(probe);
+  it("no guessable login reaches it: the field is hidden, S stays skipped — the flows decide", () => {
     const props = { processSemantic: "functional_block", authenticationRequired: "yes", loginLockout: "none" };
     const g = graph(props, "certificate");
     expect(new UnifiedStrategy().getStrideCategories(element(g, "p1"), ["S", "R"], project(g), CONFIG).reclaimed).toEqual([]);

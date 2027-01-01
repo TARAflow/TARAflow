@@ -43,5 +43,11 @@
   },
   "V-S-CRED-002": {
     "verification": "Das Firmware-Image nach eingebetteten Zugangsdaten und Schlüsseln durchsuchen; jeden Authentifikator auf einem Testgerät ändern und prüfen, dass der alte abgewiesen wird"
+  },
+  "V-S-LOCK-001": {
+    "verification": "Wiederholt falsche Anmeldungen versuchen; prüfen, dass die Verzögerung oder Sperre greift, wie festgelegt aufgehoben und protokolliert wird"
+  },
+  "V-S-PWD-001": {
+    "verification": "Versuchen, kurze, verbreitete und voreingestellte Passwörter zu setzen; prüfen, dass sie abgewiesen werden"
   }
 }

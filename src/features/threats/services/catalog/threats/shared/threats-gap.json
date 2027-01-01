@@ -225,6 +225,31 @@
       "domain": "gap"
     },
     {
+      "id": "S-004",
+      "strideCategory": "S",
+      "elementTypes": [
+        "Process",
+        "Multiprocess"
+      ],
+      "context": {
+        "bruteForceExposed": true
+      },
+      "mitigations": [
+        "M-S-LOCK-001",
+        "M-S-PWD-001",
+        "M-S-001",
+        "M-S-003"
+      ],
+      "verifications": [
+        "V-S-LOCK-001",
+        "V-S-PWD-001",
+        "V-S-001",
+        "V-S-004"
+      ],
+      "isCustom": false,
+      "domain": "gap"
+    },
+    {
       "id": "S-001",
       "strideCategory": "S",
       "elementTypes": [

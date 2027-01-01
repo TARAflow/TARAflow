@@ -395,7 +395,12 @@ export class ElementThreatGenerator {
             ? project.dfdGraph?.elementsById.get(t.linkedElement.elementId)
             : undefined;
           return el
-            ? getImplementedMitigationHints(el.type, ((el as any).properties as Record<string, unknown> | null) ?? null, t.strideCategory)
+            ? getImplementedMitigationHints(
+                el.type,
+                ((el as any).properties as Record<string, unknown> | null) ?? null,
+                t.strideCategory,
+                elementMatchScope(el, project)?.visibility,
+              )
             : [];
         },
       },
@@ -944,6 +949,7 @@ export class ElementThreatGenerator {
         element.type,
         elementProps,
         strideCategory,
+        matchScope?.visibility,
       );
       threat.proposedMitigations = mergeMitigationHints(
         templateMitigations,
@@ -969,6 +975,7 @@ export class ElementThreatGenerator {
         element.type,
         elementProps,
         strideCategory,
+        matchScope?.visibility,
       );
       // Curated cap: never flood a generic (template-less) threat with the
       // full category list. Analyst refines in the Risk tab. Implemented hints

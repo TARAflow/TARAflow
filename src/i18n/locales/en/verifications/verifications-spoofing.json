@@ -43,5 +43,11 @@
   },
   "V-S-CRED-002": {
     "verification": "Search the firmware image for embedded credentials and keys; change each authenticator on a test device and verify the old one is refused"
+  },
+  "V-S-LOCK-001": {
+    "verification": "Attempt repeated wrong logins; verify the delay or the lock takes effect, is released as specified and is logged"
+  },
+  "V-S-PWD-001": {
+    "verification": "Try to set short, common and default passwords; verify they are rejected"
   }
 }

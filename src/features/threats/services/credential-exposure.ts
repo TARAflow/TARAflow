@@ -78,3 +78,29 @@ export function matchesCredentialContext(
   if (wantsBruteForce && !facts.bruteForceExposed) return false;
   return true;
 }
+
+/** A limit on failed logins (CR 1.11) — not "none". */
+const LOGIN_LIMITS = ["delay", "timed_lockout", "admin_unlock"];
+/** Password rules (CR 1.7) — not "none". */
+const PASSWORD_RULES = ["fixed_rules", "configurable_policy"];
+
+/**
+ * The measures of gap S-004 the model shows implemented (D-29): a login
+ * limit (M-S-LOCK-001), password rules (M-S-PWD-001) — read where shown,
+ * with the flows when the caller has the context.
+ */
+export function credentialImplementedMarks(
+  elementType: string,
+  props: Record<string, unknown> | null,
+  visibility?: VisibilityContext,
+): { id: string; property: string; value: string }[] {
+  const facts = credentialFacts(elementType, props, visibility);
+  const marks: { id: string; property: string; value: string }[] = [];
+  if (facts.loginLockout && LOGIN_LIMITS.includes(facts.loginLockout)) {
+    marks.push({ id: "M-S-LOCK-001", property: LOGIN_LOCKOUT.property, value: facts.loginLockout });
+  }
+  if (facts.passwordStrength && PASSWORD_RULES.includes(facts.passwordStrength)) {
+    marks.push({ id: "M-S-PWD-001", property: PASSWORD_STRENGTH.property, value: facts.passwordStrength });
+  }
+  return marks;
+}

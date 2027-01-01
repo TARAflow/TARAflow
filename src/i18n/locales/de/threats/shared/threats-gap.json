@@ -25,6 +25,11 @@
       "cause": "Das Gerät wird mit Zugangsdaten ausgeliefert, die auf jedem Exemplar gleich sind (ein universeller Standardwert)",
       "attack": "Angreifer liest die gemeinsamen Zugangsdaten aus einem Handbuch, einer öffentlichen Liste oder einem Gerät aus und meldet sich an jedem anderen Gerät des Typs an"
     },
+    "S-004": {
+      "threat": "Brute-Force-Anmeldung — Passwörter oder PINs lassen sich unbegrenzt erraten",
+      "cause": "Anmeldungen werden nach Fehlversuchen nicht begrenzt (keine Sperre, keine Verzögerung), oder für Passwörter gelten keine Regeln — beides lässt einen Angreifer die Zugangsdaten erraten",
+      "attack": "Angreifer probiert Passwörter oder PINs aus einer Liste oder systematisch durch, bis eines akzeptiert wird"
+    },
     "S-001": {
       "threat": "Nur lokales Account-Management — veraltete Konten bleiben bestehen, keine zentrale Sperrung möglich",
       "cause": "Account-Management ist nur lokal — kein zentrales Verzeichnis oder IAM-System. Konten ehemaliger Mitarbeiter, Dienstleister oder kompromittierte Zugangsdaten können nicht geräteübergreifend gesperrt werden",

@@ -97,6 +97,18 @@
       "strideCategory": "S",
       "context": {},
       "isCustom": false
+    },
+    {
+      "id": "V-S-LOCK-001",
+      "strideCategory": "S",
+      "context": {},
+      "isCustom": false
+    },
+    {
+      "id": "V-S-PWD-001",
+      "strideCategory": "S",
+      "context": {},
+      "isCustom": false
     }
   ]
 }

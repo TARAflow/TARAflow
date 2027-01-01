@@ -711,7 +711,9 @@ Compliance tab (IEC-8).
 | M-I-006 | Store cryptographic keys and credentials in hardware-protected storage (TPM, Secure Ele… | `cr-1.5-re1` |
 | M-CB-I-002 | Store device keys and certificates in dedicated hardware security module (TPM, Secure E… | `cr-1.5-re1` |
 | M-S-008 | Implement hardware authentication (secure elements, cryptographic chips) | `cr-1.5-re1` |
+| M-S-PWD-001 | Enforce password rules — a minimum length and strength, or a configurable password pol… | `cr-1.7` |
 | M-IF-D-004 | Lock interface after configurable number of failed authentication attempts — require ma… | `cr-1.11` |
+| M-S-LOCK-001 | Limit failed logins where they are verified — a growing delay, or a lock after a confi… | `cr-1.11` |
 | M-OS-005 | Allow remote shell access only with keys, without root login, and disable it in product… | `cr-1.13` |
 | M-E-001 | Apply least privilege principle | `cr-2.1-re1` |
 | M-E-002 | Implement proper ACLs and role-based access control | `cr-2.1`, `cr-2.1-re2` |

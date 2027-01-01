@@ -25,6 +25,11 @@
       "cause": "The device ships with credentials that are identical on every unit (a universal default)",
       "attack": "Attacker reads the shared credential from a manual, a public list or one device and logs in to every other device of the type"
     },
+    "S-004": {
+      "threat": "Brute-force login — passwords or PINs can be guessed without limit",
+      "cause": "Logins are not limited after failed attempts (no lockout or delay), or passwords follow no rules — either lets an attacker guess the credential",
+      "attack": "Attacker tries passwords or PINs from a list or exhaustively until one is accepted"
+    },
     "S-001": {
       "threat": "Local-only account management — stale accounts persist, no central revocation possible",
       "cause": "Account management is local-only — no central directory or IAM system",

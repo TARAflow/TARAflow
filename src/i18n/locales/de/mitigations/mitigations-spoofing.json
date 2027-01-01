@@ -58,5 +58,11 @@
   },
   "M-S-CRED-002": {
     "mitigation": "Feste Zugangsdaten aus der Firmware entfernen — Passwörter, PINs und Schlüssel so speichern, dass sie im Feld geändert und widerrufen werden können"
+  },
+  "M-S-LOCK-001": {
+    "mitigation": "Fehlgeschlagene Anmeldungen dort begrenzen, wo sie geprüft werden — eine wachsende Verzögerung oder eine Sperre nach einer einstellbaren Zahl von Versuchen (aufgehoben nach einer Zeit oder durch einen Administrator), mit Protokollierung der Versuche"
+  },
+  "M-S-PWD-001": {
+    "mitigation": "Passwortregeln durchsetzen — eine Mindestlänge und -stärke oder eine einstellbare Passwortrichtlinie; bekannte, voreingestellte und bereits geleakte Passwörter abweisen"
   }
 }
