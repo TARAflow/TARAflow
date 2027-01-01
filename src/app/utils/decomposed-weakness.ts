@@ -5,7 +5,7 @@
 
 import type { ProjectTags } from "shared";
 import type { DecomposedWeaknessCheck } from "features/dfd";
-import { gapFactTemplateIds, type ThreatProjectData } from "features/threats";
+import { gapFactTemplateRefs, type ThreatProjectData } from "features/threats";
 
 const cache = new WeakMap<ProjectTags, DecomposedWeaknessCheck>();
 
@@ -15,7 +15,7 @@ export function decomposedWeaknessCheck(tags: ProjectTags): DecomposedWeaknessCh
   if (cached) return cached;
   const project = { id: "", name: "", threats: null, phaseStatus: {}, info: { tags } } as unknown as ThreatProjectData;
   const check: DecomposedWeaknessCheck = (element, context) =>
-    gapFactTemplateIds(element.type, project, (element.properties ?? null) as Record<string, unknown> | null, {
+    gapFactTemplateRefs(element.type, project, (element.properties ?? null) as Record<string, unknown> | null, {
       visibility: context,
     });
   cache.set(tags, check);

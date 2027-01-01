@@ -80,6 +80,11 @@ export interface DecomposedRecords {
   /** All element records, with their drawn connections. */
   elements: DFDElement[];
   connections: DFDConnection[];
+  /** Element id → the decomposed multiprocess it belongs to (one level; walk it for any depth). */
+  parentOf: ReadonlyMap<string, string>;
+  /** The analysed leaves and their flows (endpoints resolved) — how the threats read them. */
+  leaves: DFDElement[];
+  leafConnections: DFDConnection[];
 }
 
 export function buildAnalysisView(source: DfdGraphSource): AnalysisView {
@@ -207,6 +212,9 @@ function graphInputOf(
         ids: decomposedIds,
         elements: [...records.elements.values()],
         connections: [...records.connections.values()],
+        parentOf: model.containmentParent,
+        leaves: elements,
+        leafConnections: connections,
       },
     }),
     facts: {

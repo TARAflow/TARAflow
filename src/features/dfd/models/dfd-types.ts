@@ -443,14 +443,20 @@ export interface DFDProjectData {
   lastModified: string;
 }
 
+/** A gap (element) threat template as the D10 (a) notice names it — its title is translated at display time. */
+export interface WeaknessTemplateRef {
+  domain: string;
+  id: string;
+}
+
 /**
- * D10 (a): the ids of the gap threat templates an element's settings match
- * by facts alone, read with its context on the drawn page. Empty = none.
+ * D10 (a): the gap threat templates an element's settings match by facts
+ * alone, read with the given context. Empty = none.
  */
 export type DecomposedWeaknessCheck = (
   element: import("shared").VisibilityElement,
   context: import("shared").VisibilityContext,
-) => string[];
+) => WeaknessTemplateRef[];
 
 // ==================== DFD UPDATE RESULT ====================
 

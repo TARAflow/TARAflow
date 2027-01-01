@@ -13,7 +13,8 @@ import { DFDValidator } from "features/dfd/services/dfd-validator";
 import { validateEndpointProtection } from "features/dfd/services/validators/endpoint-protection-validator";
 import { warnDecomposedWeakness } from "features/dfd/services/validators/decomposed-weakness-validator";
 import { ValidationMessages } from "features/dfd/services/validators/validator-utils";
-import type { DFDConnection, DFDElement, DFDPage, DFDStats, ValidationFinding } from "features/dfd/models/dfd-types";
+import type { DFDConnection, DFDElement, DFDPage, DFDStats, ValidationFinding, WeaknessTemplateRef } from "features/dfd/models/dfd-types";
+import { translateFinding } from "features/dfd/utils/translate-finding";
 import { decomposedWeaknessCheck } from "app/utils/decomposed-weakness";
 import { toReferenceGraph } from "app/utils/to-reference-graph";
 import { elementThreatGenerator } from "features/threats/services/per-element/element-generator";
@@ -77,16 +78,19 @@ describe("D10 (b): a guessable login nobody verifies", () => {
 
 // ── (a) with a stub check ───────────────────────────────────────────────────
 
+const ref = (id: string): WeaknessTemplateRef => ({ domain: "gap", id });
+
 describe("D10 (a): the check decides, only decomposed multiprocesses are asked", () => {
   const mp = el("mp", "Multiprocess", { boundaryAuthentication: "password" });
   const p = el("p", "Process", {});
-  const records = { ids: ["mp", "p"], elements: [mp, p], connections: [] as DFDConnection[] };
+  const nothingInside = { parentOf: new Map<string, string>(), leaves: [] as DFDElement[], leafConnections: [] as DFDConnection[] };
+  const records = { ids: ["mp", "p"], elements: [mp, p], connections: [] as DFDConnection[], ...nothingInside };
 
-  it("a multiprocess the check names templates for: notice with the template ids", () => {
+  it("a multiprocess the check names templates for: notice with domain/id, titled at display", () => {
     const warnings: ValidationFinding[] = [];
-    warnDecomposedWeakness(records, (e) => (e.id === "mp" ? ["S-004", "T-006"] : ["X"]), warnings);
+    warnDecomposedWeakness(records, (e) => (e.id === "mp" ? [ref("S-004"), ref("T-006")] : [ref("X")]), warnings);
     expect(warnings).toEqual([
-      { key: DECOMPOSED, displayId: "MP", elementId: "mp", params: { detail: "mp", templates: "S-004, T-006" } },
+      { key: DECOMPOSED, displayId: "MP", elementId: "mp", params: { detail: "mp", threatTemplates: ["gap/S-004", "gap/T-006"] } },
     ]);
   });
 
@@ -103,12 +107,49 @@ describe("D10 (a): the check decides, only decomposed multiprocesses are asked",
     expect(seen).toEqual(["mp:df"]);
   });
 
+  it("a template a leaf inside matches too (any depth, analysis context) is not named", () => {
+    const inner = el("mp2", "Multiprocess");
+    const leaf = el("leaf", "Process");
+    const outside = el("other", "Process");
+    const nested = {
+      ids: ["mp", "mp2"],
+      elements: [mp, inner, leaf, outside],
+      connections: [] as DFDConnection[],
+      parentOf: new Map([["mp2", "mp"], ["leaf", "mp2"]]),
+      leaves: [leaf, outside],
+      leafConnections: [flow("df", "other", "leaf", "password")],
+    };
+    const seen: string[] = [];
+    const warnings: ValidationFinding[] = [];
+    warnDecomposedWeakness(
+      nested,
+      (e, c) => {
+        if (e.id === "leaf") seen.push(c.incoming.map((l) => l.flow.id).join());
+        if (e.id === "mp") return [ref("S-004"), ref("T-006")];
+        if (e.id === "leaf") return [ref("S-004")];
+        if (e.id === "other") return [ref("T-006")]; // not inside
+        return [];
+      },
+      warnings,
+    );
+    expect(warnings.map((w) => w.params?.threatTemplates)).toEqual([["gap/T-006"]]);
+    expect(seen).toContain("df");
+  });
+
   it("no templates, no decomposed records or no check: no notice", () => {
     const warnings: ValidationFinding[] = [];
     warnDecomposedWeakness(records, () => [], warnings);
-    warnDecomposedWeakness(undefined, () => ["S-004"], warnings);
+    warnDecomposedWeakness(undefined, () => [ref("S-004")], warnings);
     warnDecomposedWeakness(records, undefined, warnings);
     expect(warnings).toEqual([]);
+  });
+});
+
+describe("D10 (a): the template titles are translated at display", () => {
+  const t = (key: string, opts?: Record<string, unknown>) =>
+    key === "gap.S-004.threat" && opts?.ns === "element-threats-attacks" ? "Brute-force login" : key === DECOMPOSED ? `[${String(opts?.threatTemplates)}]` : String(opts?.defaultValue ?? key);
+  it("domain/id → the threat title; unknown text → the id", () => {
+    expect(translateFinding(t, { key: DECOMPOSED, params: { threatTemplates: ["gap/S-004", "gap/Z-999"] } })).toBe("[Brute-force login, Z-999]");
   });
 });
 
@@ -204,7 +245,25 @@ describe("leveled SmokeDetector", () => {
     expect(threatsOf(elementProps, {}).some((t) => t.linkedElement?.elementId === "mp_ctl")).toBe(false);
     const decomposed = notices(validate(elementProps, {}), DECOMPOSED);
     expect(decomposed.map((w) => w.elementId)).toEqual(["mp_ctl"]);
-    expect(String(decomposed[0].params?.templates).split(", ")).toContain("S-004");
+    expect(decomposed[0].params?.threatTemplates).toContain("gap/S-004");
+  });
+
+  it("followed: the weakness also set inside (verifier P-7 with the login flow) — notice (a) gone, MP-2 keeps it for the matrix", () => {
+    const elementProps = { mp_ctl: { boundaryAuthentication: "password", loginLockout: "none" }, "P-6": { loginLockout: "none" } };
+    const flowProps = { "DF-13b": { endpointAuthentication: "password" } };
+    expect(notices(validate(elementProps, flowProps), DECOMPOSED)).toEqual([]);
+    expect(cr111(elementProps, flowProps).failing).toContain("mp_ctl");
+  });
+
+  it("two weaknesses on MP-2, only the login one set inside: the notice names the other only", () => {
+    const elementProps = {
+      mp_ctl: { boundaryAuthentication: "password", loginLockout: "none", updateMechanism: "none" },
+      "P-6": { loginLockout: "none" },
+    };
+    const flowProps = { "DF-13b": { endpointAuthentication: "password" } };
+    const decomposed = notices(validate(elementProps, flowProps), DECOMPOSED);
+    expect(decomposed.map((w) => w.elementId)).toEqual(["mp_ctl"]);
+    expect(decomposed[0].params?.threatTemplates).toEqual(["gap/T-006"]);
   });
 
   it("the same setting with no weakness (lockout delay): no notice (a)", () => {

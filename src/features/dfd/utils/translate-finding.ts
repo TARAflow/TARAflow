@@ -25,6 +25,8 @@
 //       → tabs.dfd.element_description.dataflow.fields.frequency.options.<value>
 //   expectedMessageType / gotMessageType
 //       → tabs.dfd.element_description.dataflow.fields.messageType.options.<value>
+//   threatTemplates  ("<domain>/<id>" of a gap element template, D10 a)
+//       → <domain>.<id>.threat in element-threats-attacks
 
 import type { ValidationFinding } from "../models/dfd-types";
 
@@ -86,8 +88,16 @@ function channelLabel(t: TFn, value: string): string {
   return t(`tabs.dfd.element_description.process.fields.tlsTermination.options.${value}`, { defaultValue: value });
 }
 
+/** A threat template's title in the UI language; the id where the text is missing. */
+function threatTemplateTitle(t: TFn, value: string): string {
+  const [domain, id] = value.split("/");
+  if (!domain || !id) return value;
+  return t(`${domain}.${id}.threat`, { ns: "element-threats-attacks", defaultValue: id });
+}
+
 const PARAM_RESOLVERS: Record<string, (t: TFn, value: string) => string> = {
   channel: channelLabel,
+  threatTemplates: threatTemplateTitle,
   type: elementTypeLabel,
   elementType: elementTypeLabel,
   targetType: elementTypeLabel,
