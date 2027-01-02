@@ -55,6 +55,11 @@
       "cause": "OT-Protokoll-Datenfluss ist mit Lese-Schreib-Zugriff konfiguriert — jeder Knoten kann Schreibbefehle ohne Autorisierung senden",
       "attack": "Angreifer platziert einen Rogue-Node im OT-Netzwerk und sendet Schreibbefehle um Sollwerte oder Reglerkonfiguration zu ändern"
     },
+    "T-031": {
+      "threat": "Manipulation von OT-Protokollnachrichten — Angreifer fälscht oder verändert Nachrichten auf einem OT-Protokollfluss ohne Authentifizierung",
+      "cause": "Das OT-Protokoll hat selbst weder Authentifizierung noch Integritätsschutz — jedes Gerät im Segment kann Nachrichten senden oder verändern, unabhängig vom Zugriffsmodus des Flusses",
+      "attack": "Angreifer im Feldbus- oder Netzsegment schleust gefälschte Befehle ein oder verändert Prozesswerte unterwegs"
+    },
     "T-012": {
       "threat": "Shared-Memory-Race / TOCTOU — nebenläufiger Zugriff korrumpiert oder umgeht validierte Daten",
       "cause": "Zugriff auf Shared Memory oder MMIO-Register zwischen Cores/Tasks ist nicht synchronisiert (kein Lock, Atomic oder Memory-Barrier)",

@@ -1980,7 +1980,7 @@
             },
             "accessMode": {
               "label": "Access Mode",
-              "help": "Read / write: the receiver accepts write commands — tampering threats for field protocols. Read only rules them out.",
+              "help": "Read / write: the receiver accepts write commands — the unauthorized-write threat for field protocols. Read only and write only leave the message tampering threat of the protocol.",
               "options": {
                 "read_only": "Read only",
                 "read_write": "Read / write",

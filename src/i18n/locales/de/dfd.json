@@ -1980,7 +1980,7 @@
             },
             "accessMode": {
               "label": "Zugriffsart",
-              "help": "Lesen / Schreiben: der Empfänger nimmt Schreibbefehle an — Manipulationsbedrohungen bei Feldprotokollen. Nur lesend schliesst sie aus.",
+              "help": "Lesen / Schreiben: der Empfänger nimmt Schreibbefehle an — die Bedrohung durch unberechtigtes Schreiben bei Feldprotokollen. Nur lesend und nur schreibend lassen die Bedrohung durch Nachrichtenmanipulation des Protokolls.",
               "options": {
                 "read_only": "Nur lesend",
                 "read_write": "Lesen / Schreiben",

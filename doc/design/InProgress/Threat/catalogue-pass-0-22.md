@@ -2,7 +2,7 @@
 
 **Status:** v0.2 · 2027-01-01 · item 9 decided (D11, review of the other instance, checked) and
 built in patch 57; v0.2: counts of §1.3 corrected, the open points of §1.4 became items 9a / 9b;
-item 10 (D12) built in patch 58
+item 10 (D12) built in patch 58; items 9a / 9b (D13) built in patch 59
 
 Items 9 – 12 of `release-0-22-progress.md`: catalogue follow-ups of 0.21 that change results
 (rule 1, before the RC). This document records what was checked and decided per item.
@@ -129,3 +129,36 @@ touchscreens nor actuators — no hash moves).
 
 - `threat-catalog-service.interface-applicability.test.ts`: touchscreen → D-006.
 - `catalog-displacement.test.ts`: D-011 leaves out M-D-016 only (mutant without M-D-015 killed).
+
+## 3. Items 9a / 9b — OT flows whatever the access mode, one OT protocol list
+
+### 3.1 Facts (checked 2027-01-02)
+
+- Six templates ask for the same eight OT protocols (Modbus RTU / TCP, Profibus, Profinet,
+  DNP3, CANopen, S7, IEC 61850): element embedded T-011 (with `accessMode` read-write) and
+  interaction embedded S-003, T-001, T-008 (read-write), D-002, E-002.
+- Of the DFD's fieldbus group ten protocols are missing: EtherNet/IP, ControlNet, DeviceNet
+  (CIP), Foundation Fieldbus, HART, HART-IP, BACnet, BACnet/IP, LonTalk, OPC DA.
+- Per element an OT flow with `accessMode` read-only or write-only gets only general T-003 (or
+  the cable template T-009) — T-011 asks for read-write (set, or assumed when unset). Per
+  interaction it is covered: T-001 matches any access mode.
+- Examples: only Modbus RTU and OPC UA flows; no example changes (dump against HEAD: 17 ×
+  SAME).
+
+### 3.2 Decision D13
+
+| # | Question | Decision |
+|---|---|---|
+| D13 | Which protocols; which template for OT flows that are not read-write | **9b** — one list for all seven templates: the fieldbus group **without OPC DA**, plus Modbus RTU / TCP (17). The nine added protocols carry no authentication or integrity of their own by design (CIP without CIP Security, BACnet without BACnet/SC, HART-IP without its optional TLS, LonTalk's optional 48-bit authentication is weak). OPC DA is left out: it runs on DCOM, whose authentication is a Windows setting — present unless switched off, a configuration question the general templates cover. Modbus Security and OPC UA stay out (secured), CAN / LIN / the on-board buses stay with T-014 / T-002. Guard `ot-protocol-templates.test.ts` derives the list from the protocol registry and checks that every OT template asks for it. **9a** — new element template embedded **T-031** *OT protocol message tampering* (DataFlow, the same list, no access mode): M-T-001, M-I-007, M-T-002; V-T-001, V-T-002 — without M-T-010 (*restrict to read-only*, whose effect is `accessMode: read_only`: meaningless on a write-only command flow, already true on a read-only one). T-011 stays the winner where read-write is set or assumed (it meets two constraints, one of them assumed, and ranks above T-031 on the tie of facts) — so unset access modes keep their result; T-031 wins for read-only and write-only flows |
+
+Result change (release note): OT flows with the nine added protocols get the OT threats per
+element and per interaction; read-only and write-only OT flows get T-031 per element instead of
+the general data-flow tampering threat. No example changes. Catalogue version stays 3, no
+pinned hash moves.
+
+### 3.3 Tests
+
+- `ot-protocol-templates.test.ts`: the common list (mutant with OPC DA killed), T-031 for
+  read-only / write-only without M-T-010 (mutant with M-T-010 killed), T-011 for read-write and
+  unset, a newly listed protocol per element and per interaction.
+- `catalog-displacement.test.ts` (unchanged): T-011 carries T-031's measures.

@@ -55,6 +55,11 @@
       "cause": "OT protocol data flow is configured with read-write access — any node can issue write commands without authorization",
       "attack": "Attacker places a rogue node on the OT network and sends write commands to modify setpoints or controller configuration"
     },
+    "T-031": {
+      "threat": "OT protocol message tampering — attacker forges or alters messages on an OT protocol flow without authentication",
+      "cause": "The OT protocol carries no authentication or integrity protection of its own — any device on the segment can send or alter messages, whatever the flow's access mode",
+      "attack": "Attacker on the fieldbus or network segment injects forged commands or alters process values in transit"
+    },
     "T-012": {
       "threat": "Shared-memory race / TOCTOU — concurrent access corrupts or bypasses validated data",
       "cause": "Access to shared memory or MMIO registers between cores/tasks is not synchronized (no lock, atomic, or memory barrier)",

@@ -845,12 +845,12 @@ of equal weight before the split). Split off on 2026-12-28: the standards → 0.
   threat (embedded T-011 / T-014, per interaction T-001 / T-002 / T-008), and as the
   process's slot winner it would replace the firmware threat T-004. T-004 dropped M-T-010;
   M-T-002 stays (displacement rule). The other manual alternatives checked — five to §5.
-- **Element template for OT flows whatever the access mode** (0.22 item 9a, S; D11 §1.4 —
+- ~~**Element template for OT flows whatever the access mode**~~ — **done** (D13: embedded T-031) (0.22 item 9a, S; D11 §1.4 —
   before the RC, results change, rule 1): a Modbus / fieldbus flow with `accessMode:
   write_only` (or `read_only`) gets only general T-003 per element, because embedded T-011
   asks for read-write; a template like interaction T-001 (OT protocol, any access mode,
   without M-T-010, whose effect is `accessMode: read_only`). No example has such a flow.
-- **OT protocol lists** of element T-011 and interaction T-001 / T-008 (0.22 item 9b, S; D11
+- ~~**OT protocol lists**~~ — **done** (D13: 17 protocols in all seven OT templates, without OPC DA) of element T-011 and interaction T-001 / T-008 (0.22 item 9b, S; D11
   §1.4 — rule 1): eight protocols; of the DFD's fieldbus group EtherNet/IP, BACnet,
   BACnet/IP, HART-IP, DeviceNet, ControlNet, Foundation Fieldbus, HART, LonTalk and OPC DA
   are missing — decided per protocol (HART rides on a 4 – 20 mA loop, OPC DA on DCOM).

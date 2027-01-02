@@ -39,7 +39,16 @@
           "dnp3",
           "canopen",
           "s7comm",
-          "iec61850"
+          "iec61850",
+          "ethernet_ip",
+          "controlnet",
+          "devicenet",
+          "foundation_fieldbus",
+          "hart",
+          "hart_ip",
+          "bacnet",
+          "bacnet_ip",
+          "lontalk"
         ]
       },
       "mitigations": [

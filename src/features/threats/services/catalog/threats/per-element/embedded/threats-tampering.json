@@ -145,12 +145,51 @@
           "dnp3",
           "canopen",
           "s7comm",
-          "iec61850"
+          "iec61850",
+          "ethernet_ip",
+          "controlnet",
+          "devicenet",
+          "foundation_fieldbus",
+          "hart",
+          "hart_ip",
+          "bacnet",
+          "bacnet_ip",
+          "lontalk"
         ],
         "accessMode": ["read_write"]
       },
       "mitigations": ["M-T-010", "M-T-001", "M-I-007", "M-T-002"],
       "verifications": ["V-T-001", "V-IF-T-001", "V-T-002"],
+      "isCustom": false,
+      "domain": "embedded"
+    },
+    {
+      "id": "T-031",
+      "strideCategory": "T",
+      "elementTypes": ["DataFlow"],
+      "context": {
+        "protocol": [
+          "modbus_rtu",
+          "modbus_tcp",
+          "profibus",
+          "profinet",
+          "dnp3",
+          "canopen",
+          "s7comm",
+          "iec61850",
+          "ethernet_ip",
+          "controlnet",
+          "devicenet",
+          "foundation_fieldbus",
+          "hart",
+          "hart_ip",
+          "bacnet",
+          "bacnet_ip",
+          "lontalk"
+        ]
+      },
+      "mitigations": ["M-T-001", "M-I-007", "M-T-002"],
+      "verifications": ["V-T-001", "V-T-002"],
       "isCustom": false,
       "domain": "embedded"
     },
